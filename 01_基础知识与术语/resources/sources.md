@@ -147,3 +147,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0076 — Analog Devices, Synchronization of Multiaxis Motion Control over Real-Time Networks.** 官方资料：https://www.analog.com/en/resources/analog-dialogue/articles/synchronization-of-multi-axis-motion-control-over-real-time-networks.html。用于多轴 I/O 触发、ADC/sinc 滤波器延迟补偿、事件调度和网络抖动过滤。获取日期：2026-12-04。核验等级 E1。
 
 资源归档：第 51 节使用的 Analog Devices、TI 与 EtherCAT Technology Group 官方资料摘要保存在 resources/webpages/；保留官方链接、文档编号/版本、获取日期和适用边界，不复制受版权保护全文。
+
+- **SRC-01-0077 — Texas Instruments, C2000 Motor Control Compendium: Observers.** 官方 PDF：https://www.ti.com/download/trng/docs/c2000/TI_MotorControlCompendium_2010.pdf。用于编码器位置导数、低速速度分辨率困难及速度观测器基本结构的工程背景。资料为 2010 年培训/技术汇编，适合作为原理性辅助来源，不作为当前芯片 SDK API 依据。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0078 — Texas Instruments, AM261x Motor Control SDK: Observer algorithms.** 官方文档：https://software-dl.ti.com/processor-industrial-sw/esd/motor_control_sdk/am261x/latest/docs/api_guide_am261x/OBSERVERS.html。用于区分 eQEP 编码器速度计算、Hall 速度/角度、eSMO 无传感器转子角度估计及 speedcalc/speedfr 算法。算法能力和接口绑定 SDK 版本与目标器件。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0079 — MathWorks, Kalman Filter block and State Estimation documentation.** 官方文档：https://www.mathworks.com/help/control/ref/kalmanfilter.html；https://www.mathworks.com/help/control/state-estimation.html。用于状态空间模型、过程/测量噪声协方差、状态误差协方差、可检测性条件，以及线性 Kalman、EKF、UKF 等估计方法边界。工具箱文档不替代目标嵌入式实现验证。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0080 — MathWorks, Complementary Filter and Choose Inertial Sensor Fusion Filters.** 官方文档：https://www.mathworks.com/help/fusion/ref/complementaryfilter.html；https://www.mathworks.com/help/nav/ug/introduction-on-choosing-inertial-sensor-fusion-filters.html。用于加速度计、陀螺仪和磁力计互补融合、滤波器频段分工，以及运动假设/持续加速度限制。具体工具箱实现与版本相关。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0081 — ROS robot_localization, State Estimation Nodes documentation.** 官方文档：https://github.com/cra-ros-pkg/robot_localization/blob/rolling-devel/doc/state_estimation_nodes.rst；软件包索引：https://index.ros.org/p/robot_localization/。用于多传感器状态字段配置、消息时间戳、队列、差分/相对模式和 IMU 重力补偿等工程实践。该软件包用于机器人状态估计，不定义伺服驱动器内部控制环规范。获取日期：2026-12-04。核验等级 E1。
+
+资源归档：第 52 节使用的 TI、MathWorks 和 ROS 官方资料链接、版本/适用范围及工程摘要保存在 resources/webpages/；保留来源链接和摘要，不复制受版权保护的完整文档。
+
