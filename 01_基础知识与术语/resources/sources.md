@@ -80,3 +80,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0037 — Mitsubishi Electric, MELSERVO-JE motor specifications.** 官方产品规格页：https://us.mitsubishielectric.com/fa/en/products/drive-products/ac-servos-melservo/mrje/motor/specifications/。用于说明额定转矩、最大转矩、额定转速、最高转速和允许瞬时转速应分别记录。规格数据对应列出的产品型号和匹配伺服放大器。获取日期：2026-12-04。核验等级 E1。
 
 资源归档：本轮在 resources/webpages/ 保存上述厂商来源的可追溯摘要和适用边界；原厂 PDF/受版权保护资料不复制全文，保留官方 URL、版本/型号信息和获取日期。
+
+
+- **SRC-01-0038 — Kollmorgen, Application Sizing Guide: Servomotor Selection.** 官方 PDF：https://www.kollmorgen.com/sites/default/files/public_downloads/Application_Sizing_Guide_en-US.pdf。用于推力/负载、摩擦、加速、RMS 力矩以及电机、放大器和电源联合选型。厂商工程指南；具体能力须使用选定型号手册和性能曲线。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0039 — Kollmorgen, SERVOSTAR S600 Regeneration Requirements.** 官方 PDF：https://www.kollmorgen.com/sites/default/files/public_downloads/600regen.pdf。用于减速动能、母线电容吸收能力及再生电阻评估。资料对应 S600 产品背景，公式参数须按具体系统重新核对。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0040 — Kollmorgen, AKD User Manual: Regeneration.** 官方在线手册：https://webhelp.kollmorgen.com/akd/English.Build_2252/Content/UsersManual/Regeneration.htm。用于峰值/连续再生能量及制动电阻配置。配置步骤和阈值仅适用于对应 AKD 产品/手册版本。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0041 — Yaskawa, 9 Things to Consider When Specifying Servo Motors.** 官方 PDF：https://www.yaskawa.com/delegate/getAttachment?cmd=documents&documentId=WP.MTN.07&documentName=WP.MTN.07.pdf。用于速度、力矩、转子惯量、传动机构和运动任务剖面选型因素。厂商软件与惯量比建议不可泛化为行业阈值。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0042 — Kollmorgen, AKD2G User Manual: Motor Setup and Motor Derating.** 官方在线手册：https://webhelp.kollmorgen.com/kas4.05/Content/AKD2G_User_Manual/Motor.htm。用于驱动器电机参数配置、反馈识别、单位核验及特定反馈/抱闸配置的电流降额示例。仅适用于该产品族。获取日期：2026-12-04。核验等级 E1。
+
+资源归档：本轮应用选型指南、再生说明、AKD 手册及 Yaskawa 选型资料摘要保存在 resources/webpages/；未复制厂商 PDF 或受版权保护手册全文。
