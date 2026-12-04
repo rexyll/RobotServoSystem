@@ -56,3 +56,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0025 — Nenad M. Kircanski and Andrew A. Goldenberg, “An Experimental Study of Nonlinear Stiffness, Hysteresis, and Friction Effects in Robot Joints with Harmonic Drives and Torque Sensors.”** The International Journal of Robotics Research, 16(2), 1997, pp. 214–239. DOI: https://doi.org/10.1177/027836499701600207；出版方页面：https://journals.sagepub.com/doi/10.1177/027836499701600207。用于谐波传动关节的非线性刚度、迟滞、摩擦、软卷绕/扭矩传递异常及其对力/阻抗控制的影响。仅保存链接和研究摘要，不复制论文全文。核验等级 E1。
 
 资源归档：本轮论文链接、研究主题和适用边界说明保存在 resources/webpages/；不复制或再分发论文全文。
+
+
+- **SRC-01-0026 — maxon, Motor constants; Motor data and simulation.** 官方知识库：https://support.maxongroup.com/hc/en-us/articles/360005873794-Motor-constants；官方技术文档 PDF：https://support.maxongroup.com/hc/en-us/article_attachments/4413473498130。用于 Kt、速度常数、Ke、端子电感、Ld/Lq 的定义与换算边界。特别说明 BLDC/EC 参数依赖换相方式；目录参数有温度、安装和公差条件，FOC 参数不能无条件照搬简单方波换相目录数据。核验等级 E1。
+- **SRC-01-0027 — Kollmorgen, Technical Data Terminology; Essentials Motor Installation Manual, Edition A (October 2025).** 技术数据术语：https://webhelp.kollmorgen.com/essentials/English.Build_665/Content/Resources/_MOTORS-Common/EN-English/MOTORS-Technical-Data-Terminology.htm；官方手册：https://www.kollmorgen.com/sites/default/files/2025-11/Essentials-Motor-Installation-RevA-EN.pdf。用于 Kt（Nm/Arms）、Ke（Vrms/krpm，线间有效值）、电阻/电感线间测量、温度条件、热时间常数及具体产品参数表。该厂商定义仅适用于对应系列和数据表条件。核验等级 E1。
+
+资源归档：本轮官方知识文档与产品手册的链接、版本、参数定义和适用边界保存在 resources/webpages/；不复制手册全文。
