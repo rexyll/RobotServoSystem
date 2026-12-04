@@ -62,3 +62,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0027 — Kollmorgen, Technical Data Terminology; Essentials Motor Installation Manual, Edition A (October 2025).** 技术数据术语：https://webhelp.kollmorgen.com/essentials/English.Build_665/Content/Resources/_MOTORS-Common/EN-English/MOTORS-Technical-Data-Terminology.htm；官方手册：https://www.kollmorgen.com/sites/default/files/2025-11/Essentials-Motor-Installation-RevA-EN.pdf。用于 Kt（Nm/Arms）、Ke（Vrms/krpm，线间有效值）、电阻/电感线间测量、温度条件、热时间常数及具体产品参数表。该厂商定义仅适用于对应系列和数据表条件。核验等级 E1。
 
 资源归档：本轮官方知识文档与产品手册的链接、版本、参数定义和适用边界保存在 resources/webpages/；不复制手册全文。
+
+
+- **SRC-01-0028 — Mitsubishi Electric, AC Servo System / MELSERVO instruction manuals.** 官方手册示例：https://www.mitsubishielectric.com/dl/fa/document/manual/servo/ib0300473eng/ib0300473enge.pdf；参数定义示例：https://www.mitsubishielectric.com/dl/fa/document/manual/servo/ib0300478eng/ib0300478engk.pdf。用于负载/电机惯量比参数、自动调谐和惯量监视模式。具体参数编号、估计逻辑和推荐值仅适用于对应系列与固件；不得泛化为行业阈值。核验等级 E1。
+- **SRC-01-0029 — maxon, Gearhead: Mass inertia.** 官方技术说明：https://support.maxongroup.com/hc/en-us/articles/360006129633-Gearhead-Mass-inertia。用于电机所见惯量、输出负载按减速比平方折算及多级齿轮箱各级惯量折算。平方关系适用于理想刚性固定传动比模型；具体 gearhead 数据表应核对定义。核验等级 E1。
+- **SRC-01-0030 — maxon, Motor data and simulation.** 官方技术说明：https://support.maxongroup.com/hc/en-us/articles/360013761160-Motor-data-and-simulation。用于电机转子阻尼、空载电流与摩擦损耗关系，以及静态阻尼和速度相关粘性阻尼参数的工程建模示例。具体参数可能需向厂商索取，不代表所有产品公开提供。核验等级 E1。
+- **SRC-01-0031 — maxon, Meaning and impact of Cogging torque and Ripple torque; PWM current ripple, Torque ripple, Cogging ripple.** 官方说明：https://support.maxongroup.com/hc/en-us/articles/6726327972252-Meaning-and-impact-of-Cogging-torque-and-Ripple-torque；https://support.maxongroup.com/hc/en-us/articles/25308916177436-PWM-current-ripple-Torque-ripple-Cogging-ripple-What-is-the-cause。用于区分电机结构相关齿槽转矩、换相相关转矩脉动和 PWM 电流纹波。厂商示例中的百分比和产品表现不得跨产品泛化。核验等级 E1。
+- **SRC-01-0032 — maxon, Explanation of maxon EC motor terminology; EPOS4 sensors and start procedure of sinusoidal commutation.** 电机术语说明：https://support.maxongroup.com/hc/en-us/article_attachments/360009580939；换相说明：https://support.maxongroup.com/hc/en-us/articles/360007984693-EPOS4-Sensors-start-procedure-of-sinusoidal-commutation。用于转子惯量、机械时间常数、极对数及机械角/电角换算关系。机械时间常数定义是 maxon 目录特定定义；极对数关系为同步电机换相几何关系。核验等级 E1。
+
+资源归档：本轮官方手册/技术说明的来源摘要保存在 resources/webpages/；保留官方 URL、适用边界和访问日期，不复制受版权保护的手册全文。
