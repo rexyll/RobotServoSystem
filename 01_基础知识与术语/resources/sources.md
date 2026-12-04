@@ -112,3 +112,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0055 — Harmonic Drive AG, Engineering Data: Motor Feedback Systems (FHA-C series, 1018853, 11/2019 V03).** 官方 PDF：https://harmonicdrive.de/fileadmin/Downloads/Produkte/Projektierungsanleitungen/ED_FHA_C_E_1018853_11_2019_V03.pdf。用于增量/绝对编码器、旋变、速度/位置/换相信号、单圈/多圈位置和输出侧角度测量配置。文档版本：11/2019 V03。获取日期：2026-12-04。核验等级 E1。
 
 资源归档：第 47 节使用的 HEIDENHAIN、Renishaw 与 Harmonic Drive 官方资料以链接、版本元数据、工程摘要和适用边界形式保存至 resources/webpages/；未复制受版权保护的手册全文。
+
+- **SRC-01-0056 — Texas Instruments, Current-sensing solutions and SBOA160 In-Line Current Sensing.** 官方资料：https://www.ti.com/en-us/technologies/current-sensing-solutions；https://www.ti.com/document-viewer/lit/html/sboa160。用于电机相电流在线测量、PWM 共模跃迁、CMRR 与 PWM rejection 要求。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0057 — Texas Instruments, SBOA170 Current Sensing Signal Chain; TIPD165 Isolated, Shunt-Based Current Sensing Reference Design.** 官方资料：https://www.ti.com/document-viewer/lit/html/SBOA170；https://www.ti.com/tool/TIPD165。用于分流电阻—AFE—ADC 信号链、分流电阻/增益权衡及隔离采样参考架构。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0058 — ATI Industrial Automation, FAQ - Force/Torque Sensors; Axia130 F/T Sensor Manual.** 官方资料：https://www.ati-ia.com/library/documents/FT_FAQ.pdf；https://www.ati-ia.com/app_content/Documents/9610-05-RS485%20Axia130.pdf。用于六维力/力矩传感器量程、分辨率、重复性、不确定度、饱和与过载边界。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0059 — Analog Devices, CTSD Precision ADCs—Part 1: How to Improve Your Precision ADC Signal Chain Design Time.** 官方文章：https://www.analog.com/en/resources/analog-dialogue/articles/ctsd-adcs-part-1.html。用于采样混叠、抗混叠滤波和 ADC 驱动/建立时间折衷。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0060 — TE Connectivity, NTC Thermistor FAQs and NTC Thermistor Testing Considerations.** 官方资料：https://www.te.com/en/products/sensors/temperature-sensors/resources/faqs-ntc-thermistors.html；https://www.te.com/content/dam/te-com/documents/sensors/global/te-app-note-ntc-testing-considerations.pdf。用于 NTC 非线性、响应时间、自热、环境热源与测试条件。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0061 — Texas Instruments, TIDA-00912 Shunt-Based High Current Measurement (200-A) and TIDA-00080 Isolated delta-sigma modulator based AC/DC voltage and current measurement.** 官方资料：https://www.ti.com/tool/TIDA-00912；https://www.ti.com/tool/TIDA-00080。用于隔离分流电流测量、隔离 delta-sigma 电流/电压采样的参考架构。获取日期：2026-12-04。核验等级 E1。
+
+资源归档：第 48 节实际使用的 TI、Analog Devices、ATI 和 TE Connectivity 官方资料摘要分别保存在 resources/webpages/；保留原始 URL、获取日期、适用边界与版权说明，不复制受版权保护的完整手册或应用笔记。
