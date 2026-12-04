@@ -156,3 +156,15 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 资源归档：第 52 节使用的 TI、MathWorks 和 ROS 官方资料链接、版本/适用范围及工程摘要保存在 resources/webpages/；保留来源链接和摘要，不复制受版权保护的完整文档。
 
+- **SRC-01-0082 — ISO 13372:2012, Condition monitoring and diagnostics of machines — Vocabulary.** 官方目录：https://www.iso.org/standard/52256.html。第 2 版，2012-09，官方目录显示 2023 年复审确认仍为现行版本。用于状态监测与诊断术语体系；不替代机器人伺服厂商故障码定义。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0083 — ISO 13373-1:2002, Vibration condition monitoring — Part 1: General procedures.** 官方目录：https://www.iso.org/standard/21831.html。用于旋转机械振动测量、传感器选择/布置、数据采集、运行工况及连续/周期监测的一般程序；官方目录显示 2024 年复审确认仍为现行版本。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0084 — ISO 13373-2:2016, Vibration condition monitoring — Part 2: Processing, analysis and presentation of vibration data.** 官方目录：https://www.iso.org/standard/68128.html。用于振动数据处理、信号分析、特征呈现和诊断分析的一般方法；官方目录显示 2026 年复审确认仍为现行版本。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0085 — ISO 13373-3:2015, Vibration condition monitoring — Part 3: Guidelines for vibration diagnosis.** 官方目录：https://www.iso.org/standard/40840.html。用于旋转机械振动诊断的结构化通用流程；不代表适用于所有机器人关节和所有电机类型的专用限值。官方目录显示 2026 年复审确认仍为现行版本。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0086 — ISO 13373-9:2026, Vibration condition monitoring — Part 9: Diagnostic techniques for electric motors.** 官方目录：https://www.iso.org/standard/86668.html。第 2 版，2026-08。官方摘要列出的电机类型为笼型感应、绕线转子感应、凸极和直流电机，主要适用于 15 kW 以上电机；不能直接泛化为小功率 PMSM 伺服电机或机器人整机诊断标准。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0087 — ISO 13374-1:2003, Data processing, communication and presentation — Part 1: General guidelines.** 官方目录：https://www.iso.org/standard/21832.html。用于状态监测和诊断信息的数据处理、通信、呈现软件规范的一般指南；官方目录显示 2025 年复审确认仍为现行版本。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0088 — ISO 13379-1:2025, Condition monitoring and diagnostics of machine systems — Data interpretation and diagnostics techniques — Part 1: General guidelines.** 官方目录：https://www.iso.org/standard/88027.html。第 2 版，2025-10。用于机器系统诊断共同概念、技术特征、诊断系统开发及具体应用中诊断方法选择；适用对象为可通过运行参数/输入及响应/输出描述状态的机器系统。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0089 — ISO 13381-1:2025, Condition monitoring and diagnostics of machine systems — Prognostics — Part 1: General guidelines and requirements.** ISO/TC 108/SC 5 官方目录：https://www.iso.org/committee/51538/x/catalogue/。官方委员会目录列出 2025 版并显示已发布；用于预后/寿命预测通用指南。后续应补充该标准独立产品目录页和公开摘要核验，不据此推断具体 RUL 算法或性能门限。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0090 — Schneider Electric, Lexium 18ME Servo Drive User Guide, BRU5135402_01, FW V02.51.11, 2026-03.** 官方 PDF：https://download.se.com/files?p_Doc_Ref=BRU5135402&p_enDocType=User+guide。第 11 章提供故障等级、最近故障/报警记录及发生时状态参数、故障排查和复位流程；仅作为该产品系列与固件版本的厂商实例，不能移植其故障码/阈值至其他产品。获取日期：2026-12-04。核验等级 E1。
+
+资源归档：标准官方目录和厂商手册的链接、版本、适用范围及工程摘要保存在 resources/webpages/。标准全文及厂商手册不复制到仓库；如需本地留档，仅在许可允许时保存官方可下载文件或保留链接和访问记录。
+
