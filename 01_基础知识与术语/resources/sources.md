@@ -181,3 +181,13 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0099 — IEC 60300-3-10:2025, Dependability management — Part 3-10: Application guide — Maintainability and maintenance.** 官方目录：https://webstore.iec.ch/en/publication/65334。第 2 版，2025-07-16，替代 2001 版。用于可维护性与维护活动、要求制定、测量、维护计划和数据管理；支持性部分与 IEC 60300-3-14 的分工需注意。获取日期：2026-12-04。核验等级 E2。
 
 资源归档：以上标准官方目录、版本状态、公开摘要及本节工程摘要保存在 resources/webpages/。不复制受版权保护的标准全文；本地仅保存许可允许的材料和可追溯链接。
+
+
+- **SRC-01-0100 — IEC 61800-5-2:2016+AMD1:2026 CSV, Adjustable speed electrical power drive systems — Part 5-2: Safety requirements — Functional.** 官方目录：https://webstore.iec.ch/en/publication/117563；修订件目录：https://webstore.iec.ch/en/publication/79135。合并版 Edition 2.1，2026-10-30。规定安全相关电力驱动系统（PDS(SR)）功能安全设计、开发、集成和验证要求；作为产品标准，驱动子系统符合性不替代机器/机器人整机安全功能验证。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0101 — ISO 13849-1:2023, Safety of machinery — Safety-related parts of control systems — Part 1: General principles for design.** 官方目录：https://www.iso.org/standard/73481.html。第 4 版，2023-04。规定安全相关控制系统部分及软件的设计/集成方法，适用于高需求和连续模式，不适用于低需求模式；不替具体应用指定安全功能或 PLr。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0102 — IEC 62061:2021+AMD1:2024 CSV, Safety of machinery — Functional safety of safety-related control systems.** 官方目录：https://webstore.iec.ch/en/publication/93654；修订件目录：https://webstore.iec.ch/en/publication/71331。合并版 Edition 2.1，2024-03-28。用于机器安全相关控制系统的设计、集成和验证，属于 IEC 61508 框架下的机械行业标准；不覆盖机器电气设备自身电击等电气危险，也不替代机器防护措施。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0103 — IEC 60204-1:2016+AMD1:2021 CSV, Safety of machinery — Electrical equipment of machines — Part 1: General requirements.** 官方目录：https://webstore.iec.ch/en/publication/26037。合并版 Edition 6.1，2021-09-15；第 7 版仍在制定阶段，不能将草案视为已发布版本。用于机器电气设备一般要求，包括停止类别、急停、电气设备和 STO 接口等内容。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0104 — DGUV/IFA Report 2/2017e, Functional safety of machine controls — Application of EN ISO 13849.** 官方公开报告：https://publikationen.dguv.de/widgets/pdf/download/article/4150。报告包含 IEC 61800-5-2:2016 安全功能的应用说明和表格，可辅助理解 STO、SS1、SS2、SOS、SLS、SLT 等术语；该报告基于 2016 版，不用于解释 2026 AMD1 的新增/修订内容。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0105 — INRS EL2012-011-P2016-003-01, Servomotor press design — Safety recommendations.** 官方公开 PDF：https://www.inrs.fr/dam/inrs/Publication/EL2012-011-P2016-003-01.pdf。附录包含 IEC 61800-5-2:2016 中 STO、SS1 等功能的译述与应用注意事项；用于补充理解重力负载、外力和机械制动风险，不替代标准正式文本。获取日期：2026-12-04。核验等级 E2。
+
+资源归档：标准官方目录、版本状态、公开技术报告/指南及本节工程摘要保存在 resources/webpages/。不复制受版权保护的标准全文；安全功能实际适用性须以正式标准、设备安全手册、风险评估及整机验证为准。
