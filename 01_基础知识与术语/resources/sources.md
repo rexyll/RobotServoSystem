@@ -191,3 +191,17 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0105 — INRS EL2012-011-P2016-003-01, Servomotor press design — Safety recommendations.** 官方公开 PDF：https://www.inrs.fr/dam/inrs/Publication/EL2012-011-P2016-003-01.pdf。附录包含 IEC 61800-5-2:2016 中 STO、SS1 等功能的译述与应用注意事项；用于补充理解重力负载、外力和机械制动风险，不替代标准正式文本。获取日期：2026-12-04。核验等级 E2。
 
 资源归档：标准官方目录、版本状态、公开技术报告/指南及本节工程摘要保存在 resources/webpages/。不复制受版权保护的标准全文；安全功能实际适用性须以正式标准、设备安全手册、风险评估及整机验证为准。
+
+- **SRC-01-0106 — IEC 62443-2-1:2024.** 官方资料：https://webstore.iec.ch/en/publication/62883。版本/状态：2024-08-07；Edition 2.0。资产所有者运行期安全计划的政策、程序和成熟度要求；强调遗留系统可采用补偿措施，不能把组织管理要求误读为单个伺服组件的技术规格。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
+- **SRC-01-0107 — IEC 62443-2-4:2023.** 官方资料：https://webstore.iec.ch/en/publication/67631。版本/状态：2023-12-15；Edition 2.0。IACS 服务提供方安全计划要求，涉及集成、维护和服务活动；用于供应商/集成商责任和服务过程，不替代资产所有者安全管理。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
+- **SRC-01-0108 — IEC 62443-3-2:2020.** 官方资料：https://webstore.iec.ch/en/publication/30727。版本/状态：2020-06-24；Edition 1.0。规定 SuC 定义、区域与通道划分、风险评估、SL-T 确定和安全需求记录；用于机器人单元和伺服网络的系统级风险评估。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
+- **SRC-01-0109 — IEC 62443-3-3:2013.** 官方资料：https://webstore.iec.ch/en/publication/7033。版本/状态：2013；Edition 1.0，含 2014 勘误。系统级安全要求与安全等级，围绕七项基础要求建立控制系统要求；必须与 3-2 风险评估和实际区域/通道结合。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
+- **SRC-01-0110 — IEC 62443-4-1:2018.** 官方资料：https://webstore.iec.ch/en/publication/33615。版本/状态：2018-01-15；Edition 1.0；Edition 2.0 在研。产品安全开发生命周期要求，覆盖安全需求、设计、实现、验证、缺陷/补丁管理和产品退役；适用于产品开发/维护者，不直接适用于系统集成商或用户。IEC 目录列出 Edition 2.0 在研项目，不能提前引用草案为现行版。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
+- **SRC-01-0111 — IEC TS 63074:2023.** 官方资料：https://webstore.iec.ch/en/publication/69228。版本/状态：2023-02-09；Edition 1.0。机械安全相关控制系统网络安全接口规范，识别可能导致安全控制系统失去维持安全运行能力的网络威胁/漏洞；不覆盖所有 IT 产品安全要求，亦不代替设备产品标准。旧 IEC TR 63074:2022 已由 TS 版本替代。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
+- **SRC-01-0112 — IEC 61784-3:2021+AMD1:2024 CSV.** 官方资料：https://webstore.iec.ch/en/publication/92494。版本/状态：2024-04-19；Edition 4.1。功能安全现场总线一般规则和配置文件定义，采用黑通道方法；不等同网络安全标准。需按具体 61784-3-x 配置文件和设备认证范围核对。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
+- **SRC-01-0113 — ETG Safety over EtherCAT (FSoE).** 官方资料：https://www.ethercat.org/en/safety.html。版本/状态：获取日期：2026-12-04。ETG 公开资料说明 FSoE 安全容器随标准过程数据传输，端点安全层验证安全数据；黑通道不依赖底层 EtherCAT 链路提供安全完整性。仅为协议概述，不替代 FSoE 规范、实现指南和设备认证。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
+- **SRC-01-0114 — PI PROFIsafe System Description.** 官方资料：https://www.profibus.com/fileadmin/media/downloadsection/technical_description_%26_books/PROFsafe_System_Description_engl_2016_Update.pdf。版本/状态：2016 更新版；获取日期：2026-12-04。PI 资料说明 PROFIsafe 安全层独立于底层传输媒介，可经铜缆、光纤、无线或背板传输；安全配置参数仍需受保护。文档版本较旧，具体协议版本和设备适用性需另核。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
+- **SRC-01-0115 — ODVA CIP Safety overview and PUB00110R4.** 官方资料：https://www.odva.org/technology-standards/distinct-cip-services/cip-safety/。版本/状态：获取日期：2026-12-04；PUB00110R4。ODVA 资料说明 CIP Safety 的端到端安全应用层、时间/身份标识、Safety CRC、数据冗余和配置保护；普通 CIP/EtherNet/IP 不自动具备 CIP Safety 能力。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
+- **SRC-01-0116 — ODVA CIP Networks Library editions.** 官方资料：https://www.odva.org/subscriptions-services/specifications/。版本/状态：页面列示截至 2026-04 的版本。ODVA 公开目录列示 CIP Safety Volume 5 v2.28、CIP Security Volume 8 v1.21、CIP Motion Volume 9 v1.16；具体实现应以受控规范版本、产品认证和设备手册为准。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
+
+资源归档：第 56 节使用的 IEC 官方目录、ETG、PI 和 ODVA 官方资料摘要保存在 resources/webpages/；保留原始链接、版本状态、获取日期和适用边界，不复制受版权保护的标准或协议全文。
