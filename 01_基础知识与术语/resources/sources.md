@@ -130,3 +130,11 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0067 — OPC Foundation, EncoderSignalTypeEnumeration, OPC-30143.** 官方规范网页：https://reference.opcfoundation.org/specs/OPC-30143/10.9。用于编码器信号类型分类字段，包括 BiSS-C、EnDat、SSI、Sin/Cos、Resolver、RS-422/RS-485 等名称；仅作为枚举分类依据，不作为各接口完整电气/协议规范。获取日期：2026-12-04。核验等级 E2。
 
 资源归档：第 49 节使用的 TI、Analog Devices、Beckhoff 和 OPC Foundation 资料摘要保存在 resources/webpages/；保留原始链接、版本/适用边界和获取日期，不复制受版权保护的标准、应用笔记或数据手册全文。
+
+
+- **SRC-01-0068 — Siemens, SINAMICS EMC - electromagnetic compatibility, Configuration Manual (2024/03, A5E53667239B AA).** 官方 PDF：https://cache.industry.siemens.com/dl/files/610/103704610/att_1277149/v1/EMC_configuration_manual_202403_en-US.pdf。用于功率线/信号线分离、屏蔽电缆、机柜高频等电位连接及安装边界。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0069 — Beckhoff Automation, AX5000 User Manual: Cables.** 官方资料：https://infosys.beckhoff.com/content/1033/ax5000_usermanual/13129602571.html。用于固定/动态伺服电缆规格、导体截面积、安装方式、弯曲半径、拖链运动能力和屏蔽结构示例。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0070 — Beckhoff Automation, EL72x1 Shielding concept.** 官方资料：https://infosys.beckhoff.com/content/1033/el72x1/1859296011.html。用于动力电缆屏蔽夹、PE 导体连接、反馈线绞合和反馈连接器屏蔽端接示例。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0071 — SICK, HIPERFACE DSL Application Note 08: Design recommendation for servo motors, Version 1.0.** 官方资料：https://support.sick.com/sick-knowledgebase/article/?id=e8d792be-2ba6-406d-8357-64b4ede872e5。用于特定 HIPERFACE DSL 反馈系统的电机内部布线、屏蔽连续性、连接器设计和动力/数据线分离建议。获取日期：2026-12-04。核验等级 E1。
+
+资源归档：第 50 节使用的 Siemens、Beckhoff 和 SICK 官方资料摘要保存在 resources/webpages/；保留原始 URL、版本/适用边界和获取日期，不复制受版权保护的标准、手册或应用说明全文。
