@@ -1,16 +1,16 @@
 term_id,zh_preferred,en_preferred,abbreviation,aliases,definition,scope,source_id,source_clause,source_version,evidence_level,related_terms,status,notes
-RBS-TERM-0001,机器人,Robot,,,具有一定自主程度、通过编程驱动以执行移动、操作或定位任务的机构；定义边界以适用版 ISO 8373 为准。,机器人总体定义,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0002;RBS-TERM-0003;RBS-TERM-0004,待核验,中文释义为项目转述，不是标准原文
-RBS-TERM-0002,机器人装置,Robotic device,,,采用机器人技术开发但不满足机器人全部特征的装置；具体判定按标准定义和注释。,机器人及相关装置分类,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0001;RBS-TERM-0004;RBS-TERM-0005,待核验,具体示例须逐项核对标准文本
-RBS-TERM-0003,机器人控制系统,Robot control system,RCS,,用于监视和控制机器人行为及交互的一组硬件和软件组件。,机器人控制与系统集成,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0001;RBS-TERM-0017;RBS-TERM-0018,待核验,需与机器人控制器、伺服控制器的工程边界区分
-RBS-TERM-0004,操纵器,Manipulator,,,由连杆和关节组成、用于操作或定位的机械机构；是否包含末端执行器按标准定义边界处理。,机器人机械本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0005;RBS-TERM-0006;RBS-TERM-0007;RBS-TERM-0010,待核验,正文采用的定义边界需对照正式文本
-RBS-TERM-0005,末端执行器,End-effector,EOAT,End of arm tooling,安装于机器人机械接口、用于执行具体任务的装置。,末端工具与任务执行机构,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0004;RBS-TERM-0012,待核验,EOAT 为工业应用常见别名，适用范围需注明
-RBS-TERM-0006,连杆,Link,,Segment,机构中通过关节与其他构件连接的刚体或构件。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0007;RBS-TERM-0004,待核验,需区分广义机构构件与标准定义
-RBS-TERM-0007,关节,Joint,,Kinematic joint,连接两个刚体并允许受约束相对运动的机构连接。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0008;RBS-TERM-0009;RBS-TERM-0010,待核验,主动/被动属性另行记录
-RBS-TERM-0008,转动关节,Revolute joint,,Rotary joint,允许两个相连构件绕指定轴相对转动的关节。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0007;RBS-TERM-0010,待核验,别名在不同学科中可能有差异
-RBS-TERM-0009,移动关节,Prismatic joint,,Linear joint,允许两个相连构件沿指定方向相对直线移动的关节。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0007;RBS-TERM-0010,待核验,Linear joint 作为别名需结合上下文
-RBS-TERM-0010,自由度,Degree of freedom,DOF,,描述机构约束后可独立变化的构型坐标数量。,机构学、运动学与机构约束,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0041;RBS-TERM-0042;RBS-TERM-0043;RBS-TERM-0044,待核验,机构自由度不等于电机数或受控轴数
-RBS-TERM-0011,受控轴,Controlled axis,Axis,Servo axis; motion axis,控制系统管理的受控运动通道；必须声明坐标、命令接口和控制边界。,运动控制系统与驱动配置,PENDING,,,E0,RBS-TERM-0010;RBS-TERM-0013;RBS-TERM-0015;RBS-TERM-0016,待核验,项目工程定义；轴的厂商语义需逐型号核验
-RBS-TERM-0012,执行器,Actuator,,Actuating device,将电能、液压能、气压或其他能量转换为机器人运动或力的装置/机构。,机器人执行与能量转换,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0013;RBS-TERM-0014;RBS-TERM-0015;RBS-TERM-0047,待核验,标准条款与具体术语边界待核
+RBS-TERM-0001,机器人,Robot,,,具有一定自主程度、经编程驱动以执行移动、操作或定位的机构；标准注释明确机器人包含控制系统。,机器人总体定义,SRC-01-0001,3.1,ISO 8373:2021,E2,RBS-TERM-0003;RBS-TERM-0002,定义已核验（公开预览）,依据 ISO 8373:2021 第 3.1 条转述；非标准原文。
+RBS-TERM-0002,机器人装置,Robotic device,,,采用机器人技术开发、但不满足机器人全部特征的机构。标准示例包括遥操作远程操纵器、触觉装置、末端执行器和无动力外骨骼。,机器人及相关装置分类,SRC-01-0001,3.5,ISO 8373:2021,E2,RBS-TERM-0001;RBS-TERM-0004;RBS-TERM-0005,定义已核验（公开预览）,依据第 3.5 条及示例转述；具体产品分类仍需逐项判断。
+RBS-TERM-0003,机器人控制系统,Robot control system,RCS,,实现逻辑控制、功率控制及其他功能的一组硬件和软件组件，用于监视和控制机器人的行为，以及机器人与环境中对象和人员的交互、通信。标准亦将 Robot controller 列为该术语的同义标签。,机器人控制与系统集成,SRC-01-0001,3.4,ISO 8373:2021,E2,RBS-TERM-0001;RBS-TERM-0017;RBS-TERM-0018,定义已核验（公开预览）,依据第 3.4 条转述；机器人控制系统不等同于单一伺服控制器。
+RBS-TERM-0004,操纵器,Manipulator,,,由多个节段组成、节段之间可相对关节运动或滑动的机构；标准注释明确其包含机器人执行器，但不包含末端执行器。,机器人机械本体,SRC-01-0001,4.14,ISO 8373:2021,E2,RBS-TERM-0005;RBS-TERM-0006;RBS-TERM-0007;RBS-TERM-0012,定义已核验（公开预览）,依据第 4.14 条及注释转述。
+RBS-TERM-0005,末端执行器,End-effector,EOAT,End of arm tooling,专门设计用于安装到操纵器机械接口、使机器人能够执行任务的装置。,末端工具与任务执行机构,SRC-01-0001,4.12,ISO 8373:2021,E2,RBS-TERM-0004;RBS-TERM-0012,定义已核验（公开预览）,依据第 4.12 条转述；EOAT 是工业场景常用别名，不是标准列出的同义词。
+RBS-TERM-0006,连杆,Link,,Segment,通过关节与一个或多个刚体连接的刚体。,机构学与机器人本体,SRC-01-0001,4.7,ISO 8373:2021,E2,RBS-TERM-0007;RBS-TERM-0004,定义已核验（公开预览）,依据第 4.7 条转述；不泛化为任意柔性构件。
+RBS-TERM-0007,关节,Joint,,Kinematic joint,连接两个刚体并允许受约束相对运动的机械部件；标准注释指出关节可以是主动/驱动的，也可以是被动/非驱动的。,机构学与机器人本体,SRC-01-0001,4.8,ISO 8373:2021,E2,RBS-TERM-0008;RBS-TERM-0009;RBS-TERM-0010,定义已核验（公开预览）,依据第 4.8 条及注释转述。
+RBS-TERM-0008,转动关节,Revolute joint,,Rotary joint,连接两个连杆、使其中一个能够相对另一个绕固定轴转动的组件。标准将 rotary joint 与 revolute joint 并列。,机构学与机器人本体,SRC-01-0001,4.8.2,ISO 8373:2021,E2,RBS-TERM-0007;RBS-TERM-0049,定义已核验（公开预览）,依据第 4.8.2 条转述。
+RBS-TERM-0009,移动关节,Prismatic joint,,Linear joint,连接两个连杆、使其中一个能够相对另一个作直线滑动的组件。标准将 sliding joint 与 prismatic joint 并列。,机构学与机器人本体,SRC-01-0001,4.8.1,ISO 8373:2021,E2,RBS-TERM-0007;RBS-TERM-0049,定义已核验（公开预览）,依据第 4.8.1 条转述。
+RBS-TERM-0010,自由度,Degree of freedom,DOF,,定义空间中一个刚体运动所需变量之一（最多六个）。标准注释指出，由于可能与轴混淆，建议不要使用 DOF 描述机器人的运动。机构约束后的广义坐标数属于本知识库机构学分析口径，应另行标注。,机构学、运动学与机构约束,SRC-01-0001,5.4,ISO 8373:2021,E2,RBS-TERM-0041;RBS-TERM-0042;RBS-TERM-0043;RBS-TERM-0044;RBS-TERM-0049,定义已核验（公开预览）,依据第 5.4 条及注释转述；不要将该术语直接用作机器人轴数。
+RBS-TERM-0011,受控轴,Controlled axis,Axis,Servo axis; motion axis,项目工程工作定义：控制系统管理的受控运动通道；必须声明所对应的物理/广义坐标、命令接口、控制权限和反馈边界。不得将其等同于 ISO 8373:2021 的 Axis 术语。,运动控制系统与驱动配置,PENDING,,,E0,RBS-TERM-0010;RBS-TERM-0013;RBS-TERM-0015;RBS-TERM-0016;RBS-TERM-0049,工程工作定义；待厂商资料核验,controlled axis 是本项目用于配置管理的工程字段，不冒充 ISO 术语定义。
+RBS-TERM-0012,执行器,Actuator,,Actuating device,机器人执行器：将电能、液压能、气压或其他形式能量转换为机器人运动的动力机构。,机器人执行与能量转换,SRC-01-0001,4.1,ISO 8373:2021,E2,RBS-TERM-0004;RBS-TERM-0013;RBS-TERM-0014;RBS-TERM-0015;RBS-TERM-0047,定义已核验（公开预览）,标准英文术语为 robot actuator；CSV 中文首选词按项目统一为执行器，后续需补充 actuator 与 robot actuator 的术语差异说明。
 RBS-TERM-0013,电机,Motor,,Electric motor（限定电机时）,将电能与机械能相互转换的电机类装置；具体类型另行分类。,电磁执行器与电机技术,PENDING,,,E0,RBS-TERM-0012;RBS-TERM-0014;RBS-TERM-0015,待核验,项目工作释义；电机类型及术语标准待补
 RBS-TERM-0014,伺服电机,Servo motor,,Servomotor,用于伺服运动或力控制系统的电机；名称本身不代表包含驱动器、控制器和反馈链。,伺服电机产品与系统集成,PENDING,,,E0,RBS-TERM-0013;RBS-TERM-0015;RBS-TERM-0016;RBS-TERM-0018,待核验,厂商对 servo motor 的产品定义可能不同
 RBS-TERM-0015,驱动器,Drive,,Motor drive; drive unit,为电机或执行器供能，并可能集成调制、控制、监测和保护功能的设备。,功率电子与执行器驱动,PENDING,,,E0,RBS-TERM-0013;RBS-TERM-0016;RBS-TERM-0017,待核验,功能边界必须按具体产品手册确认
@@ -47,3 +47,4 @@ RBS-TERM-0045,雅可比矩阵,Jacobian matrix,J(q),Kinematic Jacobian,在指定�
 RBS-TERM-0046,非完整约束,Nonholonomic constraint,,Nonholonomic motion constraint,对允许速度施加限制、但不能仅化为构型坐标代数约束的运动约束。,移动机器人与约束机构运动学,PENDING,,,E0,RBS-TERM-0041;RBS-TERM-0043;RBS-TERM-0045,待核验,数学可积性条件及约束秩需在专题核验
 RBS-TERM-0047,串联弹性执行器,Series elastic actuator,SEA,Series elastic actuator (SEA),在电机/传动与负载之间串入弹性元件，利用弹性变形估计或控制输出力矩/力的执行器结构。,柔顺执行器与力控系统,PENDING,,,E0,RBS-TERM-0012;RBS-TERM-0025;RBS-TERM-0026;RBS-TERM-0037,待核验,弹簧刚度、预载、传感结构与控制带宽需分开记录
 RBS-TERM-0048,驱动冗余,Actuation redundancy,,Actuator redundancy（需辨析）,独立驱动输入数超过完成指定任务所需的最小输入数；须结合机构约束和任务定义判断。,并联机构、绳驱与多电机协同系统,PENDING,,,E0,RBS-TERM-0042;RBS-TERM-0010;RBS-TERM-0045,待核验,需区分驱动冗余、运动学冗余和执行器数量冗余
+RBS-TERM-0049,轴,Axis,,Robot axis; motion axis,用于指定机器人线性或旋转运动的方向；标准注释指出 Axis 也常被用来表示机器人机械关节。,机器人几何、运动命名与轴配置,SRC-01-0001,5.3,ISO 8373:2021,E2,RBS-TERM-0008;RBS-TERM-0009;RBS-TERM-0010;RBS-TERM-0011,定义已核验（公开预览）,依据 ISO 8373:2021 第 5.3 条转述；标准中的 Axis 不等同于本项目工程字段 Controlled axis。
