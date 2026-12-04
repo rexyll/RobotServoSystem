@@ -105,3 +105,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0051 — Beckhoff Automation, ET9300 Application Note and 0x605A Quick stop option code.** 官方应用说明：https://download.beckhoff.com/download/Document/io/ethercat-development-products/an_et9300_v1i10.pdf；对象说明：https://infosys.beckhoff.com/content/1033/ax8xxx_object/18797960203.html。用于 CiA 402 驱动状态机、Quick stop active、Quick stop option code 及 EtherCAT ESM 与驱动状态机区别。获取日期：2026-12-04。核验等级 E1。
 
 资源归档：本轮新增 CiA 402、Beckhoff、Yaskawa 和 Delta 资料摘要均保存在 resources/webpages/；仅保存官方链接、元数据、工程摘要和适用边界，不复制受版权保护的标准或产品手册全文。
+
+- **SRC-01-0052 — HEIDENHAIN, Encoders for Servo Drives (ID 208922).** 官方 PDF：https://www.heidenhain.us/wp-content/uploads/2022/11/PR_Encoders_for_Servo_Drives_ID208922_en.pdf。用于电机反馈在位置/速度控制与电子换相中的作用、编码器类型和反馈控制链示意。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0053 — Renishaw, Introduction to encoder systems; Optical encoders FAQs.** 官方网页：https://www.renishaw.com/en/introduction-to-encoder-systems--47256；https://www.renishaw.com/en/optical-encoders-frequently-asked-questions--34674。用于增量式与绝对式编码器上电位置行为、参考点、输出频率和接收端输入能力的边界。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0054 — HEIDENHAIN, Resolvers vs. encoders for motion control; How to find the right encoder for a servo motor.** 官方网页：https://www.heidenhain.us/application-stories/resolvers-vs-encoders-for-motion-control/；https://www.heidenhain.us/resources-and-news/right-encoder-for-a-servo-motor/。用于旋变的励磁/正余弦模拟信号与 RDC 处理、编码器接口兼容性、分辨率和准确度区别。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0055 — Harmonic Drive AG, Engineering Data: Motor Feedback Systems (FHA-C series, 1018853, 11/2019 V03).** 官方 PDF：https://harmonicdrive.de/fileadmin/Downloads/Produkte/Projektierungsanleitungen/ED_FHA_C_E_1018853_11_2019_V03.pdf。用于增量/绝对编码器、旋变、速度/位置/换相信号、单圈/多圈位置和输出侧角度测量配置。文档版本：11/2019 V03。获取日期：2026-12-04。核验等级 E1。
+
+资源归档：第 47 节使用的 HEIDENHAIN、Renishaw 与 Harmonic Drive 官方资料以链接、版本元数据、工程摘要和适用边界形式保存至 resources/webpages/；未复制受版权保护的手册全文。
