@@ -89,3 +89,11 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0042 — Kollmorgen, AKD2G User Manual: Motor Setup and Motor Derating.** 官方在线手册：https://webhelp.kollmorgen.com/kas4.05/Content/AKD2G_User_Manual/Motor.htm。用于驱动器电机参数配置、反馈识别、单位核验及特定反馈/抱闸配置的电流降额示例。仅适用于该产品族。获取日期：2026-12-04。核验等级 E1。
 
 资源归档：本轮应用选型指南、再生说明、AKD 手册及 Yaskawa 选型资料摘要保存在 resources/webpages/；未复制厂商 PDF 或受版权保护手册全文。
+
+
+- **SRC-01-0043 — Texas Instruments, 100-V/200-V AC Input 30-W Flyback Isolated Power Supply Reference Design for Servo Drives, TIDUAG6A.** 官方 PDF：https://www.ti.com/lit/ug/tiduag6a/tiduag6a.pdf。用于伺服驱动器主功率结构、整流/直流母线/逆变器、浪涌限制、辅助隔离电源及母线电压检测的架构参考。文件版本：2015-08，修订 2015-10。示例参数仅属于该参考设计。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0044 — Texas Instruments, Three-phase inverter reference design for 200–480 VAC drives, TIDA-010025 / TIDUEG8A.** 官方 PDF：https://www.ti.com/lit/ug/tidueg8a/tidueg8a.pdf；设计页：https://www.ti.com/tool/TIDA-010025。用于三相 IGBT 逆变器、隔离栅极驱动、相电流/母线电压/模块温度检测、快速过流比较器和制动开关接口。文档版本：2018-11，修订 2019-03。该参考设计的额定值和具体电路不可泛化为所有驱动器。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0045 — Texas Instruments, Servo drive power supply module design resources.** 官方网页：https://www.ti.com/solution/servo-drive-power-supply-module。用于公共直流母线、单向/双向功率流、网侧电压/电流检测及 AFE/整流制动子系统的架构背景。网页为技术资源导航，不构成产品规格。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0046 — Yaskawa, Σ-7-Series AC Servo Drive Σ-7S SERVOPACK Product Manual, SIEP S800001 64Q.** 官方 PDF：https://www.yaskawa.at/Global%20Assets/Downloads/Technical_Documentation/IE4__Drive_Package/Servo_Drives/Sigma7_Series/S7_Servopack/CommandOptionAttachableType/Sigma-7_200V_SGD7S_COAT_Indexer_SIEP_S800001_64.pdf。用于实际 SERVOPACK 产品文档的功能分层、主回路/控制电源、整流—母线—逆变—电机接线、反馈、通信、I/O 和安全端子结构核对。手册型号/选件：SGD7S Command Option Attachable Type with INDEXER；封面标注版权年份 2015。获取日期：2026-12-04。核验等级 E1。
+
+资源归档：本轮将 TI 两份参考设计、TI 伺服电源架构网页和 Yaskawa Σ-7S 产品手册的链接、适用范围与工程摘要存入 resources/webpages/；不复制受版权保护手册全文。
