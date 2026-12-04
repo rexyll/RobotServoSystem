@@ -44,3 +44,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0021 — Rockwell Automation, Motion System Tuning Application Technique, publication AT005.** PDF：https://literature.rockwellautomation.com/idc/groups/literature/documents/at/motion-at005_-en-p.pdf。用于伺服位置、速度和力矩环的频率响应测量工程示例：施加小幅正弦命令、采集实际反馈幅值与相位、形成 Bode 曲线并按幅值滚降判读带宽。属于厂商应用技术资料，不是 ISO/IEC 标准；其中示例值和操作条件不得直接泛化到其他产品。核验等级 E1。
 
 资源归档：本轮应用资料的链接、用途、适用边界和测试字段摘要保存在 resources/webpages/rockwell-servo-frequency-response-test.md；不复制整份厂商 PDF。
+
+
+- **SRC-01-0022 — Parker Hannifin, Precision and Industrial Positioning Systems Product Catalog 8092, “How to Size and Select” 技术章节。** 官方 PDF：https://www.parker.com/content/dam/Parker-com/Literature/Electromechanical-North-America/CATALOGS-BROCHURES/Precision-and-Industrial-Positioning-Systems-Product-Catalog-8092.pdf。用于连续/RMS 力矩、峰值力矩与负载周期的厂商选型示例，包含按时间区间计算 T_RMS 的公式。其峰值持续时间、产品曲线和术语属于该厂商/产品背景，不是行业统一限值。核验等级 E1。
+- **SRC-01-0023 — Kollmorgen, Managing PM AC Servo Motor Overloads, White Paper WP_000325 Rev B.** 官方 PDF：https://www.kollmorgen.com/sites/default/files/2025-06/Managing%20PM%20AC%20Servo%20Motor%20Overloads%20WP_000325_RevB_FINAL.pdf。用于电机损耗与热容量、峰值过载窗口、RMS 力矩/转速联合校核以及电机与驱动器峰值能力匹配。属于厂商应用白皮书，不替代特定电机和驱动器的产品手册。核验等级 E1。
+
+资源归档：本轮官方标准生命周期说明和两份厂商资料摘要保存在 resources/webpages/；不复制 IEC 标准全文或厂商白皮书全文。
