@@ -138,3 +138,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0071 — SICK, HIPERFACE DSL Application Note 08: Design recommendation for servo motors, Version 1.0.** 官方资料：https://support.sick.com/sick-knowledgebase/article/?id=e8d792be-2ba6-406d-8357-64b4ede872e5。用于特定 HIPERFACE DSL 反馈系统的电机内部布线、屏蔽连续性、连接器设计和动力/数据线分离建议。获取日期：2026-12-04。核验等级 E1。
 
 资源归档：第 50 节使用的 Siemens、Beckhoff 和 SICK 官方资料摘要保存在 resources/webpages/；保留原始 URL、版本/适用边界和获取日期，不复制受版权保护的标准、手册或应用说明全文。
+
+
+- **SRC-01-0072 — Analog Devices, AN-1267: Motor Control Feedback Sample Timing Using the ADSP-CM408F ADC Controller.** 官方资料：https://www.analog.com/en/resources/app-notes/an-1267.html。用于 PWM 同步 ADC 触发、采样事件、转换、DMA 与 IRQ 数据可用延迟分析。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0073 — Texas Instruments, SBAA636A: Precision ADCs in Servo Drives (2024-08, revised 2025-10).** 官方资料：https://www.ti.com/document-viewer/lit/html/SBAA636。用于伺服电流、模拟命令和 Sin/Cos 信号的 ADC 应用与精密 ADC 选型边界。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0074 — Texas Instruments, SPRACM9B: EtherCAT-Based Connected Servo Drive Using Fast Current Loop on PMSM (2019-06, revised 2020-11).** 官方 PDF：https://www.ti.com/lit/an/spracm9b/spracm9b.pdf。用于反馈采样至 PWM 更新的控制延迟测量示例；数值仅适用于指定硬件和软件配置。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0075 — EtherCAT Technology Group, ETG.2200 EtherCAT, EtherCAT P and Safety over EtherCAT Slave Implementation Guide.** 官方 PDF：https://www.ethercat.org/download/documents/ETG2200_V3i2i0_G_R_SlaveImplementationGuide.pdf。用于 FreeRun、SM Event、DC SYNC0/SYNC1 从站同步模式及应用层实现边界。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0076 — Analog Devices, Synchronization of Multiaxis Motion Control over Real-Time Networks.** 官方资料：https://www.analog.com/en/resources/analog-dialogue/articles/synchronization-of-multi-axis-motion-control-over-real-time-networks.html。用于多轴 I/O 触发、ADC/sinc 滤波器延迟补偿、事件调度和网络抖动过滤。获取日期：2026-12-04。核验等级 E1。
+
+资源归档：第 51 节使用的 Analog Devices、TI 与 EtherCAT Technology Group 官方资料摘要保存在 resources/webpages/；保留官方链接、文档编号/版本、获取日期和适用边界，不复制受版权保护全文。
