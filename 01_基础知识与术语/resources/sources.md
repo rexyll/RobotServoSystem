@@ -39,3 +39,8 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0020 — ISO/WD 8625-4, Aerospace — Fluid systems — Vocabulary — Part 4: General terms and definitions relating to control/actuation systems.** 官方工作草案目录：https://www.iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/09/24/92442.html。官方页面显示第二版处于 Working draft / Under development，拟替代 ISO 8625-4:2011；WD 不是已发布标准。用于跟踪跨领域术语参考的修订状态，不作为机器人伺服规范。
 
 资源归档：本轮来源说明文件位于 resources/webpages/。标准/论文全文均未复制或再分发。
+
+
+- **SRC-01-0021 — Rockwell Automation, Motion System Tuning Application Technique, publication AT005.** PDF：https://literature.rockwellautomation.com/idc/groups/literature/documents/at/motion-at005_-en-p.pdf。用于伺服位置、速度和力矩环的频率响应测量工程示例：施加小幅正弦命令、采集实际反馈幅值与相位、形成 Bode 曲线并按幅值滚降判读带宽。属于厂商应用技术资料，不是 ISO/IEC 标准；其中示例值和操作条件不得直接泛化到其他产品。核验等级 E1。
+
+资源归档：本轮应用资料的链接、用途、适用边界和测试字段摘要保存在 resources/webpages/rockwell-servo-frequency-response-test.md；不复制整份厂商 PDF。
