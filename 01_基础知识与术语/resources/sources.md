@@ -121,3 +121,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0061 — Texas Instruments, TIDA-00912 Shunt-Based High Current Measurement (200-A) and TIDA-00080 Isolated delta-sigma modulator based AC/DC voltage and current measurement.** 官方资料：https://www.ti.com/tool/TIDA-00912；https://www.ti.com/tool/TIDA-00080。用于隔离分流电流测量、隔离 delta-sigma 电流/电压采样的参考架构。获取日期：2026-12-04。核验等级 E1。
 
 资源归档：第 48 节实际使用的 TI、Analog Devices、ATI 和 TE Connectivity 官方资料摘要分别保存在 resources/webpages/；保留原始 URL、获取日期、适用边界与版权说明，不复制受版权保护的完整手册或应用笔记。
+
+- **SRC-01-0062 — Texas Instruments, Designing an EMC-compliant Interface to Motor Position Encoders – Part 1 (SSZTC91).** 官方资料：https://www.ti.com/lit/ta/ssztc91/ssztc91.pdf。用于编码器反馈接口的物理层、供电、信号线和 EMC 设计边界，以及 EnDat/BiSS/SSI/HIPERFACE/SinCos/ABZ 接口比较。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0063 — Texas Instruments, The RS-485 Design Guide (SLLA272D, Rev. D).** 官方资料：https://www.ti.com/lit/an/slla272d/slla272d.pdf。用于 RS-485 总线拓扑、终端、偏置、地电位差、共模噪声与隔离设计。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0064 — Analog Devices, AN-960: RS-485/RS-422 Circuit Implementation Guide.** 官方资料：https://www.analog.com/en/resources/app-notes/an-960.html。用于 RS-422/RS-485 差分传输、传输线反射与终端匹配边界。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0065 — Analog Devices, MAX14890E Incremental Encoder Interface for RS-422, HTL, and TTL with Digital Inputs.** 官方数据手册：https://www.analog.com/media/en/technical-documentation/data-sheets/max14890e.pdf。用于编码器接收器对 RS-422/HTL/TTL 输入的支持、终端方案和浪涌保护示例。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0066 — Beckhoff Automation, EtherCAT System Documentation.** 官方资料：https://download.beckhoff.com/download/Document/io/ethercat-terminals/EtherCATSystem_en.pdf。用于 EtherCAT 线型/树型拓扑、布线和 Distributed Clocks 同步概念。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0067 — OPC Foundation, EncoderSignalTypeEnumeration, OPC-30143.** 官方规范网页：https://reference.opcfoundation.org/specs/OPC-30143/10.9。用于编码器信号类型分类字段，包括 BiSS-C、EnDat、SSI、Sin/Cos、Resolver、RS-422/RS-485 等名称；仅作为枚举分类依据，不作为各接口完整电气/协议规范。获取日期：2026-12-04。核验等级 E2。
+
+资源归档：第 49 节使用的 TI、Analog Devices、Beckhoff 和 OPC Foundation 资料摘要保存在 resources/webpages/；保留原始链接、版本/适用边界和获取日期，不复制受版权保护的标准、应用笔记或数据手册全文。
