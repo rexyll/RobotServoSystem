@@ -30,3 +30,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 | SRC-01-0015 | 学术教材 | Lynch; Park — Modern Robotics: Mechanics, Planning, and Control | Cambridge University Press | Chapter 5 — Velocity Kinematics and Statics；在线章节摘要 | 2026-12-04 | https://www.cambridge.org/core/books/modern-robotics/57C3BB1C6D5CB40320FA96E5FA3BCEC6/listing | 保存出版方链接和公式摘要；不复制教材全文 | 已核对 xdot=J(q)qdot 的微分运动学关系 |
 | SRC-01-0016 | 经典理论论文 | Hogan — Impedance Control: An Approach to Manipulation: Part I—Theory | ASME Journal of Dynamic Systems, Measurement, and Control | 1985；Vol. 107；pp. 1–24；DOI: 10.1115/1.3140702 | 2026-12-04 | https://newmanlab.mit.edu/wp-content/uploads/2017/09/1985-impedance-control-an-approach-to-manipulation-part-I-theory.pdf | 保存论文链接与研究摘要；不复制全文 | 已核对阻抗控制与机器人—环境动态交互的理论框架 |
 | SRC-01-0017 | 标准公开术语样本（领域相邻） | ISO 8625-4:2011 — Aerospace fluid systems — Vocabulary — Part 4: Control systems and components | ISO 公开术语样本；第三方托管 | 2011；条款 4.2.1 backlash、4.2.2 bandwidth 等 | 2026-12-04 | https://www.iteh.us/catalog/standards/iso/25d724f2-c3eb-417b-9064-133d78aa1053/iso-8625-4-2011 | 仅作为跨领域术语参考；不作为机器人伺服专用规范，不复制标准全文 | 已核对定义，但适用领域受限 |
+
+
+## 本轮新增来源（2026-12-04）
+
+- **SRC-01-0018 — Keemink, van der Kooij & Stienen, “Admittance control for physical human–robot interaction,” The International Journal of Robotics Research, 2018, 37(11), 1421–1444.** DOI: https://doi.org/10.1177/0278364918768950；出版方：https://journals.sagepub.com/doi/10.1177/0278364918768950。用于导纳控制的力输入—运动输出架构、虚拟动力学、内环带宽、滤波、稳定性/无源性设计因素；仅保留链接和研究摘要，不复制论文全文。核验等级 E1。
+- **SRC-01-0019 — ISO 230-2:2014, Test code for machine tools — Part 2: Determination of accuracy and repeatability of positioning of numerically controlled axes.** 官方目录：https://www.iso.org/standard/55295.html；官方在线预览目录：https://www.iso.org/obp/ui?_escaped_fragment_=iso%3Astd%3Aiso%3A230%3A-2%3Aed-4%3Av1%3Aen。Edition 4，2014-05；官方页面显示 2025 年复审确认仍为当前版本，并有 Amd 1:2016。仅用于数控机床单个 NC 轴定位准确度/重复性测试的领域边界比较，不移植为机器人整机或伺服环路标准。未复制标准全文。
+- **SRC-01-0020 — ISO/WD 8625-4, Aerospace — Fluid systems — Vocabulary — Part 4: General terms and definitions relating to control/actuation systems.** 官方工作草案目录：https://www.iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/09/24/92442.html。官方页面显示第二版处于 Working draft / Under development，拟替代 ISO 8625-4:2011；WD 不是已发布标准。用于跟踪跨领域术语参考的修订状态，不作为机器人伺服规范。
+
+资源归档：本轮来源说明文件位于 resources/webpages/。标准/论文全文均未复制或再分发。
