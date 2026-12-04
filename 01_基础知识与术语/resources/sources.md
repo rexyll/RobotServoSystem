@@ -50,3 +50,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0023 — Kollmorgen, Managing PM AC Servo Motor Overloads, White Paper WP_000325 Rev B.** 官方 PDF：https://www.kollmorgen.com/sites/default/files/2025-06/Managing%20PM%20AC%20Servo%20Motor%20Overloads%20WP_000325_RevB_FINAL.pdf。用于电机损耗与热容量、峰值过载窗口、RMS 力矩/转速联合校核以及电机与驱动器峰值能力匹配。属于厂商应用白皮书，不替代特定电机和驱动器的产品手册。核验等级 E1。
 
 资源归档：本轮官方标准生命周期说明和两份厂商资料摘要保存在 resources/webpages/；不复制 IEC 标准全文或厂商白皮书全文。
+
+
+- **SRC-01-0024 — Neville Hogan, “Impedance Control: An Approach to Manipulation,” Parts I–III.** ASME Journal of Dynamic Systems, Measurement, and Control, Vol. 107, 1985, pp. 1–24. 公开理论样本：https://summerschool.stiff-project.org/fileadmin/pdf/Hog1985.pdf；出版物信息与摘要：https://www.sciencedirect.com/science/article/abs/pii/073658458490084X。用于阻抗控制的物理交互动机、阻抗/导纳因果关系、端点目标阻抗与实现理论。来源为经典同行评审论文；仅保存链接和摘要，不复制全文。核验等级 E1。
+- **SRC-01-0025 — Nenad M. Kircanski and Andrew A. Goldenberg, “An Experimental Study of Nonlinear Stiffness, Hysteresis, and Friction Effects in Robot Joints with Harmonic Drives and Torque Sensors.”** The International Journal of Robotics Research, 16(2), 1997, pp. 214–239. DOI: https://doi.org/10.1177/027836499701600207；出版方页面：https://journals.sagepub.com/doi/10.1177/027836499701600207。用于谐波传动关节的非线性刚度、迟滞、摩擦、软卷绕/扭矩传递异常及其对力/阻抗控制的影响。仅保存链接和研究摘要，不复制论文全文。核验等级 E1。
+
+资源归档：本轮论文链接、研究主题和适用边界说明保存在 resources/webpages/；不复制或再分发论文全文。
