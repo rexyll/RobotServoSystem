@@ -71,3 +71,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0032 — maxon, Explanation of maxon EC motor terminology; EPOS4 sensors and start procedure of sinusoidal commutation.** 电机术语说明：https://support.maxongroup.com/hc/en-us/article_attachments/360009580939；换相说明：https://support.maxongroup.com/hc/en-us/articles/360007984693-EPOS4-Sensors-start-procedure-of-sinusoidal-commutation。用于转子惯量、机械时间常数、极对数及机械角/电角换算关系。机械时间常数定义是 maxon 目录特定定义；极对数关系为同步电机换相几何关系。核验等级 E1。
 
 资源归档：本轮官方手册/技术说明的来源摘要保存在 resources/webpages/；保留官方 URL、适用边界和访问日期，不复制受版权保护的手册全文。
+
+
+- **SRC-01-0033 — Kollmorgen / Pacific Scientific, How to Build a Servo Drive & Motor System.** 官方选型指南：https://www.kollmorgen.com/en-us/products/catalogs/servo-motor-selection-guide-en-pacific-scientific#page=6。用于电机—驱动器组合的转矩/转速工作包络、连续运行区、间歇运行区、系统电压线及连续转矩受电机温度或控制器连续电流限制的说明。资料年代较早，作为概念/曲线阅读示例；具体产品能力必须使用当前型号资料。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0034 — Kollmorgen, AKM2G–4x Low Voltage Servo Motors Performance Curves.** 官方性能曲线 PDF：https://www.kollmorgen.com/sites/default/files/2025-04/AKM2G-LV-KM_SG_000360_RevD_EN_0.pdf。用于不同 24/48/72/96 VDC 母线条件下的具体低压电机转矩—转速曲线示例。曲线仅适用于文件列出的型号、绕组和非制动/非密封配置。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0035 — maxon, Assigned power rating of DC / EC (BLDC) motors.** 官方技术说明：https://support.maxongroup.com/hc/en-us/articles/360004396453-Assigned-power-rating-DC-EC-BLDC-motors。用于额定功率的定义边界、连续转矩/速度的关系、短时功率能力及不能仅按额定功率比较电机的选型原则。厂商说明其额定功率不是跨厂商统一标准值。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0036 — Kollmorgen, Technical Data Terminology.** 官方技术术语：https://webhelp.kollmorgen.com/essentials/English.Build_665/Content/Resources/_MOTORS-Common/EN-English/MOTORS-Technical-Data-Terminology.htm。用于峰值转矩、额定转矩、连续 S1 运行、环境温度和绕组温升边界。参数定义仅适用于对应产品资料及其测试条件。获取日期：2026-12-04。核验等级 E1。
+- **SRC-01-0037 — Mitsubishi Electric, MELSERVO-JE motor specifications.** 官方产品规格页：https://us.mitsubishielectric.com/fa/en/products/drive-products/ac-servos-melservo/mrje/motor/specifications/。用于说明额定转矩、最大转矩、额定转速、最高转速和允许瞬时转速应分别记录。规格数据对应列出的产品型号和匹配伺服放大器。获取日期：2026-12-04。核验等级 E1。
+
+资源归档：本轮在 resources/webpages/ 保存上述厂商来源的可追溯摘要和适用边界；原厂 PDF/受版权保护资料不复制全文，保留官方 URL、版本/型号信息和获取日期。
