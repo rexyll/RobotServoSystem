@@ -168,3 +168,16 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 资源归档：标准官方目录和厂商手册的链接、版本、适用范围及工程摘要保存在 resources/webpages/。标准全文及厂商手册不复制到仓库；如需本地留档，仅在许可允许时保存官方可下载文件或保留链接和访问记录。
 
+
+
+- **SRC-01-0091 — IEC 60050-192:2015, International Electrotechnical Vocabulary — Part 192: Dependability.** 官方目录：https://webstore.iec.ch/en/publication/21886。用于可靠性、可用性、可维护性、耐久性、失效及维护相关术语的共同基线；通用术语仍需结合专门标准理解。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0092 — IEC 60300-1:2024, Dependability management — Part 1: Managing dependability.** 官方目录：https://webstore.iec.ch/en/publication/66489。第 4 版，2024-06-11。用于将可靠性、可维护性、支持性和可用性活动纳入组织管理体系及产品全生命周期；适用于硬件、软件、数据、流程和服务。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0093 — IEC 61703:2016, Mathematical expressions for reliability, availability, maintainability and maintenance support terms.** 官方目录：https://webstore.iec.ch/en/publication/25646。第 2 版，2016-08-12。用于可靠性、可用性、可维护性及维护支持指标的数学表达，并区分单体与系统、不可修复与可修复对象。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0094 — IEC 61709:2017, Electric components — Reliability — Reference conditions for failure rates and stress models for conversion.** 官方目录：https://webstore.iec.ch/en/publication/28554。第 3 版，2017-02-17，含 2019 勘误。用于将已有元件失效率数据按参考条件和应力模型转换到实际工况；该标准不提供基础失效率，且模型只适用于规定功能边界内、假定处于有效寿命期的元件。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0095 — IEC TR 63162:2025, Electric components — Reliability — Failure rates at reference conditions.** 官方目录：https://webstore.iec.ch/en/publication/63563。第 1 版，2025-06-11。提供基于 IEC 61709 参考条件的元件失效率参考数据；引用时仍需保留其数据来源、假设、选择范围及不确定性，不能视为具体产品现场失效率。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0096 — IEC 61123:2019, Reliability testing — Compliance test plans for success ratio.** 官方目录：https://webstore.iec.ch/en/publication/61933。第 2 版，2019-11-22。用于按成功率/失败率要求制定可靠性符合性试验方案；假定各次试验成功/失败概率相同且事件统计独立。恒定失效强度符合性试验应关注 IEC 61124。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0097 — ISO 281:2007, Rolling bearings — Dynamic load ratings and rating life.** 官方目录：https://www.iso.org/standard/38102.html。第 2 版，2007-02；官方目录显示 2021 年复审确认仍现行，同时列入待修订阶段。基本额定寿命与 90% 可靠度相关，范围以滚动接触疲劳为主，不覆盖磨损、腐蚀和电蚀等全部失效机理。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0098 — IEC 61649:2008, Weibull analysis.** 官方目录：https://webstore.iec.ch/en/publication/5698。第 2 版，2008-08-13。用于分析时间、循环次数或应力等连续参数的 Weibull 分布数据，包含参数估计和拟合分析；使用前需评估独立同分布等统计假设。获取日期：2026-12-04。核验等级 E2。
+- **SRC-01-0099 — IEC 60300-3-10:2025, Dependability management — Part 3-10: Application guide — Maintainability and maintenance.** 官方目录：https://webstore.iec.ch/en/publication/65334。第 2 版，2025-07-16，替代 2001 版。用于可维护性与维护活动、要求制定、测量、维护计划和数据管理；支持性部分与 IEC 60300-3-14 的分工需注意。获取日期：2026-12-04。核验等级 E2。
+
+资源归档：以上标准官方目录、版本状态、公开摘要及本节工程摘要保存在 resources/webpages/。不复制受版权保护的标准全文；本地仅保存许可允许的材料和可追溯链接。
