@@ -205,3 +205,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0116 — ODVA CIP Networks Library editions.** 官方资料：https://www.odva.org/subscriptions-services/specifications/。版本/状态：页面列示截至 2026-04 的版本。ODVA 公开目录列示 CIP Safety Volume 5 v2.28、CIP Security Volume 8 v1.21、CIP Motion Volume 9 v1.16；具体实现应以受控规范版本、产品认证和设备手册为准。 获取日期：2026-12-04。核验等级：E2（协议厂商说明类资料按 E1 使用）。
 
 资源归档：第 56 节使用的 IEC 官方目录、ETG、PI 和 ODVA 官方资料摘要保存在 resources/webpages/；保留原始链接、版本状态、获取日期和适用边界，不复制受版权保护的标准或协议全文。
+
+- **SRC-01-0117 — IEC 62443-4-2:2019.** 官方目录/资料：https://webstore.iec.ch/en/publication/34421。版本/状态：2019-02-27；Edition 1.0；含 2022-08-30 COR1。定义 IACS 组件技术安全要求，围绕七项基础要求提出组件能力要求及 SL-C(component)。不直接给出系统目标安全等级 SL-T 或实现等级 SL-A；组件能力不能替代系统风险评估。 获取日期：2026-12-04。核验等级：E2。
+- **SRC-01-0118 — IEC PAS 62443-1-6:2025.** 官方目录/资料：https://webstore.ansi.org/preview-pages/IEC/preview_iecpas62443-1-6%7Bed1.0%7Den.pdf。版本/状态：2025-12；Edition 1.0。指导资产所有者、服务提供方和产品供应商如何将 IEC 62443 系列应用于工业互联网（IIoT）场景，涉及新通信通道、功能分布和新增网络安全问题。PAS 是 Publicly Available Specification，不应与正式 International Standard 混称。 获取日期：2026-12-04。核验等级：E2。
+- **SRC-01-0119 — IEC PAS 62443-2-2:2025.** 官方目录/资料：https://www.aenor.com/web/tienda/p/norma-iec-pas-62443-2-2-2025-63886。版本/状态：2025-03-11；Edition 1.0。提供 IACS Security Protection Scheme（SPS）开发、验证、运行和维护指南，将技术、物理及过程措施组合起来管理运行期网络威胁风险。PAS 文件与正式 International Standard 的出版类型不同。 获取日期：2026-12-04。核验等级：E2。
+- **SRC-01-0120 — IEC TS 62443-6-1:2024.** 官方目录/资料：https://webstore.iec.ch/en/publication/67462。版本/状态：2024-03-12；Edition 1.0。为 IEC 62443-2-4 服务提供方安全能力要求提供可重复、可再现的评价方法，适用于第一方、第二方和第三方评价。其规范性引用仍以 IEC 62443-2-4:2015+AMD1:2017（Edition 1）为基础；应用于 2023 Edition 2 时必须核对映射和评价规则，不能直接假定完全覆盖。 获取日期：2026-12-04。核验等级：E2。
+- **SRC-01-0121 — IEC TS 62443-6-2:2025.** 官方目录/资料：https://webstore.iec.ch/en/publication/34421。版本/状态：2025；Edition 1.0。为 IEC 62443-4-2 IACS 组件技术安全要求提供评价方法，支持组件安全能力要求的符合性评价。IEC 4-2 官方目录将 6-2:2025 列为相关出版物。它是技术规范（TS），不替代 4-2 本身，也不意味着组件评价自动覆盖系统级风险和整机安全。 获取日期：2026-12-04。核验等级：E2。
