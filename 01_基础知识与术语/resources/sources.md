@@ -4,6 +4,7 @@
 
 | ID | 类型 | 标题 | 发布机构 | 发布日期/版本 | 获取日期 | 原始URL | 本地路径 | 保存/许可状态 | 核验状态 |
 |---|---|---|---|---|---|---|---|---|---|
+| SRC-01-0005 | 项目自制图源文件 | Robot Servo System Signal Chain | RobotServoSystem project | 2026-12-04 | 2026-12-04 | 本项目生成 | diagrams/robot-servo-system-signal-chain.mmd | 原创 Mermaid 图源；不含第三方图片 | 已创建 |
 | SRC-01-0001 | 标准目录页 | ISO 8373:2021 — Robotics — Vocabulary | ISO | 2021-11；官方页面显示处于修订流程并列出 ISO/DIS 8373 | 2026-12-04 | https://www.iso.org/standard/75539.html | 官方在线记录 | 不复制受版权保护的标准全文 | 已核对官方目录页 |
 | SRC-01-0002 | 协议说明 | CiA 402 series: CANopen device profile for drives and motion control | CAN in Automation (CiA) | 页面动态更新 | 2026-12-04 | https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control | 官方在线页面 | 保留链接与元数据 | 已核对页面摘要 |
 | SRC-01-0003 | 行业组织说明 | Robot definitions at ISO / Standardisation | International Federation of Robotics (IFR) | 页面动态更新 | 2026-12-04 | https://ifr.org/standardisation | 官方在线页面 | 保留链接与元数据 | 已核对页面摘要 |
