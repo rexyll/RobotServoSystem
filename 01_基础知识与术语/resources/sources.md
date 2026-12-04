@@ -18,7 +18,7 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 | SRC-01-0007 | 标准官方目录页 | ISO/DIS 8373 — Robotics — Vocabulary（第四版草案生命周期） | ISO | Edition 4；enquiry 阶段，未发布 | 2026-12-04 | https://www.iso.org/standard/90762.html | 官方在线目录页 | 只登记元数据及官方链接；不复制草案全文 | 已核对官方目录页 |
 | SRC-01-0008 | 标准官方目录页 | ISO 9283:1998 — Manipulating industrial robots — Performance criteria and related test methods | ISO | Edition 2；1998-04；官方页面显示已发布并有 2026 年系统审查记录 | 2021-确认仍为当前版本（官方页面当前列为 Published） | 2026-12-04 | https://www.iso.org/standard/22244.html | 官方在线目录页 | 只登记元数据及官方链接；不复制标准全文 | 已核对官方目录页 |
 
-| SRC-01-0009 | 项目原创数据集 | Robot Servo System controlled terminology dataset | RobotServoSystem project | 2026-12-04；53 个受控词条 | 2026-12-04 | 本项目生成 | datasets/robot-servo-terminology.csv | 原创结构化数据；术语释义为项目转述/工程工作定义，标准全文未复制 | 已创建；逐条来源核验未完成 |
+| SRC-01-0009 | 项目原创数据集 | Robot Servo System controlled terminology dataset | RobotServoSystem project | 2026-12-04；55 个受控词条 | 2026-12-04 | 本项目生成 | datasets/robot-servo-terminology.csv | 原创结构化数据；术语释义为项目转述/工程工作定义，标准全文未复制 | 已创建；逐条来源核验未完成 |
 
 | SRC-01-0010 | 标准公开预览（第三方托管） | ISO 8373:2021(E) Robotics — Vocabulary — sample preview | ISO 标准样本；托管站点 iTeh Standards | ISO 8373:2021；公开样本页含条款 3.1、3.4、3.5、4.1、4.7、4.8、4.8.1、4.8.2、4.12、4.14、5.3、5.4 | 2026-12-04 | https://cdn.standards.iteh.ai/samples/75539/d229e43cf2da4c9f8e32d68141865244/ISO-8373-2021.pdf | 仅用于条款编号和术语定义核对；不将第三方样本作为标准全文归档或再分发 | 已核对所列条款；后续仍以合法授权标准文本为最终依据 |
 
