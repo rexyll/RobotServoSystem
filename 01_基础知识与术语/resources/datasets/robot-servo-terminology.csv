@@ -1,49 +1,49 @@
 term_id,zh_preferred,en_preferred,abbreviation,aliases,definition,scope,source_id,source_clause,source_version,evidence_level,related_terms,status,notes
-RBS-TERM-0001,0001,机器人,Robot,,,具有一定自主程度、通过编程驱动以执行移动、操作或定位任务的机构；定义边界以适用版 ISO 8373 为准。,机器人总体定义,SRC-01-0001,待核条款,ISO 8373:2021,E2,0002;0003;0004,待核验,中文释义为项目转述，不是标准原文
-RBS-TERM-0002,0002,机器人装置,Robotic device,,,采用机器人技术开发但不满足机器人全部特征的装置；具体判定按标准定义和注释。,机器人及相关装置分类,SRC-01-0001,待核条款,ISO 8373:2021,E2,0001;0004;0005,待核验,具体示例须逐项核对标准文本
-RBS-TERM-0003,0003,机器人控制系统,Robot control system,RCS,,用于监视和控制机器人行为及交互的一组硬件和软件组件。,机器人控制与系统集成,SRC-01-0001,待核条款,ISO 8373:2021,E2,0001;0017;0018,待核验,需与机器人控制器、伺服控制器的工程边界区分
-RBS-TERM-0004,0004,操纵器,Manipulator,,,由连杆和关节组成、用于操作或定位的机械机构；是否包含末端执行器按标准定义边界处理。,机器人机械本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,0005;0006;0007;0010,待核验,正文采用的定义边界需对照正式文本
-RBS-TERM-0005,0005,末端执行器,End-effector,EOAT,End of arm tooling,安装于机器人机械接口、用于执行具体任务的装置。,末端工具与任务执行机构,SRC-01-0001,待核条款,ISO 8373:2021,E2,0004;0012,待核验,EOAT 为工业应用常见别名，适用范围需注明
-RBS-TERM-0006,0006,连杆,Link,,Segment,机构中通过关节与其他构件连接的刚体或构件。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,0007;0004,待核验,需区分广义机构构件与标准定义
-RBS-TERM-0007,0007,关节,Joint,,Kinematic joint,连接两个刚体并允许受约束相对运动的机构连接。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,0008;0009;0010,待核验,主动/被动属性另行记录
-RBS-TERM-0008,0008,转动关节,Revolute joint,,Rotary joint,允许两个相连构件绕指定轴相对转动的关节。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,0007;0010,待核验,别名在不同学科中可能有差异
-RBS-TERM-0009,0009,移动关节,Prismatic joint,,Linear joint,允许两个相连构件沿指定方向相对直线移动的关节。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,0007;0010,待核验,Linear joint 作为别名需结合上下文
-RBS-TERM-0010,0010,自由度,Degree of freedom,DOF,,描述机构约束后可独立变化的构型坐标数量。,机构学、运动学与机构约束,SRC-01-0001,待核条款,ISO 8373:2021,E2,0041;0042;0043;0044,待核验,机构自由度不等于电机数或受控轴数
-RBS-TERM-0011,0011,受控轴,Controlled axis,Axis,Servo axis; motion axis,控制系统管理的受控运动通道；必须声明坐标、命令接口和控制边界。,运动控制系统与驱动配置,PENDING,,,E0,0010;0013;0015;0016,待核验,项目工程定义；轴的厂商语义需逐型号核验
-RBS-TERM-0012,0012,执行器,Actuator,,Actuating device,将电能、液压能、气压或其他能量转换为机器人运动或力的装置/机构。,机器人执行与能量转换,SRC-01-0001,待核条款,ISO 8373:2021,E2,0013;0014;0015;0047,待核验,标准条款与具体术语边界待核
-RBS-TERM-0013,0013,电机,Motor,,Electric motor（限定电机时）,将电能与机械能相互转换的电机类装置；具体类型另行分类。,电磁执行器与电机技术,PENDING,,,E0,0012;0014;0015,待核验,项目工作释义；电机类型及术语标准待补
-RBS-TERM-0014,0014,伺服电机,Servo motor,,Servomotor,用于伺服运动或力控制系统的电机；名称本身不代表包含驱动器、控制器和反馈链。,伺服电机产品与系统集成,PENDING,,,E0,0013;0015;0016;0018,待核验,厂商对 servo motor 的产品定义可能不同
-RBS-TERM-0015,0015,驱动器,Drive,,Motor drive; drive unit,为电机或执行器供能，并可能集成调制、控制、监测和保护功能的设备。,功率电子与执行器驱动,PENDING,,,E0,0013;0016;0017,待核验,功能边界必须按具体产品手册确认
-RBS-TERM-0016,0016,伺服驱动器,Servo drive,,Servo amplifier,面向伺服执行器的驱动设备；闭环控制环节和安全功能集成程度依型号而定。,伺服驱动与功率电子,PENDING,,,E0,0015;0017;0018,待核验,Servo amplifier 并非所有厂商均采用的同义标签
-RBS-TERM-0017,0017,伺服控制器,Servo controller,,Servo control unit,实现一个或多个伺服控制环或生成伺服命令的硬件/软件功能单元。,实时控制与伺服算法,PENDING,,,E0,0003;0016;0018,待核验,可能部署于机器人控制器、驱动器或智能执行器
-RBS-TERM-0018,0018,伺服系统,Servo system,,Servo control system（语境相关）,本项目工程工作定义：由控制、功率、执行、反馈、通信及安全机制构成的闭环系统。,机器人运动与力控制系统,PENDING,,,E0,0012;0015;0017;0019,待核验,非单一 ISO/IEC 规范定义
-RBS-TERM-0019,0019,反馈,Feedback,,Feedback signal,由传感测量或状态估计返回控制系统的信息；必须标明测量值或估计值及其来源。,闭环控制与状态估计,PENDING,,,E0,0020;0021;0032,待核验,项目工程定义
-RBS-TERM-0020,0020,设定值,Setpoint,SP,Reference; reference value,控制目标信号；应与轨迹参考、驱动命令和执行器实际输出区分。,控制系统信号与接口,PENDING,,,E0,0019;0021;0022;0023;0024,待核验,Setpoint 与 reference 在不同控制领域的使用需进一步统一
-RBS-TERM-0021,0021,跟踪误差,Tracking error,e(t),Following error（驱动器语境）,同一物理量、坐标和时间基准下，参考值减去反馈值所得的误差。,闭环控制性能,PENDING,,,E0,0020;0019;0033;0034,待核验,公式 e(t)=r(t)-y(t)；符号约定须随文档保持一致
-RBS-TERM-0022,0022,位置控制,Position control,,Position loop,控制位置变量跟踪位置参考的控制方式。,运动控制模式,PENDING,,,E0,0020;0021;0023,待核验,控制环所在设备及反馈坐标须注明
-RBS-TERM-0023,0023,速度控制,Velocity control,,Speed control; velocity loop,控制速度变量跟踪速度参考的控制方式。,运动控制模式,PENDING,,,E0,0020;0021;0022;0024,待核验,速度与转速单位、测量滤波须注明
-RBS-TERM-0024,0024,力矩控制,Torque control,,Torque mode,控制旋转力矩或其估计量跟踪目标的方式；必须注明电机轴端或关节输出端。,旋转执行器控制,PENDING,,,E0,0012;0025;0026;0027,待核验,电流控制与力矩控制不可无条件等同
-RBS-TERM-0025,0025,力控制,Force control,,Force regulation,控制线性力或接触力跟踪目标的方式；需定义测量坐标、接触对象与工况。,接触交互与力控制,PENDING,,,E0,0024;0026;0027;0047,待核验,区分力传感闭环与模型估算力
-RBS-TERM-0026,0026,阻抗控制,Impedance control,,Mechanical impedance control,建立运动偏差与交互力/力矩之间目标动态关系的控制策略。,机器人柔顺与交互控制,PENDING,,,E0,0025;0027;0047,待核验,目标阻抗及离散实现条件须在算法专题定义
-RBS-TERM-0027,0027,导纳控制,Admittance control,,Admittance-based control,根据测得或估计的力/力矩生成运动参考的控制策略。,机器人柔顺与交互控制,PENDING,,,E0,0025;0026;0019,待核验,区分力输入到运动命令的映射与底层伺服环
-RBS-TERM-0028,0028,连续力矩,Continuous torque,,Rated torque（厂商标签需核对）,在规定环境、冷却、安装和温升条件下允许持续输出的力矩。,电机与执行器额定能力,PENDING,,,E0,0029;0038,待核验,必须保存厂商原始标签、热条件和工作制
-RBS-TERM-0029,0029,峰值力矩,Peak torque,,Maximum torque（不保证等价）,在规定持续时间、占空比、电流和热约束下允许的最大力矩。,电机与执行器瞬态能力,PENDING,,,E0,0028;0038,待核验,峰值持续时间与重复周期不可省略
-RBS-TERM-0030,0030,重复定位精度,Positioning repeatability,,Pose repeatability; repeatability,在规定测试条件下多次到达同一目标位置/位姿时结果的离散程度。,机器人性能测试；ISO 9283 的适用对象为操纵型工业机器人,SRC-01-0008,相关性能项；条款待核,ISO 9283:1998,E2,0031;0032,待核验,定义统计方法、测试姿态、路径、负载和环境
-RBS-TERM-0031,0031,定位准确度,Positioning accuracy,,Pose accuracy; accuracy,测得位置/位姿与目标或参考真值之间的接近程度；与重复性区分。,机器人性能测试；不可直接泛化到所有机器人类别,SRC-01-0008,相关性能项；条款待核,ISO 9283:1998,E2,0030;0032,待核验,本地中文词项需进一步与标准 accuracy 定义核对
-RBS-TERM-0032,0032,分辨率,Resolution,,Measurement resolution; command resolution,测量链或命令链能够区分的最小变化量；不等于准确度。,传感器、编码器与控制命令,PENDING,,,E0,0030;0031;0019,待核验,应区分传感器分辨率、编码器计数和系统有效分辨率
-RBS-TERM-0033,0033,带宽,Bandwidth,,Closed-loop bandwidth; frequency-response bandwidth,按指定幅值或相位判据定义的频率范围，必须标注环路、注入点、测量点和负载。,伺服环路动态性能,PENDING,,,E0,0021;0034;0035,待核验,不可将 ISO 9283 的机器人性能测试项目误作伺服带宽定义
-RBS-TERM-0034,0034,调节时间,Settling time,Ts,Settling time; stabilization time（相关词）,响应进入并持续保持在指定误差带内所需时间。,控制系统时域响应,PENDING,,,E0,0021;0035,待核验,与标准中的 stabilization time 关系需按具体标准定义核对
-RBS-TERM-0035,0035,超调量,Overshoot,Mp,Overshoot percentage,响应峰值越过目标值或最终稳态值的幅度；应注明归一化基准和符号方向。,控制系统时域响应；工业机器人性能测试中存在相关项目,SRC-01-0008,相关性能项；条款待核,ISO 9283:1998,E2,0034;0021,待核验,ISO 9283 关联仅限其范围，非伺服环路超调定义的自动替代
-RBS-TERM-0036,0036,反向间隙,Backlash,,Lost motion（相关但不总等价）,传动换向时输入与输出之间的空程或死区，测量方法依标准或约定。,机械传动与减速器,PENDING,,,E0,0037;0030;0031,待核验,与 lost motion 不保证完全等价，需注明测试载荷和角度
-RBS-TERM-0037,0037,扭转刚度,Torsional stiffness,Kt,Rotational stiffness,指定载荷区间内扭矩变化与角位移变化之比。,机械传动、关节与结构设计,PENDING,,,E0,0036;0028;0029,待核验,需注明测量位置、预载、方向和线性区间
-RBS-TERM-0038,0038,热时间常数,Thermal time constant,τth,Thermal time constant,指定热模型与边界条件下温度响应的特征时间。,电机、驱动器与执行器热设计,PENDING,,,E0,0028;0029,待核验,不同热节点可能具有多个时间常数
-RBS-TERM-0039,0039,验证,Verification,,Conformance verification,确认规定要求是否得到满足。,系统工程、软件与测试管理,PENDING,,,E0,0040,待核验,项目工作释义；正式术语来源待补
-RBS-TERM-0040,0040,确认/有效性确认,Validation,,Intended-use validation,确认预期用途或应用需求是否得到满足。,系统工程、软件与测试管理,PENDING,,,E0,0039,待核验,项目工作释义；正式术语来源待补
-RBS-TERM-0041,0041,广义坐标,Generalized coordinate,,Generalized coordinates,描述机构构型的一组独立坐标；维数取决于约束后的构型空间。,机构学、动力学与多体系统,PENDING,,,E0,0010;0043;0044;0045,待核验,定义为项目工程释义，需与机构学教材/标准核对
-RBS-TERM-0042,0042,驱动输入,Actuation input,,Actuator input; actuation variable,执行器施加到机构的独立控制输入，不必与输出自由度一一对应。,机构驱动映射与冗余分析,PENDING,,,E0,0010;0012;0048,待核验,需明确输入变量的物理量和单位
-RBS-TERM-0043,0043,任务空间,Task space,,Operational space（语境相关）,由任务定义的末端、平台位置/姿态或其他任务输出变量构成的空间。,机器人运动学与任务控制,PENDING,,,E0,0044;0045;0041,待核验,Task space 与 operational space 的使用需结合领域核验
-RBS-TERM-0044,0044,关节空间,Joint space,,Joint coordinates,以关节变量为坐标描述机器人构型的空间。,机器人运动学与轨迹规划,PENDING,,,E0,0007;0041;0043;0045,待核验,并联机构中关节变量需区分主动/被动关节
-RBS-TERM-0045,0045,雅可比矩阵,Jacobian matrix,J(q),Kinematic Jacobian,在指定构型和坐标约定下映射关节速度与任务空间速度的局部线性映射。,机器人运动学、力映射与奇异性分析,PENDING,,,E0,0041;0043;0044;0046,待核验,必须注明坐标系、排列顺序和矩阵维数
-RBS-TERM-0046,0046,非完整约束,Nonholonomic constraint,,Nonholonomic motion constraint,对允许速度施加限制、但不能仅化为构型坐标代数约束的运动约束。,移动机器人与约束机构运动学,PENDING,,,E0,0041;0043;0045,待核验,数学可积性条件及约束秩需在专题核验
-RBS-TERM-0047,0047,串联弹性执行器,Series elastic actuator,SEA,Series elastic actuator (SEA),在电机/传动与负载之间串入弹性元件，利用弹性变形估计或控制输出力矩/力的执行器结构。,柔顺执行器与力控系统,PENDING,,,E0,0012;0025;0026;0037,待核验,弹簧刚度、预载、传感结构与控制带宽需分开记录
-RBS-TERM-0048,0048,驱动冗余,Actuation redundancy,,Actuator redundancy（需辨析）,独立驱动输入数超过完成指定任务所需的最小输入数；须结合机构约束和任务定义判断。,并联机构、绳驱与多电机协同系统,PENDING,,,E0,0042;0010;0045,待核验,需区分驱动冗余、运动学冗余和执行器数量冗余
+RBS-TERM-0001,机器人,Robot,,,具有一定自主程度、通过编程驱动以执行移动、操作或定位任务的机构；定义边界以适用版 ISO 8373 为准。,机器人总体定义,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0002;RBS-TERM-0003;RBS-TERM-0004,待核验,中文释义为项目转述，不是标准原文
+RBS-TERM-0002,机器人装置,Robotic device,,,采用机器人技术开发但不满足机器人全部特征的装置；具体判定按标准定义和注释。,机器人及相关装置分类,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0001;RBS-TERM-0004;RBS-TERM-0005,待核验,具体示例须逐项核对标准文本
+RBS-TERM-0003,机器人控制系统,Robot control system,RCS,,用于监视和控制机器人行为及交互的一组硬件和软件组件。,机器人控制与系统集成,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0001;RBS-TERM-0017;RBS-TERM-0018,待核验,需与机器人控制器、伺服控制器的工程边界区分
+RBS-TERM-0004,操纵器,Manipulator,,,由连杆和关节组成、用于操作或定位的机械机构；是否包含末端执行器按标准定义边界处理。,机器人机械本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0005;RBS-TERM-0006;RBS-TERM-0007;RBS-TERM-0010,待核验,正文采用的定义边界需对照正式文本
+RBS-TERM-0005,末端执行器,End-effector,EOAT,End of arm tooling,安装于机器人机械接口、用于执行具体任务的装置。,末端工具与任务执行机构,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0004;RBS-TERM-0012,待核验,EOAT 为工业应用常见别名，适用范围需注明
+RBS-TERM-0006,连杆,Link,,Segment,机构中通过关节与其他构件连接的刚体或构件。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0007;RBS-TERM-0004,待核验,需区分广义机构构件与标准定义
+RBS-TERM-0007,关节,Joint,,Kinematic joint,连接两个刚体并允许受约束相对运动的机构连接。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0008;RBS-TERM-0009;RBS-TERM-0010,待核验,主动/被动属性另行记录
+RBS-TERM-0008,转动关节,Revolute joint,,Rotary joint,允许两个相连构件绕指定轴相对转动的关节。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0007;RBS-TERM-0010,待核验,别名在不同学科中可能有差异
+RBS-TERM-0009,移动关节,Prismatic joint,,Linear joint,允许两个相连构件沿指定方向相对直线移动的关节。,机构学与机器人本体,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0007;RBS-TERM-0010,待核验,Linear joint 作为别名需结合上下文
+RBS-TERM-0010,自由度,Degree of freedom,DOF,,描述机构约束后可独立变化的构型坐标数量。,机构学、运动学与机构约束,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0041;RBS-TERM-0042;RBS-TERM-0043;RBS-TERM-0044,待核验,机构自由度不等于电机数或受控轴数
+RBS-TERM-0011,受控轴,Controlled axis,Axis,Servo axis; motion axis,控制系统管理的受控运动通道；必须声明坐标、命令接口和控制边界。,运动控制系统与驱动配置,PENDING,,,E0,RBS-TERM-0010;RBS-TERM-0013;RBS-TERM-0015;RBS-TERM-0016,待核验,项目工程定义；轴的厂商语义需逐型号核验
+RBS-TERM-0012,执行器,Actuator,,Actuating device,将电能、液压能、气压或其他能量转换为机器人运动或力的装置/机构。,机器人执行与能量转换,SRC-01-0001,待核条款,ISO 8373:2021,E2,RBS-TERM-0013;RBS-TERM-0014;RBS-TERM-0015;RBS-TERM-0047,待核验,标准条款与具体术语边界待核
+RBS-TERM-0013,电机,Motor,,Electric motor（限定电机时）,将电能与机械能相互转换的电机类装置；具体类型另行分类。,电磁执行器与电机技术,PENDING,,,E0,RBS-TERM-0012;RBS-TERM-0014;RBS-TERM-0015,待核验,项目工作释义；电机类型及术语标准待补
+RBS-TERM-0014,伺服电机,Servo motor,,Servomotor,用于伺服运动或力控制系统的电机；名称本身不代表包含驱动器、控制器和反馈链。,伺服电机产品与系统集成,PENDING,,,E0,RBS-TERM-0013;RBS-TERM-0015;RBS-TERM-0016;RBS-TERM-0018,待核验,厂商对 servo motor 的产品定义可能不同
+RBS-TERM-0015,驱动器,Drive,,Motor drive; drive unit,为电机或执行器供能，并可能集成调制、控制、监测和保护功能的设备。,功率电子与执行器驱动,PENDING,,,E0,RBS-TERM-0013;RBS-TERM-0016;RBS-TERM-0017,待核验,功能边界必须按具体产品手册确认
+RBS-TERM-0016,伺服驱动器,Servo drive,,Servo amplifier,面向伺服执行器的驱动设备；闭环控制环节和安全功能集成程度依型号而定。,伺服驱动与功率电子,PENDING,,,E0,RBS-TERM-0015;RBS-TERM-0017;RBS-TERM-0018,待核验,Servo amplifier 并非所有厂商均采用的同义标签
+RBS-TERM-0017,伺服控制器,Servo controller,,Servo control unit,实现一个或多个伺服控制环或生成伺服命令的硬件/软件功能单元。,实时控制与伺服算法,PENDING,,,E0,RBS-TERM-0003;RBS-TERM-0016;RBS-TERM-0018,待核验,可能部署于机器人控制器、驱动器或智能执行器
+RBS-TERM-0018,伺服系统,Servo system,,Servo control system（语境相关）,本项目工程工作定义：由控制、功率、执行、反馈、通信及安全机制构成的闭环系统。,机器人运动与力控制系统,PENDING,,,E0,RBS-TERM-0012;RBS-TERM-0015;RBS-TERM-0017;RBS-TERM-0019,待核验,非单一 ISO/IEC 规范定义
+RBS-TERM-0019,反馈,Feedback,,Feedback signal,由传感测量或状态估计返回控制系统的信息；必须标明测量值或估计值及其来源。,闭环控制与状态估计,PENDING,,,E0,RBS-TERM-0020;RBS-TERM-0021;RBS-TERM-0032,待核验,项目工程定义
+RBS-TERM-0020,设定值,Setpoint,SP,Reference; reference value,控制目标信号；应与轨迹参考、驱动命令和执行器实际输出区分。,控制系统信号与接口,PENDING,,,E0,RBS-TERM-0019;RBS-TERM-0021;RBS-TERM-0022;RBS-TERM-0023;RBS-TERM-0024,待核验,Setpoint 与 reference 在不同控制领域的使用需进一步统一
+RBS-TERM-0021,跟踪误差,Tracking error,e(t),Following error（驱动器语境）,同一物理量、坐标和时间基准下，参考值减去反馈值所得的误差。,闭环控制性能,PENDING,,,E0,RBS-TERM-0020;RBS-TERM-0019;RBS-TERM-0033;RBS-TERM-0034,待核验,公式 e(t)=r(t)-y(t)；符号约定须随文档保持一致
+RBS-TERM-0022,位置控制,Position control,,Position loop,控制位置变量跟踪位置参考的控制方式。,运动控制模式,PENDING,,,E0,RBS-TERM-0020;RBS-TERM-0021;RBS-TERM-0023,待核验,控制环所在设备及反馈坐标须注明
+RBS-TERM-0023,速度控制,Velocity control,,Speed control; velocity loop,控制速度变量跟踪速度参考的控制方式。,运动控制模式,PENDING,,,E0,RBS-TERM-0020;RBS-TERM-0021;RBS-TERM-0022;RBS-TERM-0024,待核验,速度与转速单位、测量滤波须注明
+RBS-TERM-0024,力矩控制,Torque control,,Torque mode,控制旋转力矩或其估计量跟踪目标的方式；必须注明电机轴端或关节输出端。,旋转执行器控制,PENDING,,,E0,RBS-TERM-0012;RBS-TERM-0025;RBS-TERM-0026;RBS-TERM-0027,待核验,电流控制与力矩控制不可无条件等同
+RBS-TERM-0025,力控制,Force control,,Force regulation,控制线性力或接触力跟踪目标的方式；需定义测量坐标、接触对象与工况。,接触交互与力控制,PENDING,,,E0,RBS-TERM-0024;RBS-TERM-0026;RBS-TERM-0027;RBS-TERM-0047,待核验,区分力传感闭环与模型估算力
+RBS-TERM-0026,阻抗控制,Impedance control,,Mechanical impedance control,建立运动偏差与交互力/力矩之间目标动态关系的控制策略。,机器人柔顺与交互控制,PENDING,,,E0,RBS-TERM-0025;RBS-TERM-0027;RBS-TERM-0047,待核验,目标阻抗及离散实现条件须在算法专题定义
+RBS-TERM-0027,导纳控制,Admittance control,,Admittance-based control,根据测得或估计的力/力矩生成运动参考的控制策略。,机器人柔顺与交互控制,PENDING,,,E0,RBS-TERM-0025;RBS-TERM-0026;RBS-TERM-0019,待核验,区分力输入到运动命令的映射与底层伺服环
+RBS-TERM-0028,连续力矩,Continuous torque,,Rated torque（厂商标签需核对）,在规定环境、冷却、安装和温升条件下允许持续输出的力矩。,电机与执行器额定能力,PENDING,,,E0,RBS-TERM-0029;RBS-TERM-0038,待核验,必须保存厂商原始标签、热条件和工作制
+RBS-TERM-0029,峰值力矩,Peak torque,,Maximum torque（不保证等价）,在规定持续时间、占空比、电流和热约束下允许的最大力矩。,电机与执行器瞬态能力,PENDING,,,E0,RBS-TERM-0028;RBS-TERM-0038,待核验,峰值持续时间与重复周期不可省略
+RBS-TERM-0030,重复定位精度,Positioning repeatability,,Pose repeatability; repeatability,在规定测试条件下多次到达同一目标位置/位姿时结果的离散程度。,机器人性能测试；ISO 9283 的适用对象为操纵型工业机器人,SRC-01-0008,相关性能项；条款待核,ISO 9283:1998,E2,RBS-TERM-0031;RBS-TERM-0032,待核验,定义统计方法、测试姿态、路径、负载和环境
+RBS-TERM-0031,定位准确度,Positioning accuracy,,Pose accuracy; accuracy,测得位置/位姿与目标或参考真值之间的接近程度；与重复性区分。,机器人性能测试；不可直接泛化到所有机器人类别,SRC-01-0008,相关性能项；条款待核,ISO 9283:1998,E2,RBS-TERM-0030;RBS-TERM-0032,待核验,本地中文词项需进一步与标准 accuracy 定义核对
+RBS-TERM-0032,分辨率,Resolution,,Measurement resolution; command resolution,测量链或命令链能够区分的最小变化量；不等于准确度。,传感器、编码器与控制命令,PENDING,,,E0,RBS-TERM-0030;RBS-TERM-0031;RBS-TERM-0019,待核验,应区分传感器分辨率、编码器计数和系统有效分辨率
+RBS-TERM-0033,带宽,Bandwidth,,Closed-loop bandwidth; frequency-response bandwidth,按指定幅值或相位判据定义的频率范围，必须标注环路、注入点、测量点和负载。,伺服环路动态性能,PENDING,,,E0,RBS-TERM-0021;RBS-TERM-0034;RBS-TERM-0035,待核验,不可将 ISO 9283 的机器人性能测试项目误作伺服带宽定义
+RBS-TERM-0034,调节时间,Settling time,Ts,Settling time; stabilization time（相关词）,响应进入并持续保持在指定误差带内所需时间。,控制系统时域响应,PENDING,,,E0,RBS-TERM-0021;RBS-TERM-0035,待核验,与标准中的 stabilization time 关系需按具体标准定义核对
+RBS-TERM-0035,超调量,Overshoot,Mp,Overshoot percentage,响应峰值越过目标值或最终稳态值的幅度；应注明归一化基准和符号方向。,控制系统时域响应；工业机器人性能测试中存在相关项目,SRC-01-0008,相关性能项；条款待核,ISO 9283:1998,E2,RBS-TERM-0034;RBS-TERM-0021,待核验,ISO 9283 关联仅限其范围，非伺服环路超调定义的自动替代
+RBS-TERM-0036,反向间隙,Backlash,,Lost motion（相关但不总等价）,传动换向时输入与输出之间的空程或死区，测量方法依标准或约定。,机械传动与减速器,PENDING,,,E0,RBS-TERM-0037;RBS-TERM-0030;RBS-TERM-0031,待核验,与 lost motion 不保证完全等价，需注明测试载荷和角度
+RBS-TERM-0037,扭转刚度,Torsional stiffness,Kt,Rotational stiffness,指定载荷区间内扭矩变化与角位移变化之比。,机械传动、关节与结构设计,PENDING,,,E0,RBS-TERM-0036;RBS-TERM-0028;RBS-TERM-0029,待核验,需注明测量位置、预载、方向和线性区间
+RBS-TERM-0038,热时间常数,Thermal time constant,τth,Thermal time constant,指定热模型与边界条件下温度响应的特征时间。,电机、驱动器与执行器热设计,PENDING,,,E0,RBS-TERM-0028;RBS-TERM-0029,待核验,不同热节点可能具有多个时间常数
+RBS-TERM-0039,验证,Verification,,Conformance verification,确认规定要求是否得到满足。,系统工程、软件与测试管理,PENDING,,,E0,RBS-TERM-0040,待核验,项目工作释义；正式术语来源待补
+RBS-TERM-0040,确认/有效性确认,Validation,,Intended-use validation,确认预期用途或应用需求是否得到满足。,系统工程、软件与测试管理,PENDING,,,E0,RBS-TERM-0039,待核验,项目工作释义；正式术语来源待补
+RBS-TERM-0041,广义坐标,Generalized coordinate,,Generalized coordinates,描述机构构型的一组独立坐标；维数取决于约束后的构型空间。,机构学、动力学与多体系统,PENDING,,,E0,RBS-TERM-0010;RBS-TERM-0043;RBS-TERM-0044;RBS-TERM-0045,待核验,定义为项目工程释义，需与机构学教材/标准核对
+RBS-TERM-0042,驱动输入,Actuation input,,Actuator input; actuation variable,执行器施加到机构的独立控制输入，不必与输出自由度一一对应。,机构驱动映射与冗余分析,PENDING,,,E0,RBS-TERM-0010;RBS-TERM-0012;RBS-TERM-0048,待核验,需明确输入变量的物理量和单位
+RBS-TERM-0043,任务空间,Task space,,Operational space（语境相关）,由任务定义的末端、平台位置/姿态或其他任务输出变量构成的空间。,机器人运动学与任务控制,PENDING,,,E0,RBS-TERM-0044;RBS-TERM-0045;RBS-TERM-0041,待核验,Task space 与 operational space 的使用需结合领域核验
+RBS-TERM-0044,关节空间,Joint space,,Joint coordinates,以关节变量为坐标描述机器人构型的空间。,机器人运动学与轨迹规划,PENDING,,,E0,RBS-TERM-0007;RBS-TERM-0041;RBS-TERM-0043;RBS-TERM-0045,待核验,并联机构中关节变量需区分主动/被动关节
+RBS-TERM-0045,雅可比矩阵,Jacobian matrix,J(q),Kinematic Jacobian,在指定构型和坐标约定下映射关节速度与任务空间速度的局部线性映射。,机器人运动学、力映射与奇异性分析,PENDING,,,E0,RBS-TERM-0041;RBS-TERM-0043;RBS-TERM-0044;RBS-TERM-0046,待核验,必须注明坐标系、排列顺序和矩阵维数
+RBS-TERM-0046,非完整约束,Nonholonomic constraint,,Nonholonomic motion constraint,对允许速度施加限制、但不能仅化为构型坐标代数约束的运动约束。,移动机器人与约束机构运动学,PENDING,,,E0,RBS-TERM-0041;RBS-TERM-0043;RBS-TERM-0045,待核验,数学可积性条件及约束秩需在专题核验
+RBS-TERM-0047,串联弹性执行器,Series elastic actuator,SEA,Series elastic actuator (SEA),在电机/传动与负载之间串入弹性元件，利用弹性变形估计或控制输出力矩/力的执行器结构。,柔顺执行器与力控系统,PENDING,,,E0,RBS-TERM-0012;RBS-TERM-0025;RBS-TERM-0026;RBS-TERM-0037,待核验,弹簧刚度、预载、传感结构与控制带宽需分开记录
+RBS-TERM-0048,驱动冗余,Actuation redundancy,,Actuator redundancy（需辨析）,独立驱动输入数超过完成指定任务所需的最小输入数；须结合机构约束和任务定义判断。,并联机构、绳驱与多电机协同系统,PENDING,,,E0,RBS-TERM-0042;RBS-TERM-0010;RBS-TERM-0045,待核验,需区分驱动冗余、运动学冗余和执行器数量冗余
