@@ -14,3 +14,6 @@
 
 ISO 标准受版权保护。本次只登记官方目录页、版本状态和访问日期，不复制或再分发标准全文。CiA 与 IFR 页面保留原始官方链接；如将来许可及技术条件允许，再归档允许保存的网页快照。
 | SRC-01-0006 | 标准官方目录页 | ISO 8373:2021 Robotics — Vocabulary（版本状态与生命周期） | ISO | Edition 3；2021-11；页面显示 90.92 To be revised，列出 ISO/DIS 8373 后续项目 | 2026-12-04 | https://www.iso.org/standard/75539.html | 官方在线目录页 | 只登记元数据及官方链接；不复制标准全文 | 已核对当前官方页面 |
+
+| SRC-01-0007 | 标准官方目录页 | ISO/DIS 8373 — Robotics — Vocabulary（第四版草案生命周期） | ISO | Edition 4；enquiry 阶段，未发布 | 2026-12-04 | https://www.iso.org/standard/90762.html | 官方在线目录页 | 只登记元数据及官方链接；不复制草案全文 | 已核对官方目录页 |
+| SRC-01-0008 | 标准官方目录页 | ISO 9283:1998 — Manipulating industrial robots — Performance criteria and related test methods | ISO | Edition 2；1998-04；官方页面显示已发布并有 2026 年系统审查记录 | 2026-12-04 | https://www.iso.org/standard/22244.html | 官方在线目录页 | 只登记元数据及官方链接；不复制标准全文 | 已核对官方目录页 |
