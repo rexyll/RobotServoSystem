@@ -13,10 +13,10 @@
 ## 归档说明
 
 ISO 标准受版权保护。本次只登记官方目录页、版本状态和访问日期，不复制或再分发标准全文。CiA 与 IFR 页面保留原始官方链接；如将来许可及技术条件允许，再归档允许保存的网页快照。
-| SRC-01-0006 | 标准官方目录页 | ISO 8373:2021 Robotics — Vocabulary（版本状态与生命周期） | ISO | Edition 3；2021-11；页面显示 90.92 To be revised，列出 ISO/DIS 8373 后续项目 | 2026-12-04 | https://www.iso.org/standard/75539.html | 官方在线目录页 | 只登记元数据及官方链接；不复制标准全文 | 已核对当前官方页面 |
+| SRC-01-0006 | 标准官方目录页 | ISO 8373:2021 Robotics — Vocabulary（版本状态与生命周期） | ISO | Edition 3；2021-11；当前仍为 Published，阶段 90.92 To be revised；ISO/DIS 8373 已列为后续开发项目，尚未取代 2021 版 | 2026-12-06 | https://www.iso.org/standard/75539.html | 官方在线目录页；以访问时目录状态为准 | 只登记元数据及官方链接；不复制标准全文 | 2026-12-06 复核：ISO 官方目录仍列 2021 版 Published，并显示后续 ISO/DIS 8373
 
-| SRC-01-0007 | 标准官方目录页 | ISO/DIS 8373 — Robotics — Vocabulary（第四版草案生命周期） | ISO | Edition 4；enquiry 阶段，未发布 | 2026-12-04 | https://www.iso.org/standard/90762.html | 官方在线目录页 | 只登记元数据及官方链接；不复制草案全文 | 已核对官方目录页 |
-| SRC-01-0008 | 标准官方目录页 | ISO 9283:1998 — Manipulating industrial robots — Performance criteria and related test methods | ISO | Edition 2；1998-04；官方页面显示已发布并有 2026 年系统审查记录 | 2021-确认仍为当前版本（官方页面当前列为 Published） | 2026-12-04 | https://www.iso.org/standard/22244.html | 官方在线目录页 | 只登记元数据及官方链接；不复制标准全文 | 已核对官方目录页 |
+| SRC-01-0007 | 标准官方目录页 | ISO/DIS 8373 — Robotics — Vocabulary（后续版本生命周期） | ISO | ISO 官方目录列为后续开发中的 Draft International Standard；尚未发布，不能替代 ISO 8373:2021 | 2026-12-06 | https://www.iso.org/standard/90762.html | 官方在线目录页；草案状态可能变化 | 只登记元数据及官方链接；不复制草案全文 | 2026-12-06 复核：后续 DIS 仍处于开发阶段
+| SRC-01-0008 | 标准官方目录页 | ISO 9283:1998 — Manipulating industrial robots — Performance criteria and related test methods | ISO | Edition 2；1998-04；官方页面记载 2021 年复审确认仍为当前版本；访问时状态为 Published | 2026-12-06 | https://www.iso.org/standard/22244.html | 官方在线目录页；以访问时目录状态为准 | 只登记元数据及官方链接；不复制标准全文 | 2026-12-06 复核：最后复审确认年份为 2021，不是 2026
 
 | SRC-01-0009 | 项目原创数据集 | Robot Servo System controlled terminology dataset | RobotServoSystem project | 2026-12-04；55 个受控词条 | 2026-12-04 | 本项目生成 | datasets/robot-servo-terminology.csv | 原创结构化数据；术语释义为项目转述/工程工作定义，标准全文未复制 | 已创建；逐条来源核验未完成 |
 
