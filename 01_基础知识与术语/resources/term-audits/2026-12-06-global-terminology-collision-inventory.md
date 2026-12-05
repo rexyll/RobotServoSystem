@@ -1,0 +1,245 @@
+# 全局术语词库首轮碰撞候选与来源缺口盘点（2026-12-06）
+
+## 1. 检查范围与方法
+
+- 输入：`resources/datasets/robot-servo-terminology.csv` 当前 `main` 版本。
+- 记录数：1205；字段数：14；ID范围：RBS-TERM-0001～RBS-TERM-1205。
+- 自动检查字段：中文首选词、英文首选词、来源ID；本报告只建立人工复核候选，不执行术语合并、删除、改号或自动改写。
+- 同名不等于同义：不同技术层级、协议语境、标准版本、测量口径或产品边界可能合法共享名称；必须结合定义、scope、source_id、related_terms和正文上下文判定。
+
+## 2. 盘点摘要
+
+- 中文首选词精确重复组：82 组，涉及 178 条记录。
+- 英文首选词精确重复组：71 组（大小写敏感比较）；该数量与中文组交叉，不可相加作为独立问题数。
+- 缺少 source_id 的记录：34 条。缺少来源字段是追溯缺口候选，不代表定义必然错误；需判断其是否为明确的项目工程定义、通用常识或遗漏登记。
+- ID唯一性、连续性、定义非空和14列结构已在本轮自动检查中通过；本报告不替代定义质量、证据等级或来源内容的语义审查。
+
+## 3. 中文首选词碰撞候选（按ID人工判定）
+
+| 中文首选词 | 术语ID | 英文首选词 | 适用范围 |
+|---|---|---|---|
+| 安全启动 | RBS-TERM-0225 | Secure Boot | 伺服驱动器、机器人控制器和嵌入式设备 |
+| 安全启动 | RBS-TERM-0547 | Secure Boot | 伺服驱动器 MCU、机器人控制器和工业计算平台 |
+| 安全转矩关闭 | RBS-TERM-0097 | Safe Torque Off | 功能安全与伺服驱动器安全功能 |
+| 安全转矩关闭 | RBS-TERM-0206 | Safe Torque Off | 伺服驱动器安全功能 |
+| 被动网络监测 | RBS-TERM-0582 | Passive Network Monitoring | EtherCAT/工业以太网流量基线、异常通信检测和资产发现 |
+| 被动网络监测 | RBS-TERM-0640 | Passive Network Monitoring | EtherCAT 及机器人工业网络安全监测 |
+| 参考时钟 | RBS-TERM-0957 | Reference clock | 实时Linux、EtherCAT主站与多轴同步 |
+| 参考时钟 | RBS-TERM-1036 | Reference Clock | 机器人伺服实时通信、采样和多轴同步 |
+| 参数持久化 | RBS-TERM-0279 | Parameter Persistence | 伺服驱动器参数管理和设备维护 |
+| 参数持久化 | RBS-TERM-0920 | Parameter persistence | 伺服驱动器与控制器参数管理 |
+| 测量不确定度 | RBS-TERM-0119 | Measurement uncertainty | 传感器校准与测量结果报告 |
+| 测量不确定度 | RBS-TERM-1203 | Measurement Uncertainty | 计量学 |
+| 测试运行标识 | RBS-TERM-0483 | Test Run ID | 伺服电机、驱动器、编码器、关节模组和整机自动化测试 |
+| 测试运行标识 | RBS-TERM-0826 | Test Run ID | 自动化测试结果与需求/缺陷追踪 |
+| 传播延迟补偿 | RBS-TERM-0958 | Propagation-delay compensation | 实时Linux、EtherCAT主站与多轴同步 |
+| 传播延迟补偿 | RBS-TERM-1037 | Propagation Delay Compensation | 机器人伺服实时通信、采样和多轴同步 |
+| 伺服驱动器 | RBS-TERM-0016 | Servo drive | 伺服驱动与功率电子 |
+| 伺服驱动器 | RBS-TERM-0082 | Servo drive | 伺服系统功率与控制设备 |
+| 导纳控制 | RBS-TERM-0027 | Admittance control | 机器人柔顺与交互控制 |
+| 导纳控制 | RBS-TERM-0055 | Admittance control | 机器人柔顺控制与物理人机交互 |
+| 电角度 | RBS-TERM-0070 | Electrical angle | FOC、换相与转子位置估计 |
+| 电角度 | RBS-TERM-0105 | Electrical angle | 永磁电机换相与矢量控制 |
+| 电气时间常数 | RBS-TERM-0060 | Electrical time constant | 电机电气动态与电流环带宽估算 |
+| 电气时间常数 | RBS-TERM-0934 | Electrical time constant | 电机、传动机构与控制环辨识 |
+| 端到端延迟 | RBS-TERM-0296 | End-to-end latency | 机器人伺服命令链、反馈链及通信时序分析 |
+| 端到端延迟 | RBS-TERM-1029 | End-to-End Latency | 机器人伺服实时通信、采样和多轴同步 |
+| 对象字典 | RBS-TERM-0272 | Object Dictionary | CANopen / EtherCAT CoE 设备数据模型 |
+| 对象字典 | RBS-TERM-1006 | Object Dictionary (OD) | CANopen、EtherCAT CoE、PROFINET与CIP数据模型 |
+| 发送PDO | RBS-TERM-0972 | TxPDO | EtherCAT主站、从站和实时过程数据 |
+| 发送PDO | RBS-TERM-1012 | Transmit PDO (TPDO) | CANopen、EtherCAT CoE、PROFINET与CIP数据模型 |
+| 分布式时钟 | RBS-TERM-0148 | Distributed Clocks | EtherCAT 多轴运动控制 |
+| 分布式时钟 | RBS-TERM-0285 | Distributed Clocks | EtherCAT 多从站同步与实时过程数据锁存 |
+| 分布式时钟 | RBS-TERM-0956 | Distributed Clocks | 实时Linux、EtherCAT主站与多轴同步 |
+| 分支覆盖率 | RBS-TERM-0791 | Branch Coverage | 状态机、保护逻辑、协议处理和控制流程测试 |
+| 分支覆盖率 | RBS-TERM-0836 | Branch Coverage | 伺服控制决策、保护逻辑和状态判断 |
+| 服务数据对象 | RBS-TERM-0273 | Service Data Object | CANopen SDO 与 EtherCAT CoE mailbox 对象访问 |
+| 服务数据对象 | RBS-TERM-0976 | Service Data Object, SDO | EtherCAT主站、从站和实时过程数据 |
+| 服务数据对象 | RBS-TERM-1010 | Service Data Object (SDO) | CANopen、EtherCAT CoE、PROFINET与CIP数据模型 |
+| 告警关联 | RBS-TERM-0521 | Alert Correlation | 多轴伺服系统、设备群监控和 OT 事件管理 |
+| 告警关联 | RBS-TERM-0634 | Alert Correlation | 多源伺服设备、工业网络和身份日志关联 |
+| 根因分析 | RBS-TERM-0659 | Root Cause Analysis | 伺服控制、工业通信、工程站、供应链和安全事件调查 |
+| 根因分析 | RBS-TERM-0785 | Root Cause Analysis | 重复缺陷、现场故障和质量趋势改进 |
+| 工作计数器 | RBS-TERM-0282 | Working Counter | EtherCAT 数据报处理与过程数据完整性监控 |
+| 工作计数器 | RBS-TERM-0969 | Working Counter, WKC | EtherCAT主站、从站和实时过程数据 |
+| 攻击面 | RBS-TERM-0222 | Attack Surface | 伺服设备与机器人 OT 环境 |
+| 攻击面 | RBS-TERM-0587 | Attack Surface | 伺服驱动器管理口、工程站、远程维护、USB、固件更新和控制器 API |
+| 共因失效 | RBS-TERM-0194 | Common-cause failure | 冗余伺服轴、供电和控制架构 |
+| 共因失效 | RBS-TERM-0351 | Common Cause Failure | 多轴伺服、电源、时钟、网络、冷却、EMC 和安全控制冗余分析 |
+| 构建来源证明 | RBS-TERM-0513 | Build Provenance | 伺服固件、FPGA 镜像、Bootloader 和发布工具链的供应链追溯 |
+| 构建来源证明 | RBS-TERM-0759 | Build Provenance | 机器人控制器软件、驱动器固件、固件升级包和工程软件发布制品 |
+| 关节零位偏置 | RBS-TERM-1181 | Joint Zero Offset | 运动学参数 |
+| 关节零位偏置 | RBS-TERM-1189 | Joint Zero Offset | 机器人标定 |
+| 过程数据对象 | RBS-TERM-0274 | Process Data Object | CANopen PDO 与 EtherCAT CoE 过程数据映射 |
+| 过程数据对象 | RBS-TERM-0970 | Process Data Object, PDO | EtherCAT主站、从站和实时过程数据 |
+| 过程数据对象 | RBS-TERM-1009 | Process Data Object (PDO) | CANopen、EtherCAT CoE、PROFINET与CIP数据模型 |
+| 基于状态的维护 | RBS-TERM-0373 | Condition-Based Maintenance | 伺服系统状态监测与维护触发 |
+| 基于状态的维护 | RBS-TERM-0424 | Condition-Based Maintenance | 机器人伺服系统状态监测和维护策略 |
+| 加速寿命试验 | RBS-TERM-0381 | Accelerated Life Test | 伺服电机绝缘、功率器件、母线电容、轴承、制动器和减速器寿命评估 |
+| 加速寿命试验 | RBS-TERM-0392 | Accelerated Life Testing | 机器人伺服电机、功率器件、编码器、制动器和减速器寿命评估 |
+| 健康指标 | RBS-TERM-0170 | Health indicator | 伺服电机、驱动器、减速器和机器人关节状态评估 |
+| 健康指标 | RBS-TERM-0418 | Health Indicator | 机器人伺服电机、功率模块、编码器、轴承、减速器和制动器退化监测 |
+| 接收PDO | RBS-TERM-0971 | RxPDO | EtherCAT主站、从站和实时过程数据 |
+| 接收PDO | RBS-TERM-1011 | Receive PDO (RPDO) | CANopen、EtherCAT CoE、PROFINET与CIP数据模型 |
+| 截止时间违约 | RBS-TERM-0295 | Deadline miss | 伺服周期任务实时性验收 |
+| 截止时间违约 | RBS-TERM-1124 | Deadline Miss | 实时控制监控 |
+| 可辨识性 | RBS-TERM-0929 | Identifiability | 电机、传动机构与控制环辨识 |
+| 可辨识性 | RBS-TERM-1191 | Identifiability | 参数估计 |
+| 可更换单元 | RBS-TERM-0334 | Replaceable Item | 伺服驱动器、功率模块、控制板、反馈单元、制动器、线缆组件和关节模组 |
+| 可更换单元 | RBS-TERM-0437 | Line Replaceable Unit | 伺服驱动器、电机、编码器、制动单元和关节模组模块化维护 |
+| 可观测性 | RBS-TERM-0888 | Observability | 机器人伺服控制器与运动服务可观测性 |
+| 可观测性 | RBS-TERM-1192 | Observability | 参数估计 |
+| 控制字 | RBS-TERM-0093 | Controlword | 驱动器状态机与现场总线控制 |
+| 控制字 | RBS-TERM-1056 | Controlword | CiA 402驱动器状态机、使能序列与运行状态语义 |
+| 库仑摩擦 | RBS-TERM-0065 | Coulomb friction | 电机与关节摩擦模型 |
+| 库仑摩擦 | RBS-TERM-0935 | Coulomb friction | 电机、传动机构与控制环辨识 |
+| 命令新鲜度 | RBS-TERM-1079 | Command Freshness | 实时命令数据与网络控制 |
+| 命令新鲜度 | RBS-TERM-1094 | Command Freshness | 实时命令数据与网络控制 |
+| 配置管理 | RBS-TERM-0673 | Configuration Management | 机器人控制器、伺服驱动器、运动控制软件、工业网络和安全配置 |
+| 配置管理 | RBS-TERM-0906 | Configuration management | 伺服驱动器与控制器参数管理 |
+| 配置基线 | RBS-TERM-0370 | Configuration Baseline | 伺服系统可靠性分层、版本比较和模型校准 |
+| 配置基线 | RBS-TERM-0655 | Configuration Baseline | 伺服电机/驱动器参数、控制器工程、EtherCAT 拓扑和安全配置 |
+| 配置基线 | RBS-TERM-0675 | Configuration Baseline | 机器人控制器、驱动器、关节实例、EtherCAT 主站及安全控制系统 |
+| 配置快照 | RBS-TERM-0395 | Configuration Snapshot | 机器人伺服系统可靠性试验配置管理 |
+| 配置快照 | RBS-TERM-0484 | Configuration Snapshot | 生产一致性、测试复现、变更影响分析和质量放行 |
+| 配置漂移 | RBS-TERM-0668 | Configuration Drift | 驱动器参数、控制器工程、EtherCAT 拓扑、固件版本和安全配置 |
+| 配置漂移 | RBS-TERM-0914 | Configuration drift | 伺服驱动器与控制器参数管理 |
+| 配置项 | RBS-TERM-0494 | Configuration Item | 机器人伺服系统研发、制造、测试、发布和维护配置管理 |
+| 配置项 | RBS-TERM-0674 | Configuration Item | 控制器、驱动器、固件、工程文件、ESI/ENI、轴参数和安全配置 |
+| 启动参数列表 | RBS-TERM-0278 | Startup List | EtherCAT CoE 主站启动配置 |
+| 启动参数列表 | RBS-TERM-0921 | Startup parameter list | 伺服驱动器与控制器参数管理 |
+| 区域 | RBS-TERM-0217 | Zone | IACS 分区风险评估 |
+| 区域 | RBS-TERM-0571 | Zone | 机器人伺服系统的企业IT、工业DMZ、工程维护、实时控制、驱动现场和安全相关网络分区 |
+| 驱动器运行模式 | RBS-TERM-0087 | Drive mode of operation | 驱动器控制模式与对象字典 |
+| 驱动器运行模式 | RBS-TERM-0271 | Drive Operation Mode | 伺服驱动器接口、对象字典和运动控制架构 |
+| 任务剖面 | RBS-TERM-0193 | Mission profile | 机器人伺服寿命设计与验证 |
+| 任务剖面 | RBS-TERM-0363 | Mission Profile | 机器人伺服可靠性预测、寿命试验和应力换算 |
+| 任务剖面 | RBS-TERM-0412 | Mission Profile | 机器人伺服系统现场可靠性、寿命试验和任务成功率分析 |
+| 软件物料清单 | RBS-TERM-0512 | Software Bill of Materials | 伺服固件、Bootloader、RTOS、通信栈、配置工具和上位机软件 |
+| 软件物料清单 | RBS-TERM-0599 | Software Bill of Materials | 机器人控制器软件、工程工具、驱动器固件配套工具和第三方库 |
+| 软件物料清单 | RBS-TERM-0609 | Software Bill of Materials | 机器人控制器软件、工程工具、驱动固件配套组件和第三方库 |
+| 软件物料清单 | RBS-TERM-0683 | Software Bill of Materials | 机器人控制器软件、工程站软件、嵌入式软件和依赖库 |
+| 删失数据 | RBS-TERM-0192 | Censored data | 可靠性试验和现场寿命统计 |
+| 删失数据 | RBS-TERM-0408 | Censored Data | 机器人伺服系统寿命试验、现场可靠性数据和维修数据分析 |
+| 设定值 | RBS-TERM-0020 | Setpoint | 控制系统信号与接口 |
+| 设定值 | RBS-TERM-0091 | Setpoint | 伺服命令链与闭环控制 |
+| 剩余风险 | RBS-TERM-0598 | Residual Risk | 机器人伺服网络分区、工程站加固和远程维护控制实施后的风险 |
+| 剩余风险 | RBS-TERM-0713 | Residual Risk | 伺服设备漏洞、遗留固件、远程访问和停止支持资产 |
+| 剩余使用寿命 | RBS-TERM-0171 | Remaining useful life | 伺服部件退化预后和维护计划 |
+| 剩余使用寿命 | RBS-TERM-0376 | Remaining Useful Life | 轴承、制动器、电容、风扇、减速器及伺服模块寿命预测 |
+| 剩余使用寿命 | RBS-TERM-0420 | Remaining Useful Life | 机器人伺服电机、驱动器、制动器、轴承、减速器和关节模组预测性维护 |
+| 事件遏制 | RBS-TERM-0524 | Incident Containment | 伺服设备、机器人控制网络、远程服务和固件发布 |
+| 事件遏制 | RBS-TERM-0641 | Incident Containment | 伺服控制器、工程站、远程维护及 OT 网络事件响应 |
+| 释放抖动 | RBS-TERM-0292 | Release jitter | 实时调度与周期控制任务时间分析 |
+| 释放抖动 | RBS-TERM-1027 | Release Jitter | 机器人伺服实时通信、采样和多轴同步 |
+| 释放抖动 | RBS-TERM-1112 | Release Jitter | 实时任务调度 |
+| 数据年龄 | RBS-TERM-1042 | Age of Information | 机器人伺服实时通信、采样和多轴同步 |
+| 数据年龄 | RBS-TERM-1095 | Data Age | 实时系统可观测性 |
+| 数据新鲜度 | RBS-TERM-0628 | Data Freshness | 伺服设备版本、SBOM、资产清单和漏洞状态数据管理 |
+| 数据新鲜度 | RBS-TERM-1025 | Data Freshness | CANopen、EtherCAT CoE、PROFINET与CIP数据模型 |
+| 数据新鲜度 | RBS-TERM-1165 | Data Freshness | 数据质量 |
+| 停止安全支持 | RBS-TERM-0540 | End of Security Support | 伺服驱动器、控制器、固件分支和机器人软件产品生命周期 |
+| 停止安全支持 | RBS-TERM-0709 | End of Security Support | 已停止安全更新的伺服驱动器固件、控制器系统软件和工程工具 |
+| 通道 | RBS-TERM-0218 | Conduit | IACS 区域间数据流 |
+| 通道 | RBS-TERM-0572 | Conduit | 机器人控制器管理接口、工业DMZ、工程站和设备管理区之间的数据流 |
+| 通用漏洞评分系统 | RBS-TERM-0531 | Common Vulnerability Scoring System | 伺服驱动器、机器人控制器、固件和产品软件漏洞严重性沟通 |
+| 通用漏洞评分系统 | RBS-TERM-0605 | Common Vulnerability Scoring System | 伺服产品漏洞严重性、威胁状态和环境指标记录 |
+| 通用弱点枚举 | RBS-TERM-0530 | Common Weakness Enumeration | 伺服固件、Bootloader、协议栈、上位机和云端服务安全缺陷分类 |
+| 通用弱点枚举 | RBS-TERM-0603 | Common Weakness Enumeration | 伺服固件、控制软件、通信协议栈和更新机制的根因分类 |
+| 同步管理器 | RBS-TERM-0283 | SyncManager | EtherCAT mailbox 与过程数据缓冲管理 |
+| 同步管理器 | RBS-TERM-0973 | SyncManager, SM | EtherCAT主站、从站和实时过程数据 |
+| 网络安全事件 | RBS-TERM-0522 | Cybersecurity Event | 伺服驱动器、机器人控制器、工程站、远程维护和 OT 网络 |
+| 网络安全事件 | RBS-TERM-0631 | Cybersecurity Incident | 机器人伺服系统安全运营和事件响应 |
+| 危险率 | RBS-TERM-0190 | Hazard rate | 寿命分布与可靠性建模 |
+| 危险率 | RBS-TERM-0357 | Hazard Rate | 不可修复对象寿命分布和可靠度建模 |
+| 线程化中断 | RBS-TERM-0962 | Threaded interrupt | 实时Linux、EtherCAT主站与多轴同步 |
+| 线程化中断 | RBS-TERM-1129 | Threaded Interrupt | Linux PREEMPT_RT |
+| 陷波滤波器 | RBS-TERM-0157 | Notch filter | 机械共振抑制与伺服反馈整形 |
+| 陷波滤波器 | RBS-TERM-0941 | Notch filter | 电机、传动机构与控制环辨识 |
+| 响应时间 | RBS-TERM-0294 | Response time | 实时调度、控制周期和 deadline 分析 |
+| 响应时间 | RBS-TERM-0950 | Response time | 实时Linux、EtherCAT主站与多轴同步 |
+| 协调漏洞披露 | RBS-TERM-0528 | Coordinated Vulnerability Disclosure | 伺服驱动器、固件、控制器和第三方组件漏洞披露 |
+| 协调漏洞披露 | RBS-TERM-0615 | Coordinated Vulnerability Disclosure | 机器人伺服产品制造商 PSIRT、集成商与安全研究人员协作 |
+| 已知被利用漏洞目录 | RBS-TERM-0534 | Known Exploited Vulnerabilities Catalog | 伺服产品依赖组件、固件、控制器和 IT/OT 暴露面漏洞情报 |
+| 已知被利用漏洞目录 | RBS-TERM-0608 | Known Exploited Vulnerabilities Catalog | 机器人伺服相关工业控制产品、控制器和依赖组件的漏洞优先级输入 |
+| 优先级反转 | RBS-TERM-0963 | Priority inversion | 实时Linux、EtherCAT主站与多轴同步 |
+| 优先级反转 | RBS-TERM-1120 | Priority Inversion | 实时并发与资源管理 |
+| 预测性维护 | RBS-TERM-0172 | Predictive maintenance | 机器人伺服系统运维 |
+| 预测性维护 | RBS-TERM-0374 | Predictive Maintenance | 伺服系统健康预测、寿命估计和维护资源规划 |
+| 预测性维护 | RBS-TERM-0425 | Predictive Maintenance | 机器人伺服系统部件、轴组、整机及车队维护决策 |
+| 预防性维护 | RBS-TERM-0372 | Preventive Maintenance | 伺服驱动器、电机、制动器、冷却、传动及线缆维护 |
+| 预防性维护 | RBS-TERM-0423 | Preventive Maintenance | 机器人伺服电机、驱动器、制动器、传动和整机维护策略 |
+| 粘性摩擦 | RBS-TERM-0064 | Viscous friction | 电机与传动机械损耗模型 |
+| 粘性摩擦 | RBS-TERM-0936 | Viscous friction | 电机、传动机构与控制环辨识 |
+| 周期抖动 | RBS-TERM-0149 | Cycle jitter | 伺服控制周期、采样和网络同步 |
+| 周期抖动 | RBS-TERM-0260 | Cycle Jitter | 实时控制任务、现场总线周期和驱动器采样事件 |
+| 周期抖动 | RBS-TERM-0948 | Period jitter | 实时Linux、EtherCAT主站与多轴同步 |
+| 周期抖动 | RBS-TERM-1026 | Cycle Jitter | 机器人伺服实时通信、采样和多轴同步 |
+| 转矩常数 | RBS-TERM-0056 | Torque constant | 永磁电机电磁参数与转矩估算 |
+| 转矩常数 | RBS-TERM-0932 | Torque constant | 电机、传动机构与控制环辨识 |
+| 状态监测 | RBS-TERM-0168 | Condition monitoring | 伺服系统及机器人设备健康监测 |
+| 状态监测 | RBS-TERM-0417 | Condition Monitoring | 机器人伺服电机、驱动器、关节模组、传动与整机状态监测 |
+| 状态字 | RBS-TERM-0094 | Statusword | 驱动器状态监测与诊断 |
+| 状态字 | RBS-TERM-1057 | Statusword | CiA 402驱动器状态机、使能序列与运行状态语义 |
+| 最坏情况执行时间 | RBS-TERM-0300 | Worst-case execution time | 实时系统可调度性分析与执行时间预算 |
+| 最坏情况执行时间 | RBS-TERM-1106 | Worst-Case Execution Time | 实时系统任务分析 |
+| 最坏执行时间 | RBS-TERM-0885 | Worst-case execution time (WCET) | C/C++伺服软件调试与性能剖析 |
+| 最坏执行时间 | RBS-TERM-0951 | Worst-case execution time | 实时Linux、EtherCAT主站与多轴同步 |
+| CPU隔离 | RBS-TERM-1033 | CPU Isolation | 机器人伺服实时通信、采样和多轴同步 |
+| CPU隔离 | RBS-TERM-1127 | CPU Isolation | Linux实时部署 |
+| CPU亲和性 | RBS-TERM-0964 | CPU affinity | 实时Linux、EtherCAT主站与多轴同步 |
+| CPU亲和性 | RBS-TERM-1032 | CPU Affinity | 机器人伺服实时通信、采样和多轴同步 |
+| CPU亲和性 | RBS-TERM-1126 | CPU Affinity | Linux线程调度 |
+| PREEMPT_RT | RBS-TERM-0961 | PREEMPT_RT | 实时Linux、EtherCAT主站与多轴同步 |
+| PREEMPT_RT | RBS-TERM-1031 | PREEMPT_RT | 机器人伺服实时通信、采样和多轴同步 |
+| SYNC0 | RBS-TERM-0959 | SYNC0 | 实时Linux、EtherCAT主站与多轴同步 |
+| SYNC0 | RBS-TERM-1039 | SYNC0 | 机器人伺服实时通信、采样和多轴同步 |
+| SYNC1 | RBS-TERM-0960 | SYNC1 | 实时Linux、EtherCAT主站与多轴同步 |
+| SYNC1 | RBS-TERM-1040 | SYNC1 | 机器人伺服实时通信、采样和多轴同步 |
+
+## 4. 缺少来源ID的记录
+
+| 术语ID | 中文首选词 | 英文首选词 | 适用范围 | 证据等级 | 当前状态 |
+|---|---|---|---|---|---|
+| RBS-TERM-1148 | 冷启动 | Cold Start | 启动类型 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1149 | 热启动 | Warm Start | 启动类型 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1150 | 恢复启动 | Recovery Startup | 故障恢复 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1152 | 就绪判定 | Readiness Determination | 生命周期状态 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1153 | 进程就绪 | Process Ready | 就绪分级 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1155 | 反馈就绪 | Feedback Ready | 就绪分级 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1156 | 驱动器就绪 | Drive Ready | 就绪分级 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1157 | 轴就绪 | Axis Ready | 就绪分级 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1158 | 运动就绪 | Motion Ready | 就绪分级 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1159 | 首个有效控制周期 | First Valid Control Cycle | 控制循环启动 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1160 | 启动超时预算 | Startup Timeout Budget | 生命周期时序 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1161 | 输出初值策略 | Output Initialization Policy | 命令输出 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1163 | 受控停机 | Controlled Shutdown | 停机管理 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1164 | 部分轴就绪 | Partial-Axis Readiness | 多轴生命周期 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1165 | 数据新鲜度 | Data Freshness | 数据质量 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1167 | 机械参考点 | Mechanical Reference Point | 位置参考建立 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1172 | 原点开关 | Home Switch | 回零传感器 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1174 | 单圈绝对编码器 | Single-turn Absolute Encoder | 编码器类型 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1175 | 多圈绝对编码器 | Multi-turn Absolute Encoder | 编码器类型 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1180 | 机器坐标零点 | Machine Zero | 坐标系 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1181 | 关节零位偏置 | Joint Zero Offset | 运动学参数 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1182 | 多圈位置展开 | Multi-turn Position Unwrapping | 位置处理 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1183 | 回零重复性 | Homing Repeatability | 位置性能 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1191 | 可辨识性 | Identifiability | 参数估计 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1192 | 可观测性 | Observability | 参数估计 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1193 | 标定构型 | Calibration Configuration | 机器人标定 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1196 | 标定残差 | Calibration Residual | 误差分析 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1197 | 加权最小二乘 | Weighted Least Squares | 参数估计 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1198 | 鲁棒损失函数 | Robust Loss Function | 参数估计 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1199 | 参数协方差 | Parameter Covariance | 误差分析 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1200 | 工具中心点标定 | Tool Center Point Calibration | 坐标标定 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1201 | 基座坐标标定 | Base Frame Calibration | 坐标标定 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1204 | 标定数据集 | Calibration Dataset | 数据管理 | E2 | 已合并（待交叉审查） |
+| RBS-TERM-1205 | 独立验证集 | Independent Validation Set | 验证与验收 | E2 | 已合并（待交叉审查） |
+
+## 5. 处理规则与下一步
+
+1. 对每组碰撞先比较定义、scope、source_id/source_clause/source_version、evidence_level、related_terms及正文出现位置。
+2. 分类为：A 同义重复（建议保留一个首选条目并将其余ID转为别名/关联，须保留历史ID映射）；B 近义但边界不同（保留多个条目并明确差异）；C 同名异义（保留并补充限定词/范围）；D 证据不足（标记待核验）。
+3. 对缺少source_id的条目逐条判定是否应补充可核验来源；若为项目工程约定，明确标注E0及定义责任边界，不得为填字段虚构来源。
+4. 本报告未修改CSV和正文，也未将82组碰撞候选认定为82个重复错误；所有合并/改名/删除操作须经过逐条语义复核。
+5. 下一轮从跨章节复用频率高且存在明显重复录入迹象的术语组开始，优先核验周期抖动、分布式时钟、CPU亲和性、PDO/SDO、伺服驱动器、设定值、状态字/控制字等候选。
