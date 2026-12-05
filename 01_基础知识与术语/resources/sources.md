@@ -728,3 +728,8 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 
 - **SRC-01-0534 — FIRST Robotics Competition, WPILib Documentation — Controls Glossary.** https://docs.wpilib.org/en/2022/docs/software/advanced-controls/controls-glossary.html。控制术语表将setpoint作为PID控制器参考量，并将error描述为reference减output。用于setpoint/reference和误差符号的入门语义核对；版本为2022文档，非规范性标准。核验等级E1（项目官方技术文档）。 访问日期：2026-12-06。资源摘要：resources/webpages/wpilib-controls-glossary.md。
+
+
+- **SRC-01-0535 — JCGM 200:2012 (VIM), 4.14–4.15.** BIPM 官方出版页面：https://www.bipm.org/en/doi/10.59161/jcgm200-2012；公开文本副本用于条款核对：https://www.iasonline.org/wp-content/uploads/2025/09/JCGM_200_2012-VIM.pdf。4.14定义测量分辨率，注释指出其可依赖噪声、摩擦及被测量值；4.15定义显示装置分辨率。VIM术语适用于计量学语境，不直接定义数字命令步长或机构最小运动。访问日期：2026-12-06。资源摘要：resources/webpages/jcgm-vim-resolution-terms.md。
+
+- **SRC-01-0536 — ISO 9283:1998, 7.4–7.5.** ISO 官方标准目录：https://www.iso.org/standard/22244.html；公开预览条款用于核对：https://previewnorm.com/iso/ISO%209283-1998%20PDF.pdf。7.4定义操纵型工业机器人 Position stabilization time，按测量点进入并持续保持在limit band内计时；7.5规定Position overshoot测试。仅用于该标准规定的整机测试语境，不替代驱动器内部伺服环路的通用调节时间/超调定义。ISO官方目录显示该版本1998-04发布，2021复审确认仍为当前版本。访问日期：2026-12-06。资源摘要：resources/webpages/iso-9283-stabilization-time-and-overshoot.md。
