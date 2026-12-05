@@ -33,3 +33,5 @@
 - 2026-12-06 全局术语治理首轮盘点：1205条词库中发现中文首选词碰撞候选82组/178条、英文首选词碰撞候选71组、缺少来源ID 34条；详见 `resources/term-audits/2026-12-06-global-terminology-collision-inventory.md`。碰撞仅为复核候选，不自动认定为重复术语；尚未合并或删除条目。
 
 - 2026-12-06 完成“周期抖动”碰撞组4条记录的语义复核，区分周期长度抖动、周期事件时间偏差、释放/唤醒延迟、DC偏差及端到端延迟；未改CSV，处置建议见 `resources/term-audits/2026-12-06-cycle-jitter-collision-semantic-review.md`。
+
+- 2026-12-06 SBOM术语碰撞复核：0512/0599/0609/0683四条记录中，后三条现有来源与SBOM定义不直接匹配；发现0720～0739已形成SBOM细分术语簇。建议0512作为总概念，0720～0739保持细分；尚未修改CSV。详情见 `resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。
