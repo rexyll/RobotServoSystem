@@ -1,12 +1,18 @@
 # NIST SP 800-193 — Platform Firmware Resiliency Guidelines
 
-- 发布者：NIST；发布日期：2018-05-04；状态：Final
-- 官方页面：https://csrc.nist.gov/pubs/sp/800/193/final
-- DOI：https://doi.org/10.6028/NIST.SP.800-193
-- 来源编号：SRC-01-0327；核验日期：2026-12-04
+- Publisher: NIST
+- Published: 2018-05-04
+- Official page: https://csrc.nist.gov/pubs/sp/800/193/final
+- DOI: https://doi.org/10.6028/NIST.SP.800-193
+- Accessed: 2026-12-05
+- Source ID: SRC-01-0340
 
-## 工程摘要
-指南围绕平台固件保护、检测和恢复，涉及认证更新、完整性保护、保护机制不可绕过、异常修改检测和受控恢复。未经授权的旧版本回退可能重新引入已知漏洞，应有身份/授权和版本策略控制。
+## Verified points
 
-## 伺服产品应用边界
-可作为 MCU/DSP/FPGA 固件更新、Bootloader、恢复镜像和版本防降级设计参考。具体应用需按硬件根信任、Flash 分区、掉电行为和现场服务方式裁剪；不构成伺服产品认证。签名验证不证明兼容性、控制性能或功能安全验证通过。
+SP 800-193 provides technical guidance for platform firmware resiliency. Its core approach is to protect firmware and associated data against unauthorized changes, detect unauthorized changes that occur, and recover rapidly and securely. Firmware is a privileged foundation of platform startup and operation; compromise can render a system inoperable or require manufacturer intervention.
+
+## Servo-system application
+
+Apply the protect-detect-recover model to immutable boot stages, bootloader updates, firmware partitions, configuration data, recovery images, and update-state storage. Validate interrupted updates, corrupted images, unauthorized modifications, and restoration paths. Recovery must not silently bypass signature verification or anti-rollback policy.
+
+This file is an original research summary, not a reproduction of the publication.
