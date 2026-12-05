@@ -31,3 +31,5 @@
 - 01.01 仍为进行中；01.02 尚未开始。
 
 - 2026-12-06 全局术语治理首轮盘点：1205条词库中发现中文首选词碰撞候选82组/178条、英文首选词碰撞候选71组、缺少来源ID 34条；详见 `resources/term-audits/2026-12-06-global-terminology-collision-inventory.md`。碰撞仅为复核候选，不自动认定为重复术语；尚未合并或删除条目。
+
+- 2026-12-06 完成“周期抖动”碰撞组4条记录的语义复核，区分周期长度抖动、周期事件时间偏差、释放/唤醒延迟、DC偏差及端到端延迟；未改CSV，处置建议见 `resources/term-audits/2026-12-06-cycle-jitter-collision-semantic-review.md`。
