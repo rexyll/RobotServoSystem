@@ -713,3 +713,18 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0529 — IEC 61800-2:2021, Adjustable speed electrical power drive systems — Part 2: General requirements — Rating specifications for adjustable speed AC power drive systems.** IEC 官方产品页：https://webstore.iec.ch/en/publication/62105。第 3 版（2021）；官方范围说明该标准适用于包含半导体功率变换，以及控制、保护、监测、测量手段和交流电机的可调速交流电力驱动系统。用于本知识库区分“驱动器/驱动模块/完整电力驱动系统（PDS）”的系统边界比较，不作为机器人伺服系统或 Servo drive 的直接定义；不覆盖直流驱动系统、液压/气动执行器及机器人任务层全部功能。获取日期：2026-12-06。核验等级 E2（官方范围/版本核验）。
 
 资源归档：SRC-01-0529 的官方链接、适用范围和边界摘要保存在 resources/webpages/iec-61800-2-2021-drive-system-scope.md；未复制标准全文。
+
+
+- **SRC-01-0530 — CAN in Automation (CiA), CiA 402 series: CANopen device profile for drives and motion control.** https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control。官方概述说明CiA 402标准化伺服驱动器、变频器和步进驱动控制器的功能行为、状态机、控制字/状态字及运行模式；部分内容纳入IEC 61800-7系列。2024年CiA发布修订版，涉及64位位置值和新增模式；设备支持子集与互换性仍需按具体版本/厂商核验。用于设定值、目标/实际位置速度力矩、模式名与驱动状态的语境。核验等级E2（协议组织官方概述，不代替完整规范）。 访问日期：2026-12-06。资源摘要：resources/webpages/cia-402-device-profile-overview.md。
+
+
+- **SRC-01-0531 — Neville Hogan, Impedance Control: An Approach to Manipulation, Part I—Theory (1985).** https://summerschool.stiff-project.org/fileadmin/pdf/Hog1985.pdf。论文从机器人与环境的机械交互讨论力和运动端口变量，强调阻抗与导纳是互补但不可随意互换的动态关系；单独控制位置或力不足以完整描述一般动态交互。用于阻抗/导纳控制概念边界。经典同行评审研究；不作为现代数字实现稳定性或具体参数的规范。核验等级E1。 访问日期：2026-12-06。资源摘要：resources/webpages/hogan-impedance-control-part-i-theory.md。
+
+
+- **SRC-01-0532 — IEEE Robotics and Automation Society, RAS University — Force Control.** https://www.ieee-ras.org/ras-university/?ras_page=docs%2Fchap6_advanced_ctrl%2Fforce-control.html。教学资料解释力控制、阻抗控制与导纳控制的概念差异；导纳控制以外力为输入、产生位置/速度调整，常由内层位置伺服执行。用于工程概念导读，不替代经典论文或稳定性分析。核验等级E1（专业学会教育资料）。 访问日期：2026-12-06。资源摘要：resources/webpages/ieee-ras-force-impedance-admittance-control.md。
+
+
+- **SRC-01-0533 — Parker Hannifin, 6270 Servo Positioning Drive — Position Variable Terminology.** https://www.parkermotion.com/manuals/6270/6270.pdf。厂商手册区分commanded position、actual position、position error与position tracking error，并说明跟踪误差随运动过程变化。用于说明驱动器following/tracking error的具体语境；符号方向和变量口径以该手册为准，不能替代通用控制理论定义。核验等级E1（厂商手册）。 访问日期：2026-12-06。资源摘要：resources/webpages/parker-position-following-error-terminology.md。
+
+
+- **SRC-01-0534 — FIRST Robotics Competition, WPILib Documentation — Controls Glossary.** https://docs.wpilib.org/en/2022/docs/software/advanced-controls/controls-glossary.html。控制术语表将setpoint作为PID控制器参考量，并将error描述为reference减output。用于setpoint/reference和误差符号的入门语义核对；版本为2022文档，非规范性标准。核验等级E1（项目官方技术文档）。 访问日期：2026-12-06。资源摘要：resources/webpages/wpilib-controls-glossary.md。
