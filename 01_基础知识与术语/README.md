@@ -86,3 +86,4 @@
 - 0297命令年龄按t_observe - t_generate定义并注明时间域、命令ID和消费测点；与0296端到端延迟分层。
 - 0628通用Data Freshness保留；1025更名Feedback Data Freshness；0978保留为周期过程数据新鲜度；1165映射到0628。新增来源SRC-01-0558～0560和对应网页摘要。
 - 专项报告：resources/term-audits/2026-12-06-setpoint-target-actual-freshness-command-age-semantic-review.md。本轮未做实物反馈冻结/丢帧、命令延迟、PDO无效标志或HIL测试；01.01研究游标56.101不变。
+- 当前统计：术语总计1,205条，历史映射27条，活动术语1,178条；活动首选词重复组中文63组、英文60组（英文大小写敏感）。source_id与related_terms引用缺失均为0。
