@@ -395,3 +395,13 @@
 - 原 0961/1031 related_terms 均为空，全库未发现任何入向引用；本组无出向/入向关系迁移。未删除或重新编号术语 ID。
 - 专项报告：resources/term-audits/2026-12-06-preempt-rt-collision-semantic-review.md。来源摘要：resources/webpages/linux-preempt-rt-scheduling-timers.md。
 - 本轮属于 Linux 内核官方公开文档核验、来源去重及知识库文档治理；未执行目标硬件实时调度测试、deadline miss、EtherCAT HIL或机器人实机验收。01.01仍进行中，研究游标56.101不变，不进入01.02。
+
+## 21. EtherCAT SYNC0 / SYNC1 两组独立同义重复治理（2026-12-06）
+
+- SYNC0：RBS-TERM-0959 与 1039 为同一事件信号重复记录，保留 0959 为唯一活动主条目；1039 保留旧ID并映射至0959。
+- SYNC1：RBS-TERM-0960 与 1040 为同一事件信号重复记录，保留 0960 为唯一活动主条目；1040 保留旧ID并映射至0960。
+- SYNC0与SYNC1是彼此关联但不同的事件/输出信号，未将二者相互合并。0959/0960现互为related_terms，并关联DC 0148、DC同步0261和同步相位偏移0289。旧行1039/1040原related_terms为空；未发现入向引用，因此不需要关系迁移。
+- 统一定义：SYNC0为支持EtherCAT DC的ESC基于DC时间及配置产生的同步事件/中断/输出，可作为从站应用的基础触发；SYNC1为第二路事件，其和SYNC0的具体关系依ESC实现。Beckhoff ESC Technology v2.5说明其SYNC1是依赖SYNC0的派生事件，可配置相对偏移，0值时SYNC1反映SYNC0；此行为限制在Beckhoff ESC实现，不作为所有从站的通用要求。
+- 新增SRC-01-0563（Beckhoff ESC Hardware Data Sheet Section I – Technology v2.5，2025-07-28）和自有摘要 resources/webpages/beckhoff-esc-sync0-sync1-generation.md；使用SRC-01-0156（ETG.2200 V3.2.3）、0157、0175和0158补充通用事件及IgH/AX5000实现边界。旧记录SRC-01-0486～0492完整保留在历史映射，但不再整体作为SYNC0/1直接定义证据；其中PREEMPT_RT与PROFINET来源不属于EtherCAT事件定义。
+- 更新术语CSV、历史映射台账、sources.md、01.01正文51.7/56.87.14、章节README、Taskplan、当日日志；专项报告 resources/term-audits/2026-12-06-sync0-sync1-collision-semantic-review.md。
+- 本轮为公开来源研究和知识库治理；未做ESC寄存器在线操作、SYNC波形示波器测量、驱动器HIL或实机验收。01.01仍进行中，研究游标56.101不变，不进入01.02。
