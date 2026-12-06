@@ -1,0 +1,10 @@
+stage_id,axis_or_group,source_event,destination_event,clock_domain,clock_mapping_error_bound,budget_us,measured_max_us,p99_us,worst_observed_us,evidence_type,evidence_path,load_profile,phase_condition,deadline_miss_count,pass_fail,notes
+E2E-001,sensor,physical_sample,PDO_process_data_available,,,,,,,,,,,,,
+E2E-002,fieldbus,PDO_process_data_available,master_feedback_ready,,,,,,,,,,,,,
+E2E-003,release,master_feedback_ready,control_task_start,,,,,,,,,,,,,
+E2E-004,compute,control_task_start,command_set_complete,,,,,,,,,,,,,
+E2E-005,send,command_set_complete,master_frame_transmit,,,,,,,,,,,,,
+E2E-006,fieldbus,master_frame_transmit,drive_command_received,,,,,,,,,,,,,
+E2E-007,drive,drive_command_received,drive_latch,,,,,,,,,,,,,
+E2E-008,output,drive_latch,PWM_or_control_output_effective,,,,,,,,,,,,,
+E2E-009,end_to_end,physical_sample,PWM_or_control_output_effective,,,,,,,,,,,,,
