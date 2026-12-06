@@ -463,3 +463,12 @@
 
 - 新增56.104与SRC-01-0572，区分Basic PIP和经典PCP阻塞性质；经典PCP“最多一个低优先级临界区”结论严格绑定论文的单处理器固定优先级模型及完整资源天花板规则。
 - 新增RBS-TERM-1207基本优先级继承协议；不将经典PCP定理推广到POSIX PTHREAD_PRIO_PROTECT或多核系统。
+
+
+## 28. 无锁数据交换与并发同步术语（2026-12-06）
+
+- 新增RBS-TERM-1208～1219共12条：Lock-free、Wait-free、Obstruction-free、SPSC、MPSC、SPMC、MPMC、Sequence Lock、RCU、ABA Problem、Hazard Pointer及C++ Atomic Memory Ordering。
+- 对所有活动术语执行本轮新增词条的中文首选词、英文首选词精确碰撞检查（英文大小写不敏感）；未发现与既有活动条目的精确碰撞（0组）。本轮不创建历史映射，不改动旧ID。
+- 新词条source_id引用SRC-01-0573～0578，均已在sources.md登记；全部related_terms引用均指向存在的术语ID。
+- 术语CSV保持14列；全表1,219条记录，1,219个唯一term_id。本轮新增12条后无列数异常、无related_terms无效引用。
+- 本次是新增术语初审，不代表全库所有中英文近义词/概念边界均已完成语义级审查；后续仍需按章节开展交叉复核。
