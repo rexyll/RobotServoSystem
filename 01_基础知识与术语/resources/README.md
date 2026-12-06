@@ -59,3 +59,9 @@
 ## 2026-12-06 多轴伺服FTA、FMEA与诊断覆盖率资料
 - `webpages/fta-fmea-and-fault-detection-metrics.md`：IEC 60812、IEC 61025、NASA FTA手册及NREL故障检测指标资料摘要（SRC-01-0592～0595）。
 - `term-audits/2026-12-06-multiaxis-servo-fta-fmea-review.md`：多轴伺服FTA/FMEA数据质量、共因失效、诊断指标、安全DC边界和分层验证专项审查。
+
+
+## 2026-12-06 机器人伺服可靠性与可维修性资料
+- `webpages/servo-reliability-availability-maintainability.md`：IEC 60300、IEC 61709、IEC TR 63162、ISO 14224、NIST和NASA资料摘要（SRC-01-0596～0606）。
+- `term-audits/2026-12-06-servo-reliability-availability-review.md`：单轴/多轴/整机可靠性、MTBF/MTTR/Ai/Ao、删失数据、维修策略和数据质量专项审查。
+- `templates/servo-reliability-maintenance-event-template.csv`：设备、暴露量、故障事件、维修时间和证据字段模板。
