@@ -352,3 +352,16 @@
 - resources/templates/servo-drive-short-circuit-protection-verification-template.csv：DESAT/OCP阈值与总保护时序、SCWT、软关断、故障锁存和保护验证记录。
 - resources/diagrams/servo-drive-gate-driver-and-fault-protection.mmd：自绘门极控制、保护、硬件封锁和功能安全边界图。
 - 对应研究游标：56.118；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-06 伺服驱动器电流检测与硬件过流保护专题
+
+- [56.119 伺服驱动器电流检测链、硬件过流保护、采样前端与故障诊断](01.01_补充研究_56.119_电流检测链与过流保护.md)：相内/低侧/DC-link拓扑、分流器/Kelvin、Hall/Fluxgate、PWM rejection、隔离AFE、比较器OCP、同步ADC、sample-to-update和传感器诊断。
+- resources/webpages/servo-drive-current-sensing-and-protection.md：TI机器人电流检测、AMC3302/INA381、Infineon TLI4971、LEM Hall/LAH、ADI ADC采样时序公开资料摘要（SRC-01-0686～0695）。
+- resources/term-audits/2026-12-06-servo-current-sensing-and-protection-review.md：测量位置、AFE误差、PWM共模、ADC时序、快速OCP独立性和术语边界审查。
+- resources/term-additions/RBS-TERM-1286-1293.md：新增8条活动术语；复用并更新既有分流器、Hall传感器、电流检测放大器和ADC时间术语。
+- resources/templates/servo-drive-current-sensor-and-afe-selection-template.csv：每轴拓扑、传感器、分流器、AFE/隔离、放大器和ADC规格登记。
+- resources/templates/servo-drive-pwm-adc-current-sampling-timing-template.csv：PWM触发、孔径、转换、DMA/IRQ、控制计算、PWM latch和sample-to-update时序记录。
+- resources/templates/servo-drive-hardware-overcurrent-protection-verification-template.csv：比较器门限、滤波、全链路响应、硬件trip独立性和故障注入验证。
+- resources/diagrams/servo-drive-current-feedback-and-protection-chain.mmd：自绘相电流反馈、硬件OCP与软件诊断三链图。
+- 对应研究游标：56.119；01.01继续进行中，01.02尚未开始。

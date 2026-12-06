@@ -1,0 +1,15 @@
+flowchart TD
+    A["Motor phase U/V/W or DC link"] --> B["Shunt / Hall / Fluxgate / CT sensor"]
+    B --> C["Signal conditioning / isolation / burden resistor"]
+    C --> D["PWM rejection + analog filter"]
+    D --> E["PWM-triggered ADC"]
+    E --> F["DMA / IRQ / FOC current calculation"]
+    F --> G["Current controller"]
+    G --> H["PWM register update and effective latch"]
+    B --> I["Independent hardware OCP sensing branch"]
+    I --> J["Fast comparator / driver OCP / DESAT"]
+    J --> K["Hardware trip / fault latch"]
+    K --> L["Gate disable / controlled shutdown"]
+    E --> M["Range / offset / plausibility / timing diagnostics"]
+    M --> N["Fault manager and event log"]
+    O["DC link monitor / motor model / encoder / temperature"] --> M
