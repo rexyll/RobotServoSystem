@@ -377,3 +377,12 @@
 - resources/templates/servo-drive-sdfm-comparator-path-verification-template.csv：Comparator Filter门限、抽取、硬件Trip路由、CPU独立性及完整保护响应验证。
 - resources/diagrams/servo-drive-sigma-delta-sinc-sampling-and-protection.mmd：Σ-Δ位流数据路径、PWM同步、FOC反馈与可选比较器/快速保护链概念图。
 - 对应研究游标：56.120；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-06 电流反馈链故障模式、诊断覆盖与恢复策略（56.121）
+- [56.121](01.01_补充研究_56.121_电流反馈故障诊断与恢复.md)：电流反馈链故障分类、诊断层级、FDI状态机、冗余容错边界、快速OCP分工和故障注入验证指标。
+- resources/webpages/servo-current-feedback-fault-diagnostics.md：PMSM传感器故障诊断/容错论文与TI输入越界、开路诊断资料摘要（SRC-01-0701～0706）。
+- resources/term-additions/RBS-TERM-1302-1309.md：新增8条活动术语并同步全局术语数据集。
+- resources/templates/servo-current-feedback-fault-injection-matrix.csv：故障注入、检测延迟、隔离、重构误差、降级与恢复记录模板。
+- resources/diagrams/servo-current-feedback-fault-diagnosis-and-recovery.mmd：电流反馈故障监测、FDI、容错/停机和重新使能流程图源。
+- 研究游标：56.121；01.01继续进行中，01.02尚未开始。
