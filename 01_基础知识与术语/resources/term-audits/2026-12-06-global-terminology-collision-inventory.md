@@ -303,3 +303,14 @@
 - 新增专项报告：`resources/term-audits/2026-12-06-release-jitter-collision-semantic-review.md`；资料摘要：`resources/webpages/task-release-jitter-and-release-to-run-latency.md`；ID映射台账新增1027 → 1112。
 - 初始碰撞快照82组中文/71组英文保持不变；当前活动首选词重复组统计（去除首尾空格，英文大小写敏感）：中文75组、英文66组。
 - 01.01研究游标仍为56.101，01.01未验收，不进入01.02。
+
+
+## 12. 后续状态更新（2026-12-06，CPU亲和性组治理后）
+
+- 完成RBS-TERM-0964/1032/1126 CPU affinity碰撞组审查。0964保留为唯一活动任务/线程CPU affinity主条目；1032、1126保留历史ID并映射到0964。
+- 1032原定义把线程和硬件中断的可运行CPU集合合并；线程部分归入CPU affinity，IRQ部分明确分流到独立的RBS-TERM-1136 IRQ affinity。补充Linux官方sched_setaffinity(2)及SMP IRQ affinity来源，避免将中断投递掩码误写为任务线程亲和性。
+- 0964的定义补充线程级mask、online CPU和cpuset/cgroup有效集合约束，并明确亲和性不等于CPU独占或CPU isolation。1127 CPU isolation、1131 scheduler-domain isolation、1132 CPU partition/cpuset、1128 housekeeping CPU均继续独立。
+- 新增专项报告：resources/term-audits/2026-12-06-cpu-affinity-collision-semantic-review.md；资料摘要：resources/webpages/linux-thread-cpu-affinity-vs-irq-affinity-cpu-isolation.md；历史映射台账追加1032→0964、1126→0964。
+- 本轮未对目标实时控制器做CPU/IRQ绑定或隔离A/B测试；本轮属于文档定义及来源核验。
+- 当前活动首选词重复组统计（去除首尾空格，英文大小写敏感）：中文74组、英文65组。
+- 01.01研究游标仍为56.101，01.01未验收，不进入01.02。
