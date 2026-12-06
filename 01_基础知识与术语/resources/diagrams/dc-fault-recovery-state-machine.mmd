@@ -1,0 +1,12 @@
+stateDiagram-v2
+ [*] --> RUNNING
+ RUNNING --> MOTION_INHIBITED: soft fault / qualification lost
+ RUNNING --> FAULT_LATCHED: hard fault
+ MOTION_INHIBITED --> RECOVERY_WAIT: safe response confirmed
+ RECOVERY_WAIT --> REQUALIFY: topology + PDO + DC + host qualify
+ REQUALIFY --> RECOVERY_WAIT: qualification lost
+ REQUALIFY --> READY_TO_REARM: stable window passed
+ READY_TO_REARM --> RUNNING: explicit authorization + command reinit
+ READY_TO_REARM --> RECOVERY_WAIT: qualification lost
+ FAULT_LATCHED --> REQUALIFY: authorized reset + safe response + healthy
+ FAULT_LATCHED --> FAULT_LATCHED: no authorization / fault persists
