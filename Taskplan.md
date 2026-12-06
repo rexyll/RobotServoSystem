@@ -639,3 +639,8 @@
 - 新增专项审查报告 `01_基础知识与术语/resources/term-audits/2026-12-06-admittance-control-collision-semantic-review.md`。
 - 数据验证：1,205条/14列，ID唯一连续；历史映射38条、活动术语1,167条；活动中文重复组55、英文重复组51；source_id与related_terms无效引用0，活动行引用历史ID0055为0，映射目标缺失0。
 - 本轮为公开论文核验和知识库治理；未在机器人、伺服驱动器或HIL上测试导纳控制实现。01.01继续进行中，研究游标56.101不变，不进入01.02。
+
+- PREEMPT_RT术语碰撞治理（2026-12-06）：确认RBS-TERM-0961与1031描述同一Linux内核实时抢占实现/配置；0961保留唯一活动主条目，1031保留历史ID和原始元数据并映射至0961。主定义依据SRC-01-0458/0459，覆盖优先级继承锁、强制线程化大多数中断及内核可抢占点，同时保留入口代码、调度器、低层中断等例外路径；区分PREEMPT_RT与SCHED_FIFO、线程化中断、CPU亲和性及CPU隔离。
+- 来源去重：SRC-01-0490与SRC-01-0458指向完全相同的Linux内核官方URL，已将0490标注为历史重复来源登记；0961活动定义不再将0490视作独立来源。1031原SRC-01-0486～0492信息留在历史记录，EtherCAT/PROFINET资料不作为PREEMPT_RT直接定义来源。
+- 新增专项报告01_基础知识与术语/resources/term-audits/2026-12-06-preempt-rt-collision-semantic-review.md及官方来源摘要01_基础知识与术语/resources/webpages/linux-preempt-rt-scheduling-timers.md；同步更新术语CSV、ID映射台账、sources.md、01.01正文和章节README。
+- 本轮仅完成公开官方文档核验、来源去重与术语/文档治理；未执行目标硬件实时延迟、截止期违约、EtherCAT HIL或机器人实机测试。01.01仍进行中，研究游标56.101不变；不进入01.02。第一版V1.0任务基线不变。
