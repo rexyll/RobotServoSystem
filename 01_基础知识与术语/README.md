@@ -42,3 +42,6 @@
 - 01.01仍进行中，内部研究游标仍为56.101；尚未进入01.02。
 
 - 参考时钟资料摘要：`resources/webpages/ethercat-reference-clock-selection-and-dc-sync-process.md`，涵盖Reference Clock选举、DC System Time与UTC/主机时钟边界，以及传播延迟、偏移和漂移补偿过程。
+
+- 2026-12-06 伺服驱动器重复组已归一：0016保留唯一活动主条目，0082保留历史ID并映射至0016；明确与驱动器、伺服控制器、伺服系统和IEC BDM/CDM/PDS系统边界的差异。历史映射台账累计7条。当前活动记录1198条，中文重复组78、英文重复组68（大小写敏感）。详见 `resources/term-audits/2026-12-06-servo-drive-collision-semantic-review.md`。
+- 新增IEC 61800-5-1:2022（含2025-12 COR2）本地范围摘要：`resources/webpages/iec-61800-5-1-2022-pds-and-drive-module-boundaries.md`，并登记来源SRC-01-0541。
