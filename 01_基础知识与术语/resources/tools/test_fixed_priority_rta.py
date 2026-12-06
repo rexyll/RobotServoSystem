@@ -40,6 +40,16 @@ class FixedPriorityRtaTests(unittest.TestCase):
         results = {r.name: r for r in analyze(tasks)}
         self.assertEqual(results["low"].response_time, 200)
 
+    def test_iteration_limit_does_not_claim_schedulability(self):
+        tasks = [
+            Task("high", 300, 1000, 1000, 2),
+            Task("low", 100, 1000, 1000, 1),
+        ]
+        result = {r.name: r for r in analyze(tasks, max_iterations=1)}["low"]
+        self.assertFalse(result.schedulable)
+        self.assertIsNone(result.response_time)
+        self.assertIn("iteration limit", result.reason)
+
     def test_invalid_deadline_is_rejected(self):
         with self.assertRaises(ValueError):
             analyze([Task("bad", 100, 1000, 1200, 1)])
