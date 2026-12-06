@@ -25,6 +25,12 @@ class Tests(unittest.TestCase):
   s=advance(Snapshot(),Signals(reference_clock_changed=True))
   self.assertFalse(s.mapping_valid)
   self.assertEqual(s.state,State.MOTION_INHIBITED)
+ def test_mapping_must_be_rebuilt_after_clock_change(self):
+  s=advance(Snapshot(mapping_valid=False),GOOD)
+  self.assertFalse(s.mapping_valid)
+  rebuilt=Signals(**{**GOOD.__dict__,"clock_mapping_rebuilt":True})
+  s=advance(s,rebuilt)
+  self.assertTrue(s.mapping_valid)
  def test_invalid_monitor_blocks_recovery(self):
   bad=Signals(**{**GOOD.__dict__,"dc_monitor_valid":False})
   self.assertEqual(advance(Snapshot(State.RECOVERY_WAIT),bad).state,State.RECOVERY_WAIT)
