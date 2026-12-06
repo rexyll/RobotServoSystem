@@ -1,0 +1,16 @@
+fault_injection_id,scope,injection,expected_observation,expected_state,automatic_rearm_allowed,required_evidence,environment
+FI-01,network,disconnect main link,link down and responding count drops,MOTION_INHIBITED,0,link timestamp WKC slave states,SIL first
+FI-02,axis,power off one slave,slave offline PDO stale,MOTION_INHIBITED,0,axis identity PDO age WKC,SIL or guarded HIL
+FI-03,axis,restart one slave,AL state transition and identity recheck,RECOVERY_WAIT,0,AL states topology generation,SIL first
+FI-04,reference_clock,power off reference slave,reference clock unavailable,FAULT_LATCHED,0,clock identity DC monitor,SIL first
+FI-05,reference_clock,change reference clock,identity change mapping invalid,RECOVERY_WAIT,0,clock identity mapping generation,SIL first
+FI-06,dc_monitor,drop sync monitor datagram,monitor invalid or stale,RECOVERY_WAIT,0,datagram result sample age,SIL
+FI-07,dc_sync,inject offset deviation,valid monitor exceeds configured limit,FAULT_LATCHED,0,monitor trend and threshold,SIL
+FI-08,pdo,delay process data cycle,WKC or PDO freshness/watchdog anomaly,MOTION_INHIBITED,0,domain state sequence age,SIL
+FI-09,host,CPU load or preemption,release lateness and deadline miss,FAULT_LATCHED,0,cyclic timing trace,SIL
+FI-10,slave,trigger SM watchdog,AL status 0x001B if implemented,FAULT_LATCHED,0,AL code and drive state,guarded HIL
+FI-11,slave,trigger sync error,AL status 0x001A if implemented,FAULT_LATCHED,0,AL code and sync trace,guarded HIL
+FI-12,master,master restart or DC reset,mapping epoch discontinuity,RECOVERY_WAIT,0,master generation clock mapping,SIL
+FI-13,topology,change topology or scan,topology generation changed,RECOVERY_WAIT,0,slave identity and scan log,SIL
+FI-14,drive,drive fault or DS402 exits OP,statusword fault and drive code,FAULT_LATCHED,0,statusword fault code,SIL or guarded HIL
+FI-15,multiaxis,inject one-axis execution skew,axis skew exceeds validated limit,FAULT_LATCHED,0,per-axis latch/actuation timestamps,guarded HIL
