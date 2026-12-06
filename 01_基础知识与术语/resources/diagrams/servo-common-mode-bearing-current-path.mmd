@@ -1,0 +1,14 @@
+%% Self-authored conceptual diagram; not a manufacturer wiring drawing.
+flowchart LR
+  INV["PWM inverter<br/>phase-to-PE voltage steps"] --> CABLE["Motor cable<br/>distributed capacitance"]
+  CABLE --> MOTOR["Motor winding / frame / rotor"]
+  MOTOR --> CM["High-frequency common-mode current"]
+  CM --> PE["Shield / PE / HF equipotential return"]
+  MOTOR --> EDM["EDM path<br/>winding-to-rotor capacitance<br/>bearing film breakdown"]
+  MOTOR --> CIRC["Circulating path<br/>shaft → bearing → frame<br/>→ bearing → shaft"]
+  MOTOR --> SHAFT["Rotor / shaft"]
+  SHAFT --> COUPLING["Coupling"]
+  COUPLING --> GEAR["Gearbox / driven machine"]
+  GEAR --> PE
+  MOTOR --> FRAME["Motor frame / housing"]
+  FRAME --> PE

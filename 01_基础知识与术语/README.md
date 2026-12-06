@@ -295,3 +295,13 @@
 - `templates/servo-electrical-cable-terminal-template.csv`：电缆起止点、端子、截面、屏蔽、PE、敷设及电压降校核字段。
 - `templates/servo-electrical-verification-template.csv`：供电、PE/绝缘、保护器件、DC母线、制动、24V和电能质量验证记录。
 - 对应研究游标：56.113。
+
+
+## 2026-12-06 PWM伺服驱动器共模电压与轴承电流专题
+- [56.114 PWM伺服驱动器共模电压、轴电压与轴承电流风险治理](01.01_补充研究_56.114_PWM共模电压与轴承电流风险治理.md)：定义、机理、电流路径、机器人关节风险、滤波/绝缘措施及验证矩阵。
+- `webpages/servo-common-mode-bearing-current.md`：IEC TS 60034-25、Siemens、ABB与Danfoss官方资料摘要（SRC-01-0638～0642）。
+- `term-audits/2026-12-06-common-mode-bearing-current-review.md`：新术语范围、证据和与既有差分接口共模电压术语的边界审查。
+- `term-additions/RBS-TERM-1220-1228.md`：新增9条活动术语，已同步全局术语CSV。
+- `templates/servo-bearing-current-risk-assessment-template.csv`：每轴驱动器/电机/电缆/轴承/接地/测量和整改风险记录字段。
+- `diagrams/servo-common-mode-bearing-current-path.mmd`：自绘概念回路图，非原厂接线图。
+- 对应研究游标：56.114。
