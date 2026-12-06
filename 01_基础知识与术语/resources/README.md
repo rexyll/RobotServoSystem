@@ -132,3 +132,11 @@
 - \`term-additions/RBS-TERM-1315-1319.md\`：五条观察器/离散化术语补充。
 
 - `diagrams/pmsm-current-observer-model-and-discretization.mmd`：PMSM电流观察器建模、离散化和诊断残差流程图源。
+
+
+## 2026-12-06 PMSM滑模电流观察器设计与离散实现（56.125）
+- `webpages/pmsm-sliding-mode-current-observer-design.md`：五篇PMSM滑模电流观察器/故障重构论文摘要（SRC-01-0723～0727）。
+- `algorithms/pmsm_alpha_beta_sliding_current_observer.py`：简化αβ电流预测、预校正残差和Sat注入参考代码。
+- `algorithms/test_pmsm_alpha_beta_sliding_current_observer.py`：离线算法单元测试。
+- `term-additions/RBS-TERM-1320-1325.md`：滑模面、到达条件、边界层、等效控制注入、抖振和超螺旋算法术语。
+- `diagrams/pmsm-sliding-current-observer-diagnostic-flow.mmd`：滑模电流诊断流程图源。
