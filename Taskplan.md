@@ -505,6 +505,8 @@
 
 - 释放抖动术语组治理（2026-12-06）：复核RBS-TERM-0292/1027/1112。1112保留为“任务释放抖动 / Task release jitter”，定义实际job release/READY时刻a_k相对预期释放e_k的偏差δ_k=a_k−e_k，并要求区分逐实例偏差、最大迟到上界与ABB/CODESYS观测延迟跨度L_max−L_min；1027保留旧ID并映射至1112。0292并非release jitter，而是预期释放至线程首次实际运行的总延迟L_k=s_k−e_k，重命名为“计划释放至首次执行延迟”，若采集READY时刻才可拆分release偏差与调度等待。新增SRC-01-0547（ABB）和0548（Lin et al.学术预印本）及本地摘要；Linux rtla/cyclictest仍只作为测量工具背景。历史映射累计11条、活动术语1194条；当前活动首选词重复组统计（去除首尾空格，英文大小写敏感）：中文75组、英文66组。01.01研究游标仍为56.101，不进入01.02。
 
+- CPU亲和性术语组治理（2026-12-06）：复核RBS-TERM-0964/1032/1126/1136。0964保留为唯一活动CPU affinity主条目，限定Linux任务/线程可运行CPU集合，明确per-thread mask及online CPU、cpuset/cgroup有效集合约束；1032、1126保留历史ID并映射至0964。1032原定义将线程与中断可运行CPU集合混为一谈，IRQ affinity独立保留在1136，并补充Linux SMP IRQ affinity来源。CPU isolation 1127、隔离调度域1131、CPU partition 1132和housekeeping CPU 1128均维持独立。新增SRC-01-0549（sched_setaffinity）和0550（SMP IRQ affinity）及本地摘要；正文56.87.19、56.87.20、56.96.11更新。历史映射累计13条、活动术语1192条；当前活动首选词重复组统计（去除首尾空格，英文大小写敏感）：中文74组、英文65组。01.01研究游标仍为56.101，不进入01.02。
+
 ## 8. 章节目录与文档规则
 
 每个一级章节对应根目录 NN_章节名称/；每个二级任务对应独立 NN.NN_小章节名称.md；每个一级章节必须有自己的 resources/、README.md 和 sources.md。章节 README 仅作导航和状态镜像，Taskplan 为全局状态权威来源。所有引用资料归入对应章节资源目录。
