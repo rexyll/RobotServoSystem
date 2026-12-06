@@ -1,0 +1,12 @@
+%% Self-authored conceptual diagram; not a manufacturer wiring schematic.
+flowchart LR
+  INV["PWM inverter<br/>DC-link step and fast edge"] --> CABLE["Motor cable<br/>distributed L' / C'<br/>characteristic impedance Z0"]
+  CABLE --> MOTOR["Motor terminal<br/>frequency-dependent winding impedance ZL"]
+  MOTOR --> REFLECT["Reflected voltage wave<br/>ΓL = (ZL - Z0)/(ZL + Z0)"]
+  REFLECT --> PEAK["Terminal waveform<br/>peak / ringing / rise time"]
+  PEAK --> TURN["Turn-to-turn insulation"]
+  PEAK --> PHASE["Phase-to-phase insulation"]
+  PEAK --> GROUND["Groundwall insulation"]
+  MOTOR --> FILTER["Optional output reactor / dV/dt filter / sine-wave filter"]
+  FILTER -. alters edge / impedance .-> MOTOR
+  MOTOR --> SUPPLIER["Motor insulation qualification<br/>Type I or Type II / IVIC"]

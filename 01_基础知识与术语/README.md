@@ -305,3 +305,13 @@
 - `templates/servo-bearing-current-risk-assessment-template.csv`：每轴驱动器/电机/电缆/轴承/接地/测量和整改风险记录字段。
 - `diagrams/servo-common-mode-bearing-current-path.mmd`：自绘概念回路图，非原厂接线图。
 - 对应研究游标：56.114。
+
+
+## 2026-12-06 伺服电机绝缘与PWM电压反射专题
+- [56.115 伺服电机绝缘系统、PWM电压反射、电缆传输线效应与绕组寿命](01.01_补充研究_56.115_电机绝缘及PWM电缆反射.md)：绕组绝缘层级、反射波计算、Type I/II、滤波和测试验证。
+- `webpages/servo-motor-insulation-pwm-reflection.md`：IEC 60034-18-41/42、Siemens、Danfoss、ABB资料摘要（SRC-01-0643～0647）。
+- `term-audits/2026-12-06-motor-insulation-reflected-wave-review.md`：术语、标准适用性和证据边界专项审查。
+- `term-additions/RBS-TERM-1229-1240.md`：新增12条活动术语，已同步全局术语CSV。
+- `templates/servo-motor-insulation-verification-template.csv`：每轴驱动器、电机、绝缘类别、电缆、滤波和电机端波形验证字段。
+- `diagrams/servo-pwm-cable-reflection.mmd`：自绘PWM电缆反射与绕组绝缘路径概念图，非原厂电路图。
+- 对应研究游标：56.115。
