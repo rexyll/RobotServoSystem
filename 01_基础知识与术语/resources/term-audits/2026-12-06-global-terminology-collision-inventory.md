@@ -405,3 +405,4 @@
 - 新增SRC-01-0563（Beckhoff ESC Hardware Data Sheet Section I – Technology v2.5，2025-07-28）和自有摘要 resources/webpages/beckhoff-esc-sync0-sync1-generation.md；使用SRC-01-0156（ETG.2200 V3.2.3）、0157、0175和0158补充通用事件及IgH/AX5000实现边界。旧记录SRC-01-0486～0492完整保留在历史映射，但不再整体作为SYNC0/1直接定义证据；其中PREEMPT_RT与PROFINET来源不属于EtherCAT事件定义。
 - 更新术语CSV、历史映射台账、sources.md、01.01正文51.7/56.87.14、章节README、Taskplan、当日日志；专项报告 resources/term-audits/2026-12-06-sync0-sync1-collision-semantic-review.md。
 - 本轮为公开来源研究和知识库治理；未做ESC寄存器在线操作、SYNC波形示波器测量、驱动器HIL或实机验收。01.01仍进行中，研究游标56.101不变，不进入01.02。
+- 数据验证：术语CSV 1,205条/14列、ID唯一连续；映射台账41条、活动术语1,164条；活动中文/英文首选词重复组52/48；source_id和related_terms无效引用均0；活动行引用1039/1040均0，映射目标缺失0。
