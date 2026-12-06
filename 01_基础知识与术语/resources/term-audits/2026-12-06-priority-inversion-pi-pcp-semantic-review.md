@@ -72,3 +72,10 @@ Linux RT-mutex在高优先级任务阻塞于低优先级owner时，临时提升o
 
 - 新增SRC-01-0572，引用Sha、Rajkumar、Lehoczky 1990年原始论文。经典PCP的单临界区阻塞界只适用于其原始单处理器固定优先级模型及完整资源天花板准入规则；Basic PIP不能套用该界。
 - 详细内容见01.01正文56.104及resources/term-audits/2026-12-06-resource-sharing-blocking-bound-analysis.md。
+
+
+## 补充：Basic PIP独立术语（2026-12-06）
+
+- 新增RBS-TERM-1207“基本优先级继承协议 / Basic Priority Inheritance Protocol”，来源SRC-01-0572及Linux RT-mutex实现资料SRC-01-0570。
+- 1130继续表示优先级继承机制/接口的通用概念；1207表示Sha等人论文中形式化定义的Basic PIP协议，二者不是重复词条。
+- 1206表示经典PCP/优先级天花板协议族。Basic PIP可能出现多个资源/临界区阻塞；经典PCP的单临界区阻塞界仅在原论文单处理器模型及完整天花板准入规则下成立。
