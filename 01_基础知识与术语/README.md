@@ -185,3 +185,12 @@
 - 0294与0292、0293、0295、0296、1112保持不同测量边界。未发现活动related_terms对0950的入向引用。
 - 专项报告：resources/term-audits/2026-12-06-response-time-collision-semantic-review.md；资料摘要：resources/webpages/real-time-task-response-time-release-to-completion.md。
 - 本轮未进行实时任务trace采集、WCRT证明、EtherCAT HIL或机器人实机验收。01.01继续进行中，研究游标56.101不变，不进入01.02。
+
+
+## 2026-12-06 WCET/WCRT边界与术语治理
+
+- RBS-TERM-0300保留为唯一活动“最坏情况执行时间 / Worst-case execution time (WCET)”主条目；RBS-TERM-0885、0951、1034、1106保留原ID和历史元数据，映射至0300。
+- WCET是声明的程序/任务、目标硬件、输入路径和分析假设下的执行时间安全上界；最大观测执行时间（1107）只是样本极值，pWCET是带统计超越概率的概率上界。WCRT（0294）是作业实际释放至完成的响应时间上界，需结合WCET及阻塞、抢占/中断、其他任务干扰和RTOS开销。
+- 已复核WCET 2014论文集关于上下文无关WCET与interference analysis分层的论述；新增SRC-01-0567及资料摘要、专项审查报告。
+- 0293执行时间、0294响应时间、1107最大观测执行时间、0300 WCET继续保持不同语义。未发现活动词条对四个旧WCET ID的入向引用。
+- 本轮仅完成公开资料核验与术语治理，未对机器人伺服目标硬件执行静态WCET分析、覆盖性证明、pWCET估计、WCRT证明或HIL/实机验收。01.01继续进行中，研究游标56.101不变，不进入01.02。
