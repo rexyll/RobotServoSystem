@@ -157,3 +157,4 @@
 - 两个旧词条原related_terms为空，全库未发现对1039/1040的入向引用；活动0959和0960建立双向related_terms关系，并分别关联DC（0148）、DC同步（0261）及同步相位偏移（0289）。
 - 专项报告：`resources/term-audits/2026-12-06-sync0-sync1-collision-semantic-review.md`；新来源摘要：`resources/webpages/beckhoff-esc-sync0-sync1-generation.md`。
 - 本轮为官方资料和知识库治理，未对ESC寄存器、SYNC输出波形、驱动器输入锁存/输出生效时间进行在线或HIL实测。
+- 数据验证：术语CSV 1,205条/14列、ID唯一连续；历史映射台账累计41条、活动术语1,164条；活动中文/英文重复组52/48；source_id与related_terms无效引用均0；活动行引用历史ID1039/1040均0，映射目标缺失0。
