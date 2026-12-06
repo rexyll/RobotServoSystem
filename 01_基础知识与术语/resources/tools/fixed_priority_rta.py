@@ -9,7 +9,6 @@ release jitter, and no self-suspension. It is not a WCET measurement tool.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import ceil
 from typing import Iterable
 
 
@@ -79,7 +78,7 @@ def analyze(tasks: Iterable[Task], max_iterations: int = 1000) -> list[Analysis]
 
         for _ in range(max_iterations):
             interference = sum(
-                ceil((response + hp.release_jitter) / hp.period) * hp.wcet
+                ((response + hp.release_jitter + hp.period - 1) // hp.period) * hp.wcet
                 for hp in higher
             )
             next_response = task.wcet + task.blocking + interference
