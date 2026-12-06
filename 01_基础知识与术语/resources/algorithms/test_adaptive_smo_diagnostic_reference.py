@@ -51,7 +51,6 @@ class AdaptiveSmoDiagnosticTests(unittest.TestCase):
                             ThresholdConfig(threshold_floor=0.02, confirm_count=1,
                                             recovery_count=2))
         m.update(0.2)
-        m.update(0.2)
         self.assertEqual(m.state, DiagnosticState.CONFIRMED)
         m.update(0.0)
         self.assertEqual(m.state, DiagnosticState.CONFIRMED)
