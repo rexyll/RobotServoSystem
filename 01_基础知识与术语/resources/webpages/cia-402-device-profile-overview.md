@@ -9,3 +9,20 @@
 ## 使用边界
 
 本摘要用于术语语义和工程概念交叉核对，不替代完整标准、协议、论文或具体产品手册。涉及具体设备时，必须核验型号、固件、协议版本、配置对象和测试条件。
+
+## 版本状态核验（2026-12-06）
+
+除CiA 402系列概述外，还核对了CiA官方Technical Documents目录和2025年12月CAN Community News：
+
+| 部分 | 官方目录显示版本 | 目录日期 | 访问时状态/范围 |
+|---|---|---|---|
+| CiA 402-1 | V5.0.0 | 2023-12-05 | General definitions；PDS功能元素的一般定义与应用模式 |
+| CiA 402-2 | V5.0.0 | 2024-02-06 | DSP；Operation modes and application data，含驱动功能行为、运行模式、实时控制对象及PDS FSA |
+| CiA 402-3 | V5.0.0 | 2024-02-06 | DSP；PDO通信与映射参数 |
+
+2025-12的CiA新闻称CiA 402系列已启动新一轮修订。访问日期2026-12-06时，官方目录仍显示上述V5.0.0条目；因此不能把V5.0.0 DSP表述为最终发布DS，也不能把“启动修订”误写为新版已发布。项目正式冻结协议基线前，须重新核对CiA/IEC目录、设备手册与EDS/ESI。
+
+参考：
+- CiA Technical Documents：https://www.can-cia.org/cia-groups/technical-documents
+- CiA CAN Community News 2025-12：https://www.can-cia.org/fileadmin/cia/documents/publications/cnlm/december_2025/25-4_cnlm.pdf
+
