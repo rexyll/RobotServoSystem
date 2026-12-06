@@ -417,3 +417,5 @@
 - \`resources/term-additions/RBS-TERM-1315-1319.md\`：新增Luenberger观察器、扰动观察器、滑模观察器、零阶保持离散化、观察器独立性五条术语。
 - 本轮未取得目标电机参数、PWM时序、逆变器误差模型和MCU目标；未进行目标增益整定、稳定性证明、WCET、SIL/PIL/HIL或实机测试。
 - 研究游标：56.124；01.01继续进行中，01.02尚未开始。
+
+- resources/diagrams/pmsm-current-observer-model-and-discretization.mmd：dq模型、PWM电压输入、离散化、预测残差和诊断独立性流程图源。
