@@ -158,3 +158,12 @@
 - 专项报告：`resources/term-audits/2026-12-06-sync0-sync1-collision-semantic-review.md`；新来源摘要：`resources/webpages/beckhoff-esc-sync0-sync1-generation.md`。
 - 本轮为官方资料和知识库治理，未对ESC寄存器、SYNC输出波形、驱动器输入锁存/输出生效时间进行在线或HIL实测。
 - 数据验证：术语CSV 1,205条/14列、ID唯一连续；历史映射台账累计41条、活动术语1,164条；活动中文/英文重复组52/48；source_id与related_terms无效引用均0；活动行引用历史ID1039/1040均0，映射目标缺失0。
+
+
+## 2026-12-06 EtherCAT传播延迟补偿术语治理
+
+- RBS-TERM-0958 保留为唯一活动主条目；RBS-TERM-1037 保留历史 ID 并映射至 0958。定义范围限定为 EtherCAT DC 参考时钟到各从站的拓扑路径传播延迟。
+- 统一区分路径传播延迟、System Time Offset 和运行期 Drift compensation。Beckhoff ESC v2.5 的示例使用各端口本地接收时间戳、拓扑计算，并将单从站路径 delay 写入 0x0928:0x092B；不同未同步从站的原始时间戳不可直接相减。
+- 复用既有 SRC-01-0563（同一份 Beckhoff ESC Technology v2.5 手册），补充 §9.1.1/§9.1.2 和传播延迟测量摘要；型号寄存器、环网测量和方向能力均需逐个 ESC 核对。
+- 专项报告：resources/term-audits/2026-12-06-propagation-delay-compensation-collision-semantic-review.md；资料摘要：resources/webpages/beckhoff-esc-propagation-delay-measurement.md。
+- 本轮仅完成官方资料核验、术语归一和文档治理；未执行 ESC 在线寄存器操作、传播延迟实测、HIL 或机器人实机测试。01.01继续进行中，研究游标56.101不变，不进入01.02。
