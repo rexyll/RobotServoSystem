@@ -36,3 +36,9 @@
 - `webpages/nonblocking-progress-and-cpp-atomics.md`：Boost.Lockfree进展保证、SPSC/MPSC/SPMC/MPMC及C++原子内存序/lock-free属性（SRC-01-0573～0575）。
 - `webpages/linux-seqlock-rcu-and-hazard-pointers.md`：Linux seqcount/seqlock、RCU及Michael 2004 hazard pointer论文摘要（SRC-01-0576～0578）。
 - `term-audits/2026-12-06-lock-free-concurrency-semantic-review.md`：进展保证、C++内存模型、内存回收与机器人伺服周期数据通道专项审查。
+
+
+## 2026-12-06 多轴数据一致性与时间戳资料
+- `webpages/ethercat-dc-and-multiaxis-synchronization.md`：EtherCAT DC参考时钟、本地时钟、传播延迟、offset/drift校正与多轴同步边界（SRC-01-0579～0580）。
+- `webpages/linux-clock-domains-and-robot-real-time.md`：Linux REALTIME/MONOTONIC/MONOTONIC_RAW/BOOTTIME时钟语义，以及ROS 2 hard/soft/firm实时和周期deadline建议（SRC-01-0581～0583）。
+- `term-audits/2026-12-06-multiaxis-temporal-consistency-review.md`：多轴版本/时间一致性、跨时钟域映射、数据年龄、命令批次、过载与验证边界专项审查。
