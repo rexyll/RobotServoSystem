@@ -265,3 +265,9 @@
 - 新增56.109：FTA三个顶事件、跨层FMEA起始清单、共因/依赖失效审查、诊断指标及安全DC边界、故障码映射和分层故障注入验证矩阵。
 - 新增SRC-01-0592～0595，归档于`resources/webpages/fta-fmea-and-fault-detection-metrics.md`；专项审查报告位于`resources/term-audits/2026-12-06-multiaxis-servo-fta-fmea-review.md`。
 - 01.01研究游标更新为56.109；尚未进入01.02。所有FTA/FMEA内容为设计模板，尚未对目标机器人完成定量可靠性分析、安全DC计算、HIL或实机验证。
+
+
+## 2026-12-06 机器人伺服可靠性与可维修性资料
+- `webpages/servo-reliability-availability-maintainability.md`：IEC 60300、IEC 61709、IEC TR 63162、ISO 14224、NIST和NASA资料摘要（SRC-01-0596～0606）。
+- `term-audits/2026-12-06-servo-reliability-availability-review.md`：单轴/多轴/整机可靠性、MTBF/MTTR/Ai/Ao、删失数据、维修策略和数据质量专项审查。
+- `templates/servo-reliability-maintenance-event-template.csv`：设备、暴露量、故障事件、维修时间和证据字段模板。
