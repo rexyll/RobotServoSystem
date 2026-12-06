@@ -301,5 +301,5 @@
 - 来源边界：SRC-01-0548（Lin et al., arXiv:2409.09061v1）支撑expected/actual job release偏差及最大界限；SRC-01-0547（ABB/CODESYS）给出其运行时监控采用的延迟峰峰值L_max−L_min统计口径。SRC-01-0504/0505及0178/0180/0182属于操作系统定时器/IRQ/线程唤醒和调度诊断方法；SRC-01-0486～0492保留为1027历史来源及网络同步背景，不直接定义job release jitter。
 - 未发现其他词条通过related_terms引用1027，无需入向引用迁移；已为0292、1112及0260建立交叉关系。
 - 新增专项报告：`resources/term-audits/2026-12-06-release-jitter-collision-semantic-review.md`；资料摘要：`resources/webpages/task-release-jitter-and-release-to-run-latency.md`；ID映射台账新增1027 → 1112。
-- 初始碰撞快照82组中文/71组英文保持不变；当前活动首选词重复组统计（去除首尾空格，英文不区分大小写）：中文75组、英文80组。
+- 初始碰撞快照82组中文/71组英文保持不变；当前活动首选词重复组统计（去除首尾空格，英文大小写敏感）：中文75组、英文66组。
 - 01.01研究游标仍为56.101，01.01未验收，不进入01.02。
