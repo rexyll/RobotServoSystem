@@ -140,3 +140,10 @@
 - `algorithms/test_pmsm_alpha_beta_sliding_current_observer.py`：离线算法单元测试。
 - `term-additions/RBS-TERM-1320-1325.md`：滑模面、到达条件、边界层、等效控制注入、抖振和超螺旋算法术语。
 - `diagrams/pmsm-sliding-current-observer-diagnostic-flow.mmd`：滑模电流诊断流程图源。
+
+
+## 2026-12-06 PMSM滑模观察器离散稳定性、采样延迟与量化鲁棒性（56.126）
+- `webpages/pmsm-discrete-smo-sampling-delay-quantization.md`：离散PMSM滑模控制、计算延迟、准滑模及传感器故障诊断论文摘要（SRC-01-0728～0733）。
+- `algorithms/discrete_smo_scalar_reference.py`：标量离散SMO参考模型，含Sat、一步延迟和量化。
+- `algorithms/test_discrete_smo_scalar_reference.py`：6项离线数值/输入边界测试。
+- `diagrams/discrete-smo-delay-quantization-validation.mmd`：采样延迟与量化验证流程图源。
