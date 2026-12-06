@@ -355,3 +355,14 @@
 - 新增来源SRC-01-0558（OPC UA SourceTimestamp）、0559（ROS 2 Control Rolling read/update/write接口）、0560（Beckhoff EL72x1 TxPDO Data Invalid与DS402过程数据）；新增三份来源摘要和专项报告resources/term-audits/2026-12-06-setpoint-target-actual-freshness-command-age-semantic-review.md。
 - CSV：1,205条/14列、ID唯一连续；历史映射27条、活动记录1,178条；活动首选词重复组中文63组、英文60组；source_id和related_terms引用无缺失。
 - 未执行真实驱动器目标/实际对象采集、数据冻结故障注入、命令延迟测量、PDO超时实测或HIL；01.01研究游标56.101保持不变，不进入01.02。
+
+
+## 17. 后续状态更新（2026-12-06，电机参数与机械摩擦组治理后）
+
+- 完成六组重复记录治理：RBS-TERM-0931→0063（负载/电机惯量比）、0932→0056（转矩常数）、0933→0057（反电动势常数）、0934→0060（电气时间常数）、0935→0065（库仑摩擦）、0936→0064（粘性摩擦）。六个旧 ID 均保留历史行，未删除、未改号。
+- Kt 与 Ke 保留为不同物理量；只有在相/线、峰值/RMS、Arms/Iq 和 SI 能量共轭定义一致时才能使用互易换算关系。电气时间常数 \(L/R\) 限定为参数一致的简化 RL 模型，不等同电流环闭环带宽。
+- 惯量比 0063 明确统一电机轴参考系，输出侧惯量按理想刚性固定传动比平方反比折算；新增 Mitsubishi MR-J5 SRC-01-0454、Yaskawa SigmaWin+ SRC-01-0457 作为产品辨识示例，不把厂商上限推广为行业阈值。
+- 粘性摩擦 0064 与库仑摩擦 0065 分开保留。maxon SRC-01-0030 的恒定静态阻尼项不直接等于 Coulomb 滑动摩擦；新增 SRC-01-0561（Elhami & Brookfield, 1996）作为机器人驱动 Coulomb/viscous 模型及辨识背景，全文受限，仅登记元数据和摘要，不保存受限全文。
+- 专项报告：resources/term-audits/2026-12-06-motor-parameters-friction-collision-semantic-review.md；摩擦论文摘要：resources/webpages/robot-drive-coulomb-viscous-friction-identification-1996.md。
+- CSV 1,205条/14列、ID唯一连续；历史映射累计35条、活动术语1,170条；活动中文重复组58、英文重复组53（大小写敏感）；source_id/related_terms无效引用均0，活动行残留0931～0936历史ID引用0，映射目标缺失0。
+- 本轮为公开资料与术语治理，不是电机台架实测、摩擦辨识、惯量比实机标定或HIL验收。01.01仍进行中，研究游标56.101不变，不进入01.02。
