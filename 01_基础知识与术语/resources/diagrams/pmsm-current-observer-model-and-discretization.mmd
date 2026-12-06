@@ -1,0 +1,18 @@
+flowchart TD
+ A["Motor parameters Rs, Ld, Lq, psi_f"] --> B["PMSM dq state-space model"]
+ C["Electrical speed omega_e"] --> B
+ D["PWM duty, Vdc, dead-time and device-drop compensation"] --> E["Estimated applied dq voltage"]
+ B --> F["Continuous-time current model"]
+ E --> F
+ F --> G["ZOH / Euler / Tustin discretization"]
+ H["Ts and aligned ADC/PWM timing"] --> G
+ G --> I["One-step current prediction"]
+ I --> J["Predicted id, iq at sample timestamp"]
+ K["Measured id, iq"] --> L["Innovation / residual"]
+ J --> L
+ L --> M{"Measurement path independent?"}
+ M -->|No| N["Auxiliary consistency feature only"]
+ M -->|Yes| O["FDI residual evaluation"]
+ O --> P["Operating-point uncertainty bounds"]
+ P --> Q["Detection and isolation logic"]
+ R["Parameter mismatch, inverter error, noise"] --> P
