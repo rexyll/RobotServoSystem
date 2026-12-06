@@ -314,3 +314,13 @@
 - 本轮未对目标实时控制器做CPU/IRQ绑定或隔离A/B测试；本轮属于文档定义及来源核验。
 - 当前活动首选词重复组统计（去除首尾空格，英文大小写敏感）：中文74组、英文65组。
 - 01.01研究游标仍为56.101，01.01未验收，不进入01.02。
+
+## 13. 后续状态更新（2026-12-06，CPU Isolation组治理后）
+
+- 完成RBS-TERM-1033/1127“CPU隔离 / CPU Isolation”语义碰撞审查。1127保留为唯一活动主条目并扩展为Linux多层系统级干扰治理定义；1033保留原始ID、定义、scope和来源记录，标记历史映射并映射至1127。
+- 1033原定义侧重将CPU移出普通调度负载，其描述与RBS-TERM-1131“隔离调度域”这一窄概念重叠；1131继续独立保留，不与CPU Isolation总概念合并。1128 Housekeeping CPU、1132 CPU Partition、1136 IRQ affinity及0964 CPU affinity同样保持独立。
+- 逐项复核1033的SRC-01-0486～0492：这些来源分别涉及EtherCAT DC、ETG实施指南、IgH API、Beckhoff DC、PREEMPT_RT和PROFINET IRT等通信同步/调度背景，不直接定义CPU isolation；旧来源保留历史追溯，不迁移为1127直接证据。
+- 更新SRC-01-0509至Linux Kernel当前CPU Isolation官方文档；新增SRC-01-0551（cgroup v2 cpuset isolated partition/effective CPU集合）和SRC-01-0552（Housekeeping CPU/内核工作迁移）。SRC-01-0550仅作为IRQ affinity子机制依据。
+- 新增专项报告`resources/term-audits/2026-12-06-cpu-isolation-collision-semantic-review.md`及扩充资料摘要`resources/webpages/linux-cpu-isolation-cpuset.md`。
+- 当前CSV仍为1,205条记录、14列、ID唯一连续；历史映射累计14条，活动记录1,191条；活动首选词重复组（中文去首尾空格、英文大小写敏感）为中文73组、英文64组。source_id及related_terms目标无缺失。
+- 未发现其他术语对1033的入向related_terms引用。未执行真实伺服控制器/机器人/HIL CPU隔离或IRQ迁移测试；01.01研究游标56.101保持不变，不进入01.02。
