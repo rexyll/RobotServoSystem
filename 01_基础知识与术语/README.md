@@ -230,3 +230,11 @@
 - 新增SRC-01-0573～0578，资料摘要位于`resources/webpages/nonblocking-progress-and-cpp-atomics.md`与`resources/webpages/linux-seqlock-rcu-and-hazard-pointers.md`；专项审查位于`resources/term-audits/2026-12-06-lock-free-concurrency-semantic-review.md`。
 - 明确lock-free不等于wait-free或deadline保证；C++普通payload不能直接套用Linux内核seqcount示例；RCU/hazard pointer等必须分析延迟回收与内存积压。
 - 01.01继续进行中，研究游标更新为56.105；01.02尚未开始。
+
+
+## 2026-12-06 多轴数据一致性与时间戳管理
+- 新增56.106，覆盖多轴版本/时间/语义/事务一致性、周期计数器与boot epoch、EtherCAT DC与主机时钟域、数据年龄、轴间采样偏斜、命令批次/有效期、丢周期/过载策略、降级状态机和验证矩阵。
+- 不新增术语ID，复用既有活动主条目：0141物理采样时刻、0144数据年龄、0145通道采样偏斜、0147时间戳、0148分布式时钟、0149周期长度偏差、0260周期事件时刻偏差、0288多轴同步、0290轴间反馈时间偏差、0295截止时间违约、0296端到端延迟、0978过程数据新鲜度等。
+- 为0147、0148、0149、0260、0288、0290、0295、0296、0978补充SRC-01-0579～0583来源映射和边界备注；保留既有术语ID及历史映射。
+- 新增EtherCAT DC、Linux时钟域和ROS 2实时性资料摘要；新增多轴时序一致性专项审查报告。
+- 01.01继续进行中，研究游标更新为56.106；01.02尚未开始。
