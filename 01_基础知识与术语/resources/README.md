@@ -27,3 +27,6 @@
 - `webpages/linux-rtmutex-priority-inheritance.md`：Linux RT-mutex、PI-futex与PI chain实现（SRC-01-0570）。
 - `webpages/posix-mutex-priority-protocols.md`：POSIX PTHREAD_PRIO_NONE、PTHREAD_PRIO_INHERIT与PTHREAD_PRIO_PROTECT协议语义（SRC-01-0571）。
 - `term-audits/2026-12-06-priority-inversion-pi-pcp-semantic-review.md`：优先级反转重复术语、PI、PCP及机器人伺服锁设计专项审查。
+
+- `webpages/sha-rajkumar-lehoczky-1990-priority-inheritance-protocols.md`：Basic PIP与经典PCP的原始论文及阻塞界适用条件（SRC-01-0572）。
+- `term-audits/2026-12-06-resource-sharing-blocking-bound-analysis.md`：资源共享、临界区阻塞项B_i及PCP理论边界专项分析。
