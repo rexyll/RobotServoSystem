@@ -114,3 +114,10 @@
 - \`templates/servo-current-feedback-fault-injection-test-cases.csv\`：故障注入测试用例矩阵。
 - \`templates/servo-current-feedback-diagnostic-metrics.csv\`：事件级诊断和重构指标定义。
 - \`diagrams/servo-current-feedback-fault-validation-pipeline.mmd\`：MIL/SIL/PIL/HIL/台架/实机验证流程图。
+
+
+## 2026-12-06 电流反馈故障诊断算法设计与实现（56.123）
+- \`webpages/servo-current-feedback-diagnostic-algorithms.md\`：鲁棒状态观察器、区间滑模观察器、滑模电流观察器和Luenberger容错实验资料摘要。
+- \`algorithms/servo_current_feedback_diagnostics.py\`：标准库Python离线算法参考原语。
+- \`algorithms/test_servo_current_feedback_diagnostics.py\`：算法原语单元测试。
+- \`term-additions/RBS-TERM-1310-1314.md\`：5条诊断算法术语补充。
