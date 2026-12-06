@@ -1,0 +1,30 @@
+flowchart LR
+    A[Physical sampling] --> B[Drive PDO update]
+    B --> C[EtherCAT input frame]
+    C --> D[Master receive / process]
+    D --> E[Task release and wake-up]
+    E --> F[State estimation / motion / control]
+    F --> G[Command validation and publish]
+    G --> H[EtherCAT output frame]
+    H --> I[Drive command receive]
+    I --> J[Drive latch]
+    J --> K[PWM / control output effective]
+    subgraph CPU[Single-CPU fixed-priority response-time model]
+      E
+      F
+      G
+    end
+    subgraph Device[Drive and network timing]
+      B
+      C
+      D
+      H
+      I
+      J
+      K
+    end
+    L[WCET + blocking + higher-priority interference] -.-> F
+    M[Release jitter + phase wait] -.-> E
+    N[DC reference clock / SYNC phase] -.-> B
+    N -.-> J
+    O[Deadline / E2E budget checks] -.-> K
