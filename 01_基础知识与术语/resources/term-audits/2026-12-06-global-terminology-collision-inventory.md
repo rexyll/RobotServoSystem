@@ -262,3 +262,12 @@
 - 新增/更新专项报告：`resources/term-audits/2026-12-06-distributed-clocks-collision-semantic-review.md`；历史ID映射写入`resources/datasets/terminology-id-mapping.csv`。
 - 累计历史映射记录5条（SBOM 3条 + 分布式时钟2条）。全局CSV仍1205条、14列；排除历史映射后活动记录1200条，中文首选词重复组80组、英文首选词重复组69组（大小写敏感）。这些活动重复候选仍需逐组语义审查。
 - 本轮处置不涉及RBS-TERM-0261“分布式时钟同步”及RBS-TERM-0957/1036“参考时钟”；它们与DC系统有关联但语义层级不同，留待单独复核。
+
+## 8. 后续状态更新（2026-12-06，参考时钟/同步过程组治理后）
+
+- 完成RBS-TERM-0957/1036“参考时钟”碰撞组复核：0957保留为唯一活动主条目；1036保留历史ID并映射至0957。主定义明确其为EtherCAT DC域中被选定的单个参考DC时钟，通常由拓扑中首个DC-capable SubDevice担任；具体选举仍需按主站设置、外部同步和设备能力确认。
+- RBS-TERM-0261“分布式时钟同步”保留为独立过程术语，英文名调整为Distributed Clock Synchronization，定义聚焦传播延迟测量、时钟偏移补偿和运行期漂移补偿；不与0148“分布式时钟”体系或0957参考时钟实体合并。
+- 0148/0957/0261已建立关联关系；0957的重复旧ID 1036已从所有related_terms引用中清除。历史ID台账新增1036 → 0957，累计6条。
+- 新增专项报告：`resources/term-audits/2026-12-06-reference-clock-and-dc-synchronization-semantic-review.md`；新增本地资料摘要：`resources/webpages/ethercat-reference-clock-selection-and-dc-sync-process.md`；更新SRC-01-0489对参考时钟选举和主站/UTC时间域区别的摘要。
+- 当前CSV仍1205条、14列、ID唯一连续；排除6条历史映射后活动记录1199条；活动中文首选词重复组79组、英文首选词重复组69组（大小写敏感）。source_id引用缺失0，related_terms引用缺失0。首次盘点的历史快照不覆盖。
+- 活动碰撞组后续优先复核“参考时钟/分布式时钟同步”之外剩余组；01.01仍未验收，不进入01.02。
