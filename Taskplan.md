@@ -705,3 +705,12 @@
 - 新增SRC-01-0570 Linux RT-mutex官方实现文档、SRC-01-0571 POSIX mutex protocol接口及实现手册；新增本地摘要和专项审查报告。
 - 明确PREEMPT_RT内核锁PI能力不等于用户态所有pthread/std::mutex自动具备PI；默认PTHREAD_PRIO_NONE不因实时内核自动升级。目标系统必须检查protocol配置返回码和实际实现支持。
 - 本轮仅完成公开文档研究与术语治理；未在目标机器人平台执行NONE/PI/PROTECT对照、PI chain/优先级恢复trace、锁持有时间上界测量、HIL或实机验收。01.01继续进行中，研究游标更新为56.103，不进入01.02，V1.0基线不变。
+
+
+## 27. 共享资源阻塞界与经典PCP定理（2026-12-06）
+
+- 新增56.104，补充共享资源模型、临界区最长执行时间、RTA阻塞项B_i、Basic PIP与经典PCP阻塞差异、嵌套锁、多核边界和机器人伺服资源清单。
+- 新增SRC-01-0572：Sha、Rajkumar、Lehoczky 1990年IEEE Transactions on Computers论文，正式区分Basic PIP与经典PCP。只有在论文定义的单处理器固定优先级资源模型及完整天花板准入规则下，才可引用PCP“最多一个低优先级临界区”阻塞界及死锁预防性质。
+- 明确Basic PIP可能出现多个资源/临界区阻塞；不能把经典PCP单临界区阻塞界用于Basic PIP、POSIX PTHREAD_PRIO_PROTECT或多核系统。
+- 更新RBS-TERM-0963、1130、1206的来源映射，新增RBS-TERM-1207“基本优先级继承协议”，保留原有术语ID并追加新ID。
+- 本轮为公开论文研究和模型整理；未在目标机器人平台测量临界区WCET/阻塞上界，未执行PI/PCP对照、HIL或实机验收。研究游标56.104，01.01继续，不进入01.02。
