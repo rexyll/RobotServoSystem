@@ -1,0 +1,7 @@
+test_id,area,test_description,preconditions,expected_safe_response,reset_must_not_start,measured_response_time_ms,measured_stop_distance_mm,drive_feedback,safety_controller_feedback,fsoe_state,vertical_brake_feedback,evidence_file,pass_fail,reviewer,notes
+FS-001,STO,Verify STO activation under defined test condition,TBD,Torque-producing energy inhibited,1,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_TESTED,TBD,Do not test on an unguarded live robot
+FS-002,SS1,Verify monitored deceleration then STO,TBD,Stop condition met and STO active,1,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_TESTED,TBD,Use product safety manual and validated test method
+FS-003,SS2-SOS,Verify deceleration then SOS monitoring,TBD,Standstill monitored with defined reaction,1,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_TESTED,TBD,Confirm SOS behavior and safe feedback
+FS-004,FSoE,Interrupt safety communication,TBD,Configured safe reaction within validated bound,1,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_TESTED,TBD,Ordinary EtherCAT WKC is not FSoE safety status
+FS-005,Reset,Reset emergency stop and safety function,TBD,Reset alone does not initiate motion,1,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_TESTED,TBD,Separate reset from start command
+FS-006,Multi-axis,Inject fault on one axis in coupled group,TBD,Validated group stop strategy achieved,1,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_TESTED,TBD,Include gravity load and shared power effects
