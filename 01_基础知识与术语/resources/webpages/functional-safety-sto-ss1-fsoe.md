@@ -32,3 +32,7 @@ IEC 60204-1停止类别0/1/2与ISO 13849-1类别B/1/2/3/4不是同一分类。�
 - SRC-01-0793 IEC 60204-1:2016+AMD1:2021: https://webstore.iec.ch/en/publication/71256
 - SRC-01-0794 ISO 13850:2015: https://www.iso.org/standard/59970.html
 - SRC-01-0795 ABB Technical Guide No. 10: https://library.e.abb.com/public/acd23f92341a4d50bf3500a245494af8/EN_TechnicalguideNo10_REVF.pdf
+
+- SRC-01-0796 ISO 10218-1:2025: https://www.iso.org/standard/73933.html
+- SRC-01-0797 ISO 10218-2:2025: https://www.iso.org/standard/73934.html
+- SRC-01-0798 ISO 13849-1:2023: https://www.iso.org/standard/73481.html
