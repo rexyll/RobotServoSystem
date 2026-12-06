@@ -30,8 +30,10 @@
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
 
-- 2026-12-06 全局术语治理首轮盘点：1205条词库中发现中文首选词碰撞候选82组/178条、英文首选词碰撞候选71组、缺少来源ID 34条；详见 `resources/term-audits/2026-12-06-global-terminology-collision-inventory.md`。碰撞仅为复核候选，不自动认定为重复术语；尚未合并或删除条目。
+- 2026-12-06 全局术语治理首轮盘点：首次统计中文首选词碰撞候选82组/178条、英文首选词碰撞候选71组、缺少来源ID 34条；详见 `resources/term-audits/2026-12-06-global-terminology-collision-inventory.md`。随后完成SBOM组治理，3条历史ID映射至0512并保留旧记录；排除历史映射后，当前活动术语中文重复组81、英文重复组70（大小写敏感）。
 
 - 2026-12-06 完成“周期抖动”碰撞组4条记录的语义复核，区分周期长度抖动、周期事件时间偏差、释放/唤醒延迟、DC偏差及端到端延迟；未改CSV，处置建议见 `resources/term-audits/2026-12-06-cycle-jitter-collision-semantic-review.md`。
 
 - 2026-12-06 SBOM术语碰撞复核：0512/0599/0609/0683四条记录中，后三条现有来源与SBOM定义不直接匹配；发现0720～0739已形成SBOM细分术语簇。建议0512作为总概念，0720～0739保持细分；尚未修改CSV。详情见 `resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。
+
+- SBOM术语治理已落盘：RBS-TERM-0512为唯一首选条目，0599/0609/0683作为历史ID映射保留；关联迁移和旧来源追溯见 `resources/datasets/terminology-id-mapping.csv` 及 `resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。
