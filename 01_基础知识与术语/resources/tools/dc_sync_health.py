@@ -27,6 +27,8 @@ class Limits:
     max_sample_age_ns: int
     max_pdo_freshness_cycles: int
     consecutive_soft_samples: int = 3
+    drive_latch_hard_ns: float = 0.0
+    axis_skew_hard_ns: float = 0.0
 
     def validate(self) -> None:
         values = [self.dc_soft_ns, self.dc_hard_ns, self.drift_soft_ppb,
@@ -73,6 +75,8 @@ def classify(row: dict[str, str], limits: Limits, soft_streak: int = 0) -> dict[
     drift = abs(_number(row, "estimated_drift_ppb") or 0.0)
     late = max(0.0, _number(row, "host_deadline_lateness_ns") or 0.0)
     fresh = _number(row, "pdo_freshness_cycles")
+    drive_latch = _number(row, "drive_latch_phase_ns")
+    axis_skew = _number(row, "axis_skew_ns")
     wkc_ok = row.get("wkc_ok", "true").strip().lower() in ("1", "true", "yes")
     dc_sync_ok = row.get("dc_sync_ok", "true").strip().lower() in ("1", "true", "yes")
     reference_ok = row.get("reference_clock_ok", "true").strip().lower() in ("1", "true", "yes")
@@ -94,6 +98,14 @@ def classify(row: dict[str, str], limits: Limits, soft_streak: int = 0) -> dict[
                 "soft_streak": 0}
     if late >= limits.host_lateness_hard_ns and limits.host_lateness_hard_ns > 0:
         return {"state": "HOST_DEADLINE_FAULT", "reasons": ["host_deadline_hard_limit"],
+                "soft_streak": 0}
+    if (limits.drive_latch_hard_ns > 0 and drive_latch is not None
+            and abs(drive_latch) >= limits.drive_latch_hard_ns):
+        return {"state": "DRIVE_EXECUTION_FAULT", "reasons": ["drive_latch_hard_limit"],
+                "soft_streak": 0}
+    if (limits.axis_skew_hard_ns > 0 and axis_skew is not None
+            and abs(axis_skew) >= limits.axis_skew_hard_ns):
+        return {"state": "DRIVE_EXECUTION_FAULT", "reasons": ["axis_skew_hard_limit"],
                 "soft_streak": 0}
     if dc >= limits.dc_hard_ns and limits.dc_hard_ns > 0:
         return {"state": "UNSYNCHRONIZED", "reasons": ["dc_offset_hard_limit"],
