@@ -176,3 +176,12 @@
 - 新增 SRC-01-0564（Linux Kernel SO_TIMESTAMPING 测点）与 SRC-01-0565（ROS 2 tracing消息关联和callback测点），并建立资料摘要及专项报告。网卡时间戳不等于从站应用锁存/消费，ROS追踪不自动覆盖驱动固件内部事件。
 - 专项报告：resources/term-audits/2026-12-06-end-to-end-latency-collision-semantic-review.md；资料摘要：resources/webpages/end-to-end-latency-trace-and-timestamping.md。
 - 本轮仅完成公开资料核验、术语归一和测量方法文档；未在目标网卡设置SO_TIMESTAMPING、未进行真实伺服端到端延迟测量、HIL或机器人实机验收。01.01继续进行中，研究游标56.101不变，不进入01.02。
+
+
+## 2026-12-06 响应时间术语治理
+
+- RBS-TERM-0294保留为唯一活动“响应时间 / Response time”主条目；RBS-TERM-0950保留原ID及历史元数据，映射至0294。
+- 响应时间起点统一为作业实际释放/到达并具备可调度资格；预定释放至实际释放偏差属于任务释放抖动（1112）。计划释放至完成可另作总时延报告，不与响应时间混称。
+- 0294与0292、0293、0295、0296、1112保持不同测量边界。未发现活动related_terms对0950的入向引用。
+- 专项报告：resources/term-audits/2026-12-06-response-time-collision-semantic-review.md；资料摘要：resources/webpages/real-time-task-response-time-release-to-completion.md。
+- 本轮未进行实时任务trace采集、WCRT证明、EtherCAT HIL或机器人实机验收。01.01继续进行中，研究游标56.101不变，不进入01.02。
