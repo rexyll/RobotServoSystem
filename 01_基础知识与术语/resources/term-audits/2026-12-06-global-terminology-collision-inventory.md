@@ -344,3 +344,14 @@
 - 新增来源SRC-01-0556（TI AM263PX SDK 2026）和SRC-01-0557（Beckhoff AX8xxx/EL72x1对象资料）；新增两份网页摘要和专项报告resources/term-audits/2026-12-06-controlword-statusword-collision-semantic-review.md。
 - CSV：1,205条/14列、ID连续唯一；历史映射累计26条，活动记录1,179条；活动中文首选词重复组65组，英文重复组62组（英文大小写敏感）；source_id和related_terms无缺失。
 - 本轮仅完成公开资料核验与文档治理；未连接实物驱动器执行0x6040/0x6041在线读写、FSA状态转换、故障复位、PDO实测或HIL/实机测试。01.01研究游标56.101保持不变，不进入01.02。
+
+## 16. 后续状态更新（2026-12-06，设定值/目标值/实际值与新鲜度组治理后）
+
+- 将RBS-TERM-0020“设定值 / Setpoint”明确为具体控制环的参考输入；RBS-TERM-0091更名“驱动目标值 / Drive target value”，限定为主站/控制器提交给驱动器接口的目标对象/字段。两个ID均保留，避免将环路参考与驱动命令层目标混为一谈。
+- RBS-TERM-0092“实际值 / Actual value”补充来源层次，明确其可能来自传感器、编码器解算、驱动器观测器或模型换算，不能仅凭Actual标签认定为负载端直接实测。
+- RBS-TERM-1098目标值回显继续独立，补充其必须标明接收/仲裁/限幅/插补等回显节点；不能作为机械实际反馈。
+- 0297命令年龄细化为指定观察点上的命令生成至观察时刻差；与0296端到端延迟保留不同定义。两个值在特定起止点选择下可能数值一致，但适用语义不同。
+- 0628保留通用Data Freshness；1025改为Feedback Data Freshness；0978作为EtherCAT周期过程数据新鲜度单独保留。1165与0628同义且无入向引用，保留ID并映射至0628。
+- 新增来源SRC-01-0558（OPC UA SourceTimestamp）、0559（ROS 2 Control Rolling read/update/write接口）、0560（Beckhoff EL72x1 TxPDO Data Invalid与DS402过程数据）；新增三份来源摘要和专项报告resources/term-audits/2026-12-06-setpoint-target-actual-freshness-command-age-semantic-review.md。
+- CSV：1,205条/14列、ID唯一连续；历史映射27条、活动记录1,178条；活动首选词重复组中文63组、英文60组；source_id和related_terms引用无缺失。
+- 未执行真实驱动器目标/实际对象采集、数据冻结故障注入、命令延迟测量、PDO超时实测或HIL；01.01研究游标56.101保持不变，不进入01.02。
