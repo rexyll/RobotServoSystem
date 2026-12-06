@@ -405,3 +405,5 @@
 - resources/term-additions/RBS-TERM-1310-1314.md：新增归一化残差、自适应诊断阈值、电流观察器估计值、故障隔离评分和观测创新量。
 - 本轮未取得目标电机参数/驱动器电压模型/MCU固件接口，未完成目标参数整定、WCET、SIL/PIL/HIL或实机验证。
 - 研究游标：56.123；01.01继续进行中，01.02尚未开始。
+
+- resources/diagrams/servo-current-feedback-diagnostic-algorithm.mmd：电流反馈诊断算法的数据流、观察器残差、阈值确认、隔离与容错准入流程图源。
