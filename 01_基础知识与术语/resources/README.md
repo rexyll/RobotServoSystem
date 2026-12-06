@@ -123,3 +123,10 @@
 - \`term-additions/RBS-TERM-1310-1314.md\`：5条诊断算法术语补充。
 
 - `diagrams/servo-current-feedback-diagnostic-algorithm.mmd`：电流反馈诊断算法处理链与容错准入流程图源。
+
+
+## 2026-12-06 PMSM电流观察器建模、离散化与实时实现（56.124）
+- \`webpages/pmsm-current-observer-modeling-discretization.md\`：观察器建模、鲁棒性、抖振和时延资料摘要。
+- \`algorithms/pmsm_dq_current_observer.py\`：PMSM dq模型、Euler/Tustin离散化和一步预测参考代码。
+- \`algorithms/test_pmsm_dq_current_observer.py\`：离线参考代码单元测试。
+- \`term-additions/RBS-TERM-1315-1319.md\`：五条观察器/离散化术语补充。
