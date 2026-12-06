@@ -1,0 +1,26 @@
+flowchart TD
+  M["CLOCK_MONOTONIC<br/>周期调度时基"]
+  APP["IgH application_time<br/>2000-01-01 epoch / ns"]
+  DC["EtherCAT DC Reference Clock<br/>低32位读取"]
+  BR["mono_before / mono_after<br/>采样区间与不确定度"]
+  UW["低32位模差展开<br/>半回绕间隔约束"]
+  FIT["中心化仿射回归<br/>d = a·m + b + e"]
+  Q["质量门控<br/>WKC / datagram / age / DC monitor"]
+  MAP["映射发布<br/>generation / a / b / residual"]
+  HOLD["HOLDOVER<br/>误差预算随时间增长"]
+  INV["INVALID<br/>step / restart / identity change"]
+  PHC["NIC PHC / PTP<br/>独立映射链"]
+  M --> APP
+  DC --> BR
+  M --> BR
+  BR --> Q --> UW --> FIT --> MAP
+  Q --> INV
+  MAP --> HOLD
+  HOLD --> INV
+  PHC -. "可选独立cross timestamp" .-> FIT
+  classDef clock fill:#e8f1ff,stroke:#426b9a,color:#142b45
+  classDef process fill:#e8f6ef,stroke:#3b8060,color:#163b2b
+  classDef fault fill:#fff2df,stroke:#b07a2b,color:#51360e
+  class M,APP,DC,PHC clock
+  class BR,UW,FIT,Q,MAP process
+  class HOLD,INV fault
