@@ -1,0 +1,2 @@
+scenario_id,input_sensor_ms,input_filter_ms,safety_logic_ms,fsoe_or_network_ms,drive_safety_reaction_ms,deceleration_ms,final_action_ms,measurement_uncertainty_ms,total_upper_bound_ms,required_limit_ms,margin_ms,operating_condition,fault_condition,evidence_ref,pass_fail,notes
+EXAMPLE-ONLY,0,0,0,0,0,0,0,0,0,0,0,not measured,none,none,NOT_TESTED,Zeroes are placeholders; replace with validated upper bounds
