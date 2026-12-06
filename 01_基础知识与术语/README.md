@@ -24,8 +24,8 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.117「伺服驱动器功率器件热设计、IGBT/MOSFET结温、开关损耗与散热系统」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
-- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1268 条记录、14 列；RBS-TERM-1254～1268 已合并。
+- 01.01 正文内部研究游标：56.125「PMSM滑模电流观察器设计、稳定性分析与离散实现」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
+- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1325 条记录、14 列；RBS-TERM-1320～1325 已合并。
 - 最近资料来源：SRC-01-0648～0661；对应官方资料摘要位于resources/webpages/。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
@@ -419,3 +419,14 @@
 - 研究游标：56.124；01.01继续进行中，01.02尚未开始。
 
 - resources/diagrams/pmsm-current-observer-model-and-discretization.mmd：dq模型、PWM电压输入、离散化、预测残差和诊断独立性流程图源。
+
+
+## 2026-12-06 PMSM滑模电流观察器设计与离散实现（56.125）
+- [56.125专题](01.01_补充研究_56.125_PMSM滑模电流观察器设计稳定性与离散实现.md)：αβ电流模型、滑模面/到达条件、Sign/Sat/Tanh、边界层、等效注入、超螺旋、高阶滑模、离散采样和诊断残差独立性。
+- [公开资料摘要](resources/webpages/pmsm-sliding-mode-current-observer-design.md)：新增SRC-01-0723～0727五条论文来源，覆盖故障/扰动解耦、区间SMO、故障重构和IPMSM电流诊断。
+- [Python离线参考](resources/algorithms/pmsm_alpha_beta_sliding_current_observer.py)：简化αβ电流模型、预测残差、Sat注入校正；明确同采样残差在校正前计算。
+- [单元测试](resources/algorithms/test_pmsm_alpha_beta_sliding_current_observer.py)：覆盖预测、校正前残差、注入限幅、偏置故障和输入检查。
+- [流程图源](resources/diagrams/pmsm-sliding-current-observer-diagnostic-flow.mmd)：预测残差、滑模校正、诊断确认和容错准入数据流。
+- [术语补充](resources/term-additions/RBS-TERM-1320-1325.md)：新增RBS-TERM-1320～1325六条活动术语，已同步全局CSV。
+- 本轮未取得目标电机/驱动器参数和目标MCU/ADC/PWM配置；未完成严格离散稳定性证明、目标增益整定、WCET、SIL/PIL/HIL、台架或实机验证。
+- 研究游标：56.125；01.01继续进行中，01.02尚未开始。
