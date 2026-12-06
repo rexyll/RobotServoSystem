@@ -644,3 +644,5 @@
 - 来源去重：SRC-01-0490与SRC-01-0458指向完全相同的Linux内核官方URL，已将0490标注为历史重复来源登记；0961活动定义不再将0490视作独立来源。1031原SRC-01-0486～0492信息留在历史记录，EtherCAT/PROFINET资料不作为PREEMPT_RT直接定义来源。
 - 新增专项报告01_基础知识与术语/resources/term-audits/2026-12-06-preempt-rt-collision-semantic-review.md及官方来源摘要01_基础知识与术语/resources/webpages/linux-preempt-rt-scheduling-timers.md；同步更新术语CSV、ID映射台账、sources.md、01.01正文和章节README。
 - 本轮仅完成公开官方文档核验、来源去重与术语/文档治理；未执行目标硬件实时延迟、截止期违约、EtherCAT HIL或机器人实机测试。01.01仍进行中，研究游标56.101不变；不进入01.02。第一版V1.0任务基线不变。
+
+- EtherCAT SYNC0/SYNC1术语碰撞治理（2026-12-06）：完成两组独立同义重复归一：RBS-TERM-1039→0959（SYNC0）、RBS-TERM-1040→0960（SYNC1）。0959与0960各自保留为活动主条目，两个同步事件保持不同概念；旧ID及原始定义/范围/来源元数据保留并映射。新增SRC-01-0563（Beckhoff ESC Technology v2.5，2025-07-28）与资源摘要，更新ETG/IgH/Beckhoff来源映射及01.01正文51.7、56.87.14。Beckhoff ESC中SYNC1依赖SYNC0的派生/偏移关系明确限定为厂商实现，不推广为所有从站通则。同步更新术语CSV、历史映射台账、专项报告、章节README和当日日志。未执行ESC寄存器在线读写、SYNC波形测量、驱动器HIL或实机验收；01.01仍进行中，研究游标56.101不变，不进入01.02。第一版V1.0任务基线不变。
