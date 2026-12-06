@@ -365,3 +365,15 @@
 - resources/templates/servo-drive-hardware-overcurrent-protection-verification-template.csv：比较器门限、滤波、全链路响应、硬件trip独立性和故障注入验证。
 - resources/diagrams/servo-drive-current-feedback-and-protection-chain.mmd：自绘相电流反馈、硬件OCP与软件诊断三链图。
 - 对应研究游标：56.119；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-06 伺服驱动器隔离式Σ-Δ电流采样与Sinc滤波PWM同步专题
+
+- [56.120 伺服驱动器隔离式Σ-Δ电流采样、Sinc数字滤波与PWM同步](01.01_补充研究_56.120_隔离式ΣΔ采样与Sinc滤波同步.md)：Σ-Δ位流、Sinc抽取、群延迟/建立时间、PWM冲激响应对齐、flushing Sinc、FPGA/RTL实现和SDFM Comparator Filter/OCP路径边界。
+- resources/webpages/servo-drive-sigma-delta-sinc-synchronization.md：ADI Part 1/2、TI AMC1306x Rev. D、SBAA607A和C2000 F2838x SDFM API公开资料摘要（SRC-01-0696～0700）。
+- resources/term-audits/2026-12-06-servo-sigma-delta-sinc-synchronization-review.md：位流/滤波时间语义、PWM对齐、SDFM比较器滤波和目标硬件验证边界审查。
+- resources/term-additions/RBS-TERM-1294-1301.md：新增8条活动术语；同步到术语数据集并关联RBS-TERM-0146群延迟。
+- resources/templates/servo-drive-sigma-delta-sinc-filter-and-pwm-sync-template.csv：调制器时钟、抽取参数、滤波群延迟/建立、PWM采样中心和实际滤波相位误差记录。
+- resources/templates/servo-drive-sdfm-comparator-path-verification-template.csv：Comparator Filter门限、抽取、硬件Trip路由、CPU独立性及完整保护响应验证。
+- resources/diagrams/servo-drive-sigma-delta-sinc-sampling-and-protection.mmd：Σ-Δ位流数据路径、PWM同步、FOC反馈与可选比较器/快速保护链概念图。
+- 对应研究游标：56.120；01.01继续进行中，01.02尚未开始。

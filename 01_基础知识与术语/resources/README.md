@@ -89,3 +89,13 @@
 - `templates/servo-electrical-cable-terminal-template.csv`：电缆起止点、端子、截面、屏蔽、PE、敷设及电压降校核字段。
 - `templates/servo-electrical-verification-template.csv`：供电、PE/绝缘、保护器件、DC母线、制动、24V和电能质量验证记录。
 - 对应研究游标：56.113。
+
+
+## 2026-12-06 伺服驱动器隔离式Σ-Δ电流采样与Sinc滤波同步（56.120）
+- `webpages/servo-drive-sigma-delta-sinc-synchronization.md`：ADI Part 1/2、TI AMC1306x Rev.D、SBAA607A及C2000 SDFM API公开资料摘要（SRC-01-0696～0700）。
+- `term-audits/2026-12-06-servo-sigma-delta-sinc-synchronization-review.md`：位流/滤波时间语义、PWM冲激响应对齐、SDFM Comparator Filter和保护链验证边界。
+- `term-additions/RBS-TERM-1294-1301.md`：8条Σ-Δ/Sinc/PWM同步新术语。
+- `templates/servo-drive-sigma-delta-sinc-filter-and-pwm-sync-template.csv`：调制器时钟、抽取参数、滤波群延迟/建立时间及PWM响应中心对齐记录。
+- `templates/servo-drive-sdfm-comparator-path-verification-template.csv`：Comparator Filter阈值、滤波延迟、硬件Trip路由和故障验证记录。
+- `diagrams/servo-drive-sigma-delta-sinc-sampling-and-protection.mmd`：Σ-Δ位流数据路径、PWM同步、FOC反馈和可选保护路径自绘图源。
+- 标准/厂商PDF仅登记官方URL、元数据和摘要；未在未核实再分发许可前复制全文。
