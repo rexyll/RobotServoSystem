@@ -67,3 +67,9 @@
 - `templates/servo-reliability-maintenance-event-template.csv`：设备、暴露量、故障事件、维修时间和证据字段模板。
 
 - 对应研究游标：56.110。
+
+## 2026-12-06 机器人伺服可靠性增长与寿命试验资料
+- `webpages/servo-reliability-growth-demonstration-alt.md`：IEC 61014、IEC 62506、IEC 61124、IEC 60300-3-5、MIL-HDBK-189C、NIST和NASA资料摘要（SRC-01-0607～0615）。
+- `term-audits/2026-12-06-servo-reliability-growth-alt-review.md`：增长试验、符合性演示、ALT、耐久/环境和生产筛选的目的、模型和有效性边界。
+- `templates/servo-reliability-test-plan-template.csv`：样机、应力单元、任务剖面、数据采集、故障事件、修正措施、统计模型和验收结果字段模板。
+- 对应研究游标：56.111。
