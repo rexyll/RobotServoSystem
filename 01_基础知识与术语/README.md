@@ -62,3 +62,11 @@
 - 复核并更新SRC-01-0509至Linux Kernel当前CPU Isolation文档；新增SRC-01-0551（cgroup v2 cpuset）和SRC-01-0552（Housekeeping）。来源摘要：`resources/webpages/linux-cpu-isolation-cpuset.md`；专项报告：`resources/term-audits/2026-12-06-cpu-isolation-collision-semantic-review.md`。
 - 历史映射累计14条，活动术语1,191条；中文首选词重复组73组、英文重复组64组（英文大小写敏感）。CSV 1,205条/14列、ID唯一连续，source_id及related_terms目标均可解析。
 - 本轮未执行实际控制器CPU隔离或IRQ迁移A/B测试；01.01研究游标仍为56.101，未进入01.02。
+
+## 2026-12-06 PDO / SDO / SyncManager术语治理
+
+- 完成8组重复术语治理：OD 0272保留、1006映射；PDO 0274保留、0970/1009映射；RxPDO 0971保留、1011映射；TxPDO 0972保留、1012映射；SDO 0273保留、0976/1010映射；SyncManager 0283保留、0973映射；FMMU 0284保留、0974映射；CoE 0975保留、1018映射。
+- 相关但不同的PDO Mapping 0275、PDO Assignment 0276、PDO通信参数1013、PDO映射参数1014、SDO传输变体1015～1017、Mailbox 0982和Domain过程映像1019均独立保留。
+- 新增来源SRC-01-0553～0555，细化SRC-01-0481；更新CiA PDO/SDO、Beckhoff SM/PDO Assignment、IgH 1.6 PDO/SDO API资源摘要。专项报告：`resources/term-audits/2026-12-06-pdo-sdo-syncmanager-collision-semantic-review.md`。
+- 历史映射累计24条，活动术语1,181条；活动首选词重复组中文67组、英文64组（英文大小写敏感）。CSV 1,205条/14列、ID唯一连续，source_id及related_terms均可解析。
+- 01.01研究游标仍为56.101，不进入01.02；本轮未进行实机PDO动态重映射或HIL性能测试。
