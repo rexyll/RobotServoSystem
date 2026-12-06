@@ -130,3 +130,12 @@
 - 来源摘要：`resources/webpages/maxon-electrical-angle-pole-pair-and-commutation.md`；专项报告：`resources/term-audits/2026-12-06-electrical-angle-collision-semantic-review.md`。
 - 术语CSV 1,205条/14列，历史映射37条，活动术语1,168条；活动中文重复组56、英文重复组52（英文大小写敏感）；source_id与related_terms无效引用均为0。
 - 本轮未进行驱动器在线校准或实机/HIL测试；01.01保持进行中，研究游标56.101。
+
+## 2026-12-06 导纳控制术语治理
+
+- RBS-TERM-0027 保留为唯一活动主条目；RBS-TERM-0055 保留原始 ID 并映射至 0027。两条均描述外力/力矩经虚拟导纳动力学生成运动参考、由内层运动控制器执行的同一控制原理。
+- 0055 的原出向关联 0025（力控制）、0026（阻抗控制）、0033（带宽）、0047（串联弹性执行器）并入 0027；未发现指向 0055 的入向 related_terms 引用。
+- Keemink 等人 2018 年论文第3.1节明确采用 admittance control 作为 force-to-desired-motion 关系的通用名称，并记录文献命名变体。阻抗控制和导纳控制仍然是不同主概念。
+- 论文详细分析以单自由度、单接口 LTI 系统为边界；具体多轴/非线性控制器须单独验证稳定性、无源性与接触性能。
+- 更新术语CSV、历史映射台账、SRC-01-0018 来源登记与本地摘要；专项报告：`resources/term-audits/2026-12-06-admittance-control-collision-semantic-review.md`。
+- CSV 1,205条/14列，历史映射38条，活动术语1,167条；活动中文/英文重复组55/51；source_id与related_terms无效引用均为0。
