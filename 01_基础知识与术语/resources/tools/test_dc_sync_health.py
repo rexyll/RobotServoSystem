@@ -13,6 +13,8 @@ LIMITS = Limits(
     max_sample_age_ns=1_000_000,
     max_pdo_freshness_cycles=0,
     consecutive_soft_samples=2,
+    drive_latch_hard_ns=100,
+    axis_skew_hard_ns=80,
 )
 
 
@@ -23,6 +25,8 @@ def row(**changes):
         "estimated_drift_ppb": "2",
         "host_deadline_lateness_ns": "50",
         "pdo_freshness_cycles": "0",
+        "drive_latch_phase_ns": "10",
+        "axis_skew_ns": "5",
         "wkc_ok": "true",
         "dc_sync_ok": "true",
         "reference_clock_ok": "true",
@@ -53,6 +57,14 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(first["state"], "HEALTHY")
         second = classify(row(dc_offset_ns=150), LIMITS, first["soft_streak"])
         self.assertEqual(second["state"], "DEGRADED")
+
+    def test_drive_latch_fault_is_separate(self):
+        self.assertEqual(classify(row(drive_latch_phase_ns=120), LIMITS)["state"],
+                         "DRIVE_EXECUTION_FAULT")
+
+    def test_axis_skew_fault_is_separate(self):
+        self.assertEqual(classify(row(axis_skew_ns=90), LIMITS)["state"],
+                         "DRIVE_EXECUTION_FAULT")
 
     def test_invalid_threshold_order(self):
         bad = Limits(500, 100, 1, 2, 3, 4, 100, 0)
