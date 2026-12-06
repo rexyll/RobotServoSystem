@@ -1,0 +1,26 @@
+flowchart TD
+    A[ADC current sample and timestamp] --> B[Align PWM voltage and data age]
+    B --> C[Independent current prediction]
+    C --> D[Pre-correction residual]
+    D --> E[Condition-aware residual normalization]
+    E --> F{Residual within healthy envelope?}
+    F -- Yes --> G[HEALTHY]
+    F -- No --> H[SUSPECT]
+    H --> I[Freeze or limit threshold learning]
+    I --> J[Persistence, slope, multi-channel and plausibility checks]
+    J --> K{Evidence sufficient?}
+    K -- No --> L[UNKNOWN / continue monitoring]
+    K -- Yes --> M[CONFIRMED]
+    M --> N[Fault isolation and reconstruction eligibility]
+    N --> O{Residual below release band for recovery window?}
+    O -- No --> M
+    O -- Yes --> P[RECOVERY]
+    P --> Q{Recovery checks pass?}
+    Q -- No --> M
+    Q -- Yes --> G
+    C --> R[Sliding error]
+    R --> S[Bounded adaptive SMO gain]
+    S --> C
+    S --> T[Gain limits, slew-rate and freeze gate]
+    T --> S
+    I --> U[Independent hardware protection remains active]
