@@ -54,3 +54,8 @@
 - `webpages/cia402-state-machine-and-drive-control.md`：TI/ABB官方资料，整理CiA 402 Controlword/Statusword、状态转换及Quick Stop/Fault Reaction边界（SRC-01-0588～0589）。
 - `webpages/iec61800-5-2-safe-stop-functions.md`：IEC 61800-5-2标准目录摘录及Siemens安全调试手册，整理STO、SS1及设备实现差异（SRC-01-0590～0591）。
 - `term-audits/2026-12-06-multiaxis-feedback-safety-control-review.md`：反馈质量、运动组故障传播、普通驱动控制与功能安全分层专项审查。
+
+
+## 2026-12-06 多轴伺服FTA、FMEA与诊断覆盖率资料
+- `webpages/fta-fmea-and-fault-detection-metrics.md`：IEC 60812、IEC 61025、NASA FTA手册及NREL故障检测指标资料摘要（SRC-01-0592～0595）。
+- `term-audits/2026-12-06-multiaxis-servo-fta-fmea-review.md`：多轴伺服FTA/FMEA数据质量、共因失效、诊断指标、安全DC边界和分层验证专项审查。
