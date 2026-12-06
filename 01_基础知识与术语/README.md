@@ -24,8 +24,8 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.101「伺服与机器人性能指标的数学定义、单位及测试口径」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
-- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1205 条记录、14 列；RBS-TERM-1186～1205 已合并。
+- 01.01 正文内部研究游标：56.105「伺服与机器人性能指标的数学定义、单位及测试口径」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
+- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1219 条记录、14 列；RBS-TERM-1186～1205 已合并。
 - 最近资料来源：SRC-01-0526～0528；对应官方资料摘要位于 `resources/webpages/`。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
@@ -222,3 +222,11 @@
 - 明确Basic PIP可能出现多个资源/临界区阻塞；不能把经典PCP单临界区阻塞界用于Basic PIP、POSIX PTHREAD_PRIO_PROTECT或多核系统。
 - 更新RBS-TERM-0963、1130、1206的来源映射，新增RBS-TERM-1207“基本优先级继承协议”，保留原有术语ID并追加新ID。
 - 本轮为公开论文研究和模型整理；未在目标机器人平台测量临界区WCET/阻塞上界，未执行PI/PCP对照、HIL或实机验收。研究游标56.104，01.01继续，不进入01.02。
+
+
+## 2026-12-06 无锁数据交换与并发同步机制
+- 新增56.105，覆盖lock-free/wait-free/obstruction-free、SPSC/MPSC/SPMC/MPMC、双/三缓冲、C++ atomic memory order、seqcount/seqlock、RCU、ABA与hazard pointer、缓存一致性及EtherCAT周期线程数据通道。
+- 新增RBS-TERM-1208～1219共12条术语；未发现需要合并的同义重复，不新增历史映射。
+- 新增SRC-01-0573～0578，资料摘要位于`resources/webpages/nonblocking-progress-and-cpp-atomics.md`与`resources/webpages/linux-seqlock-rcu-and-hazard-pointers.md`；专项审查位于`resources/term-audits/2026-12-06-lock-free-concurrency-semantic-review.md`。
+- 明确lock-free不等于wait-free或deadline保证；C++普通payload不能直接套用Linux内核seqcount示例；RCU/hazard pointer等必须分析延迟回收与内存积压。
+- 01.01继续进行中，研究游标更新为56.105；01.02尚未开始。
