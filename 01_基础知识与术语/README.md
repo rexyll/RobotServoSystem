@@ -386,3 +386,12 @@
 - resources/templates/servo-current-feedback-fault-injection-matrix.csv：故障注入、检测延迟、隔离、重构误差、降级与恢复记录模板。
 - resources/diagrams/servo-current-feedback-fault-diagnosis-and-recovery.mmd：电流反馈故障监测、FDI、容错/停机和重新使能流程图源。
 - 研究游标：56.121；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-06 电流反馈故障注入与诊断验证（56.122）
+- [56.122](01.01_补充研究_56.122_电流反馈故障注入与诊断验证.md)：故障数学模型、注入点映射、工况矩阵、事件级指标、诊断基线和MIL/SIL/PIL/HIL/台架/实机分级。
+- resources/webpages/servo-current-feedback-fault-injection-validation.md：PMSM实验验证论文、多相PMSM故障诊断研究及MathWorks故障注入官方文档摘要（SRC-01-0707～0711）。
+- resources/templates/servo-current-feedback-fault-injection-test-cases.csv：可追溯故障注入测试用例模板。
+- resources/templates/servo-current-feedback-diagnostic-metrics.csv：Recall、FPR/FNR、FAR、检测延迟、隔离正确率、重构误差等指标定义。
+- resources/diagrams/servo-current-feedback-fault-validation-pipeline.mmd：从MIL到实机的分级验证流程图源。
+- 本轮无新增术语；复用RBS-TERM-1302～1309。未执行目标产品MIL/SIL/PIL/HIL/台架或实机试验。
