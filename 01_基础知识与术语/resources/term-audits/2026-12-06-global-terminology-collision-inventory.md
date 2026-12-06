@@ -386,3 +386,12 @@
 - 当前CSV：1,205条/14列，历史映射38条、活动术语1,167条；活动中文首选词重复组55、英文首选词重复组51（英文大小写敏感）；source_id/related_terms无效引用0，活动行引用历史ID 0105/0055均0，映射目标缺失0。
 - 两组专项报告分别为 `2026-12-06-electrical-angle-collision-semantic-review.md` 与 `2026-12-06-admittance-control-collision-semantic-review.md`。本报告第3节的首轮候选快照保持不变。
 - 两轮工作均为公开来源研究和术语治理，未执行伺服/机器人实机、HIL或控制性能验收；01.01仍进行中，不进入01.02。
+
+## 20. PREEMPT_RT 同义重复及来源去重（2026-12-06）
+
+- RBS-TERM-0961 与 RBS-TERM-1031 均定义 Linux PREEMPT_RT 实时抢占机制/配置，属于同义重复，而非应用范围差异导致的两个概念。保留 0961 为唯一活动主条目；1031 原ID及历史定义、范围、来源版本均保留，映射 1031→0961。
+- 0961 统一定义补充优先级继承睡眠锁（PREEMPT_RT 下 spinlock_t 使用 rtmutex 语义）、强制线程化大多数中断与内核可抢占点，并指出入口代码、调度器和低层中断处理等仍保留受限不可抢占路径；区分 Threaded Interrupt 1129、CPU affinity 0964、CPU isolation 1127，以及 SCHED_FIFO/SCHED_RR 调度策略。
+- 来源去重发现 SRC-01-0490 与 SRC-01-0458 指向同一 Linux Kernel Documentation URL（theory.html），并非两份独立文档。sources.md 已将 0490 保留为历史重复来源登记；0961 的活动定义只引用 SRC-01-0458/0459。1031 原有 SRC-01-0486～0492 保留于历史映射，EtherCAT/PROFINET 背景来源不再作为 PREEMPT_RT 直接定义证据。
+- 原 0961/1031 related_terms 均为空，全库未发现任何入向引用；本组无出向/入向关系迁移。未删除或重新编号术语 ID。
+- 专项报告：resources/term-audits/2026-12-06-preempt-rt-collision-semantic-review.md。来源摘要：resources/webpages/linux-preempt-rt-scheduling-timers.md。
+- 本轮属于 Linux 内核官方公开文档核验、来源去重及知识库文档治理；未执行目标硬件实时调度测试、deadline miss、EtherCAT HIL或机器人实机验收。01.01仍进行中，研究游标56.101不变，不进入01.02。
