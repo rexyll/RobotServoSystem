@@ -37,3 +37,6 @@
 - 2026-12-06 SBOM术语碰撞复核：0512/0599/0609/0683四条记录中，后三条现有来源与SBOM定义不直接匹配；发现0720～0739已形成SBOM细分术语簇。建议0512作为总概念，0720～0739保持细分；尚未修改CSV。详情见 `resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。
 
 - SBOM术语治理已落盘：RBS-TERM-0512为唯一首选条目，0599/0609/0683作为历史ID映射保留；关联迁移和旧来源追溯见 `resources/datasets/terminology-id-mapping.csv` 及 `resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。
+
+- 2026-12-06 分布式时钟碰撞组已完成归一：0148保留为唯一活动主条目，0285/0956保留历史ID并映射至0148；历史映射台账累计5条。当前活动术语1200条，中文首选词重复组80、英文重复组69（大小写敏感）。详见 `resources/term-audits/2026-12-06-distributed-clocks-collision-semantic-review.md`。
+- RBS-TERM-0261“分布式时钟同步”与RBS-TERM-0957/1036“参考时钟”暂时独立保留，后续另行复核；01.01仍进行中，内部研究游标仍为56.101。
