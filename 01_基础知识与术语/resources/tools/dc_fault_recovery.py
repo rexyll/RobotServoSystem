@@ -29,6 +29,7 @@ class Signals:
     operator_authorized: bool=False
     safety_chain_ok: bool=False
     reference_clock_changed: bool=False
+    clock_mapping_rebuilt: bool=False
 
 @dataclass(frozen=True)
 class Snapshot:
@@ -46,6 +47,8 @@ def advance(snapshot, signals, stable_cycles_required=5):
     if stable_cycles_required < 1:
         raise ValueError("stable_cycles_required must be >= 1")
     mapping_valid = snapshot.mapping_valid and not signals.reference_clock_changed
+    if signals.clock_mapping_rebuilt and signals.reference_clock_valid and signals.topology_stable:
+        mapping_valid = True
     if signals.hard_fault:
         return Snapshot(State.FAULT_LATCHED,0,mapping_valid,"hard_fault")
     if snapshot.state == State.FAULT_LATCHED:
