@@ -534,3 +534,5 @@
 - 术语碰撞组语义复核（2026-12-06）：完成“周期抖动”4条记录（RBS-TERM-0149/0260/0948/1026）及正文56.28、56.87、56.91交叉检查。初步区分“周期长度抖动”与“周期事件时间偏差”；0149作为周期长度抖动主条目候选，0260作为周期事件时间偏差候选，0948/1026为0149重复候选。报告 `01_基础知识与术语/resources/term-audits/2026-12-06-cycle-jitter-collision-semantic-review.md`。本轮未改CSV，待逐项核验原始来源及来源与指标的直接关联后再做历史ID映射。
 
 - SBOM术语碰撞组复核（2026-12-06）：核对RBS-TERM-0512/0599/0609/0683及来源映射。发现0599所引MITRE ATT&CK for ICS/NIST SP 800-82、0609所引NIST补丁管理/MITRE CWE、0683所引NIST配置管理/OT安全资料均不能直接支撑SBOM定义；0512所引CycloneDX直接相关，NIST SSDF仅作安全开发背景。新增报告 `01_基础知识与术语/resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。另确认RBS-TERM-0720～0739已构成SBOM细分术语簇，应采用0512总概念+细分术语结构；本轮未改CSV、未合并或改号，待核对正文引用和related_terms异常后再治理。
+
+- SBOM术语组已完成实际治理（2026-12-06）：RBS-TERM-0512保留为唯一活动主条目；0599/0609/0683保留历史ID，状态改为“历史映射（非首选条目）”，映射到0512；所有相关旧ID出向/入向关联重定向，原定义、范围和来源保留在历史记录/台账。新增 `01_基础知识与术语/resources/datasets/terminology-id-mapping.csv`。CSV验证1205条/14列、ID唯一连续、source_id有效引用缺失0、related_terms目标缺失0；活动术语排除历史映射后，中文重复组81、英文重复组70（大小写敏感）。专项报告 `01_基础知识与术语/resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。
