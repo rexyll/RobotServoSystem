@@ -42,3 +42,9 @@
 - `webpages/ethercat-dc-and-multiaxis-synchronization.md`：EtherCAT DC参考时钟、本地时钟、传播延迟、offset/drift校正与多轴同步边界（SRC-01-0579～0580）。
 - `webpages/linux-clock-domains-and-robot-real-time.md`：Linux REALTIME/MONOTONIC/MONOTONIC_RAW/BOOTTIME时钟语义，以及ROS 2 hard/soft/firm实时和周期deadline建议（SRC-01-0581～0583）。
 - `term-audits/2026-12-06-multiaxis-temporal-consistency-review.md`：多轴版本/时间一致性、跨时钟域映射、数据年龄、命令批次、过载与验证边界专项审查。
+
+
+## 2026-12-06 反馈数据新鲜度与PDO有效性资料
+- `webpages/ethercat-wkc-and-process-data-freshness.md`：ETG WKC诊断与Beckhoff ESC WKC计数规则，明确WKC正确不证明设备产生新反馈样本（SRC-01-0584～0585）。
+- `webpages/ethercat-sm-pdi-watchdog-and-ros2-qos-freshness.md`：SM/PDI watchdog监测边界及ROS 2/DDS Deadline、Lifespan、Liveliness语义（SRC-01-0586～0587）。
+- `term-audits/2026-12-06-feedback-freshness-validity-review.md`：反馈新鲜度、样本冻结/重复/乱序、watchdog和上层QoS边界专项审查。
