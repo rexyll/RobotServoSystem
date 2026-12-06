@@ -30,3 +30,9 @@
 
 - `webpages/sha-rajkumar-lehoczky-1990-priority-inheritance-protocols.md`：Basic PIP与经典PCP的原始论文及阻塞界适用条件（SRC-01-0572）。
 - `term-audits/2026-12-06-resource-sharing-blocking-bound-analysis.md`：资源共享、临界区阻塞项B_i及PCP理论边界专项分析。
+
+
+## 2026-12-06 无锁数据交换与并发同步资料
+- `webpages/nonblocking-progress-and-cpp-atomics.md`：Boost.Lockfree进展保证、SPSC/MPSC/SPMC/MPMC及C++原子内存序/lock-free属性（SRC-01-0573～0575）。
+- `webpages/linux-seqlock-rcu-and-hazard-pointers.md`：Linux seqcount/seqlock、RCU及Michael 2004 hazard pointer论文摘要（SRC-01-0576～0578）。
+- `term-audits/2026-12-06-lock-free-concurrency-semantic-review.md`：进展保证、C++内存模型、内存回收与机器人伺服周期数据通道专项审查。
