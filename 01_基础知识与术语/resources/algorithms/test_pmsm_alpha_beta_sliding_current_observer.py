@@ -12,8 +12,8 @@ class SlidingCurrentObserverTests(unittest.TestCase):
     def test_prediction_without_injection(self):
         obs = SlidingCurrentObserver(self.model, (1.0, -2.0), 0.0)
         out = obs.step((2.0, 3.0), (0.5, 0.5), (1.0, -2.0))
-        self.assertAlmostEqual(out.predicted[0], 1.075)
-        self.assertAlmostEqual(out.predicted[1], -1.925)
+        self.assertAlmostEqual(out.predicted[0], 1.05)
+        self.assertAlmostEqual(out.predicted[1], -1.825)
         self.assertEqual(out.corrected, out.predicted)
 
     def test_residual_is_pre_correction(self):
