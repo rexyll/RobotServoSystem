@@ -21,3 +21,9 @@
 - `webpages/liu-layland-1973-real-time-scheduling.md`：Liu & Layland 1973，经典RM/EDF单处理器调度理论及利用率界适用条件（SRC-01-0568）。
 - `webpages/linux-sched-deadline-edf-cbs.md`：Linux SCHED_DEADLINE的GEDF/CBS、runtime/deadline/period及admission test（SRC-01-0569）。
 - `term-audits/2026-12-06-realtime-task-set-schedulability-analysis.md`：任务集模型、固定优先级RTA、RM/EDF、多核与机器人伺服实时性边界专项记录。
+
+## 2026-12-06 优先级反转与锁协议资料
+
+- `webpages/linux-rtmutex-priority-inheritance.md`：Linux RT-mutex、PI-futex与PI chain实现（SRC-01-0570）。
+- `webpages/posix-mutex-priority-protocols.md`：POSIX PTHREAD_PRIO_NONE、PTHREAD_PRIO_INHERIT与PTHREAD_PRIO_PROTECT协议语义（SRC-01-0571）。
+- `term-audits/2026-12-06-priority-inversion-pi-pcp-semantic-review.md`：优先级反转重复术语、PI、PCP及机器人伺服锁设计专项审查。
