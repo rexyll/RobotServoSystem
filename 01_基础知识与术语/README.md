@@ -259,3 +259,9 @@
 ## 2026-12-06 多轴伺服FTA、FMEA与诊断覆盖率资料
 - `webpages/fta-fmea-and-fault-detection-metrics.md`：IEC 60812、IEC 61025、NASA FTA手册及NREL故障检测指标资料摘要（SRC-01-0592～0595）。
 - `term-audits/2026-12-06-multiaxis-servo-fta-fmea-review.md`：多轴伺服FTA/FMEA数据质量、共因失效、诊断指标、安全DC边界和分层验证专项审查。
+
+
+## 2026-12-06 多轴伺服故障树与诊断分析
+- 新增56.109：FTA三个顶事件、跨层FMEA起始清单、共因/依赖失效审查、诊断指标及安全DC边界、故障码映射和分层故障注入验证矩阵。
+- 新增SRC-01-0592～0595，归档于`resources/webpages/fta-fmea-and-fault-detection-metrics.md`；专项审查报告位于`resources/term-audits/2026-12-06-multiaxis-servo-fta-fmea-review.md`。
+- 01.01研究游标更新为56.109；尚未进入01.02。所有FTA/FMEA内容为设计模板，尚未对目标机器人完成定量可靠性分析、安全DC计算、HIL或实机验证。
