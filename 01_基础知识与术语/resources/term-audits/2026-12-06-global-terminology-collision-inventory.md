@@ -292,3 +292,14 @@
 - 历史ID映射台账累计8条。CSV仍1205条/14列、ID唯一连续；排除历史映射后活动记录1197条，中文首选词重复组77组，英文首选词重复组68组（英文大小写敏感）；source_id与related_terms目标均无缺失。
 - 01.01正文56.24补充0x6060/0x6061与0x6040/0x6041对象语义、CiA 402 FSA和EtherCAT ESM边界说明；56.92.18原有模式/使能状态正交说明保持一致。
 - 本轮研究游标仍为56.101，01.01未验收，不进入01.02。
+
+
+## 11. 后续状态更新（2026-12-06，释放抖动组治理后）
+
+- 完成RBS-TERM-0292/1027/1112碰撞组人工复核。1112保留为唯一活动“任务释放抖动 / Task release jitter”主条目，定义job实际release/READY时刻相对预期release时刻的偏差；1027保留历史ID并映射至1112。
+- 0292与释放抖动不完全同义：其原定义以预期释放时刻到线程首次实际运行时刻为测点，包含job实际release偏差及READY后的调度等待。故保留0292为独立条目并改名“计划释放至首次执行延迟 / Scheduled-release-to-first-run latency”，定义L_k=s_k−e_k；只有同时测量READY时刻a_k才可拆分两部分。
+- 来源边界：SRC-01-0548（Lin et al., arXiv:2409.09061v1）支撑expected/actual job release偏差及最大界限；SRC-01-0547（ABB/CODESYS）给出其运行时监控采用的延迟峰峰值L_max−L_min统计口径。SRC-01-0504/0505及0178/0180/0182属于操作系统定时器/IRQ/线程唤醒和调度诊断方法；SRC-01-0486～0492保留为1027历史来源及网络同步背景，不直接定义job release jitter。
+- 未发现其他词条通过related_terms引用1027，无需入向引用迁移；已为0292、1112及0260建立交叉关系。
+- 新增专项报告：`resources/term-audits/2026-12-06-release-jitter-collision-semantic-review.md`；资料摘要：`resources/webpages/task-release-jitter-and-release-to-run-latency.md`；ID映射台账新增1027 → 1112。
+- 初始碰撞快照82组中文/71组英文保持不变；当前活动首选词重复组统计（去除首尾空格，英文不区分大小写）：中文75组、英文80组。
+- 01.01研究游标仍为56.101，01.01未验收，不进入01.02。
