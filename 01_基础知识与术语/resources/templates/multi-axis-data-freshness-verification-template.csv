@@ -1,0 +1,11 @@
+test_id,scenario,axis_set,cycle_period,clock_domain,clock_mapping_error_bound,expected_cycle_seq,axis_sample_timestamps,read_timestamp,max_age_limit,max_skew_limit,injected_fault,observed_snapshot_generation,observed_age_max,observed_skew,deadline_miss_count,stale_command_count,expected_behavior,actual_behavior,pass_fail,evidence_path,notes
+MX-001,nominal synchronized snapshot,,,,,,,,,,,,,,,,,,,,,
+MX-002,inter-axis timestamp skew injection,,,,,,,,,,,,,,,,,,,,,
+MX-003,mixed-generation publication,,,,,,,,,,,,,,,,,,,,,
+MX-004,sequence wrap and epoch reset,,,,,,,,,,,,,,,,,,,,,
+MX-005,clock-domain mismatch,,,,,,,,,,,,,,,,,,,,,
+MX-006,stale or duplicate command,,,,,,,,,,,,,,,,,,,,,
+MX-007,missing PDO/WKC degradation,,,,,,,,,,,,,,,,,,,,,
+MX-008,control-loop overrun,,,,,,,,,,,,,,,,,,,,,
+MX-009,concurrent buffer publication/read,,,,,,,,,,,,,,,,,,,,,
+MX-010,recovery after communication loss,,,,,,,,,,,,,,,,,,,,,
