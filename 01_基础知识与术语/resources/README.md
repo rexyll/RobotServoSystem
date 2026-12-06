@@ -152,5 +152,6 @@
 - webpages/pmsm-adaptive-smo-gain-residual-threshold-diagnosis.md：自适应SMO增益、PMSM故障诊断自适应阈值和稳健尺度统计公开资料摘要（SRC-01-0734～0736）。
 - algorithms/adaptive_smo_diagnostic_reference.py：有界增益适应、MAD尺度估计、健康基线阈值和滞回状态机离线参考。
 - algorithms/test_adaptive_smo_diagnostic_reference.py：9项单元测试。
+- algorithms/simulate_adaptive_smo_residual_stream.py：随机种子127的合成残差流和检测指标复现脚本。
 - diagrams/adaptive-smo-residual-threshold-diagnostic.mmd：增益调节与故障残差诊断流程图源。
 - term-additions/RBS-TERM-1330-1335.md：六条术语补充。
