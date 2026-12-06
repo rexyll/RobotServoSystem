@@ -286,3 +286,12 @@
 - `term-audits/2026-12-06-servo-environment-emc-review.md`：多轴伺服热/湿/振动/IP/EMC/接地布线设计和试验有效性专项审查。
 - `templates/servo-environment-emc-test-plan-template.csv`：环境剖面、样机配置、试验参数、EtherCAT/驱动反馈监测和试验结论字段模板。
 - 对应研究游标：56.112。
+
+
+## 2026-12-06 机器人伺服电气设计与供电保护资料
+- `webpages/servo-electrical-power-protection-and-dc-bus.md`：IEC 60204-1/61800-5-1/61439/60947/60364/61000及Delta ASDA-A3、Siemens SINAMICS公共DC母线资料摘要（SRC-01-0627～0637）。
+- `term-audits/2026-12-06-servo-electrical-design-review.md`：多轴供电拓扑、短路/过载保护、DC母线预充/放电、再生制动、接地和电能质量专项审查。
+- `templates/servo-electrical-bom-template.csv`：电气器件位号、型号、额定值、保护要求和选型依据。
+- `templates/servo-electrical-cable-terminal-template.csv`：电缆起止点、端子、截面、屏蔽、PE、敷设及电压降校核字段。
+- `templates/servo-electrical-verification-template.csv`：供电、PE/绝缘、保护器件、DC母线、制动、24V和电能质量验证记录。
+- 对应研究游标：56.113。
