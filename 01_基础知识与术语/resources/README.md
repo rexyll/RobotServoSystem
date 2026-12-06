@@ -48,3 +48,9 @@
 - `webpages/ethercat-wkc-and-process-data-freshness.md`：ETG WKC诊断与Beckhoff ESC WKC计数规则，明确WKC正确不证明设备产生新反馈样本（SRC-01-0584～0585）。
 - `webpages/ethercat-sm-pdi-watchdog-and-ros2-qos-freshness.md`：SM/PDI watchdog监测边界及ROS 2/DDS Deadline、Lifespan、Liveliness语义（SRC-01-0586～0587）。
 - `term-audits/2026-12-06-feedback-freshness-validity-review.md`：反馈新鲜度、样本冻结/重复/乱序、watchdog和上层QoS边界专项审查。
+
+
+## 2026-12-06 多轴反馈异常与安全控制策略资料
+- `webpages/cia402-state-machine-and-drive-control.md`：TI/ABB官方资料，整理CiA 402 Controlword/Statusword、状态转换及Quick Stop/Fault Reaction边界（SRC-01-0588～0589）。
+- `webpages/iec61800-5-2-safe-stop-functions.md`：IEC 61800-5-2标准目录摘录及Siemens安全调试手册，整理STO、SS1及设备实现差异（SRC-01-0590～0591）。
+- `term-audits/2026-12-06-multiaxis-feedback-safety-control-review.md`：反馈质量、运动组故障传播、普通驱动控制与功能安全分层专项审查。
