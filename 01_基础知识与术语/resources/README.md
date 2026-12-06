@@ -73,3 +73,10 @@
 - `term-audits/2026-12-06-servo-reliability-growth-alt-review.md`：增长试验、符合性演示、ALT、耐久/环境和生产筛选的目的、模型和有效性边界。
 - `templates/servo-reliability-test-plan-template.csv`：样机、应力单元、任务剖面、数据采集、故障事件、修正措施、统计模型和验收结果字段模板。
 - 对应研究游标：56.111。
+
+
+## 2026-12-06 机器人伺服环境适应性与EMC资料
+- `webpages/servo-environmental-and-emc-reliability.md`：IEC 60721/60068/60529/61800-3/61000-4/60204-1、ETG.1600和Beckhoff AX8000环境与EMC资料摘要（SRC-01-0616～0626）。
+- `term-audits/2026-12-06-servo-environment-emc-review.md`：多轴伺服热/湿/振动/IP/EMC/接地布线设计和试验有效性专项审查。
+- `templates/servo-environment-emc-test-plan-template.csv`：环境剖面、样机配置、试验参数、EtherCAT/驱动反馈监测和试验结论字段模板。
+- 对应研究游标：56.112。
