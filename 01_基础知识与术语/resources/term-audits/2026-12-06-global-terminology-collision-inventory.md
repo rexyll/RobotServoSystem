@@ -449,3 +449,11 @@
 - 新增SRC-01-0567：Nélis et al., “The Challenge of Time-Predictability in Modern Many-Core Architectures,” WCET 2014, OASIcs 39, pp.63–72, DOI 10.4230/OASIcs.WCET.2014.63；新增资料摘要及专项审查报告。
 - 全库扫描未发现活动词条通过related_terms引用0885/0951/1034/1106；0300关联0293/0294/0295/1107/1113。0293执行时间、0294响应时间和1107最大观测执行时间均保持独立。
 - 本轮仅完成公开论文核验和术语/文档治理；未执行目标平台静态WCET、路径覆盖证明、pWCET估计、WCRT证明、HIL或机器人实机验收。01.01仍进行中，研究游标56.101不变，不进入01.02，V1.0基线不变。
+
+
+## 26. 优先级反转、PI与PCP语义治理（2026-12-06）
+
+- RBS-TERM-0963与RBS-TERM-1120判定同义重复，保留0963为活动主条目，1120保留ID和历史元数据并映射至0963。
+- RBS-TERM-1130补充Linux RT-mutex/PI-futex、PI chain和POSIX PTHREAD_PRIO_INHERIT边界；新增RBS-TERM-1206优先级天花板协议，区分POSIX PTHREAD_PRIO_PROTECT、经典PCP、ICPP和SRP。
+- 新增SRC-01-0570/0571及两份网页摘要、专项报告。PREEMPT_RT内核锁PI能力不代表所有用户态mutex自动PI；协议必须显式配置并检查返回码。
+- 本轮无目标平台PI/PROTECT对照实验、锁竞争trace、阻塞上界证明或HIL/实机验收。研究游标56.103，01.01继续，不进入01.02。
