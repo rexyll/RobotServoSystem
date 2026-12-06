@@ -986,3 +986,14 @@
 - 参考任务集（纯示例、单位μs）RTA固定点：servo=130、EtherCAT=208、trajectory=465、diagnostics=870；参考程序7项单元测试全部通过。该示例不包含目标平台WCET、IRQ/NIC、总线/驱动器/PWM/机械延迟。
 - 未获得目标硬件采样/锁存时序、NIC/IgH/IRQ布局、控制算法WCET、PWM生效边界和系统E2E目标；所有目标预算保持TBD。未执行目标硬件示波器测量、WCET/WCRT证明、真实负载压力、SIL/PIL/HIL、台架或实机验证。
 - 01.01仍进行中，01.02尚未开始；V1.0原始任务编号、顺序、范围和状态基线不变。
+
+
+## 2026-12-06 研究进度追加：56.130 多轴实时调度优化、CPU隔离与中断亲和性（不改变V1.0任务基线）
+- 01.01内部研究游标推进至56.130；研究CPU affinity与CPU isolation区别、cgroup v2 cpuset isolated partition、isolcpus、nohz_full/rcu_nocbs、IRQ affinity与managed IRQ边界。
+- 建立CPU/SMT/NUMA/NIC/IRQ拓扑采集要求；分析EtherCAT NIC中断与主站线程同核/分核取舍、SCHED_FIFO优先级饥饿、锁竞争和优先级反转。
+- 研究rtla timerlat与rtla osnoise的测量范围，明确其不是任务WCET/WCRT或端到端伺服延迟证明。
+- 新增SRC-01-0749～0756八条Linux内核与Ubuntu官方文档来源；新增RBS-TERM-1350～1358九条术语并同步全局14列CSV。
+- 新增56.130专题文档、来源摘要、术语审查、CPU隔离/IRQ亲和性验证CSV模板及Mermaid资源布局图。
+- 关键配置边界：优先考虑运行时可调cpuset isolated partition；isolcpus=domain启动后不易调整；managed_irq为best effort；nohz_full有单用户态任务等约束并包含RCU callback offload行为。
+- 未取得目标主机CPU拓扑、NIC型号/驱动、IRQ vector、EtherCAT主站线程模型及目标负载；未执行目标CPU/IRQ隔离、rtla、NUMA/SMT压力测试、SIL/PIL/HIL、台架或实机验证。未声称任何目标平台实时性改善或截止时间满足。
+- 01.01仍进行中，内部研究游标56.130；01.02尚未开始；V1.0原始任务编号、顺序、范围和状态基线不变。
