@@ -51,3 +51,5 @@
 - CiA 402版次边界已补充：V5.0.0官方目录状态及2025-12启动后续修订的说明见 `resources/webpages/cia-402-version-status-2026-12.md`（SRC-01-0543）。
 
 - 2026-12-06 周期时序术语组完成治理：0149统一为“周期长度偏差 / Cycle-period deviation”，明确J_k=(t_k−t_{k−1})−T；0260独立改为“周期事件时刻偏差 / Periodic-event timing deviation”，明确E_k相对独立参考网格；0948、1026保留历史ID映射到0149。历史映射累计10条，活动术语1195条。详细报告：resources/term-audits/2026-12-06-cycle-jitter-collision-semantic-review.md；ITU与Microchip时序术语摘要：resources/webpages/timing-jitter-and-time-error-terminology.md。
+
+- 2026-12-06 释放抖动术语组完成治理：1112保留为“任务释放抖动 / Task release jitter”，定义job实际release/READY时刻相对预期release时刻的偏差；1027保留历史ID并映射至1112；0292独立更名为“计划释放至首次执行延迟”，明确总延迟包含release偏差和READY后调度等待。历史映射累计11条，活动术语1194条；当前活动首选词重复组统计（去除首尾空格，英文不区分大小写）：中文75组、英文80组。详情见 `resources/term-audits/2026-12-06-release-jitter-collision-semantic-review.md`；新增资料摘要 `resources/webpages/task-release-jitter-and-release-to-run-latency.md`。
