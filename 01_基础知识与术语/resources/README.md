@@ -99,3 +99,11 @@
 - `templates/servo-drive-sdfm-comparator-path-verification-template.csv`：Comparator Filter阈值、滤波延迟、硬件Trip路由和故障验证记录。
 - `diagrams/servo-drive-sigma-delta-sinc-sampling-and-protection.mmd`：Σ-Δ位流数据路径、PWM同步、FOC反馈和可选保护路径自绘图源。
 - 标准/厂商PDF仅登记官方URL、元数据和摘要；未在未核实再分发许可前复制全文。
+
+
+## 2026-12-06 电流反馈链故障诊断专题（56.121）
+- \`webpages/servo-current-feedback-fault-diagnostics.md\`：PMSM传感器故障诊断/容错论文与TI输入越界、开路诊断资料摘要（SRC-01-0701～0706）。
+- \`term-additions/RBS-TERM-1302-1309.md\`：8条电流反馈故障诊断活动术语。
+- \`templates/servo-current-feedback-fault-injection-matrix.csv\`：故障注入、检测延迟、隔离、重构误差、降级与恢复记录模板。
+- \`diagrams/servo-current-feedback-fault-diagnosis-and-recovery.mmd\`：电流反馈诊断与恢复流程图源。
+- \`term-audits/2026-12-06-servo-current-feedback-fault-diagnostics-review.md\`：本专题边界审查；未执行目标硬件故障注入。
