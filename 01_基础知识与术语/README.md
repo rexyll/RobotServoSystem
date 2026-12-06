@@ -407,3 +407,13 @@
 - 研究游标：56.123；01.01继续进行中，01.02尚未开始。
 
 - resources/diagrams/servo-current-feedback-diagnostic-algorithm.mmd：电流反馈诊断算法的数据流、观察器残差、阈值确认、隔离与容错准入流程图源。
+
+
+## 2026-12-06 PMSM电流观察器建模、离散化与实时实现（56.124）
+- [56.124专题](01.01_补充研究_56.124_PMSM电流观察器建模离散化与实时实现.md)：dq/αβ模型、Luenberger/扰动/滑模观察器、Euler/Tustin/ZOH离散化、诊断独立性、参数不确定性和实时实现边界。
+- [公开资料摘要](resources/webpages/pmsm-current-observer-modeling-discretization.md)：新增SRC-01-0717～0722六条来源。
+- \`resources/algorithms/pmsm_dq_current_observer.py\`：二维dq模型系数构造、Euler/Tustin离散化和一步预测参考实现。
+- \`resources/algorithms/test_pmsm_dq_current_observer.py\`：参考实现的单元测试。
+- \`resources/term-additions/RBS-TERM-1315-1319.md\`：新增Luenberger观察器、扰动观察器、滑模观察器、零阶保持离散化、观察器独立性五条术语。
+- 本轮未取得目标电机参数、PWM时序、逆变器误差模型和MCU目标；未进行目标增益整定、稳定性证明、WCET、SIL/PIL/HIL或实机测试。
+- 研究游标：56.124；01.01继续进行中，01.02尚未开始。
