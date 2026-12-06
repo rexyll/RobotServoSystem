@@ -167,3 +167,12 @@
 - 复用既有 SRC-01-0563（同一份 Beckhoff ESC Technology v2.5 手册），补充 §9.1.1/§9.1.2 和传播延迟测量摘要；型号寄存器、环网测量和方向能力均需逐个 ESC 核对。
 - 专项报告：resources/term-audits/2026-12-06-propagation-delay-compensation-collision-semantic-review.md；资料摘要：resources/webpages/beckhoff-esc-propagation-delay-measurement.md。
 - 本轮仅完成官方资料核验、术语归一和文档治理；未执行 ESC 在线寄存器操作、传播延迟实测、HIL 或机器人实机测试。01.01继续进行中，研究游标56.101不变，不进入01.02。
+
+
+## 2026-12-06 端到端延迟术语治理
+
+- RBS-TERM-0296 保留为唯一活动主条目；RBS-TERM-1029 保留旧 ID 并映射至 0296。统一采用同一事件实例的源事件到对应目标事件时间差，明确事件ID/trace ID、起止事件、测点、方向和时钟域。
+- 命令路径、反馈路径及明确事务定义的闭环往返路径分别测量；不将命令年龄、任务响应时间、周期抖动、DC时钟偏差等相邻指标混为端到端延迟。
+- 新增 SRC-01-0564（Linux Kernel SO_TIMESTAMPING 测点）与 SRC-01-0565（ROS 2 tracing消息关联和callback测点），并建立资料摘要及专项报告。网卡时间戳不等于从站应用锁存/消费，ROS追踪不自动覆盖驱动固件内部事件。
+- 专项报告：resources/term-audits/2026-12-06-end-to-end-latency-collision-semantic-review.md；资料摘要：resources/webpages/end-to-end-latency-trace-and-timestamping.md。
+- 本轮仅完成公开资料核验、术语归一和测量方法文档；未在目标网卡设置SO_TIMESTAMPING、未进行真实伺服端到端延迟测量、HIL或机器人实机验收。01.01继续进行中，研究游标56.101不变，不进入01.02。
