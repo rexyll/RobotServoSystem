@@ -324,3 +324,13 @@
 - 新增专项报告`resources/term-audits/2026-12-06-cpu-isolation-collision-semantic-review.md`及扩充资料摘要`resources/webpages/linux-cpu-isolation-cpuset.md`。
 - 当前CSV仍为1,205条记录、14列、ID唯一连续；历史映射累计14条，活动记录1,191条；活动首选词重复组（中文去首尾空格、英文大小写敏感）为中文73组、英文64组。source_id及related_terms目标无缺失。
 - 未发现其他术语对1033的入向related_terms引用。未执行真实伺服控制器/机器人/HIL CPU隔离或IRQ迁移测试；01.01研究游标56.101保持不变，不进入01.02。
+
+## 14. 后续状态更新（2026-12-06，PDO/SDO/SyncManager组治理后）
+
+- 完成8组重复术语治理：RBS-TERM-1006→0272（Object Dictionary）；0970/1009→0274（PDO）；1011→0971（RxPDO）；1012→0972（TxPDO）；0976/1010→0273（SDO）；0973→0283（SyncManager）；0974→0284（FMMU）；1018→0975（CoE）。共新增10条历史ID映射。
+- 1006原scope把CIP与PROFINET也归入CANopen/CoE Object Dictionary，已在0272主条目中明确边界：CIP Class/Instance/Attribute及PROFINET Record Data须分别建模。
+- 明确保留PDO Mapping 0275、PDO Assignment 0276、PDO通信参数1013、PDO映射参数1014、SDO expedited/segmented/block 1015～1017、Mailbox Communication 0982和Domain Process Image 1019；它们相关但不是同义重复。
+- 术语正文已区分CANopen CC PDO/SDO与EtherCAT CoE的对象映射、Mailbox和实际过程数据通道；区分Rx/Tx从站方向、SM与FMMU作用，并增加IgH 1.6 PDO API与普通SDO配置的使用边界。
+- 新增来源SRC-01-0553（CiA PDO protocol）、0554（CiA SDO protocol）、0555（Beckhoff Process Data/SM文档），并细化SRC-01-0481；相关摘要和专项报告存放于本章resources。
+- CSV仍为1,205条/14列且ID唯一连续；历史映射累计24条、活动记录1,181条；活动首选词重复组中文67组、英文64组（英文大小写敏感）；source_id和related_terms无缺失。
+- 本轮未对真实驱动器进行PDO动态映射、SDO压力测试或PDO同步锁存HIL/实机测试；01.01研究游标56.101保持不变，不进入01.02。
