@@ -34,9 +34,11 @@
 
 - 2026-12-06 完成“周期抖动”碰撞组4条记录的语义复核，区分周期长度抖动、周期事件时间偏差、释放/唤醒延迟、DC偏差及端到端延迟；未改CSV，处置建议见 `resources/term-audits/2026-12-06-cycle-jitter-collision-semantic-review.md`。
 
-- 2026-12-06 SBOM术语碰撞复核：0512/0599/0609/0683四条记录中，后三条现有来源与SBOM定义不直接匹配；发现0720～0739已形成SBOM细分术语簇。建议0512作为总概念，0720～0739保持细分；尚未修改CSV。详情见 `resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。
+- 2026-12-06 SBOM术语组已完成归一：0512保留为唯一活动主条目，0599/0609/0683保留历史ID并映射至0512；0720～0739仍作为细分术语簇。详见 `resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。
 
 - SBOM术语治理已落盘：RBS-TERM-0512为唯一首选条目，0599/0609/0683作为历史ID映射保留；关联迁移和旧来源追溯见 `resources/datasets/terminology-id-mapping.csv` 及 `resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。
 
-- 2026-12-06 分布式时钟碰撞组已完成归一：0148保留为唯一活动主条目，0285/0956保留历史ID并映射至0148；历史映射台账累计5条。当前活动术语1200条，中文首选词重复组80、英文重复组69（大小写敏感）。详见 `resources/term-audits/2026-12-06-distributed-clocks-collision-semantic-review.md`。
-- RBS-TERM-0261“分布式时钟同步”与RBS-TERM-0957/1036“参考时钟”暂时独立保留，后续另行复核；01.01仍进行中，内部研究游标仍为56.101。
+- 2026-12-06 分布式时钟、参考时钟及同步过程术语组已完成归一：0148为DC体系主条目，0957为参考时钟主条目，0261为独立同步过程条目；0285/0956映射至0148，1036映射至0957。历史映射台账累计6条。当前活动术语1199条，中文首选词重复组79、英文重复组69（大小写敏感）。专项审查见 `resources/term-audits/2026-12-06-distributed-clocks-collision-semantic-review.md` 和 `resources/term-audits/2026-12-06-reference-clock-and-dc-synchronization-semantic-review.md`。
+- 01.01仍进行中，内部研究游标仍为56.101；尚未进入01.02。
+
+- 参考时钟资料摘要：`resources/webpages/ethercat-reference-clock-selection-and-dc-sync-process.md`，涵盖Reference Clock选举、DC System Time与UTC/主机时钟边界，以及传播延迟、偏移和漂移补偿过程。
