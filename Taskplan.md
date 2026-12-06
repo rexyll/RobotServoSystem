@@ -1011,7 +1011,7 @@
 - 01.01仍进行中，内部研究游标56.131；01.02尚未开始；V1.0原始任务编号、顺序、范围和状态基线不变。
 
 ## 2026-12-07 研究进度追加：56.132 多轴伺服控制周期与 EtherCAT DC 同步机制及相位误差补偿（不改变 V1.0 任务基线）
-- 新增专题文档 `01_基础知识与术语/01.01_补充研究_56.132_EtherCAT_DC同步与多轴相位误差.md)，覆盖DC参考时钟选择、传播延迟测量、offset/drift补偿、IgH 1.6.13 API时序、SYNC0/SYNC1周期/shift、application-time映射、多轴PDO消费/采样/锁存事件及失锁恢复。
+- 新增专题文档 `01_基础知识与术语/01.01_补充研究_56.132_EtherCAT_DC同步与多轴相位误差.md`，覆盖DC参考时钟选择、传播延迟测量、offset/drift补偿、IgH 1.6.13 API时序、SYNC0/SYNC1周期/shift、application-time映射、多轴PDO消费/采样/锁存事件及失锁恢复。
 - 核验IgH 1.6官方API及1.7差异，特别区分`ecrt_master_application_time`、`ecrt_master_sync_reference_clock`、`ecrt_master_sync_slave_clocks`、`ecrt_master_sync_monitor_queue/process`和`ecrt_slave_config_dc`；明确sync monitor返回从站0x092C时间差最大值的ns上界估计，不等同驱动器内部采样或PWM相位误差。
 - 依据Beckhoff ESC Technology v2.5解释端口接收时间戳、拓扑传播延迟、初始offset、运行期drift及SYNC0/1生成；明确厂商ESC具体规则不可推广到所有从站。
 - 新增SRC-01-0766～0772七条官方来源和本地资料摘要；新增RBS-TERM-1368～1375八条术语；新增DC多轴同步验证CSV模板、自绘时钟域/轴事件图及术语专项审查报告。
