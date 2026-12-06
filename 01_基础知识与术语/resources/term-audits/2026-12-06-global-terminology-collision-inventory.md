@@ -417,3 +417,14 @@
 - 全库未发现其他术语related_terms引用1037；历史映射台账新增1037→0958，原1037 related_terms为空。0958与0148（DC体系）、0261（DC同步过程）、0957（参考时钟）建立关联，相关主条目同步增加反向引用。
 - 专项报告：resources/term-audits/2026-12-06-propagation-delay-compensation-collision-semantic-review.md；资料摘要：resources/webpages/beckhoff-esc-propagation-delay-measurement.md。
 - 本次不做ESC在线寄存器读写、传播延迟实测、HIL或机器人实机验收；01.01继续进行中，研究游标56.101不变，不进入01.02；V1.0基线不变。
+
+
+## 23. 后续状态更新（2026-12-06，端到端延迟组治理后）
+
+- 完成RBS-TERM-0296/1029碰撞组语义审查：0296保留为唯一活动“端到端延迟 / End-to-end latency”主条目，1029保留原始ID和定义/范围/来源元数据，标记历史映射并映射至0296。
+- 定义限定为同一可追踪事件实例从预先指定源事件到对应目标事件的时间差。命令链、反馈链和明确事务定义的闭环往返路径分开测量；不将命令年龄、单任务响应时间、周期抖动或DC同步误差并入同一指标。
+- 新增SRC-01-0564（Linux Kernel SO_TIMESTAMPING，区分TX_SCHED/TX_SOFTWARE/TX_HARDWARE/RX_HARDWARE/RX_SOFTWARE测点）和SRC-01-0565（ROS 2 ros2_tracing，支持消息关联、callback及executor测点）；新增端到端测量资料摘要。
+- 明确每个样本按命令ID、消息序列号、trace ID或其他关联键配对；跨时钟域先建立偏移/频率映射并报告不确定度；流水线存在并行/重叠时不能把CPU执行时间简单相加作为墙钟端到端时间。
+- 全库未发现其他词条通过related_terms引用1029；映射台账新增1029→0296，0296与0292、0294、0297建立相关关系，相关主条目反向关系同步更新。
+- 专项报告：resources/term-audits/2026-12-06-end-to-end-latency-collision-semantic-review.md；资料摘要：resources/webpages/end-to-end-latency-trace-and-timestamping.md。
+- 本轮为公开官方资料核验和知识库方法整理，没有在目标网卡/伺服驱动器执行硬件时间戳、端到端延迟测量、HIL或机器人实机验收；01.01继续进行中，研究游标56.101不变，不进入01.02，V1.0基线不变。
