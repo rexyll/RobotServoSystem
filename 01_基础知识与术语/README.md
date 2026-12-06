@@ -446,6 +446,7 @@
 - [公开资料摘要](resources/webpages/pmsm-adaptive-smo-gain-residual-threshold-diagnosis.md)：新增SRC-01-0734～0736，覆盖自适应SMO增益、PMSM自适应故障阈值和NIST稳健尺度统计；复用SRC-01-0717、0732/0724、0714/0733。
 - [Python离线参考](resources/algorithms/adaptive_smo_diagnostic_reference.py)：有界自适应增益、MAD健康尺度、固定健康基线阈值和滞回诊断状态机。
 - [单元测试](resources/algorithms/test_adaptive_smo_diagnostic_reference.py)：9项测试全部通过；仅验证合成标量逻辑。
+- [合成残差流复现脚本](resources/algorithms/simulate_adaptive_smo_residual_stream.py)：随机种子127，复现TP=29、FP=0、FN=11、TN=260。
 - [流程图源](resources/diagrams/adaptive-smo-residual-threshold-diagnostic.mmd)：观察器增益、预测残差、阈值冻结、故障确认与恢复数据流。
 - [术语补充](resources/term-additions/RBS-TERM-1330-1335.md)：新增自适应滑模增益、增益投影、健康残差包络、MAD、阈值滞回和最小可检测故障幅值，已同步全局CSV。
 - 合成残差流（随机种子127）样本级TP=29、FP=0、FN=11、TN=260，TPR=72.5%、FPR=0%；仅是指定合成数据与参数的演示结果。
