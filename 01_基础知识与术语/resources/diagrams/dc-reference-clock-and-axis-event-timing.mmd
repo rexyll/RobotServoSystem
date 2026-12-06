@@ -1,0 +1,37 @@
+flowchart LR
+  subgraph HOST["Linux 主站时间域"]
+    M["CLOCK_MONOTONIC<br/>周期 epoch / phase"]
+    APP["application_time 映射<br/>a·t_mono + b + error"]
+    I["IgH 实时循环<br/>application_time / send / receive"]
+  end
+  subgraph ECAT["EtherCAT DC 时间域"]
+    REF["DC Reference Clock"]
+    S1["从站 1 DC / SYNC0"]
+    S2["从站 2 DC / SYNC0"]
+    S3["从站 N DC / SYNC0"]
+    MON["DC sync monitor<br/>System Time Difference 上界估计"]
+  end
+  subgraph DRIVE["驱动器内部事件域"]
+    SAMPLE["反馈采样 / 更新"]
+    PDO["PDO 消费 / 目标锁存"]
+    CTRL["内部控制环"]
+    PWM["PWM 更新 / 功率输出生效"]
+  end
+  M --> APP --> I
+  I --> REF
+  REF --> S1
+  REF --> S2
+  REF --> S3
+  S1 --> MON
+  S2 --> MON
+  S3 --> MON
+  S1 --> SAMPLE
+  S2 --> SAMPLE
+  S3 --> SAMPLE
+  SAMPLE --> PDO --> CTRL --> PWM
+  classDef time fill:#e8f1ff,stroke:#426b9a,color:#142b45
+  classDef dc fill:#e8f6ef,stroke:#3b8060,color:#163b2b
+  classDef drive fill:#fff2df,stroke:#b07a2b,color:#51360e
+  class M,APP,I time
+  class REF,S1,S2,S3,MON dc
+  class SAMPLE,PDO,CTRL,PWM drive
