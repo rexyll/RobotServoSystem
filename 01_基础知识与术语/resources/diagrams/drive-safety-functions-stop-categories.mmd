@@ -1,0 +1,17 @@
+flowchart TD
+ A[Safety-related input] --> B[Safety controller / safety logic]
+ B --> C{Requested safety function}
+ C -->|STO| D[Remove torque-producing energy]
+ C -->|SS1| E[Monitored deceleration]
+ E --> D
+ C -->|SS2| F[Monitored deceleration]
+ F --> G[SOS monitored standstill]
+ C -->|SLS| H[Monitor speed limit]
+ C -->|SBC| I[Safety brake control]
+ J[FSoE safety communication] <--> B
+ J <--> K[FSoE drive safety endpoint]
+ L[Ordinary EtherCAT PDO / CSP / CST] --> M[Standard motion controller]
+ M --> N[Normal trajectory and drive commands]
+ N -. cannot replace safety logic .-> B
+ O[Emergency stop reset] --> P[Separate safety reset]
+ P --> Q[Separate start / motion re-arm]
