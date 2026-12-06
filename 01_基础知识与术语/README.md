@@ -271,3 +271,5 @@
 - `webpages/servo-reliability-availability-maintainability.md`：IEC 60300、IEC 61709、IEC TR 63162、ISO 14224、NIST和NASA资料摘要（SRC-01-0596～0606）。
 - `term-audits/2026-12-06-servo-reliability-availability-review.md`：单轴/多轴/整机可靠性、MTBF/MTTR/Ai/Ao、删失数据、维修策略和数据质量专项审查。
 - `templates/servo-reliability-maintenance-event-template.csv`：设备、暴露量、故障事件、维修时间和证据字段模板。
+
+- 对应研究游标：56.110。
