@@ -49,3 +49,5 @@
 - 2026-12-06 驱动器运行模式重复组已归一：0087保留活动主条目，0271保留历史ID并映射至0087；与模式显示对象0270、类别术语0088/0089及具体模式0263～0269分层。历史映射累计8条；活动术语1197条，中文重复组77、英文重复组68（大小写敏感）。新增报告及TI AM263PX SDK 2026资料摘要见 `resources/term-audits/2026-12-06-drive-mode-of-operation-collision-semantic-review.md` 与 `resources/webpages/ti-am263px-cia402-example-2026-sdk.md`。
 
 - CiA 402版次边界已补充：V5.0.0官方目录状态及2025-12启动后续修订的说明见 `resources/webpages/cia-402-version-status-2026-12.md`（SRC-01-0543）。
+
+- 2026-12-06 周期时序术语组完成治理：0149统一为“周期长度偏差 / Cycle-period deviation”，明确J_k=(t_k−t_{k−1})−T；0260独立改为“周期事件时刻偏差 / Periodic-event timing deviation”，明确E_k相对独立参考网格；0948、1026保留历史ID映射到0149。历史映射累计10条，活动术语1195条。详细报告：resources/term-audits/2026-12-06-cycle-jitter-collision-semantic-review.md；ITU与Microchip时序术语摘要：resources/webpages/timing-jitter-and-time-error-terminology.md。
