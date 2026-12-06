@@ -334,3 +334,13 @@
 - 新增来源SRC-01-0553（CiA PDO protocol）、0554（CiA SDO protocol）、0555（Beckhoff Process Data/SM文档），并细化SRC-01-0481；相关摘要和专项报告存放于本章resources。
 - CSV仍为1,205条/14列且ID唯一连续；历史映射累计24条、活动记录1,181条；活动首选词重复组中文67组、英文64组（英文大小写敏感）；source_id和related_terms无缺失。
 - 本轮未对真实驱动器进行PDO动态映射、SDO压力测试或PDO同步锁存HIL/实机测试；01.01研究游标56.101保持不变，不进入01.02。
+
+## 15. 后续状态更新（2026-12-06，Controlword / Statusword组治理后）
+
+- 完成RBS-TERM-0093/1056“控制字 / Controlword”及0094/1057“状态字 / Statusword”两组语义复核。0093、0094分别保留为唯一活动主条目；1056→0093、1057→0094保留旧ID并标记历史映射。
+- 两对重复项均属同一CiA 402对象语义：0x6040由主站写入，作为PDS FSA状态转换/控制请求；0x6041由驱动器回报当前FSA状态及附加标志。Controlword和Statusword彼此为互补而非同义概念。
+- 明确FSA、EtherCAT ESM、CiA 402运行模式0x6060/0x6061和位置/速度/转矩实际值对象边界。控制字写入不保证状态转换；应读取状态字确认。Quick stop不等同STO或急停。
+- TI AM263PX SDK 2026与Beckhoff AX8xxx/EL72x1产品资料显示0x6040/0x6041若干位的具体用途存在设备实现差异；严禁将单一厂商位表作为跨型号统一定义。
+- 新增来源SRC-01-0556（TI AM263PX SDK 2026）和SRC-01-0557（Beckhoff AX8xxx/EL72x1对象资料）；新增两份网页摘要和专项报告resources/term-audits/2026-12-06-controlword-statusword-collision-semantic-review.md。
+- CSV：1,205条/14列、ID连续唯一；历史映射累计26条，活动记录1,179条；活动中文首选词重复组66组，英文重复组62组（英文大小写敏感）；source_id和related_terms无缺失。
+- 本轮仅完成公开资料核验与文档治理；未连接实物驱动器执行0x6040/0x6041在线读写、FSA状态转换、故障复位、PDO实测或HIL/实机测试。01.01研究游标56.101保持不变，不进入01.02。
