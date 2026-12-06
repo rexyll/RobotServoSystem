@@ -129,6 +129,9 @@ class ResidualMonitor:
             if deviation > self.threshold:
                 self.state = DiagnosticState.SUSPECT
                 self._high_count = 1
+                if self._high_count >= self.config.confirm_count:
+                    self.state = DiagnosticState.CONFIRMED
+                    self._low_count = 0
         elif self.state == DiagnosticState.SUSPECT:
             if deviation > self.threshold:
                 self._high_count += 1
