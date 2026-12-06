@@ -1017,3 +1017,12 @@
 - 新增SRC-01-0766～0772七条官方来源和本地资料摘要；新增RBS-TERM-1368～1375八条术语；新增DC多轴同步验证CSV模板、自绘时钟域/轴事件图及术语专项审查报告。
 - 目标设备型号、ESC修订版、ESI/AssignActivate、实际拓扑、DC偏差、SYNC波形、驱动器采样/锁存/PWM生效时间均未取得或测量；本轮仅完成公开资料研究、方法和模板，不构成HIL或实机验收。
 - 01.01仍进行中，内部研究游标56.132；01.02尚未开始；V1.0原始任务编号、顺序、范围和状态基线不变。
+
+## 2026-12-07 研究进度追加：56.133 EtherCAT DC与Linux实时主站长期时钟映射及漂移估计（不改变V1.0任务基线）
+- 新增专题文档 `01_基础知识与术语/01.01_补充研究_56.133_Linux与EtherCAT_DC长期时钟映射及漂移估计.md`，建立MONOTONIC/DC/PHC三时钟域模型、时间权威选择、仿射映射、频率偏差、采样区间不确定度、长期漂移、holdover和失效重校准方法。
+- 核对IgH 1.6 `ecrt_master_reference_clock_time()`语义：仅返回参考时钟System Time低32位，且扣除reference clock transmission delay；需要先有`ecrt_master_sync_slave_clocks()` datagram收到。低32位纳秒回绕周期为4.294967296s，半周期为2.147483648s；半周期及以上样本间隔必须视为潜在歧义。
+- 梳理Linux PTP UAPI的PTP_SYS_OFFSET_EXTENDED/PRECISE及clockid版本差异、Linux网络硬件时间戳、linuxptp phc2sys/ptp4l边界；明确PTP/PHC不会自动同步EtherCAT DC。
+- 新增SRC-01-0773～0777五条官方来源；新增RBS-TERM-1376～1383八条术语；新增映射样本CSV模板、时钟域映射图、低32位展开/仿射拟合离线Python参考工具及单元测试。
+- Python参考工具只处理离线CSV样本，不访问EtherCAT硬件，不构成实时servo；需运行单元测试并核验样本筛选边界。
+- 目标NIC/PHC、内核UAPI版本、参考时钟身份、真实采样时刻/路径延迟、长期漂移和holdover误差均未实测；所有目标阈值仍为TBD。
+- 01.01仍进行中，内部研究游标56.133；01.02尚未开始；V1.0原始任务编号、顺序、范围和状态基线不变。
