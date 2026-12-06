@@ -1,0 +1,2 @@
+requirement_id,hazard_or_scenario,safety_function_required,affected_axes_or_group,required_plr_or_sil,drive_model_and_certified_functions,safety_controller,fsoe_endpoint_and_profile,stop_category,safety_response_time_limit_ms,stop_distance_limit_mm,vertical_axis_brake_required,reset_policy,validation_evidence,owner,status,notes
+SR-001,Example only - hazardous unexpected motion,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,Manual reset separate from start,TBD,TBD,OPEN,Template row is not a safety requirement or target
