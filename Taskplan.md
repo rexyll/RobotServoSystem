@@ -1006,6 +1006,6 @@
 - 梳理Linux单调时钟、NIC PHC/PTP、CLOCK_TAI与EtherCAT DC时钟域差异；明确IgH ecrt_master_application_time的epoch/单位与固定周期调用位置要求。
 - 新增SRC-01-0757～0765九条内核、man-pages、IgH、linuxptp和ROS 2 Control官方来源；新增RBS-TERM-1359～1367九条术语并同步全局14列CSV。
 - 新增56.131专题文档、来源摘要、术语审查、周期任务时序验证CSV模板、时钟域/相位图及C++绝对周期等待参考程序。
-- C++参考程序使用CLOCK_MONOTONIC与TIMER_ABSTIME，处理EINTR并展示跳过过期release策略；在当前容器使用g++ -std=c++17 -Wall -Wextra -Werror -O2编译通过，100周期运行结束，观测到0 missed release。该容器运行数据仅是代码冒烟测试，不是实时性能证据。
+- C++参考程序使用CLOCK_MONOTONIC与TIMER_ABSTIME，处理EINTR并展示跳过过期release策略；在当前容器使用g++ -std=c++17 -Wall -Wextra -Werror -O2编译通过；100周期冒烟运行完成，最后一次运行记录1次missed release、最大唤醒迟到约1.005 ms（先前一次运行曾记录0次miss）。该结果受普通容器调度噪声影响，仅证明程序可编译执行并展示过周期计数，不是实时性能证据。
 - 未取得目标主机clocksource/clockevent、内核hrtimer配置、NIC PHC/PTP状态、EtherCAT DC offset、主站唤醒trace及驱动器锁存测量；未进行目标硬件实时性验收。周期、phase、deadline、miss阈值和clock mapping仍为TBD。
 - 01.01仍进行中，内部研究游标56.131；01.02尚未开始；V1.0原始任务编号、顺序、范围和状态基线不变。
