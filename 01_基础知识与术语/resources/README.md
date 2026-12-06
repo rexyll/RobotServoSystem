@@ -147,3 +147,10 @@
 - `algorithms/discrete_smo_scalar_reference.py`：标量离散SMO参考模型，含Sat、一步延迟和量化。
 - `algorithms/test_discrete_smo_scalar_reference.py`：6项离线数值/输入边界测试。
 - `diagrams/discrete-smo-delay-quantization-validation.mmd`：采样延迟与量化验证流程图源。
+
+## 2026-12-06 PMSM滑模观察器自适应增益、残差阈值与故障检测灵敏度（56.127）
+- webpages/pmsm-adaptive-smo-gain-residual-threshold-diagnosis.md：自适应SMO增益、PMSM故障诊断自适应阈值和稳健尺度统计公开资料摘要（SRC-01-0734～0736）。
+- algorithms/adaptive_smo_diagnostic_reference.py：有界增益适应、MAD尺度估计、健康基线阈值和滞回状态机离线参考。
+- algorithms/test_adaptive_smo_diagnostic_reference.py：9项单元测试。
+- diagrams/adaptive-smo-residual-threshold-diagnostic.mmd：增益调节与故障残差诊断流程图源。
+- term-additions/RBS-TERM-1330-1335.md：六条术语补充。
