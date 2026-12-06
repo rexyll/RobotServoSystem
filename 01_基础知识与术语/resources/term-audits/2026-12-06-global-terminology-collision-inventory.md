@@ -271,3 +271,13 @@
 - 新增专项报告：`resources/term-audits/2026-12-06-reference-clock-and-dc-synchronization-semantic-review.md`；新增本地资料摘要：`resources/webpages/ethercat-reference-clock-selection-and-dc-sync-process.md`；更新SRC-01-0489对参考时钟选举和主站/UTC时间域区别的摘要。
 - 当前CSV仍1205条、14列、ID唯一连续；排除6条历史映射后活动记录1199条；活动中文首选词重复组79组、英文首选词重复组69组（大小写敏感）。source_id引用缺失0，related_terms引用缺失0。首次盘点的历史快照不覆盖。
 - 活动碰撞组后续优先复核“参考时钟/分布式时钟同步”之外剩余组；01.01仍未验收，不进入01.02。
+
+## 9. 后续状态更新（2026-12-06，伺服驱动器组治理后）
+
+- 完成“伺服驱动器”重复组RBS-TERM-0016/0082的语义复核。0016保留为唯一活动主条目；0082保留历史ID并映射到0016。
+- 0016定义被限定为伺服电机/执行器的产品/设备层电力驱动设备；控制环、反馈、通信、监测、保护及安全功能的集成程度均按型号/配置确认。Servo amplifier作为弱别名保留，SERVOPACK仅为Yaskawa产品命名，Servo controller不作为同义词。
+- IEC 61800-2:2021和IEC 61800-5-1:2022（含2025-12 COR2）用于AC PDS及BDM/CDM/PDS模块系统边界比较，不作为Servo drive直接规范定义。新增来源SRC-01-0541及本地资料摘要。
+- 0082的TI参考设计/Yaskawa手册来源和其引用的直流母线、三相逆变桥臂、栅极驱动器、预充电回路关联均迁移到0016；原ID和原定义/范围/来源元数据保留。
+- 新增报告：`resources/term-audits/2026-12-06-servo-drive-collision-semantic-review.md`；历史ID台账累计7条。
+- 当前CSV仍1205条、14列、ID唯一连续；排除7条历史映射后活动记录1198条；活动中文首选词重复组78组、英文首选词重复组68组（大小写敏感）；source_id和related_terms无无效引用。
+- 首轮碰撞清单82/71组仍作为历史快照保留，不覆盖；活动重复组计数随后续各组治理继续更新。
