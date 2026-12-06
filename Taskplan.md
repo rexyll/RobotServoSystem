@@ -997,3 +997,15 @@
 - 关键配置边界：优先考虑运行时可调cpuset isolated partition；isolcpus=domain启动后不易调整；managed_irq为best effort；nohz_full有单用户态任务等约束并包含RCU callback offload行为。
 - 未取得目标主机CPU拓扑、NIC型号/驱动、IRQ vector、EtherCAT主站线程模型及目标负载；未执行目标CPU/IRQ隔离、rtla、NUMA/SMT压力测试、SIL/PIL/HIL、台架或实机验证。未声称任何目标平台实时性改善或截止时间满足。
 - 01.01仍进行中，内部研究游标56.130；01.02尚未开始；V1.0原始任务编号、顺序、范围和状态基线不变。
+
+ 
+## 2026-12-06 研究进度追加：56.131 Linux实时周期任务时钟源与周期唤醒（不改变V1.0任务基线）
+- 01.01内部研究游标推进至56.131；研究Linux clocksource/clockevent/hrtimer、CLOCK_MONOTONIC/CLOCK_MONOTONIC_RAW/CLOCK_BOOTTIME/CLOCK_TAI语义、clock_nanosleep与TIMER_ABSTIME绝对睡眠。
+- 明确相对睡眠的周期相位漂移机制、EINTR重试、release jitter、实际dt、absolute deadline、completion lateness及过周期策略；强调不应无条件catch-up。
+- 建立多任务共享epoch与phase offset模型，区分线程同步启动、周期释放同步与驱动器SYNC0/锁存同步。
+- 梳理Linux单调时钟、NIC PHC/PTP、CLOCK_TAI与EtherCAT DC时钟域差异；明确IgH ecrt_master_application_time的epoch/单位与固定周期调用位置要求。
+- 新增SRC-01-0757～0765九条内核、man-pages、IgH、linuxptp和ROS 2 Control官方来源；新增RBS-TERM-1359～1367九条术语并同步全局14列CSV。
+- 新增56.131专题文档、来源摘要、术语审查、周期任务时序验证CSV模板、时钟域/相位图及C++绝对周期等待参考程序。
+- C++参考程序使用CLOCK_MONOTONIC与TIMER_ABSTIME，处理EINTR并展示跳过过期release策略；在当前容器使用g++ -std=c++17 -Wall -Wextra -Werror -O2编译通过，100周期运行结束，观测到0 missed release。该容器运行数据仅是代码冒烟测试，不是实时性能证据。
+- 未取得目标主机clocksource/clockevent、内核hrtimer配置、NIC PHC/PTP状态、EtherCAT DC offset、主站唤醒trace及驱动器锁存测量；未进行目标硬件实时性验收。周期、phase、deadline、miss阈值和clock mapping仍为TBD。
+- 01.01仍进行中，内部研究游标56.131；01.02尚未开始；V1.0原始任务编号、顺序、范围和状态基线不变。
