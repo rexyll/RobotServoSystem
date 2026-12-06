@@ -1,0 +1,20 @@
+flowchart LR
+    I["Motor phase current"] --> R["Precision shunt / current sensor"]
+    R --> M["Isolated Σ-Δ modulator"]
+    M -->|high-rate 1-bit bitstream| RX["Bitstream receiver / clock interface"]
+    RX --> DF["Primary Sinc data filter + decimator"]
+    PWM["PWM timer / modulation state"] --> SYNC["PWM synchronization event"]
+    SYNC --> DF
+    DF --> CAL["Scaling / offset / sign / timestamp"]
+    CAL --> FOC["FOC current feedback"]
+    FOC --> DUTY["Control calculation"]
+    DUTY --> LATCH["PWM compare update / latch"]
+    LATCH --> PWM
+    M -->|same bitstream; optional device feature| CF["Secondary comparator filter"]
+    CF --> TH["High/low threshold logic"]
+    TH -. "device-specific event route; verify" .-> TRIP["Hardware PWM trip / gate disable"]
+    R -->|optional parallel fast protection sensor| AOC["Analog OCP / DESAT"]
+    AOC --> TRIP
+    RX --> DIAG["Modulator / FIFO / bitstream diagnostics"]
+    DF --> DIAG
+    CF --> DIAG
