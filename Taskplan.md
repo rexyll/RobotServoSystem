@@ -983,7 +983,7 @@
 - 研究PREEMPT_RT线程化中断/优先级继承、IgH application_time与SYNC相位、ROS 2 Control同步/异步执行和missed update cycles。
 - 新增SRC-01-0742～0748七条Linux内核、IgH、ROS 2 Control和实时调度论文来源；新增RBS-TERM-1343～1349七条术语。
 - 新增专题文档、来源摘要、术语审查、端到端延迟预算CSV模板、Mermaid流程图、固定优先级RTA Python参考程序和单元测试。
-- 参考任务集（纯示例、单位μs）RTA固定点：servo=130、EtherCAT=208、trajectory=465、diagnostics=870；参考程序7项单元测试全部通过。该示例不包含目标平台WCET、IRQ/NIC、总线/驱动器/PWM/机械延迟。
+- 参考任务集（纯示例、单位μs）RTA固定点：servo=130、EtherCAT=208、trajectory=465、diagnostics=870；参考程序8项单元测试全部通过。该示例不包含目标平台WCET、IRQ/NIC、总线/驱动器/PWM/机械延迟。
 - 未获得目标硬件采样/锁存时序、NIC/IgH/IRQ布局、控制算法WCET、PWM生效边界和系统E2E目标；所有目标预算保持TBD。未执行目标硬件示波器测量、WCET/WCRT证明、真实负载压力、SIL/PIL/HIL、台架或实机验证。
 - 01.01仍进行中，01.02尚未开始；V1.0原始任务编号、顺序、范围和状态基线不变。
 
