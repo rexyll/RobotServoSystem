@@ -139,3 +139,12 @@
 - 论文详细分析以单自由度、单接口 LTI 系统为边界；具体多轴/非线性控制器须单独验证稳定性、无源性与接触性能。
 - 更新术语CSV、历史映射台账、SRC-01-0018 来源登记与本地摘要；专项报告：`resources/term-audits/2026-12-06-admittance-control-collision-semantic-review.md`。
 - CSV 1,205条/14列，历史映射38条，活动术语1,167条；活动中文/英文重复组55/51；source_id与related_terms无效引用均为0。
+
+## 2026-12-06 PREEMPT_RT 术语治理
+
+- 完成 RBS-TERM-0961/1031 同义重复审查：0961 保留为唯一活动主条目，1031 保留原始 ID、原定义、范围及来源元数据，标记为“历史映射（非首选条目）”并映射至 0961。
+- 统一定义基于 Linux 内核官方文档，覆盖优先级继承锁、线程化中断和增加内核可抢占点的机制；明确入口代码、调度器和低层中断处理等仍有受限不可抢占路径，PREEMPT_RT 不等于 SCHED_FIFO，也不构成无条件硬实时保证。
+- 0961 的活动定义来源为 SRC-01-0458/0459。SRC-01-0490 与 SRC-01-0458 URL 完全相同，已在 sources.md 中标记为重复来源登记，不作为独立证据计数；1031 原来源中其余 EtherCAT/PROFINET 资料只保留为历史背景元数据。
+- 线程化中断 1129、CPU亲和性 0964、CPU隔离 1127 继续作为不同概念保留。0961/1031 原 related_terms 均为空，全库没有入向引用，故本轮无关联迁移。
+- 专项报告：`resources/term-audits/2026-12-06-preempt-rt-collision-semantic-review.md`；官方来源摘要：`resources/webpages/linux-preempt-rt-scheduling-timers.md`。
+- 本轮为 Linux 内核官方公开文档核验和知识库术语治理，未在目标硬件执行实时延迟、deadline miss、EtherCAT HIL 或机器人实机验收。
