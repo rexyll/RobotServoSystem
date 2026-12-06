@@ -66,3 +66,9 @@ Linux RT-mutex在高优先级任务阻塞于低优先级owner时，临时提升o
 - SRC-01-0570：Linux官方RT-mutex/PI chain实现说明。
 - SRC-01-0571：POSIX mutex NONE/INHERIT/PROTECT协议接口说明。
 - 本报告为官方文档研究与工程方法归纳；没有在目标机器人平台运行PI/PCP对照实验，没有验证目标libc对PTHREAD_PRIO_PROTECT的支持情况，也未进行HIL或实机验收。
+
+
+## 补充：Basic PIP与经典PCP阻塞界（2026-12-06）
+
+- 新增SRC-01-0572，引用Sha、Rajkumar、Lehoczky 1990年原始论文。经典PCP的单临界区阻塞界只适用于其原始单处理器固定优先级模型及完整资源天花板准入规则；Basic PIP不能套用该界。
+- 详细内容见01.01正文56.104及resources/term-audits/2026-12-06-resource-sharing-blocking-bound-analysis.md。
