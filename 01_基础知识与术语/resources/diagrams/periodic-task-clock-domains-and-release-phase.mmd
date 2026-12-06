@@ -1,0 +1,12 @@
+flowchart TB
+  E["共同周期 epoch t0"] --> R1["任务 A release: t0 + k·P + φA"]
+  E --> R2["任务 B release: t0 + k·P + φB"]
+  R1 --> W1["CLOCK_MONOTONIC + TIMER_ABSTIME"]
+  R2 --> W2["CLOCK_MONOTONIC + TIMER_ABSTIME"]
+  W1 --> A1["actual wake / jitter"]
+  W2 --> A2["actual wake / jitter"]
+  A1 --> C1["控制计算 / deadline / overrun policy"]
+  A2 --> C2["轨迹与状态估计"]
+  C1 --> DC["时钟域映射与 EtherCAT DC"]
+  C2 --> DC
+  DC --> SYNC["从站 SYNC0/1 与驱动器锁存"]
