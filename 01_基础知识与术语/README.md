@@ -254,3 +254,8 @@
 - 新增SRC-01-0588～0591及两份网页资料摘要、专项审查报告，均归档至resources。
 - 明确普通0x6040控制字命令不等于安全功能；STO不主动制动；Quick Stop Active不证明机械静止；通信恢复不等于允许运动恢复。
 - 本轮仅完成公开资料研究与架构文档；未验证目标驱动器安全选件、FSoE、安全I/O、机械制动、整机停止性能或安全认证。01.01继续进行中，研究游标更新为56.108；01.02尚未开始。
+
+
+## 2026-12-06 多轴伺服FTA、FMEA与诊断覆盖率资料
+- `webpages/fta-fmea-and-fault-detection-metrics.md`：IEC 60812、IEC 61025、NASA FTA手册及NREL故障检测指标资料摘要（SRC-01-0592～0595）。
+- `term-audits/2026-12-06-multiaxis-servo-fta-fmea-review.md`：多轴伺服FTA/FMEA数据质量、共因失效、诊断指标、安全DC边界和分层验证专项审查。
