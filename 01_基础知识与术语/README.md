@@ -76,5 +76,5 @@
 - 完成RBS-TERM-0093/1056（Controlword）与0094/1057（Statusword）两组同义重复审查：0093、0094保留活动主条目，1056→0093、1057→0094保留历史ID映射。
 - Controlword 0x6040定义为主站写入的控制/状态转换请求；Statusword 0x6041定义为驱动器回报的FSA状态及附加标志。二者互补但不可合并；FSA、EtherCAT ESM、0x6060/0x6061运行模式和实际值对象保持分层。
 - TI AM263PX SDK 2026与Beckhoff AX8xxx/EL72x1资料显示若干bit的产品定义差异，具体位表必须按型号/固件/版次核对。已更新正文46.7，新增SRC-01-0556/0557及对应网页摘要。
-- 历史ID映射累计26条，活动术语1,179条；中文首选词重复组66组、英文重复组62组（英文大小写敏感）。专项报告：resources/term-audits/2026-12-06-controlword-statusword-collision-semantic-review.md。
+- 历史ID映射累计26条，活动术语1,179条；中文首选词重复组65组、英文重复组62组（英文大小写敏感）。专项报告：resources/term-audits/2026-12-06-controlword-statusword-collision-semantic-review.md。
 - 本轮未进行实物驱动器对象读写、状态机验证或HIL/实机测试；01.01研究游标56.101保持不变。
