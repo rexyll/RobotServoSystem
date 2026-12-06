@@ -1,0 +1,23 @@
+flowchart TD
+ A["ADC / SDFM / DMA health and sample freshness"] --> B["Aligned phase-current samples"]
+ B --> C["Clarke / Park transforms"]
+ B --> D["Three-phase KCL residual"]
+ C --> E["FOC dq features"]
+ C --> F["Independent PMSM current observer"]
+ F --> G["Phase residuals and normalized residuals"]
+ D --> H["Consistency evidence"]
+ E --> I["Operating-point-aware features"]
+ G --> J["Persistence and adaptive threshold"]
+ H --> J
+ I --> J
+ J --> K{"Fault confirmed?"}
+ K -->|No| L["Healthy monitoring; update baseline only when healthy"]
+ K -->|Yes| M["Freeze baseline and record evidence"]
+ M --> N{"Isolation confidence adequate?"}
+ N -->|No| O["UNKNOWN / SAFE_STOP decision"]
+ N -->|Yes| P["Isolated fault channel"]
+ P --> Q{"FTC admission conditions met?"}
+ Q -->|No| O
+ Q -->|Yes| R["Limited degraded operation"]
+ O --> S["Independent hardware protection remains active"]
+ R --> S
