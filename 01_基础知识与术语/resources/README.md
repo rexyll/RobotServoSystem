@@ -130,3 +130,5 @@
 - \`algorithms/pmsm_dq_current_observer.py\`：PMSM dq模型、Euler/Tustin离散化和一步预测参考代码。
 - \`algorithms/test_pmsm_dq_current_observer.py\`：离线参考代码单元测试。
 - \`term-additions/RBS-TERM-1315-1319.md\`：五条观察器/离散化术语补充。
+
+- `diagrams/pmsm-current-observer-model-and-discretization.mmd`：PMSM电流观察器建模、离散化和诊断残差流程图源。
