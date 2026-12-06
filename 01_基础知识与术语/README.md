@@ -78,3 +78,11 @@
 - TI AM263PX SDK 2026与Beckhoff AX8xxx/EL72x1资料显示若干bit的产品定义差异，具体位表必须按型号/固件/版次核对。已更新正文46.7，新增SRC-01-0556/0557及对应网页摘要。
 - 历史ID映射累计26条，活动术语1,179条；中文首选词重复组65组、英文重复组62组（英文大小写敏感）。专项报告：resources/term-audits/2026-12-06-controlword-statusword-collision-semantic-review.md。
 - 本轮未进行实物驱动器对象读写、状态机验证或HIL/实机测试；01.01研究游标56.101保持不变。
+
+## 2026-12-06 设定值、驱动目标值、实际值与新鲜度治理
+
+- 0020继续作为控制环参考输入“设定值 / Setpoint”；0091更名为“驱动目标值 / Drive target value”，定义为主站/控制器接口提交给驱动器的目标对象。两者保留不同ID，不再把Target value/command value与Setpoint当作无条件同义词。
+- 0092实际值明示可来自传感器测量、编码器解算、驱动器观测或模型换算；1098目标值回显必须标明内部监视节点，不能替代实际反馈。
+- 0297命令年龄按t_observe - t_generate定义并注明时间域、命令ID和消费测点；与0296端到端延迟分层。
+- 0628通用Data Freshness保留；1025更名Feedback Data Freshness；0978保留为周期过程数据新鲜度；1165映射到0628。新增来源SRC-01-0558～0560和对应网页摘要。
+- 专项报告：resources/term-audits/2026-12-06-setpoint-target-actual-freshness-command-age-semantic-review.md。本轮未做实物反馈冻结/丢帧、命令延迟、PDO无效标志或HIL测试；01.01研究游标56.101不变。
