@@ -406,3 +406,14 @@
 - 更新术语CSV、历史映射台账、sources.md、01.01正文51.7/56.87.14、章节README、Taskplan、当日日志；专项报告 resources/term-audits/2026-12-06-sync0-sync1-collision-semantic-review.md。
 - 本轮为公开来源研究和知识库治理；未做ESC寄存器在线操作、SYNC波形示波器测量、驱动器HIL或实机验收。01.01仍进行中，研究游标56.101不变，不进入01.02。
 - 数据验证：术语CSV 1,205条/14列、ID唯一连续；映射台账41条、活动术语1,164条；活动中文/英文首选词重复组52/48；source_id和related_terms无效引用均0；活动行引用1039/1040均0，映射目标缺失0。
+
+
+## 22. 后续状态更新（2026-12-06，EtherCAT传播延迟补偿组治理后）
+
+- 完成RBS-TERM-0958/1037碰撞组审查：0958保留唯一活动“传播延迟补偿 / Propagation-delay compensation”主条目；1037保留原始ID和定义/范围/来源元数据，标记历史映射并映射至0958。
+- 统一范围限定为EtherCAT DC参考时钟到支持DC的从站ESC之间的拓扑路径传播延迟，包括沿途ESC/PHY处理或转发延迟与线缆传播延迟。它不是Linux主站任务调度延迟、应用端到端响应时间、System Time Offset或漂移补偿。
+- 复用SRC-01-0563（Beckhoff ESC Technology v2.5，2025-07-28）补充§9.1.1/§9.1.2；新增传播延迟摘要。活动主条目来源采用SRC-01-0460/0461/0563。1037历史来源SRC-01-0486～0492保留原记录，不再整体作为直接定义证据。
+- Beckhoff示例：主站触发各ESC端口接收时间戳采样，按拓扑计算参考时钟到从站的delay，并写入0x0928:0x092B System Time Delay。重要限制是不同未同步从站的原始本地时间戳不可直接相减，须按同一ESC端口时间差和ESC/拓扑参数计算。寄存器、端口锁存和方向能力都需逐个ESC型号确认。
+- 全库未发现其他术语related_terms引用1037；历史映射台账新增1037→0958，原1037 related_terms为空。0958与0148（DC体系）、0261（DC同步过程）、0957（参考时钟）建立关联，相关主条目同步增加反向引用。
+- 专项报告：resources/term-audits/2026-12-06-propagation-delay-compensation-collision-semantic-review.md；资料摘要：resources/webpages/beckhoff-esc-propagation-delay-measurement.md。
+- 本次不做ESC在线寄存器读写、传播延迟实测、HIL或机器人实机验收；01.01继续进行中，研究游标56.101不变，不进入01.02；V1.0基线不变。
