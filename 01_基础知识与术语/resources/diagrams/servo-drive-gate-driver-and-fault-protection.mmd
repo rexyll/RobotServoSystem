@@ -1,0 +1,17 @@
+flowchart TD
+    A["PWM / control logic"] --> B["Hardware interlock + system deadtime"]
+    B --> C["Isolated / level-shift gate driver"]
+    C --> D["Gate loop: Rg_on / Rg_off / Kelvin return"]
+    D --> E["Power switch: IGBT / Si MOSFET / SiC MOSFET"]
+    E --> F["Half-bridge power stage"]
+    C --> G["UVLO / power-good"]
+    C --> H["DESAT / OCP comparators"]
+    H --> I["LEB + blanking + filter"]
+    I --> J["Soft turn-off / TLTO / clamp"]
+    J --> K["Driver FAULT + hardware PWM inhibit"]
+    K --> L["Fault latch + event record"]
+    L --> M["Safe-state confirmation + deliberate reset"]
+    F --> N["Motor / phase current / DC-link feedback"]
+    N --> A
+    E --> O["SOA / RBSOA / SCSOA / SCWT limits"]
+    H -. "protection is not automatically STO" .-> P["Functional safety subsystem: separate assessment"]

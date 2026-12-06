@@ -339,3 +339,16 @@
 - resources/templates/servo-drive-power-module-thermal-verification-template.csv：NTC/TSEP、结温估算、散热装配、风扇/泵故障、降额和保护验收。
 - resources/diagrams/servo-drive-power-semiconductor-thermal-path.mmd：自绘功率芯片至冷却介质热路径概念图。
 - 对应研究游标：56.117；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-06 伺服驱动器门极驱动、死区与短路保护专题
+
+- [56.118 伺服驱动器门极驱动、死区控制、短路保护与功率器件安全工作区](01.01_补充研究_56.118_驱动器门极驱动与短路保护.md)：门极驱动架构、Qg/Miller平台、Rg、死区/互锁、DESAT/OCP、SCWT、软关断、SOA及STO边界。
+- resources/webpages/servo-drive-gate-driver-deadtime-and-short-circuit-protection.md：Infineon、TI、Toshiba、Renesas官方门极驱动/短路保护资料和IEC 61800-5-2/-5-1、IEC 60204-1标准目录摘要（SRC-01-0675～0685）。
+- resources/term-audits/2026-12-06-servo-drive-gate-driver-protection-review.md：门极术语、保护时间预算、死区与互锁、SOA分类、标准适用性和验证证据边界审查。
+- resources/term-additions/RBS-TERM-1269-1285.md：新增17条活动术语；复用既有栅极驱动器和功率半导体SOA词条。
+- resources/templates/servo-drive-gate-driver-selection-and-settings-template.csv：每轴/每桥臂器件和驱动器规格、门极偏置、Qg/Rg、源/灌电流、CMTI及保护能力登记。
+- resources/templates/servo-drive-deadtime-characterization-template.csv：驱动时序、器件延迟、死区、续流时间、开关节点过冲和电流畸变实测。
+- resources/templates/servo-drive-short-circuit-protection-verification-template.csv：DESAT/OCP阈值与总保护时序、SCWT、软关断、故障锁存和保护验证记录。
+- resources/diagrams/servo-drive-gate-driver-and-fault-protection.mmd：自绘门极控制、保护、硬件封锁和功能安全边界图。
+- 对应研究游标：56.118；01.01继续进行中，01.02尚未开始。
