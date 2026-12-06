@@ -121,3 +121,5 @@
 - \`algorithms/servo_current_feedback_diagnostics.py\`：标准库Python离线算法参考原语。
 - \`algorithms/test_servo_current_feedback_diagnostics.py\`：算法原语单元测试。
 - \`term-additions/RBS-TERM-1310-1314.md\`：5条诊断算法术语补充。
+
+- `diagrams/servo-current-feedback-diagnostic-algorithm.mmd`：电流反馈诊断算法处理链与容错准入流程图源。
