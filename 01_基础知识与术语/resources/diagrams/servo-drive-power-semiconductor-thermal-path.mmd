@@ -1,0 +1,25 @@
+flowchart TB
+  subgraph Losses["功率器件损耗输入"]
+    IGBT["IGBT：导通损耗 + Eon/Eoff"]
+    DIODE["反并联二极管：VF + Erec/Qrr"]
+    MOS["MOSFET/SiC：I²RDS(on) + Eon/Eoff + Eoss/Qrr"]
+    GATE["门极驱动与外部驱动回路损耗"]
+  end
+  IGBT --> CHIP["芯片有源区 / Tj"]
+  DIODE --> CHIP
+  MOS --> CHIP
+  GATE --> PCB["驱动器PCB/门极电阻/驱动电源"]
+  CHIP --> DIE["芯片焊料/烧结层"]
+  DIE --> SUB["DBC/AMB绝缘基板及焊层"]
+  SUB --> BASE["底板/封装参考壳温 Tc"]
+  BASE --> TIM["TIM / 热界面"]
+  TIM --> HS["散热器或液冷冷板 Ts"]
+  HS --> COOL["风冷空气或冷却液"]
+  NTC["模块NTC / 温度传感器"] -.-> BASE
+  TSEP["TSEP校准测量 / Tj估算"] -.-> CHIP
+  MODEL["Zth / Foster-Cauer / 互热模型"] --> TJCALC["芯片结温估算"]
+  CHIP --> MODEL
+  BASE --> MODEL
+  COOL --> MODEL
+  TJCALC --> PROTECT["热预警 / 降额 / 保护关断"]
+  NTC --> PROTECT

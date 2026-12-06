@@ -24,8 +24,8 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.116「伺服电机热设计、损耗模型、温升计算与热保护系统」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
-- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1253 条记录、14 列；RBS-TERM-1241～1253 已合并。
+- 01.01 正文内部研究游标：56.117「伺服驱动器功率器件热设计、IGBT/MOSFET结温、开关损耗与散热系统」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
+- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1268 条记录、14 列；RBS-TERM-1254～1268 已合并。
 - 最近资料来源：SRC-01-0648～0661；对应官方资料摘要位于resources/webpages/。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
@@ -327,3 +327,15 @@
 - resources/templates/servo-motor-thermal-test-plan-template.csv：环境、安装、工作制、负载剖面、温度测点、稳定判据、降额/保护验收字段。
 - resources/diagrams/servo-motor-multinode-thermal-network.mmd：自绘多节点热耦合概念图，非原厂结构图或定量热网络。
 - 对应研究游标：56.116；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-06 伺服驱动器功率半导体热设计专题
+
+- [56.117 伺服驱动器功率器件热设计、IGBT/MOSFET结温、开关损耗与散热系统](01.01_补充研究_56.117_驱动器功率器件热设计.md)：IGBT/二极管/MOSFET损耗、结温和瞬态热阻抗、Foster/Cauer、散热器/TIM、功率循环和热保护。
+- resources/webpages/servo-drive-power-semiconductor-thermal-design.md：IEC 60747-8/-9、IEC 61800-5-1、Infineon/TI/Semikron Danfoss器件、热模型、装配和寿命公开资料摘要（SRC-01-0662～0674）。
+- resources/term-audits/2026-12-06-servo-drive-power-thermal-review.md：器件损耗、温度参考点、热阻抗模型、TIM装配、功率循环和证据边界专项审查。
+- resources/term-additions/RBS-TERM-1254-1268.md：新增15条活动术语，已同步全局CSV；复用既有热阻、热网络和热降额术语。
+- resources/templates/servo-drive-power-stage-loss-and-thermal-model-template.csv：器件型号、PWM/门极条件、导通/开关能量、热路径、TIM和冷却边界。
+- resources/templates/servo-drive-power-module-thermal-verification-template.csv：NTC/TSEP、结温估算、散热装配、风扇/泵故障、降额和保护验收。
+- resources/diagrams/servo-drive-power-semiconductor-thermal-path.mmd：自绘功率芯片至冷却介质热路径概念图。
+- 对应研究游标：56.117；01.01继续进行中，01.02尚未开始。
