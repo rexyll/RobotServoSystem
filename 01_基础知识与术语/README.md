@@ -430,3 +430,13 @@
 - [术语补充](resources/term-additions/RBS-TERM-1320-1325.md)：新增RBS-TERM-1320～1325六条活动术语，已同步全局CSV。
 - 本轮未取得目标电机/驱动器参数和目标MCU/ADC/PWM配置；未完成严格离散稳定性证明、目标增益整定、WCET、SIL/PIL/HIL、台架或实机验证。
 - 研究游标：56.125；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-06 PMSM滑模观察器离散稳定性、采样延迟与量化鲁棒性（56.126）
+- [56.126专题](01.01_补充研究_56.126_PMSM滑模观察器离散稳定性采样延迟与量化鲁棒性.md)：准滑模、离散边界层局部稳定性、一步延迟增广模型、Schur/Jury条件、ADC量化、数据年龄和故障残差预算。
+- [公开资料摘要](resources/webpages/pmsm-discrete-smo-sampling-delay-quantization.md)：新增SRC-01-0728～0733六条来源，区分离散PMSM电流控制与电流传感器故障诊断研究。
+- [Python标量参考模型](resources/algorithms/discrete_smo_scalar_reference.py)：采样误差递推、Sat边界层、可选一步延迟、噪声与量化输入。
+- [单元测试](resources/algorithms/test_discrete_smo_scalar_reference.py)：6项离线测试通过；不代表PMSM目标固件测试。
+- [流程图源](resources/diagrams/discrete-smo-delay-quantization-validation.mmd)：采样、输入电压时间对齐、校正前残差、滑模更新与诊断判定。
+- 未取得目标ADC/PWM/MCU时序、实际有效位数和扰动边界；未完成目标离散稳定性证明、定点实现、WCET、SIL/PIL/HIL、台架或实机验证。
+- 研究游标：56.126；01.01继续进行中，01.02尚未开始。
