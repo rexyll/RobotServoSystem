@@ -1,0 +1,25 @@
+flowchart TB
+  subgraph SYS["机器人伺服控制主机"]
+    subgraph HK["Housekeeping CPU 集合"]
+      H1["系统管理 / 日志 / 存储"]
+      H2["RCU / workqueue / 普通 IRQ"]
+    end
+    subgraph RT["实时 CPU 资源集合"]
+      N["EtherCAT NIC IRQ / 驱动路径：位置需实测"]
+      M["EtherCAT 主站周期线程"]
+      C1["多轴伺服控制任务"]
+      C2["轨迹 / 状态估计任务"]
+    end
+    subgraph OBS["测量与诊断"]
+      TL["rtla timerlat"]
+      ON["rtla osnoise"]
+      TR["sched / IRQ trace"]
+      E2E["端到端周期 / WKC / Age / Skew"]
+    end
+    N --> M
+    M --> C1
+    C2 --> C1
+    TL --> E2E
+    ON --> E2E
+    TR --> E2E
+  end
