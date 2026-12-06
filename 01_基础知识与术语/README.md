@@ -24,9 +24,9 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.105「伺服与机器人性能指标的数学定义、单位及测试口径」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
-- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1219 条记录、14 列；RBS-TERM-1186～1205 已合并。
-- 最近资料来源：SRC-01-0526～0528；对应官方资料摘要位于 `resources/webpages/`。
+- 01.01 正文内部研究游标：56.116「伺服电机热设计、损耗模型、温升计算与热保护系统」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
+- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1253 条记录、14 列；RBS-TERM-1241～1253 已合并。
+- 最近资料来源：SRC-01-0648～0661；对应官方资料摘要位于resources/webpages/。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
 
@@ -315,3 +315,15 @@
 - `templates/servo-motor-insulation-verification-template.csv`：每轴驱动器、电机、绝缘类别、电缆、滤波和电机端波形验证字段。
 - `diagrams/servo-pwm-cable-reflection.mmd`：自绘PWM电缆反射与绕组绝缘路径概念图，非原厂电路图。
 - 对应研究游标：56.115。
+
+
+## 2026-12-06 伺服电机热设计与热保护专题
+
+- [56.116 伺服电机热设计、损耗模型、温升计算与热保护系统](01.01_补充研究_56.116_电机热设计与热保护.md)：损耗账、热阻/热容/LPTN、绕组热点、温度传感器、I²t、零速保持、磁钢退磁、机器人关节热耦合和验证流程。
+- resources/webpages/servo-motor-thermal-design-loss-and-protection.md：IEC 60034-1/2-1/6/11、IEC 60751、maxon/Kollmorgen/Harmonic Drive/Arnold制造商资料及PMSM热网络/磁体损耗综述摘要（SRC-01-0648～0661）。
+- resources/term-audits/2026-12-06-servo-thermal-design-review.md：损耗、热节点、传感器、保护、标准适用性和证据层级专项审查。
+- resources/term-additions/RBS-TERM-1241-1253.md：新增13条活动术语，已同步全局术语CSV；既有热时间常数、NTC/PTC/RTD和连续/峰值能力术语保留原ID并增补来源。
+- resources/templates/servo-motor-thermal-model-parameters-template.csv：每轴热节点、热阻/热容、损耗、测量/拟合方法和证据来源字段。
+- resources/templates/servo-motor-thermal-test-plan-template.csv：环境、安装、工作制、负载剖面、温度测点、稳定判据、降额/保护验收字段。
+- resources/diagrams/servo-motor-multinode-thermal-network.mmd：自绘多节点热耦合概念图，非原厂结构图或定量热网络。
+- 对应研究游标：56.116；01.01继续进行中，01.02尚未开始。
