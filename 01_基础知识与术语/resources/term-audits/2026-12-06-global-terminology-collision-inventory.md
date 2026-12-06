@@ -457,3 +457,9 @@
 - RBS-TERM-1130补充Linux RT-mutex/PI-futex、PI chain和POSIX PTHREAD_PRIO_INHERIT边界；新增RBS-TERM-1206优先级天花板协议，区分POSIX PTHREAD_PRIO_PROTECT、经典PCP、ICPP和SRP。
 - 新增SRC-01-0570/0571及两份网页摘要、专项报告。PREEMPT_RT内核锁PI能力不代表所有用户态mutex自动PI；协议必须显式配置并检查返回码。
 - 本轮无目标平台PI/PROTECT对照实验、锁竞争trace、阻塞上界证明或HIL/实机验收。研究游标56.103，01.01继续，不进入01.02。
+
+
+## 27. Basic PIP与经典PCP阻塞界（2026-12-06）
+
+- 新增56.104与SRC-01-0572，区分Basic PIP和经典PCP阻塞性质；经典PCP“最多一个低优先级临界区”结论严格绑定论文的单处理器固定优先级模型及完整资源天花板规则。
+- 新增RBS-TERM-1207基本优先级继承协议；不将经典PCP定理推广到POSIX PTHREAD_PRIO_PROTECT或多核系统。
