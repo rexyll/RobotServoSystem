@@ -107,3 +107,10 @@
 - \`templates/servo-current-feedback-fault-injection-matrix.csv\`：故障注入、检测延迟、隔离、重构误差、降级与恢复记录模板。
 - \`diagrams/servo-current-feedback-fault-diagnosis-and-recovery.mmd\`：电流反馈诊断与恢复流程图源。
 - \`term-audits/2026-12-06-servo-current-feedback-fault-diagnostics-review.md\`：本专题边界审查；未执行目标硬件故障注入。
+
+
+## 2026-12-06 电流反馈故障注入与诊断验证（56.122）
+- \`webpages/servo-current-feedback-fault-injection-validation.md\`：实验验证论文、多相PMSM故障诊断论文及MathWorks故障注入官方文档摘要。
+- \`templates/servo-current-feedback-fault-injection-test-cases.csv\`：故障注入测试用例矩阵。
+- \`templates/servo-current-feedback-diagnostic-metrics.csv\`：事件级诊断和重构指标定义。
+- \`diagrams/servo-current-feedback-fault-validation-pipeline.mmd\`：MIL/SIL/PIL/HIL/台架/实机验证流程图。
