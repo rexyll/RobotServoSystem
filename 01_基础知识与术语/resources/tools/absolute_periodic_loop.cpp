@@ -33,6 +33,7 @@ int main(int argc, char** argv) {
     const int64_t period_ns = (argc > 1) ? std::strtoll(argv[1], nullptr, 10) : 1000000LL;
     const int64_t cycles = (argc > 2) ? std::strtoll(argv[2], nullptr, 10) : 10000LL;
     if (period_ns <= 0 || cycles <= 0 ||
+        cycles > std::numeric_limits<int64_t>::max() - 2 ||
         period_ns > std::numeric_limits<int64_t>::max() / (cycles + 2)) {
         std::fprintf(stderr, "invalid period/cycle count\n");
         return EXIT_FAILURE;
