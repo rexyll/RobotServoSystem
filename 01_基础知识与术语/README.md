@@ -55,3 +55,10 @@
 - 2026-12-06 释放抖动术语组完成治理：1112保留为“任务释放抖动 / Task release jitter”，定义job实际release/READY时刻相对预期release时刻的偏差；1027保留历史ID并映射至1112；0292独立更名为“计划释放至首次执行延迟”，明确总延迟包含release偏差和READY后调度等待。历史映射累计11条，活动术语1194条；当前活动首选词重复组统计（去除首尾空格，英文大小写敏感）：中文75组、英文66组。详情见 `resources/term-audits/2026-12-06-release-jitter-collision-semantic-review.md`；新增资料摘要 `resources/webpages/task-release-jitter-and-release-to-run-latency.md`。
 
 - 2026-12-06 CPU亲和性术语组完成治理：0964保留为CPU affinity活动主条目，定义限定为任务/线程可运行CPU集合；1032、1126保留历史ID并映射至0964。1032原定义混淆线程CPU affinity与IRQ affinity，后者独立保留在1136；CPU isolation 1127、cpuset/CPU partition 1132亦不与线程亲和性合并。历史映射累计13条，活动术语1192条；当前活动首选词重复组统计（去除首尾空格，英文大小写敏感）：中文74组、英文65组。详细报告见 resources/term-audits/2026-12-06-cpu-affinity-collision-semantic-review.md，来源摘要见 resources/webpages/linux-thread-cpu-affinity-vs-irq-affinity-cpu-isolation.md。
+
+## 2026-12-06 CPU隔离术语治理
+
+- 完成RBS-TERM-1033/1127的语义碰撞审查：1127保留为唯一活动CPU Isolation主条目，1033保留历史ID并映射至1127。1127定义为Linux多层系统级干扰治理；1131隔离调度域、1132 CPU Partition、1128 Housekeeping CPU、1136 IRQ affinity和0964 CPU affinity均保持独立。
+- 复核并更新SRC-01-0509至Linux Kernel当前CPU Isolation文档；新增SRC-01-0551（cgroup v2 cpuset）和SRC-01-0552（Housekeeping）。来源摘要：`resources/webpages/linux-cpu-isolation-cpuset.md`；专项报告：`resources/term-audits/2026-12-06-cpu-isolation-collision-semantic-review.md`。
+- 历史映射累计14条，活动术语1,191条；中文首选词重复组73组、英文重复组64组（英文大小写敏感）。CSV 1,205条/14列、ID唯一连续，source_id及related_terms目标均可解析。
+- 本轮未执行实际控制器CPU隔离或IRQ迁移A/B测试；01.01研究游标仍为56.101，未进入01.02。
