@@ -1,0 +1,2 @@
+sample_id,monotonic_before_ns,monotonic_after_ns,dc_reference_low32_ns,master_cycle,datagram_received,wkc,master_state,reference_clock_identity,dc_monitor_upper_ns,dc_generation,accepted,reject_reason,unwrapped_dc_ns,midpoint_uncertainty_ns,path_delay_correction_ns,path_uncertainty_ns,mapping_a,mapping_b_ns,frequency_error_ppb,residual_ns,model_uncertainty_ns,holdover_age_ns,mapping_state,notes
+1,,,,,,,,,,,,,,,,,,,,,,,,UNINITIALIZED,
