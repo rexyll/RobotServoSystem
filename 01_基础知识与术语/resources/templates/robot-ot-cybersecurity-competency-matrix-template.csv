@@ -1,0 +1,2 @@
+role_id,role_name,required_competencies,training_module,practical_assessment,assessment_method,pass_criteria,assessor,training_date,assessment_date,evidence_id,refresher_due,critical_role,coverage_status
+ROLE-OT-01,OT asset owner,OT risk governance;robot safety boundary;incident escalation,TBD,TBD,scenario_exercise,TBD,TBD,TBD,TBD,TBD,TBD,yes,not_assessed
