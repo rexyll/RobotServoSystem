@@ -1,0 +1,2 @@
+roadmap_id,priority_id,risk_scenario,affected_assets,impact_safety,impact_availability,exposure,known_exploited_status,existing_compensating_controls,evidence_confidence,dependency_ids,effort_estimate,maintenance_window,safety_realtime_impact_review,owner,success_criteria,verification_evidence,rollback_plan,target_phase,due_date,status
+ROADMAP-001,TBD,TBD,TBD,TBD,TBD,TBD,unknown,TBD,unknown,TBD,TBD,TBD,not_assessed,TBD,TBD,TBD,TBD,phase_0_3_months,TBD,planned
