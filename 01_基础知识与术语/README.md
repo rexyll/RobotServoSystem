@@ -624,3 +624,12 @@
 - resources/term-audits/2026-12-07-multiaxis-safety-srs-validation-review.md：统一SRS、PLr、SIL、PDS(SR)、SRP/CS、verification/validation等口径，不新增RBS-TERM ID。
 - 目标系统、批准风险评估和实际测试环境未提供；所有目标等级、参数、证据和结果保持TBD/not_run，不构成产品/整机安全验证。
 - 对应研究游标：56.147；01.01继续进行中，01.02尚未开始。
+
+
+### 56.147 自动化验证结果
+- GitHub Actions运行ID **47820183468**成功，Job **146632384056**成功；Python 3.12语法编译通过。
+- 测试组18+13+14+13+12+12+19项全部通过，共**101/101**。
+- 三份新增模板结构审计均返回`ok=true`，汇总`errors=[]`；SRS审批/适用性、20个验证案例not_run、5条证据planned等按预期输出warnings。模板并未伪造现场测试pass。
+- CSV宽度复核：SRS需求追溯35列×5条、验证矩阵32列×20条、证据清单22列×5条，全部列宽一致。
+- 首轮运行ID 47820040054发现验证矩阵`result_status`列错位，已按表头重建记录并由后续运行完整通过；此修正已纳入仓库。
+- 该CI仅证明离线审计器和CSV模板结构/逻辑通过，不代表实际机器人安全功能测试、HIL、PL/SIL计算或认证完成。
