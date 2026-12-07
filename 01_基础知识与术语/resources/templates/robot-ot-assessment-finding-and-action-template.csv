@@ -1,0 +1,2 @@
+finding_id,assessment_id,scenario_id,risk_statement,affected_assets,critical_gap,confidence,evidence_ids,root_cause,required_action,owner,priority_rationale,dependencies,due_date,acceptance_criteria,verification_method,independent_reviewer,closure_status,residual_risk_approval
+FINDING-001,TBD,TBD,TBD,TBD,unknown,unknown,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,open,TBD
