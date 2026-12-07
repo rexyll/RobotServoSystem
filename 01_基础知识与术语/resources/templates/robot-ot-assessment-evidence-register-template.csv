@@ -1,0 +1,2 @@
+evidence_id,assessment_id,dimension_id,asset_scope,evidence_type,source_system,source_path,collector,collection_timestamp_timezone,version_or_query,sample_population,sample_method,sha256,coverage_limit,observation,interpretation,reviewer,review_timestamp,status
+EVIDENCE-001,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed
