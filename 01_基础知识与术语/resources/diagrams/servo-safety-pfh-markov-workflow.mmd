@@ -1,0 +1,15 @@
+flowchart TD
+    A[Approved risk assessment and SRS] --> B[Define safety function and affected axis group]
+    B --> C[Decompose input, logic, safety communication, drives and mechanical final elements]
+    C --> D[Freeze subsystem boundaries and shared dependencies]
+    D --> E[Collect certified failure data, diagnostics, tests and mission time]
+    E --> F{Select one standards route}
+    F -->|ISO 13849| G[Category, MTTFd, DCavg, CCF and PL method]
+    G --> H[ISO/TR 13849-3 Markov formulas only for covered architectures]
+    F -->|IEC 62061| I[Subsystem architecture, PFH, proof test and maximum SIL]
+    H --> J[Combine subsystems using the selected standard]
+    I --> J
+    J --> K[Independent review, validation analysis and test evidence]
+    K --> L[Machine-level confirmation and configuration baseline]
+    L --> M[Change control and recalculation triggers]
+    M --> C
