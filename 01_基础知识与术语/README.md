@@ -712,3 +712,11 @@
 - resources/term-audits/2026-12-07-ot-supply-chain-sbom-firmware-provenance-review.md：SBOM/VEX/Component Hash/Provenance/PSIRT/EOL/C-SCRM边界审查。
 - 未取得真实厂商BOM/SBOM/VEX/固件包和签名证书；未执行供应商审计、漏洞扫描、签名验证、固件升级或现场测试；样例均为TBD/not_assessed/not_run/planned。
 - 对应研究游标：56.151；01.01继续进行中，01.02尚未开始。
+
+
+### 56.151 自动化验证结果
+- GitHub Actions运行ID **47847835262**成功，Job **146728253912**成功；Python 3.12语法编译通过。
+- 本轮新增供应链审计单元测试**6/6**通过；上一轮累计144项测试继续通过，全部累计**150/150**。
+- 四份新增模板结构审计：SBOM组件清单39列×1条、固件来源验证37列×1条、供应商尽调35列×1条、供应链漏洞影响36列×1条；各表审计`ok=true`、`errors=[]`，TBD占位项仅产生预期warnings。
+- 审计门禁验证：完整SBOM必须具备组件/版本/哈希/许可证/依赖/生成工具和上下文；verified固件必须通过签名/证书有效性/撤销状态及独立哈希来源核验；approved供应商必须有安全开发、PSIRT、漏洞披露、SBOM、EOL和风险责任人证据；closed漏洞必须有版本适用性结论、验证计划和复核时间。
+- CI仅证明离线数据治理检查和模板结构通过；不代表供应商已审查、SBOM真实完整、固件签名已在目标设备验证或漏洞已处置。
