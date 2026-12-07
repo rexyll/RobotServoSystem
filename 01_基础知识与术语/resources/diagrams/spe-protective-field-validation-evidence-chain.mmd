@@ -1,0 +1,17 @@
+flowchart TD
+  A[Identify SPE / ESPE use case] --> B[Verify exact device model and certificate scope]
+  B --> C[Check product standard and sensing technology]
+  C --> D[Baseline cell geometry and hazard envelope]
+  D --> E[Export field configuration and SHA-256]
+  E --> F[Map all approach / reach / occlusion paths]
+  F --> G[Static coverage tests with approved test objects]
+  G --> H[Dynamic multi-person / environment / fault tests]
+  H --> I[Verify safety output and robot response timing]
+  I --> J{All required scenarios pass?}
+  J -- No --> K[Contain / redesign / correct and retest]
+  K --> D
+  J -- Yes --> L[Independent review and authorized release]
+  L --> M[Change control and periodic revalidation]
+  M --> N{Safety-relevant change?}
+  N -- Yes --> D
+  N -- No --> M
