@@ -1210,3 +1210,13 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0887 — NIST SP 800-55 Vol.2, Measurement Guide for Information Security: Volume 2 — Developing an Information Security Measurement Program.** NIST，2024-12-04 Final。官方目录：https://csrc.nist.gov/pubs/sp/800/55/v2/final；DOI：https://doi.org/10.6028/NIST.SP.800-55v2。用于度量项目建立、角色职责、数据采集/分析/报告和纠正措施。
 - **SRC-01-0888 — NIST SP 800-137, Information Security Continuous Monitoring (ISCM) for Federal Information Systems and Organizations.** NIST，2011-09-30 Final。官方目录：https://csrc.nist.gov/pubs/sp/800/137/final；DOI：https://doi.org/10.6028/NIST.SP.800-137。用于持续掌握资产、威胁、漏洞与控制有效性；并非机器人伺服实时性或功能安全规范。
 - 版本说明：NIST SP 800-55 Rev.1已由2024-12-04发布的Vol.1/Vol.2取代，本轮以新版本为主依据。官方链接、元数据和适用边界另见resources/webpages/robot-ot-security-measurement-sources.md；未复制标准全文。
+
+
+## 本轮新增来源（2026-12-08，56.157 IEC 62443治理映射）
+- **SRC-01-0889 — IEC 62443-2-1:2024, Security program requirements for IACS asset owners.** IEC官方目录：https://webstore.iec.ch/en/publication/62883。2024-08-07，Edition 2.0。规定IACS资产所有者/运营者安全计划政策和程序要求；承认遗留系统能力限制及补偿措施，采用Security Program Elements结构并引入成熟度模型。摘要：resources/webpages/robot-ot-iec62443-governance-mapping-sources.md。核验E1（IEC官方目录）。
+- **SRC-01-0890 — IEC 62443-2-4:2023, Security program requirements for IACS service providers.** IEC官方目录：https://webstore.iec.ch/en/publication/67631。2023-12-15，Edition 2.0。规定服务商集成和维护活动可提供的安全流程/能力；适用性可通过profiles裁剪。摘要同上。核验E1（IEC官方目录）。
+- **SRC-01-0891 — IEC 62443-3-3:2013, System security requirements and security levels.** IEC官方目录：https://webstore.iec.ch/en/publication/7033。2013-08-07，Edition 1.0；页面列示有效并包含2014勘误。定义七项基础要求相关的系统级SR和SL-C能力等级。摘要同上。核验E1（IEC官方目录）。
+- **SRC-01-0892 — IEC 62443-4-1:2018, Secure product development lifecycle requirements.** IEC官方目录：https://webstore.iec.ch/en/publication/33615。2018-01-15，Edition 1.0。适用于产品开发者/维护者的安全生命周期，包括需求、设计、实现、验证、缺陷/补丁和生命周期终止；不等同于集成商/最终用户要求。摘要同上。核验E1（IEC官方目录）。
+- **SRC-01-0893 — IEC TS 62443-6-1:2024, Security evaluation methodology for IEC 62443-2-4.** IEC官方目录：https://webstore.iec.ch/en/publication/67462。2024-03-12，Edition 1.0。支持对2-4要求进行可重复、可复现评价，适用于第一/第二/第三方评价活动。摘要同上。核验E1（IEC官方目录）。
+- **SRC-01-0883复用 — NIST SP 800-82 Rev.3。** https://csrc.nist.gov/pubs/sp/800/82/r3/final。2023-09-28 Final；附录F提供NIST SP 800-53 Rev.5 OT overlay。NIST明确指出该指南不应仅作为特定OT系统的机械检查清单。沿用既有记录，不重复登记。
+- 映射边界：本轮仅做标准部分/控制域级别交叉参考；不提供未经受控标准文本核对的条款号或规范性语句，不构成IEC 62443认证或合规意见。
