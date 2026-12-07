@@ -125,7 +125,7 @@ class PeriodicAuditTests(unittest.TestCase):
         self.assertTrue(audit_periodic_rows([periodic_row()])["ok"])
 
     def test_periodic_pass_without_interval_source_fails(self):
-        report=audit_periodic_rows([periodic_row(interval_source_ref="TBD",test_status="not_run")])
+        report=audit_periodic_rows([periodic_row(interval_source_ref="TBD")])
         self.assertIn("PERIODIC_PASS_EVIDENCE_MISSING", {e["code"] for e in report["errors"]})
 
     def test_periodic_pass_without_hash_fails(self):
@@ -139,7 +139,7 @@ class PeriodicAuditTests(unittest.TestCase):
         self.assertIn("PERIODIC_TEST_OVERDUE",codes)
 
     def test_test_interval_without_source_is_warning(self):
-        report=audit_periodic_rows([periodic_row(interval_source_ref="TBD")])
+        report=audit_periodic_rows([periodic_row(interval_source_ref="TBD",test_status="not_run")])
         self.assertTrue(report["ok"])
         self.assertTrue(report["warnings"])
 
