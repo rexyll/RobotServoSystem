@@ -24,9 +24,9 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.138「机器人伺服安全链架构分解、子系统边界与故障模型」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
-- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1407 条记录、14 列；截至56.137，本轮复用既有术语，不新增ID。
-- 最近资料来源：SRC-01-0804～0805；对应官方/厂商资料摘要位于resources/webpages/。
+- 01.01 正文内部研究游标：56.139「多轴伺服安全功能 PFH 定量计算与 Markov 建模」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
+- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1407 条记录、14 列；截至56.139，本轮复用既有术语，不新增ID。
+- 最近资料来源：SRC-01-0806～0809；对应官方/厂商资料摘要位于resources/webpages/。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
 
@@ -476,3 +476,18 @@
 - `resources/templates/servo-safety-failure-mode-analysis-template.csv`：失效模式、原因、局部/系统/危险影响、诊断、潜伏、CCF、故障排除和验证字段。
 - 本轮未对任何具体机器人完成定量安全链计算或故障注入/HIL/实机验证；Delta产品数据仅按型号和手册发行版进行案例引用，不作采购/认证结论。
 - 对应研究游标：56.138；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-07 多轴伺服安全功能 PFH 与 Markov 建模（56.139）
+
+- [56.139专题](01.01_补充研究_56.139_多轴伺服安全功能PFH定量计算与Markov建模.md)：ISO 13849 / IEC 62061双路线边界、多轴安全链量化、CTMC状态转移、危险吸收态和验证要求。
+- resources/webpages/servo-safety-pfh-markov-modeling.md：ISO/TR 13849-3:2026、IEC 61165:2006、IEC 61508-6:2010及2026预发布版的官方资料摘要。
+- resources/diagrams/servo-safety-pfh-markov-workflow.mmd：SRS、子系统边界、标准路线选择、定量分析、系统组合及验证确认工作流。
+- resources/templates/servo-safety-pfh-model-input-template.csv：安全功能/子系统、架构、λD、MTTFd、DCavg、β、测试周期、任务时间、证书和数据来源字段。
+- resources/templates/servo-safety-pfh-chain-ledger-template.csv：共享与逐轴子系统的定量结果、组合规则、证据和重复计数检查台账。
+- resources/templates/servo-safety-markov-transition-template.csv：CTMC状态、转移率、转移类别、诊断/CCF假设和验证证据。
+- resources/tools/servo_safety_markov_ctmc.py及test_servo_safety_markov_ctmc.py：Python标准库CTMC均匀化演示器与7项单元测试。
+- resources/datasets/servo-safety-markov-demo-results.json与servo-safety-markov-demo-sensitivity.csv：只包含合成模型的演示结果和β敏感性，不是产品数据。
+- resources/term-audits/2026-12-07-servo-safety-pfh-markov-model-review.md：PFH/PFHd/MTTFd/DCavg/CCF等术语复用审查，不新增ID。
+- 本轮没有目标设备数据，未完成PL/SIL、PFH/PFHd、SISTEMA、IEC 62061完整安全链计算或HIL/实机验证。
+- 对应研究游标：56.139；01.01继续进行中，01.02尚未开始。
