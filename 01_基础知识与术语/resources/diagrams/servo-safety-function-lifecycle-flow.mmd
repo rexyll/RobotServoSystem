@@ -1,0 +1,20 @@
+flowchart TD
+    A[Define machine and robot cell boundaries] --> B[Identify intended use and foreseeable misuse]
+    B --> C[Identify hazards and hazardous events]
+    C --> D[Estimate and evaluate risk]
+    D --> E{Risk sufficiently reduced?}
+    E -- No --> F[Apply risk reduction in priority order]
+    F --> D
+    E -- Yes --> G[Record residual risk and use information]
+    E -- Safety-related control required --> H[Specify safety function and SRS]
+    H --> I[Select applicable standard route]
+    I --> J[Determine PLr or SIL target from risk assessment]
+    J --> K[Allocate to input, logic, network, drive and mechanical path]
+    K --> L[Architecture, quantitative and systematic analysis]
+    L --> M[Verify design and implementation]
+    M --> N[Validate function in defined machine/application conditions]
+    N --> O{All acceptance criteria met?}
+    O -- No --> P[Record gap, revise design and repeat affected activities]
+    P --> L
+    O -- Yes --> Q[Approve evidence baseline and configuration]
+    Q --> R[Manage change and revalidation]
