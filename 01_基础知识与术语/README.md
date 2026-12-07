@@ -698,3 +698,17 @@
 - 新增事件登记26列×1条、证据保管链27列×1条、备份/恢复35列×1条、恢复/再资格35列×1条，审计汇总ok=true、errors=[]；占位数据按预期输出warnings。
 - 审计门禁验证：已采集证据必须具有采集人/原始哈希/存储引用；restored备份必须关联恢复测试且完整性和功能测试均pass；released恢复必须满足硬件/固件/程序/参数/通信/网络/身份核验、功能安全批准、独立复核和验证pass。
 - CI仅证明离线审计器和模板治理逻辑通过；不代表目标系统已备份、可恢复、已取证或安全再资格验证完成。
+
+
+## 56.151 机器人OT供应链安全、SBOM与固件来源可信性
+- [56.151专题](01.01_补充研究_56.151_机器人OT供应链安全SBOM固件来源可信性与供应商生命周期管理.md)：供应商尽调、SBOM、固件来源、CVE/VEX映射、EOL和功能安全变更影响。
+- resources/webpages/robot-ot-supply-chain-sbom-and-firmware-provenance-sources.md：SRC-01-0862～0867官方资料及版本状态摘要；特别记录CISA 2026 SBOM最低要素和NIST SSDF v1.2 Draft状态。
+- resources/templates/robot-ot-sbom-component-inventory-template.csv：精确版本绑定、组件/传递依赖、Component Hash、License、SBOM工具和生成上下文。
+- resources/templates/robot-ot-firmware-provenance-verification-template.csv：授权发布渠道、哈希预期值来源、签名/证书/撤销检查、隔离测试和部署后核验。
+- resources/templates/robot-ot-supplier-cybersecurity-due-diligence-template.csv：安全开发、PSIRT、漏洞披露、SBOM/VEX、EOL/EOS、远程服务和供应商风险。
+- resources/templates/robot-ot-supply-chain-vulnerability-impact-template.csv：CVE/组件/版本匹配、利用条件、OT暴露及安全功能影响。
+- resources/diagrams/robot-ot-supply-chain-assurance-and-change-flow.mmd：供应商尽调、SBOM、发布来源、漏洞适用性、验证和部署流程。
+- resources/tools/audit_robot_ot_supply_chain.py、test_audit_robot_ot_supply_chain.py：SBOM数据质量、固件签名证据、供应商审批和漏洞关闭门禁审计。
+- resources/term-audits/2026-12-07-ot-supply-chain-sbom-firmware-provenance-review.md：SBOM/VEX/Component Hash/Provenance/PSIRT/EOL/C-SCRM边界审查。
+- 未取得真实厂商BOM/SBOM/VEX/固件包和签名证书；未执行供应商审计、漏洞扫描、签名验证、固件升级或现场测试；样例均为TBD/not_assessed/not_run/planned。
+- 对应研究游标：56.151；01.01继续进行中，01.02尚未开始。
