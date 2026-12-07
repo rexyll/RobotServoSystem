@@ -720,3 +720,17 @@
 - 四份新增模板结构审计：SBOM组件清单39列×1条、固件来源验证37列×1条、供应商尽调35列×1条、供应链漏洞影响36列×1条；各表审计`ok=true`、`errors=[]`，TBD占位项仅产生预期warnings。
 - 审计门禁验证：完整SBOM必须具备组件/版本/哈希/许可证/依赖/生成工具和上下文；verified固件必须通过签名/证书有效性/撤销状态及独立哈希来源核验；approved供应商必须有安全开发、PSIRT、漏洞披露、SBOM、EOL和风险责任人证据；closed漏洞必须有版本适用性结论、验证计划和复核时间。
 - CI仅证明离线数据治理检查和模板结构通过；不代表供应商已审查、SBOM真实完整、固件签名已在目标设备验证或漏洞已处置。
+
+
+## 56.152 机器人OT资产安全基线、网络加固与配置漂移
+- [56.152专题](01.01_补充研究_56.152_机器人OT资产安全基线网络加固协议安全配置与配置漂移监测.md)：资产级配置基线、默认/共享账户治理、服务端口最小化、Zone/Conduit ACL、OPC UA/Modbus/EtherCAT协议边界和配置漂移处理。
+- resources/webpages/robot-ot-asset-hardening-and-configuration-drift-sources.md：SRC-01-0868～0872官方来源摘要；NIST SP 800-82 Rev.4仍为Draft，Rev.3为已发布Final基线。
+- resources/templates/ot-asset-service-port-baseline-template.csv：资产服务/端口、方向、暴露面、业务/安全依赖、审批和例外。
+- resources/templates/ot-account-identity-access-review-template.csv：默认/共享/服务/厂商账户、权限、MFA、有效期和密钥库引用；禁止存储密码/私钥/令牌。
+- resources/templates/ot-network-zone-conduit-rule-baseline-template.csv：源/目标Zone、端点、协议、端口、方向、目的、审批和规则到期。
+- resources/templates/ot-protocol-security-configuration-template.csv：OPC UA、Modbus Security、EtherCAT等协议安全能力、证书/信任、授权和补偿控制。
+- resources/templates/ot-configuration-baseline-and-drift-register-template.csv：配置快照哈希、采集来源、批准基线、漂移严重度、处置、证据和安全再验证。
+- resources/diagrams/robot-ot-asset-hardening-and-drift-monitoring.mmd：资产识别、网络基线、漂移分诊、回归与基线更新流程。
+- resources/tools/audit_robot_ot_security_baseline.py、test_audit_robot_ot_security_baseline.py：CSV数据结构、账户/ACL/协议/漂移审批门禁离线审计。
+- resources/term-audits/2026-12-07-robot-ot-asset-hardening-and-drift-review.md：配置基线、身份、ACL、协议安全和哈希证据边界复核。
+- 未取得真实资产清单、设备手册、账号、ACL或生产配置；未进行扫描、现场配置、网络改动或漂移检测。对应研究游标56.152；01.01继续进行中，01.02尚未开始。
