@@ -1,0 +1,25 @@
+flowchart TD
+  H["Hazard / hazardous event"] --> RA["Risk assessment<br/>approved method & scope"]
+  RA --> SRS["Safety Requirements Specification<br/>unique requirement IDs"]
+  SRS --> SF["Safety functions<br/>modes / triggers / safe states"]
+  SF --> MAP["Implementation allocation<br/>sensor · logic · safety comms · drive · mechanics"]
+  MAP --> CFG["Controlled configuration baseline<br/>HW / FW / safety program / parameters / geometry"]
+  CFG --> L1["L1 Component / product evidence"]
+  CFG --> L2["L2 Subsystem integration evidence"]
+  CFG --> L3["L3 Multiaxis robot validation"]
+  CFG --> L4["L4 Application / robot cell validation"]
+  L1 --> EV["Evidence manifest<br/>raw URI · SHA-256 · calibration · clock · uncertainty"]
+  L2 --> EV
+  L3 --> EV
+  L4 --> EV
+  EV --> REV["Independent review / deviations / approval"]
+  REV --> REL["Release baseline"]
+  REL --> CHG["Change impact analysis"]
+  CHG --> SRS
+  CHG --> CFG
+  CHG --> L1
+  CHG --> L2
+  CHG --> L3
+  CHG --> L4
+  classDef gate fill:#f6f6f6,stroke:#333,color:#111;
+  class RA,SRS,CFG,REV,REL gate;
