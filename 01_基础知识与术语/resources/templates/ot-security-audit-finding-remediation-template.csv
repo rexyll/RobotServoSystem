@@ -1,0 +1,2 @@
+finding_id,mapping_id,evidence_id,requirement_or_objective,severity,risk_basis,finding_description,owner_role,remediation_owner,due_date,corrective_action,retest_method,retest_evidence,independent_reviewer,closure_approval,closure_date,status
+FINDING-EXAMPLE,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,planned
