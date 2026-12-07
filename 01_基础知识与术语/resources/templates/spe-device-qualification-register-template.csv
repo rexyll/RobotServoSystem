@@ -1,0 +1,2 @@
+device_id,manufacturer,model,hardware_revision,firmware_version,serial_number,sensing_technology,standard_part,device_type,certificate_id,certificate_scope,declared_detection_capability,response_time_upper_ms,response_time_basis,environment_envelope_ref,mounting_drawing_ref,field_config_id,field_config_sha256,safety_output_interface,commissioning_evidence_ref,change_control_ref,review_status,notes
+DEVICE-TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,draft,Template row only; no device selected
