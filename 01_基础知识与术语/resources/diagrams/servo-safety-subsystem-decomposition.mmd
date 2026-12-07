@@ -1,0 +1,18 @@
+flowchart LR
+  H[Hazard scenario and SRS] --> I[Input subsystem]
+  I --> L[Safety logic subsystem]
+  L --> N[Safety communication interface]
+  N --> D[Drive safety subsystem]
+  D --> M[Mechanical brake or holding subsystem]
+  D --> F[Safety feedback and diagnostics]
+  M --> F
+  F --> L
+  C[Configuration, power, wiring, environment, maintenance] -. common cause / dependency .-> I
+  C -.-> L
+  C -.-> N
+  C -.-> D
+  C -.-> M
+  D --> S[Defined safe state]
+  M --> S
+  S --> V[Validation under defined machine conditions]
+  V --> E[Evidence and configuration baseline]
