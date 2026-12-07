@@ -1,0 +1,2 @@
+dimension_id,dimension_name,scope,level_0_criteria,level_1_criteria,level_2_criteria,level_3_criteria,level_4_criteria,criticality,owner_role,evidence_examples,review_frequency,applicability,rationale,approval_status
+MAT-DIM-01,治理与责任,组织/项目,无明确授权与责任,依赖个人临时处理,有责任人和基础流程,组织批准且跨团队执行,有度量复审和持续改进,critical,OT asset owner,policy;RACI;management review,TBD,applicable,TBD,not_approved
