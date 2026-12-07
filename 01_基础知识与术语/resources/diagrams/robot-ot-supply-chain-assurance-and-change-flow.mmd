@@ -1,0 +1,13 @@
+flowchart TD
+ A[Supplier and product due diligence] --> B[Identify exact hardware software and firmware scope]
+ B --> C[Acquire version-bound SBOM VEX and release metadata]
+ C --> D[Verify trusted channel hash signature and certificate]
+ D --> E[Validate component dependencies and vulnerability applicability]
+ E --> F[Assess OT exposure and functional-safety impact]
+ F --> G[Isolated compatibility and regression testing]
+ G --> H{Change approved?}
+ H -- No --> I[Hold deployment; request evidence or mitigation]
+ I --> C
+ H -- Yes --> J[Controlled deployment and read-back]
+ J --> K[Update asset SBOM baseline and provenance records]
+ K --> L[Monitor advisories EOL and supplier changes]
