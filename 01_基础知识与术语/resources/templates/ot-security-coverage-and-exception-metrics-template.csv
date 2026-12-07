@@ -1,0 +1,2 @@
+metric_id,period_start,period_end,scope_id,population_type,population_count,covered_count,coverage_percent,data_quality_status,excluded_count,exception_count,exception_ids,critical_gap_count,evidence_ref,owner,reviewer,decision,status
+COVERAGE-EXAMPLE,TBD,TBD,TBD,critical_assets,TBD,TBD,TBD,unknown,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,planned
