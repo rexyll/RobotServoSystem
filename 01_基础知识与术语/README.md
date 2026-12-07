@@ -520,3 +520,9 @@
 - resources/term-audits/2026-12-07-servo-safety-stop-timing-and-arbitration-review.md：复用既有响应时间、停止时间/距离、SS1/STO/FSoE等术语，不新增ID。
 - 本轮未取得目标设备证书、SRS、FSoE端点配置、最不利工况停止实测；不输出真实产品停止时间或安全等级结论。
 - 对应研究游标：56.141；01.01继续进行中，01.02尚未开始。
+
+
+### 56.141 CI验证补充
+- .github/workflows/servo-safety-timing-audit.yml：Python 3.12 py_compile和单元测试工作流。
+- CI成功运行ID 47747573012；18/18项测试全部通过。首轮发现的TBD冲突回退配置检查缺陷已修复，并验证fail-closed行为。
+- resources/datasets/servo-safety-stop-time-budget-synthetic-results.json：四轴合成时间预算结果；仅用于验证算法，不是产品数据或实测结果。
