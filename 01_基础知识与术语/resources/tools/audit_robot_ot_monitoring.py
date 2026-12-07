@@ -16,7 +16,7 @@ SCHEMAS = {
         "priority", "safety_criticality", "sample_policy", "event_schema_reference",
         "clock_domain", "time_source_id", "time_quality_status", "forwarding_transport",
         "collector_id", "buffer_policy_reference", "retention_policy_reference",
-        "owner", "safety_impact_assessment", "status"
+        "owner", "safety_impact_assessment", "exception_id", "compensating_control", "risk_owner", "status"
     ]),
     "pipeline": ("ot-central-log-pipeline-health-template.csv", [
         "pipeline_record_id", "source_record_id", "collector_id", "destination_id",
@@ -33,7 +33,7 @@ SCHEMAS = {
         "authentication_enabled", "secure_profile_reference", "time_scale", "timezone_policy",
         "measured_offset_us", "allowed_offset_us", "measured_jitter_us", "sync_state",
         "holdover_state", "source_health", "time_quality_log_source", "failover_test_status",
-        "safety_timing_impact_assessment", "owner", "status"
+        "safety_timing_impact_assessment", "owner", "exception_id", "compensating_control", "risk_owner", "status"
     ]),
     "detections": ("ot-detection-use-case-catalog-template.csv", [
         "detection_record_id", "detection_name", "asset_scope", "attack_technique_reference",
