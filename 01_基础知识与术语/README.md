@@ -818,3 +818,15 @@
 - 首轮CI **47856966458**发现一项测试夹具未将result设为已执行状态，导致回退门禁分支未被触发；修正夹具后复跑通过。审计器逻辑未作绕过性修改。
 - CI仅证明离线审计、单元测试、CSV模板结构和治理门禁通过；不表示现场已扫描、渗透测试、修改防火墙、注入故障、验证伺服性能或完成安全认证。
 - 运行链接：https://github.com/rexyll/RobotServoSystem/actions/runs/47857063990。
+
+
+## 56.156 机器人OT网络安全控制有效性度量与持续改进
+- 专题：01.01_补充研究_56.156_机器人OT网络安全控制有效性度量覆盖率定期复测与持续改进.md。
+- 来源摘要：resources/webpages/robot-ot-security-measurement-sources.md（SRC-01-0886～0888）；NIST SP 800-55 Vol.1/Vol.2（2024 Final）及SP 800-137（2011 Final）。
+- 五份模板：ot-security-measure-definition-register-template.csv、ot-security-coverage-and-exception-metrics-template.csv、ot-security-control-effectiveness-review-template.csv、ot-security-remediation-and-retest-metrics-template.csv、ot-security-servo-safety-impact-metrics-template.csv。
+- 度量流程图：resources/diagrams/robot-ot-security-measurement-improvement-loop.mmd。
+- 离线审计器/测试：resources/tools/audit_robot_ot_measurement.py、test_audit_robot_ot_measurement.py。
+- 术语审查：resources/term-audits/2026-12-08-robot-ot-security-measurement-review.md。
+- 度量必须有决策问题、分子/分母、单位、范围、数据源、责任人、频率、数据质量规则、阈值依据和触发动作；区分活动量、覆盖率、控制实施和有效性。0分母为N/A，数据缺失为unknown，不能把未观测解释为零风险。
+- 关键控制失败不得被低风险控制平均值抵消；例外须有审批、补偿控制、到期日和责任人。复测通过必须有证据；伺服安全度量必须关联批准的SRS/设计阈值和独立复核。
+- 未接入生产资产/日志/漏洞平台，未计算真实组织覆盖率或有效性分数，未采集现场伺服性能，未执行现场复测或安全认证。样例保持TBD/not_assessed/not_run/planned；研究游标56.156，01.01继续进行中，01.02尚未开始。
