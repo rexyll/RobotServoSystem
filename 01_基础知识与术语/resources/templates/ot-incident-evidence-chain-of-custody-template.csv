@@ -1,0 +1,2 @@
+evidence_id,incident_id,asset_id,evidence_type,source_description,collection_authority_id,collected_by,collection_tool,tool_version,collection_method,source_timezone,source_clock_offset_ms,collection_start_utc,collection_end_utc,original_filename,original_sha256,working_copy_sha256,original_storage_reference,working_copy_reference,media_seal_id,transfer_from,transfer_to,transfer_at_utc,access_log_reference,evidence_status,reviewer_id,notes
+EVD-TBD,INC-TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,planned,TBD,Placeholder only
