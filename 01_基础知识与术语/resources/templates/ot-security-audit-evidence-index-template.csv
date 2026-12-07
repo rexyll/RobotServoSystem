@@ -1,0 +1,2 @@
+evidence_id,control_mapping_id,evidence_type,system_scope,source_system,description,collector,collection_timestamp,timezone,version_or_configuration,integrity_method,integrity_result,storage_reference,access_classification,retention_rule,validated_by,validation_date,evidence_status,related_finding_id
+EVIDENCE-EXAMPLE,TBD,configuration,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed,TBD,TBD,TBD,TBD,TBD,planned,TBD
