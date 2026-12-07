@@ -633,3 +633,16 @@
 - CSV宽度复核：SRS需求追溯35列×5条、验证矩阵32列×20条、证据清单22列×5条，全部列宽一致。
 - 首轮运行ID 47820040054发现验证矩阵`result_status`列错位，已按表头重建记录并由后续运行完整通过；此修正已纳入仓库。
 - 该CI仅证明离线审计器和CSV模板结构/逻辑通过，不代表实际机器人安全功能测试、HIL、PL/SIL计算或认证完成。
+
+
+## 2026-12-07 安全相关软件生命周期、配置基线、固件升级与周期性再验证（56.148）
+- [56.148专题](01.01_补充研究_56.148_安全相关软件生命周期配置基线固件升级与周期性再验证.md)：安全软件生命周期、工具链、配置基线、固件/程序/参数/映射变更、周期性测试及事件触发再验证。
+- resources/webpages/safety-software-lifecycle-configuration-change-sources.md：SRC-01-0842～0846 IEC/Siemens/Beckhoff/ABB官方资料摘要；沿用SRC-01-0836 IEC 62061:2026、SRC-01-0839 IEC 61800-5-2:2026。
+- resources/templates/safety-software-change-and-firmware-register-template.csv：影响分析、供应商发布说明、包SHA-256/签名、兼容矩阵、证书范围、恢复方案、测试/复核和发布批准。
+- resources/templates/safety-configuration-baseline-manifest-template.csv：Safety PLC/驱动器/机器人控制器HW/FW、工具链、在线/离线程序签名、参数/映射校验、证书范围和批准证据。
+- resources/templates/safety-periodic-proof-test-register-template.csv：周期来源、批准间隔、上次/下次日期、基线、测试范围、原始数据、结果、复核和偏差。
+- resources/diagrams/safety-software-lifecycle-and-change-gates.mmd：生命周期、变更影响、兼容审查、验证和发布门禁。
+- resources/tools/audit_safety_software_lifecycle.py、test_audit_safety_software_lifecycle.py：变更状态/固件包门禁/配置签名一致性/周期测试记录审计。
+- resources/term-audits/2026-12-07-safety-software-lifecycle-and-configuration-review.md：术语复核，不新增RBS-TERM ID。
+- 未提供目标硬件、安全程序、证书及批准周期；所有样例均为TBD/not_run，不代表实施过固件更新或实际周期证明测试。
+- 对应研究游标：56.148；01.01继续进行中，01.02尚未开始。
