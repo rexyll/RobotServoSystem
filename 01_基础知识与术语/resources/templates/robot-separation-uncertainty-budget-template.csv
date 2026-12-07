@@ -1,0 +1,2 @@
+measurand_id,source_id,input_quantity,standard_uncertainty_value,input_unit,sensitivity_coefficient,distribution,degrees_freedom,correlation_status,correlation_group,uncertainty_model,coverage_factor,reported_expanded_uncertainty_mm,calculation_evidence,calibration_or_model_reference,configuration_id,notes
+TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,unknown,TBD,unknown,TBD,TBD,TBD,TBD,TBD,TBD
