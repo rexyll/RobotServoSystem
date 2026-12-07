@@ -1,2 +1,2 @@
 control_id,control_name,asset_or_zone,criticality,implementation_status,test_status,test_method,test_scope,last_test_date,next_test_due,expected_result,observed_result,evidence_ref,evidence_integrity,known_limitations,residual_risk,exception_id,remediation_id,owner,independent_reviewer,review_decision,status
-CONTROL-EXAMPLE,TBD,TBD,TBD,planned,not_tested,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,planned
+CONTROL-EXAMPLE,TBD,TBD,TBD,planned,not_tested,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,planned,TBD
