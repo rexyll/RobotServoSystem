@@ -23,7 +23,9 @@ DISTANCE_COLUMNS = {
     "measured_available_separation_mm", "required_distance_expanded_uncertainty_mm",
     "available_distance_expanded_uncertainty_mm", "required_distance_coverage_factor", "available_distance_coverage_factor",
     "uncertainty_method", "stop_variability_upper_bound_basis", "data_basis",
-    "safety_standard_reference", "sh_evidence_id", "sr_evidence_id",\n    "ss_evidence_id", "c_evidence_id", "zd_evidence_id", "zr_evidence_id",\n    "evidence_id", "configuration_id",
+    "safety_standard_reference", "sh_evidence_id", "sr_evidence_id",
+    "ss_evidence_id", "c_evidence_id", "zd_evidence_id", "zr_evidence_id",
+    "evidence_id", "configuration_id",
     "geometry_manifest_id", "review_status",
 }
 DISTANCE_TERMS = (
@@ -125,8 +127,8 @@ def audit_distance_rows(rows: Iterable[Mapping[str, str]]) -> dict[str, object]:
         required_upper = required + u_required
         available_lower = available - u_available
         margin = available_lower - required_upper
-        if not _is_unset(row.get("uncertainty_coverage_factor")) and _text(row.get("uncertainty_method")).lower() in {"tbd", "unknown", ""}:
-            warnings.append({"code": "UNCERTAINTY_METHOD_UNRESOLVED", "scenario_id": scenario, "message": "coverage factor is entered but uncertainty method/evidence is unresolved"})
+        if _is_unset(row.get("uncertainty_method")):
+            warnings.append({"code": "UNCERTAINTY_METHOD_UNRESOLVED", "scenario_id": scenario, "message": "uncertainty method/evidence is unresolved"})
         if margin < 0:
             warnings.append({"code": "SEPARATION_BUDGET_MARGIN_NEGATIVE", "scenario_id": scenario, "message": "conservative available-distance lower bound is below required-distance upper bound; requires risk-control decision"})
         results.append({
