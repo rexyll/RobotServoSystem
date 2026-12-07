@@ -23,7 +23,7 @@ class MeasurementAuditTests(unittest.TestCase):
    p=Path(td.name)/(k+".csv"); p.write_text(h+values[k],encoding="utf-8"); paths[k]=str(p)
   return audit(SimpleNamespace(**paths))
  def test_valid_records_pass(self): self.assertTrue(self.run_audit()["ok"])
- def test_missing_measure_owner_fails(self): self.assertFalse(self.run_audit({"measures":"M1,name,q,f,u,s,o,src,freq,quality,basis,action,1,active\n"})["ok"])
+ def test_missing_measure_owner_fails(self): self.assertFalse(self.run_audit({"measures":"M1,name,q,f,u,s,,src,freq,quality,basis,action,1,active\n"})["ok"])
  def test_coverage_mismatch_fails(self): self.assertFalse(self.run_audit({"coverage":"C1,a,b,z,10,8,70,valid,ev,owner,measured\n"})["ok"])
  def test_coverage_over_population_fails(self): self.assertFalse(self.run_audit({"coverage":"C1,a,b,z,10,11,110,valid,ev,owner,measured\n"})["ok"])
  def test_zero_denominator_not_zero_percent(self): self.assertFalse(self.run_audit({"coverage":"C1,a,b,z,0,0,0,valid,ev,owner,measured\n"})["ok"])
