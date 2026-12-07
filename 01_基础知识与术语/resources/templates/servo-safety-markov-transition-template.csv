@@ -1,0 +1,4 @@
+model_id,transition_id,source_state,destination_state,transition_rate_per_hour,rate_expression,transition_class,diagnostic_coverage_assumption,common_cause_group,proof_test_or_repair_condition,source_id_or_evidence,validation_status,notes
+SYN-DEMO-1oo2,T-01,BOTH_AVAILABLE,ONE_CHANNEL_LATENT,1.96e-7,2*(1-beta)*lambda_D,independent dangerous failure,DC=0,CCF-DEMO,none,synthetic assumption,unit-tested,"One of two channels fails dangerously and is latent"
+SYN-DEMO-1oo2,T-02,BOTH_AVAILABLE,DANGEROUS_FAILURE,2e-9,beta*lambda_D,common cause dangerous failure,not modelled beyond beta transition,CCF-DEMO,none,synthetic assumption,unit-tested,"Both channels are lost through the illustrative CCF transition"
+SYN-DEMO-1oo2,T-03,ONE_CHANNEL_LATENT,DANGEROUS_FAILURE,1e-7,lambda_D,remaining channel dangerous failure,DC=0,CCF-DEMO,none,synthetic assumption,unit-tested,"The remaining channel fails; system safety function is lost"
