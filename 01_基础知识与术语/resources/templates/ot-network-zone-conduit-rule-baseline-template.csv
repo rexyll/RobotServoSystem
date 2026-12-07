@@ -1,0 +1,2 @@
+rule_id,asset_id,source_zone,destination_zone,source_endpoint,destination_endpoint,protocol,port_or_service,direction,action,purpose,owner,safety_dependency_assessment,logging_requirement,rule_status,approval_id,change_ticket,valid_from_utc,expiry_utc,review_due_utc,exception_id,compensating_control,risk_owner,notes
+ACL-TBD-001,ASSET-TBD,ZONE-TBD-A,ZONE-TBD-B,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed,TBD,draft,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,No broad any-any allow rule; document exact zone and service dependency
