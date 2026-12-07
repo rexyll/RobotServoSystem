@@ -1,0 +1,18 @@
+flowchart TD
+  PLAN["Safety plan / standards / roles"] --> REQ["Hazard analysis & SRS"]
+  REQ --> DESIGN["Architecture / safety software design"]
+  DESIGN --> IMPL["Implementation / parameters / mappings / tools"]
+  IMPL --> VER["Independent verification & review"]
+  VER --> VAL["System / robot / cell validation"]
+  VAL --> BASE["Accepted configuration baseline"]
+  BASE --> RUN["Operation / monitoring / periodic tests"]
+  RUN --> EVT{"Change, fault, service bulletin or test due?"}
+  EVT -->|No| RUN
+  EVT -->|Yes| FREEZE["Freeze current baseline & record change"]
+  FREEZE --> IMPACT["Impact analysis across SRS, axes, dependencies & evidence"]
+  IMPACT --> COMPAT["Vendor compatibility / certificate scope / package identity"]
+  COMPAT --> TEST["Approved affected-scope regression / revalidation"]
+  TEST --> REVIEW["Independent review / deviation closure / release approval"]
+  REVIEW --> BASE
+  classDef gate fill:#f6f6f6,stroke:#333,color:#111;
+  class REQ,VER,VAL,BASE,IMPACT,COMPAT,REVIEW gate;
