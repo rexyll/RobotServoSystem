@@ -1,0 +1,2 @@
+record_id,assessment_id,stakeholder_role,interview_or_observation_date,scope,question_or_activity,statement_or_observation,corroborating_evidence_id,unverified_assumption,follow_up_owner,due_date,status
+INTERVIEW-001,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed
