@@ -1,0 +1,12 @@
+flowchart TD
+  A[Define mission and risk objectives] --> B[Select measures and freeze definitions]
+  B --> C[Assign owners and data sources]
+  C --> D[Collect data with quality and uncertainty]
+  D --> E[Analyze coverage and control effectiveness]
+  E --> F{Critical gap or adverse trend?}
+  F -->|Yes| G[Risk treatment and accountable remediation]
+  G --> H[Retest with evidence and independent review]
+  H --> I[Update risk and measurement baseline]
+  F -->|No| J[Review thresholds and measure usefulness]
+  I --> J
+  J --> B
