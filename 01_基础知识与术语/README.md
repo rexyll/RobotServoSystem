@@ -834,3 +834,15 @@
 
 ### 56.156 CI复核记录
 - 首轮运行47861820438和47861887782先后发现测试夹具问题；分别修正owner空字段夹具和控制有效性模板列数（21列数据行对22列标题）。未放宽审计规则。最终运行47861976719成功（Job 146778182317），Python 3.12语法编译通过，累计测试216/216，其中本轮新增9/9；五份度量模板均返回ok=true、errors=[]，TBD占位项仅产生预期警告。CI只证明离线治理工具/模板通过，不代表真实OT资产控制有效性或伺服安全已测量。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/47861976719。
+
+
+## 56.157 机器人OT网络安全治理、IEC 62443映射与审计证据链
+- 专题：01.01_补充研究_56.157_机器人OT网络安全治理体系IEC62443控制映射责任矩阵与审计证据链.md。
+- 来源摘要：resources/webpages/robot-ot-iec62443-governance-mapping-sources.md（SRC-01-0889～0893；复用SRC-01-0883）。
+- 标准映射：ot-iec62443-control-domain-mapping-template.csv；RACI：ot-security-raci-responsibility-matrix-template.csv；证据索引：ot-security-audit-evidence-index-template.csv；适用性/偏差：ot-security-applicability-deviation-register-template.csv；发现整改：ot-security-audit-finding-remediation-template.csv。
+- 流程图：resources/diagrams/robot-ot-iec62443-governance-evidence-chain.mmd；术语审查：resources/term-audits/2026-12-08-robot-ot-iec62443-governance-review.md。
+- 离线审计器/测试：resources/tools/audit_robot_ot_governance.py、test_audit_robot_ot_governance.py。
+- 映射按资产所有者(2-1)、服务商(2-4)、系统风险/区域通道(3-2)、系统级SR/SL-C(3-3)、产品SDL(4-1)、组件技术能力(4-2)和2-4评价方法(TS 6-1)区分角色与对象；不以高层映射冒充逐条符合性评估。
+- SL-T、SL-C、SL-A和PLr/SIL严格区分；不以产品证书代替整机系统证据。未适用/部分适用必须记录理由、风险、补偿控制、审批、期限和复审触发。
+- 证据验证必须检查范围、来源、时间、版本、完整性、存储位置和控制目标相关性；已验证证据要求验证者和完整性结果；整改关闭要求复测证据及独立复核。
+- 未逐条核对受控标准全文，未进行认证/第三方审核/现场审计，未批准真实组织RACI；本轮只验证模板结构和元数据治理。研究游标56.157；01.01继续进行中，01.02尚未开始。
