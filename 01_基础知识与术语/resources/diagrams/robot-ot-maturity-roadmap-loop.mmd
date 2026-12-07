@@ -1,0 +1,13 @@
+flowchart TD
+  A[Define robot OT scope and owners] --> B[Assess dimensions and evidence]
+  B --> C{Evidence sufficient?}
+  C -- No --> D[Record unknown and collect evidence]
+  D --> B
+  C -- Yes --> E[Identify critical gaps and risk]
+  E --> F[Prioritize backlog and dependencies]
+  F --> G[Approve phase plan and resources]
+  G --> H[Implement controlled improvements]
+  H --> I[Verify outcomes and safety impact]
+  I --> J[Independent review and update maturity]
+  J --> K[Management review and capability development]
+  K --> B
