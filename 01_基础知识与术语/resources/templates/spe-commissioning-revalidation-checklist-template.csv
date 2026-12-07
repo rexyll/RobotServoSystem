@@ -1,0 +1,9 @@
+check_id,trigger_type,review_required,field_reverification_required,risk_assessment_ref,configuration_before_sha256,configuration_after_sha256,verification_evidence_ref,approved_by,status,notes
+CHK-001,initial_commissioning,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,Initial approval before protective function release
+CHK-002,configuration_change,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,Protective field or safety parameter changed
+CHK-003,mounting_change,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,Sensor position orientation height bracket or wiring changed
+CHK-004,firmware_or_device_replacement,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,Sensor controller firmware update replacement or repair
+CHK-005,logic_or_communication_change,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,Safety logic OSSD FSoE watchdog or communication parameters changed
+CHK-006,cell_layout_or_tool_workpiece_change,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,Robot path external axis guarding fixture tool or workpiece changed
+CHK-007,periodic_inspection,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,Interval defined by risk assessment and product instructions
+CHK-008,post_cleaning_or_impact,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,After cleaning contamination removal maintenance or impact
