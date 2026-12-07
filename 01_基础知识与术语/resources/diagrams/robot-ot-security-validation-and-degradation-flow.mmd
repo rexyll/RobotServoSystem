@@ -1,0 +1,22 @@
+flowchart TD
+ A[Approved scope and mapped data flows] --> B[Risk analysis and written authorization]
+ B --> C{Test environment}
+ C -->|L0| D[Offline document/configuration review]
+ C -->|L1| E[Passive observation]
+ C -->|L2| F[Simulation or SIL]
+ C -->|L3| G[Isolated hardware testbed]
+ C -->|L4| H[Field maintenance-window approval]
+ D --> I[Cross-zone allow/deny verification]
+ E --> I
+ F --> I
+ G --> I
+ H --> I
+ I --> J[Controlled fault scenario and degradation measurement]
+ J --> K{Abort condition?}
+ K -->|Yes| L[Stop, rollback, hold isolation]
+ K -->|No| M[Restore and verify configuration integrity]
+ L --> M
+ M --> N[Servo and safety function revalidation]
+ N --> O{Evidence and independent approvals complete?}
+ O -->|No| P[Hold / no release]
+ O -->|Yes| Q[Approved release and evidence archive]
