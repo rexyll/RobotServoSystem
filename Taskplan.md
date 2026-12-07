@@ -1323,3 +1323,14 @@
 - 新增事件登记26列×1条、证据保管链27列×1条、备份/恢复35列×1条、恢复/再资格35列×1条，审计汇总ok=true、errors=[]；占位数据按预期输出warnings。
 - 审计门禁验证：已采集证据必须具有采集人/原始哈希/存储引用；restored备份必须关联恢复测试且完整性和功能测试均pass；released恢复必须满足硬件/固件/程序/参数/通信/网络/身份核验、功能安全批准、独立复核和验证pass。
 - CI仅证明离线审计器和模板治理逻辑通过；不代表目标系统已备份、可恢复、已取证或安全再资格验证完成。
+
+
+## 2026-12-07 研究进度追加：56.151 机器人OT供应链安全、SBOM、固件来源可信性与供应商生命周期管理（不改变V1.0任务基线）
+- 在01.01新增56.151专题，建立供应商尽调、精确产品/硬件/固件版本绑定、SBOM组件/传递依赖管理、CVE/VEX适用性映射、软件/固件可信发布链及供应链变更功能安全影响分析。
+- 新增SRC-01-0862～0867：CISA 2026 Minimum Elements for SBOM（2026-07-29）、CISA 2025 SBOM Minimum Elements（历史对照）、NIST SP 800-161 Rev.1 Update 1（Final，含2024-11-01更新）、NIST SP 800-218 SSDF v1.1（Final）、NIST SP 800-218 Rev.1/SSDF v1.2（2025-12-17 Draft）、NIST SP 1326（2026-07-08 Final）。摘要见resources/webpages/robot-ot-supply-chain-sbom-and-firmware-provenance-sources.md。
+- 版本状态特别标记：CISA 2026 SBOM最低要素已发布，不再把2025版当作最新；NIST SP 800-218 Rev.1 / SSDF v1.2本次核验仍为Draft，现行Final基线仍引用SP 800-218 v1.1。
+- 新增四份模板：robot-ot-sbom-component-inventory-template.csv、robot-ot-firmware-provenance-verification-template.csv、robot-ot-supplier-cybersecurity-due-diligence-template.csv、robot-ot-supply-chain-vulnerability-impact-template.csv；新增供应链保证/变更流程图、术语审查、离线审计器及单元测试。
+- 审计器检查SBOM完整记录的组件/哈希/许可证/依赖及生成元数据；固件verified记录的授权渠道、独立预期哈希来源、签名/证书/撤销核验；approved供应商的安全开发/PSIRT/漏洞披露/SBOM/EOL/风险负责人证据；closed漏洞发现的版本适用性和验证计划。
+- 供应商声明、SBOM、签名和CVE扫描均不能单独证明产品无漏洞或功能安全合格；固件签名验证不等于安全功能验证。所有安全相关固件/组件变化需结合SRS、变更记录和回归测试。
+- 目标机器人/伺服/Safety PLC完整BOM、厂商SBOM/VEX、固件包、签名证书、PSIRT和EOL政策未提供；本轮未做供应商审计、漏洞扫描、真实签名验证、固件升级或现场测试。模板状态TBD/not_assessed/not_run/planned。
+- 研究游标更新至56.151；01.01继续进行中，01.02尚未开始；V1.0原始任务标题、编号、顺序、范围和状态基线不变。
