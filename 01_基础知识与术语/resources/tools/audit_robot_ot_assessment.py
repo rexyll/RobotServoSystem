@@ -4,7 +4,7 @@ import argparse,csv,json
 from pathlib import Path
 REQUIRED={
 "evidence":["evidence_id","assessment_id","dimension_id","asset_scope","collector","collection_timestamp_timezone","sample_population","sample_method","coverage_limit","reviewer","status"],
-"interviews":["record_id","assessment_id","stakeholder_role","interview_or_observation_date","scope","statement_or_observation","unverified_assumption","follow_up_owner","status"],
+"interviews":["record_id","assessment_id","stakeholder_role","interview_or_observation_date","scope","statement_or_observation","corroborating_evidence_id","unverified_assumption","follow_up_owner","status"],
 "cases":["scenario_id","simulation_flag","asset_scope","dimension_id","current_level","target_level","confidence","evidence_ids","key_gap","required_action","acceptance_criteria","verification_evidence","safety_realtime_review","status"],
 "findings":["finding_id","assessment_id","risk_statement","affected_assets","critical_gap","confidence","evidence_ids","required_action","owner","acceptance_criteria","verification_method","closure_status","residual_risk_approval"]}
 LEVELS={"L0","L1","L2","L3","L4"}
