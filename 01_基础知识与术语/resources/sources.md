@@ -1223,7 +1223,7 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 
 ## 本轮新增来源（2026-12-08，56.158 OT成熟度模型与路线图）
-- **SRC-01-0894 — IEC 62443-2-1:2024。** https://webstore.iec.ch/en/publication/62883。IEC，2024-08-07，Edition 2.0。官方目录确认本版定义了评估要求的成熟度模型；本项目仅引用其存在及治理定位，不复制受控等级/评分细则。摘要：resources/webpages/robot-ot-maturity-roadmap-sources.md。
+- **SRC-01-0889复用 — IEC 62443-2-1:2024。** https://webstore.iec.ch/en/publication/62883。IEC，2024-08-07，Edition 2.0。官方目录确认本版定义了评估要求的成熟度模型；本项目仅引用其存在及治理定位，不复制受控等级/评分细则。沿用既有来源编号，不重复登记。
 - **SRC-01-0895 — NIST CSF 2.0（NIST CSWP 29）。** https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20；DOI https://doi.org/10.6028/NIST.CSWP.29。2024-02-26。高层网络安全成果分类，适用于不同规模、行业和成熟度组织；不规定唯一实现方式。摘要同上。
 - **SRC-01-0896 — NIST SP 1299, CSF 2.0 Resource and Overview Guide。** https://csrc.nist.gov/pubs/sp/1299/final；DOI https://doi.org/10.6028/NIST.SP.1299。2024-02，Final。CSF 2.0概览及相关资源导航。摘要同上。
 - **SRC-01-0897 — CISA Cybersecurity Performance Goals 2.0。** https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0；发布公告 https://content.govdelivery.com/accounts/USDHSCISA/bulletins/3ff7850。2025-12-10发布信息。自愿性跨行业高优先级基础实践，覆盖IT/OT及治理，不是完整控制目录。摘要同上。
