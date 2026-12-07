@@ -137,7 +137,10 @@ def audit_change_rows(rows: list[dict[str, str]]) -> dict[str, object]:
             must = ["supplier_release_note_ref", "pre_change_baseline_id", "restore_plan_ref"]
             missing = [k for k in must if _unset(row.get(k))]
             if missing:
-                errors.append(_err("FIRMWARE_CHANGE_METADATA_MISSING", n, f"{cid}: {','.join(missing)}"))
+                if status == "released":
+                    errors.append(_err("FIRMWARE_CHANGE_METADATA_MISSING", n, f"{cid}: {','.join(missing)}"))
+                else:
+                    warnings.append(_warn("FIRMWARE_CHANGE_METADATA_PENDING", n, f"{cid}: {','.join(missing)}"))
             digest = _s(row.get("firmware_package_sha256"))
             if not SHA256_RE.fullmatch(digest):
                 if status == "released":
