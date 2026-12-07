@@ -1,0 +1,2 @@
+incident_id,detected_at_utc,reported_at_utc,incident_type,confidentiality_impact,integrity_impact,availability_impact,safety_related_asset_affected,asset_ids,zone_ids,severity,known_exploitation,initial_safety_state,safety_impact_assessment_id,incident_commander,ot_owner,cyber_lead,functional_safety_lead,containment_plan_id,containment_approval_id,evidence_manifest_id,recovery_record_id,incident_status,lessons_learned_id,closure_approval_id,notes
+INC-TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,planned,TBD,TBD,Placeholder only
