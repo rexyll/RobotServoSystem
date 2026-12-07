@@ -654,3 +654,17 @@
 - 变更台账、配置基线和周期测试三个新增模板均返回`ok=true`，CI汇总`errors=[]`；未放行变更、candidate基线、周期测试not_run、周期来源TBD及固件元数据缺项按预期报告为warnings。
 - CSV结构核验：变更台账31列×3条、配置基线24列×1条、周期测试24列×2条，数据行列宽一致。
 - CI仅验证离线审计工具和模板逻辑；没有运行真实安全设备固件升级、配置下载、证明测试、HIL或现场功能再验证。
+
+
+## 2026-12-07 安全相关OT网络安全、漏洞响应、远程维护访问控制与功能安全影响分析（56.149）
+- [56.149专题](01.01_补充研究_56.149_安全相关OT网络安全漏洞响应远程维护与功能安全影响分析.md)：OT资产/zone/conduit、漏洞分诊和补丁、远程维护访问控制、网络安全变更对SRS/安全通信/时序/安全终态的影响。
+- resources/webpages/robot-ot-cybersecurity-remote-access-and-safety-impact-sources.md：SRC-01-0847～0857 IEC 62443、NIST SP800-82 Rev.3/Rev.4草案、CISA和ISA官方资料摘要。
+- resources/templates/ot-cybersecurity-asset-zone-conduit-register-template.csv：设备身份、固件、zone/conduit、SL-T、协议端口、外部可达性、身份/日志和安全功能追溯。
+- resources/templates/ot-remote-access-authorization-session-register-template.csv：唯一账号、MFA、网关/跳板、工单/审批、授权窗口、会话/命令/文件记录、写入变更、撤销。
+- resources/templates/ot-vulnerability-triage-and-patch-response-register-template.csv：CVE/供应商公告、受影响版本、暴露/利用、CVSS语境、物理/功能安全影响、补偿措施、补丁签名/离线测试/风险批准。
+- resources/templates/cybersecurity-change-functional-safety-impact-assessment-template.csv：网络分区/安全通信/时序/远程写入对安全要求的影响及验证证据。
+- resources/diagrams/robot-ot-cybersecurity-and-functional-safety-boundaries.mmd：远程访问区、OT DMZ、控制区、安全区和漏洞处置/验证链路。
+- resources/tools/audit_robot_ot_cyber_safety.py、test_audit_robot_ot_cyber_safety.py：资产/SL-T、远程会话、漏洞补丁、功能安全影响和跨表引用审计。
+- resources/term-audits/2026-12-07-ot-cybersecurity-and-functional-safety-boundaries-review.md：区分SUC/zone/conduit/SL-T/SL-C/SL-A/CVSS/远程会话等术语。
+- 未提供实际网络拓扑/资产清单和设备版本；样例为TBD/requested/intake/draft，不表示部署或漏洞测试完成。
+- 对应研究游标：56.149；01.01继续进行中，01.02尚未开始。
