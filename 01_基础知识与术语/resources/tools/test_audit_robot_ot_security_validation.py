@@ -36,7 +36,7 @@ class AuditTests(unittest.TestCase):
         f=make_row(HEADERS["firewall"],expected_result="deny",actual_result="allow")
         self.assertTrue(any("UNAUTHORIZED_FLOW_ALLOWED" in e for e in self.run_audit({"firewall":[f]})["errors"]))
     def test_control_impact_requires_rollback_flag(self):
-        f=make_row(HEADERS["firewall"],control_impact_observed="yes",rollback_required="no")
+        f=make_row(HEADERS["firewall"],result="pass",control_impact_observed="yes",rollback_required="no")
         self.assertTrue(any("CONTROL_IMPACT_WITHOUT_ROLLBACK_FLAG" in e for e in self.run_audit({"firewall":[f]})["errors"]))
     def test_accepted_criteria_requires_threshold_sources(self):
         c=make_row(HEADERS["criteria"],status="accepted",independent_reviewer="R")
