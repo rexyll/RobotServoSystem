@@ -24,9 +24,9 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.137「机器人伺服安全功能需求规格、PLr/SIL分配与验证闭环」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
+- 01.01 正文内部研究游标：56.138「机器人伺服安全链架构分解、子系统边界与故障模型」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1407 条记录、14 列；截至56.137，本轮复用既有术语，不新增ID。
-- 最近资料来源：SRC-01-0799～0803；对应官方资料摘要位于resources/webpages/。
+- 最近资料来源：SRC-01-0804～0805；对应官方/厂商资料摘要位于resources/webpages/。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
 
@@ -464,3 +464,15 @@
 - `resources/term-audits/2026-12-07-servo-safety-plr-sil-requirements-review.md`：复用既有安全/PLr/PFHd/DCavg/验证术语，不新增重复词条。
 - 本轮未对具体机器人单元确定PLr/SIL、执行SISTEMA或Markov定量计算、开展故障注入/HIL/停止距离实测或安全认证。
 - 对应研究游标：56.137；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-07 机器人伺服安全链架构分解与子系统故障模型（56.138）
+
+- [56.138专题](01.01_补充研究_56.138_机器人伺服安全链架构分解与子系统故障模型.md)：输入/逻辑/安全通信/驱动安全/机械制动/诊断分解、子系统边界、接口合同、故障模型和CCF。
+- `resources/webpages/servo-safety-subsystem-architecture-and-delta-a3-example.md`：ISO 13849/IEC 62061验证及架构边界回顾；Delta ASDA-A3两版官方英文用户手册STO证据摘要（SRC-01-0804～0805）。
+- `resources/diagrams/servo-safety-subsystem-decomposition.mmd`：从SRS到输入、逻辑、安全通信、驱动安全、机械保持、诊断和验证证据的结构图。
+- `resources/templates/servo-safety-subsystem-decomposition-template.csv`：每个安全子系统的边界、型号/认证、PL/SIL/PFH、任务时间、接口和证据字段。
+- `resources/templates/servo-safety-interface-contract-template.csv`：子系统间信号、安全状态、故障行为、时序、配置和CCF接口合同。
+- `resources/templates/servo-safety-failure-mode-analysis-template.csv`：失效模式、原因、局部/系统/危险影响、诊断、潜伏、CCF、故障排除和验证字段。
+- 本轮未对任何具体机器人完成定量安全链计算或故障注入/HIL/实机验证；Delta产品数据仅按型号和手册发行版进行案例引用，不作采购/认证结论。
+- 对应研究游标：56.138；01.01继续进行中，01.02尚未开始。
