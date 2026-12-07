@@ -793,3 +793,18 @@
 - 新增门禁覆盖：活动Zone默认拒绝和安全边界；Conduit Zone引用、目的/审批、禁止企业IT直连机器人控制区、特权通信身份和安全/实时性验证；DMZ双网卡透明桥接、服务区域和日志；ZT主体/设备/资源/工作流上下文、遗留设备补偿控制；网络变更的功能安全/实时影响通过证据、测试与回退。
 - 本次CI运行链接：https://github.com/rexyll/RobotServoSystem/actions/runs/47855261906。
 - CI只证明离线模板/治理规则和测试通过；不代表现场已建立网络分区、部署工业DMZ/ZTNA、完成防火墙规则审核或通过伺服实时性/功能安全验证。
+
+
+## 56.155 机器人OT网络安全架构验证、跨区策略测试与安全降级
+- [56.155专题](01.01_补充研究_56.155_机器人OT网络安全架构验证跨区策略测试网络故障注入与安全降级.md)：测试授权、L0-L4验证等级、跨区允许/拒绝测试、故障注入、伺服/安全降级测量、恢复和放行。
+- resources/webpages/robot-ot-security-validation-fault-injection-sources.md：SRC-01-0884～0885 NIST SP 800-115与SP 800-160 Vol.2 Rev.1摘要；复用SP 800-82 Rev.3和CISA OT零信任指南。
+- resources/templates/ot-security-test-authorization-plan-template.csv：测试范围、授权、窗口、负责人、安全观察员、停止条件、基线和回退。
+- resources/templates/ot-firewall-zone-conduit-test-cases-template.csv：跨区规则预期/实际行为、命中日志、流量证据及控制影响。
+- resources/templates/ot-network-fault-injection-matrix-template.csv：网络/服务/时间源故障、环境等级、授权、安全分析、降级和恢复测量。
+- resources/templates/ot-control-degradation-acceptance-template.csv：伺服周期、延迟/抖动、丢包、WKC、DC、Watchdog、FSoE和恢复阈值的需求来源与验收。
+- resources/templates/ot-security-test-recovery-and-release-template.csv：配置回退、资产/固件/程序/网络/伺服/安全核验、独立复核和放行批准。
+- resources/diagrams/robot-ot-security-validation-and-degradation-flow.mmd：从授权到环境分级、跨区验证、故障注入、恢复和放行流程。
+- resources/tools/audit_robot_ot_security_validation.py、test_audit_robot_ot_security_validation.py：离线数据治理门禁和单元测试。
+- resources/term-audits/2026-12-07-robot-ot-security-validation-review.md：测试授权、被动/主动测试、故障注入、安全降级、停止条件和回退术语边界。
+- 不设定通用伺服/WKC/DC/FSoE阈值；必须从项目需求、风险评估、厂商规格和批准的安全设计中派生。未经授权禁止现场主动扫描、渗透测试、断链或故障注入。
+- 本轮未执行真实网络扫描、ACL/防火墙变更、数据包注入、故障注入、现场HIL或安全验证；模板初始状态为TBD/not_run/not_assessed/planned。研究游标56.155；01.01继续进行中，01.02尚未开始。
