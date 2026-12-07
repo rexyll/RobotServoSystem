@@ -1,0 +1,14 @@
+flowchart TD
+ A[Incident detected] --> B[Joint OT cyber and functional-safety triage]
+ B --> C[Safety-aware containment approval]
+ C --> D[Preserve evidence and chain of custody]
+ D --> E[Determine affected assets and trusted recovery point]
+ E --> F[Rebuild in isolated recovery environment]
+ F --> G[Verify hardware firmware program parameters and network baseline]
+ G --> H[Restore OT control services]
+ H --> I[Requalify affected SRS and safety functions]
+ I --> J{Independent approvals complete?}
+ J -- No --> K[Hold safe state; investigate and remediate]
+ K --> I
+ J -- Yes --> L[Controlled application release]
+ L --> M[Enhanced monitoring and lessons learned]
