@@ -1,0 +1,18 @@
+flowchart TD
+  ASSET["OT asset inventory<br/>model · HW/FW · owner · exposure"] --> SUC["System under consideration"]
+  SUC --> ZONE["Zones & conduits<br/>risk assessment / SL-T"]
+  ZONE --> ACL["Access policy<br/>identity · least privilege · logging"]
+  REMOTE["Vendor / engineer remote user"] --> DMZ["OT DMZ / managed gateway<br/>MFA · time-limited · session recording"]
+  DMZ --> ACL
+  ACL --> OT["Robot controller / drive / PLC<br/>ordinary control zone"]
+  ACL -. assessed and separately authorized .-> SAFE["Safety PLC / F-I/O / safety network"]
+  VULN["Vendor advisories / CVE / threat intel"] --> TRIAGE["Asset applicability / exposure / exploitability<br/>OT and physical safety impact"]
+  TRIAGE --> DECIDE{"Patch, mitigate, defer or accept"}
+  DECIDE --> PATCH["Offline patch testing / backup / rollback"]
+  PATCH --> CHANGE["Change record & configuration baseline"]
+  CHANGE --> IMPACT["Functional safety impact review<br/>SRS · safety comms · timing · safe state"]
+  IMPACT --> VALIDATE["Approved validation / independent review"]
+  VALIDATE --> RELEASE["Release / monitor / re-assess"]
+  RELEASE --> ASSET
+  classDef gate fill:#f6f6f6,stroke:#333,color:#111;
+  class SUC,ZONE,ACL,TRIAGE,CHANGE,IMPACT,VALIDATE,RELEASE gate;
