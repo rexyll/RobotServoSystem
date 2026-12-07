@@ -1,0 +1,14 @@
+flowchart TD
+    A[Risk assessment and SRS] --> B[Safety SPE detection and coverage]
+    B --> C[Timestamp, health, age and target tracking validation]
+    C --> D[Robot/tool/workpiece/external-axis state]
+    D --> E[Robust human and robot reachable sets]
+    E --> F[Dynamic separation and speed-envelope check]
+    F --> G[Ordinary motion controller speed request]
+    G --> H[Safety-rated monitored speed supervision]
+    H --> I{Actual speed within validated limit?}
+    I -->|Yes| J[Maintain approved SSM field and speed state]
+    I -->|No| K[Protective stop / SRS reaction]
+    C -->|Invalid, stale, occluded or over capacity| K
+    J --> L[Continuous update and evidence logging]
+    L --> C
