@@ -33,6 +33,11 @@ SYNTHETIC_BASES = {"synthetic", "engineering-estimate", "assumed", "tbd", ""}
 INVALID_TEXT = {"", "tbd", "unknown", "pending", "n/a"}
 
 
+def _is_unset(value: object) -> bool:
+    normalized = _text(value).lower()
+    return normalized in INVALID_TEXT or normalized.startswith("tbd")
+
+
 class SafetyDecisionRequired(ValueError):
     """Raised when simultaneous requests have no approved conflict policy."""
 
@@ -288,7 +293,7 @@ def audit_policy_rows(rows: Iterable[Mapping[str, str]]) -> dict[str, object]:
         profiles = {_text(row.get("stop_profile")) for row in tied}
         if len(profiles) > 1:
             fallbacks = {_text(row.get("conflict_resolution_profile")) for row in tied}
-            if len(fallbacks) != 1 or next(iter(fallbacks)).lower() in INVALID_TEXT:
+            if len(fallbacks) != 1 or _is_unset(next(iter(fallbacks))):
                 warnings.append({
                     "code": "RANK_TIE_WITHOUT_CONFLICT_PROFILE",
                     "request_id": ",".join(_text(row.get("request_id")) for row in tied),
@@ -329,7 +334,11 @@ def resolve_stop_profile(
 
     candidates = [index[request] for request in selected]
     for row in candidates:
-        if not _text(row.get("system_safety_function_id")) or _text(row.get("stop_profile")).lower() in INVALID_TEXT:
+        if _text(row.get("review_status")).lower() not in {"approved", "validated", "released"}:
+            raise SafetyDecisionRequired(f"request {_text(row.get('request_id'))} profile mapping is not approved/released")
+        if _is_unset(row.get("srs_action_ref")) or _is_unset(row.get("evidence_id")) or _is_unset(row.get("configuration_id")):
+            raise SafetyDecisionRequired(f"request {_text(row.get('request_id'))} lacks SRS/evidence/configuration traceability")
+        if not _text(row.get("system_safety_function_id")) or _is_unset(row.get("stop_profile")):
             raise ValueError(f"request {_text(row.get('request_id'))} has incomplete policy data")
         try:
             rank = int(_text(row.get("priority_rank")))
