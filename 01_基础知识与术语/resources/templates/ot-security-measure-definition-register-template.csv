@@ -1,0 +1,2 @@
+metric_id,metric_name,decision_question,control_objective,metric_type,formula,numerator_definition,denominator_definition,unit,scope,criticality,source_system,collection_method,data_quality_rule,owner,reviewer,frequency,target_or_threshold,threshold_basis,action_trigger,definition_version,status,review_date,evidence_ref
+METRIC-EXAMPLE,TBD,TBD,TBD,coverage,TBD,TBD,TBD,percent,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,1.0,planned,TBD,TBD
