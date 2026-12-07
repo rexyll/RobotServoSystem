@@ -594,3 +594,5 @@
 - resources/term-audits/2026-12-07-spe-detection-capability-and-field-coverage-review.md：复用既有术语，不新增RBS-TERM ID。
 - 目标设备/现场尚未提供，所有测试模板仍为TBD/not_run，不代表完成实际保护场验证。
 - 对应研究游标：56.145；01.01继续进行中，01.02尚未开始。
+
+- GitHub Actions运行ID 47799594188成功：Python 3.12编译通过，70/70项单元测试通过；SPE三份模板审计errors=[]，未运行及TBD字段仅作为warning输出。
