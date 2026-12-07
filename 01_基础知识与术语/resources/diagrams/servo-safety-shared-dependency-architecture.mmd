@@ -1,0 +1,33 @@
+flowchart TB
+    subgraph SHARED["共享安全相关逻辑与资源（边界以证书/BOM为准）"]
+        S1["双通道安全输入<br/>急停 / 门锁 / 安全传感器"]
+        C1["共享安全控制器<br/>安全逻辑 / 安全输出"]
+        F1["FSoE MainInstance<br/>安全连接与配置"]
+        P1["公共安全控制电源<br/>分支保护与接地"]
+    end
+    S1 --> C1 --> F1
+    P1 -.供电依赖.-> S1
+    P1 -.供电依赖.-> C1
+    F1 --> BC["FSoE安全容器<br/>经普通EtherCAT过程数据承载"]
+    BC -. "Black Channel：普通网络不承担安全数据完整性" .-> N["普通EtherCAT网络<br/>链路 / Switch / ESC / Cable"]
+    N --> E1["FSoE SubInstance A1"]
+    N --> E2["FSoE SubInstance A2"]
+    N --> E3["FSoE SubInstance A3"]
+    N --> E4["FSoE SubInstance A4"]
+    E1 --> D1["Drive Safety A1<br/>STO / SS1 / ..."]
+    E2 --> D2["Drive Safety A2<br/>STO / SS1 / ..."]
+    E3 --> D3["Drive Safety A3<br/>STO / SS1 / ..."]
+    E4 --> D4["Drive Safety A4<br/>STO / SS1 / ..."]
+    D1 --> B1["机械保持 A1<br/>仅在SRS要求时纳入"]
+    D2 --> B2["机械保持 A2<br/>仅在SRS要求时纳入"]
+    D3 --> B3["机械保持 A3<br/>仅在SRS要求时纳入"]
+    D4 --> B4["机械保持 A4<br/>仅在SRS要求时纳入"]
+    M1["共享电源 / 共地 / EMC / 布线"] -.相关影响.-> C1
+    M1 -.相关影响.-> D1
+    M1 -.相关影响.-> D2
+    M1 -.相关影响.-> D3
+    M1 -.相关影响.-> D4
+    M2["公共机械结构 / 共用传动件 / 共同目标"] -.机械依赖.-> B1
+    M2 -.机械依赖.-> B2
+    M2 -.机械依赖.-> B3
+    M2 -.机械依赖.-> B4
