@@ -676,3 +676,17 @@
 - 新增资产/zone/conduit、远程会话、漏洞补丁、功能安全影响评估四份模板审计均`ok=true`，汇总`errors=[]`；未批准资产、requested会话、漏洞intake、影响评估draft和TBD字段按预期输出warnings。
 - CSV结构核验：资产台账36列×4条、远程会话40列×1条、漏洞响应38列×2条、功能安全影响评估41列×1条；所有数据行列宽一致。
 - CI只证明离线审计工具和模板结构/治理逻辑通过；未执行网络扫描、渗透测试、漏洞利用、远程访问、OT补丁部署或功能安全现场验证。
+
+
+## 56.150 OT网络安全事件响应、备份恢复与安全再资格验证
+- [56.150专题](01.01_补充研究_56.150_OT网络安全事件响应备份恢复与安全再资格验证.md)：事件分级、证据保全、备份目录/恢复测试、控制器/安全程序完整性、事件后安全再资格验证。
+- resources/webpages/ot-incident-response-backup-recovery-sources.md：SRC-01-0858～0861 NIST/CISA官方资料摘要；NIST SP 800-61 Rev.3及SP 1339均为已发布Final。
+- resources/templates/ot-cyber-incident-register-template.csv：事件分类、资产/区域、严重性、遏制、安全影响和审批。
+- resources/templates/ot-incident-evidence-chain-of-custody-template.csv：采集授权、时钟偏差、原始/工作副本哈希、保管交接和访问记录。
+- resources/templates/ot-backup-catalog-and-restore-test-template.csv：资产/版本/备份位置引用、离线/不可变属性、依赖、恢复测试及功能完整性。
+- resources/templates/ot-recovery-safety-requalification-checklist-template.csv：恢复门禁、受影响SRS/安全功能、配置核验、再验证和独立放行。
+- resources/diagrams/ot-cyber-incident-recovery-and-safety-requalification.mmd：事件遏制、证据保全、可信恢复点、隔离恢复、SRS再资格和放行流程。
+- resources/tools/audit_ot_incident_recovery.py、test_audit_ot_incident_recovery.py：保管链、恢复测试和生产放行门禁审计。
+- resources/term-audits/2026-12-07-ot-incident-recovery-and-safety-requalification-review.md：术语边界复核；复用既有词条，不新增RBS-TERM ID。
+- 目标现场/备份环境未提供；未执行取证、恢复、设备下载或安全再验证，所有项目状态TBD/not_run/planned。
+- 对应研究游标：56.150；01.01继续进行中，01.02尚未开始。
