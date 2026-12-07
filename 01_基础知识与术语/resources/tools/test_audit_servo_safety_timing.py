@@ -146,6 +146,18 @@ class ArbitrationTests(unittest.TestCase):
         self.assertTrue(result["conflict_resolution_used"])
         self.assertEqual(result["selected_profile"], "APPROVED_FALLBACK")
 
+    def test_tbd_conflict_profile_fails_closed(self):
+        policy = [
+            policy_row("E1", "1", "PROFILE_A", conflict_resolution_profile="TBD_APPROVED_FALLBACK"),
+            policy_row("E2", "1", "PROFILE_B", conflict_resolution_profile="TBD_APPROVED_FALLBACK"),
+        ]
+        with self.assertRaises(SafetyDecisionRequired):
+            resolve_stop_profile(["E1", "E2"], policy)
+
+    def test_unapproved_policy_cannot_resolve(self):
+        with self.assertRaises(SafetyDecisionRequired):
+            resolve_stop_profile(["ESTOP"], [policy_row(review_status="draft")])
+
     def test_unknown_request_is_rejected(self):
         with self.assertRaises(ValueError):
             resolve_stop_profile(["UNKNOWN"], [policy_row()])
