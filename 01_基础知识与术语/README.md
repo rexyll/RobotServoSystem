@@ -567,3 +567,17 @@
 - 距离预算模板最终为35列，分别记录所需距离/可用距离覆盖因子及Sh、Sr、Ss、C、Zd、Zr六项独立证据ID。
 - 最新GitHub Actions运行ID 47787802530成功，45/45项测试通过（18项时序/仲裁、13项停止测量、14项分离距离/不确定度）；Python 3.12语法编译成功。
 - 该CI仅验证工具算术、证据追溯和fail-closed逻辑，不证明目标机器人现场保护分离距离符合要求。
+
+## 2026-12-07 机器人安全空间监控动态保护距离和速度切换（56.144）
+- [56.144专题](01.01_补充研究_56.144_机器人安全空间监控动态保护距离实时速度约束与安全切换.md)：动态SSM分离距离、传感器数据时龄、多人员/目标跟踪、鲁棒可达集、速度包络、安全监控速度和安全切换。
+- resources/webpages/robot-ssm-dynamic-separation-and-safe-speed-monitoring.md：沿用ISO 10218-2:2025 SRC-01-0797、ISO 13855:2024 SRC-01-0814、IEC 61800-5-2 SRC-01-0790；新增IEC 62046:2026 SRC-01-0820、SICK sBot Speed SRC-01-0821、ABB SafeMove OmniCore SRC-01-0822。
+- resources/templates/robot-ssm-dynamic-response-budget-template.csv：传感器采样/响应、数据年龄、Safety PLC、FSoE、速度监控和机器人响应时序预算。
+- resources/templates/robot-ssm-speed-envelope-template.csv：绑定姿态/载荷/工具/方向/外部轴和经验证速度上限。
+- resources/templates/robot-ssm-state-transition-policy-template.csv：降速请求、实际低速确认、保护场切换、故障停止、复位和独立启动。
+- resources/datasets/robot-ssm-validation-scenarios.csv：15项多人、遮挡、时龄、通信、超速、切换和配置验证场景。
+- resources/diagrams/robot-ssm-evidence-chain.mmd、robot-ssm-transition-state-machine.mmd：动态SSM证据链和安全切换状态机。
+- resources/tools/audit_robot_ssm.py、test_audit_robot_ssm.py：响应时序、速度包络单调性、低速确认/保护场切换和故障锁存审计。
+- resources/term-audits/2026-12-07-dynamic-ssm-speed-envelope-and-transition-review.md：局部术语审查，不新增RBS-TERM ID。
+- GitHub Actions最终运行ID 47795696917：58/58测试通过，并审计状态策略模板，ok=true、errors=[]；实际证据字段仍待项目配置。
+- 本轮没有目标机器人/传感器/Safety PLC/驱动器安全参数和SRS，未得到真实动态SSM速度上限或分离距离。
+- 对应研究游标：56.144；01.01继续进行中，01.02尚未开始。
