@@ -67,6 +67,13 @@ on:
       - "01_基础知识与术语/resources/templates/ot-detection-use-case-catalog-template.csv"
       - "01_基础知识与术语/resources/templates/ot-security-alert-correlation-register-template.csv"
       - "01_基础知识与术语/resources/templates/ot-monitoring-sensor-safety-impact-validation-template.csv"
+      - "01_基础知识与术语/resources/tools/audit_robot_ot_architecture.py"
+      - "01_基础知识与术语/resources/tools/test_audit_robot_ot_architecture.py"
+      - "01_基础知识与术语/resources/templates/ot-zone-security-architecture-register-template.csv"
+      - "01_基础知识与术语/resources/templates/ot-conduit-cross-zone-communication-rule-template.csv"
+      - "01_基础知识与术语/resources/templates/ot-industrial-dmz-service-register-template.csv"
+      - "01_基础知识与术语/resources/templates/ot-zero-trust-access-policy-template.csv"
+      - "01_基础知识与术语/resources/templates/ot-network-change-safety-impact-validation-template.csv"
       - ".github/workflows/servo-safety-timing-audit.yml"
 
 permissions:
@@ -84,7 +91,7 @@ jobs:
           python-version: "3.12"
       - name: Compile safety audit tools
         working-directory: 01_基础知识与术语/resources/tools
-        run: python -m py_compile audit_servo_safety_timing.py test_audit_servo_safety_timing.py audit_robot_stop_measurements.py test_audit_robot_stop_measurements.py audit_robot_separation_distance.py test_audit_robot_separation_distance.py audit_robot_ssm.py test_audit_robot_ssm.py audit_spe_validation.py test_audit_spe_validation.py audit_safety_interface_chain.py test_audit_safety_interface_chain.py audit_robot_safety_srs_validation.py test_audit_robot_safety_srs_validation.py audit_safety_software_lifecycle.py test_audit_safety_software_lifecycle.py audit_robot_ot_cyber_safety.py test_audit_robot_ot_cyber_safety.py audit_ot_incident_recovery.py test_audit_ot_incident_recovery.py audit_robot_ot_supply_chain.py test_audit_robot_ot_supply_chain.py audit_robot_ot_security_baseline.py test_audit_robot_ot_security_baseline.py audit_robot_ot_monitoring.py test_audit_robot_ot_monitoring.py
+        run: python -m py_compile audit_servo_safety_timing.py test_audit_servo_safety_timing.py audit_robot_stop_measurements.py test_audit_robot_stop_measurements.py audit_robot_separation_distance.py test_audit_robot_separation_distance.py audit_robot_ssm.py test_audit_robot_ssm.py audit_spe_validation.py test_audit_spe_validation.py audit_safety_interface_chain.py test_audit_safety_interface_chain.py audit_robot_safety_srs_validation.py test_audit_robot_safety_srs_validation.py audit_safety_software_lifecycle.py test_audit_safety_software_lifecycle.py audit_robot_ot_cyber_safety.py test_audit_robot_ot_cyber_safety.py audit_ot_incident_recovery.py test_audit_ot_incident_recovery.py audit_robot_ot_supply_chain.py test_audit_robot_ot_supply_chain.py audit_robot_ot_security_baseline.py test_audit_robot_ot_security_baseline.py audit_robot_ot_monitoring.py test_audit_robot_ot_monitoring.py audit_robot_ot_architecture.py test_audit_robot_ot_architecture.py
       - name: Run unit tests and template audits
         working-directory: 01_基础知识与术语/resources/tools
         run: |
@@ -111,3 +118,5 @@ jobs:
           python audit_robot_ot_security_baseline.py --services ../templates/ot-asset-service-port-baseline-template.csv --accounts ../templates/ot-account-identity-access-review-template.csv --acl ../templates/ot-network-zone-conduit-rule-baseline-template.csv --protocols ../templates/ot-protocol-security-configuration-template.csv --drift ../templates/ot-configuration-baseline-and-drift-register-template.csv
           python -m unittest -v test_audit_robot_ot_monitoring.py
           python audit_robot_ot_monitoring.py --sources ../templates/ot-security-event-source-register-template.csv --pipeline ../templates/ot-central-log-pipeline-health-template.csv --time ../templates/ot-time-source-integrity-register-template.csv --detections ../templates/ot-detection-use-case-catalog-template.csv --alerts ../templates/ot-security-alert-correlation-register-template.csv --sensors ../templates/ot-monitoring-sensor-safety-impact-validation-template.csv
+          python -m unittest -v test_audit_robot_ot_architecture.py
+          python audit_robot_ot_architecture.py --zones ../templates/ot-zone-security-architecture-register-template.csv --conduits ../templates/ot-conduit-cross-zone-communication-rule-template.csv --dmz ../templates/ot-industrial-dmz-service-register-template.csv --zt ../templates/ot-zero-trust-access-policy-template.csv --changes ../templates/ot-network-change-safety-impact-validation-template.csv
