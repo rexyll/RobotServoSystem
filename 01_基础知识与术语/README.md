@@ -853,3 +853,14 @@
 - 五份新模板的离线审计均返回`ok=true`、`errors=[]`；TBD占位引用被识别为未完成样例并给出警告，不被当成有效证据/符合性。
 - 首轮CI发现TBD交叉引用被误当作真实引用而报错；已调整审计器只在实际填写引用时验证关联，不放宽真实引用校验。复跑成功。
 - CI仅验证模板治理与证据关联门禁，不代表标准逐条符合、组织RACI已批准、第三方审核或现场审计已完成。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/47863356800。
+
+
+## 56.158 机器人 OT 网络安全成熟度模型与路线图
+- 专题：01.01_补充研究_56.158_机器人OT网络安全成熟度模型分阶段路线图与能力建设.md。
+- 来源摘要：resources/webpages/robot-ot-maturity-roadmap-sources.md（SRC-01-0894～0897；复用SRC-01-0883）。
+- 成熟度维度：robot-ot-maturity-dimension-catalog-template.csv；现状评估：robot-ot-maturity-assessment-template.csv；路线图：robot-ot-security-roadmap-backlog-template.csv；阶段里程碑：robot-ot-maturity-milestone-template.csv；人员能力：robot-ot-cybersecurity-competency-matrix-template.csv。
+- 流程图：resources/diagrams/robot-ot-maturity-roadmap-loop.mmd；术语审查：resources/term-audits/2026-12-08-robot-ot-maturity-review.md。
+- 离线审计器/测试：resources/tools/audit_robot_ot_maturity.py、test_audit_robot_ot_maturity.py。
+- 内部L0-L4是本项目原创评估刻度，不复制IEC 62443-2-1受控成熟度定义；NIST CSF 2.0成果分类、CISA CPG 2.0基础实践与成熟度等级不作机械换算。
+- 证据不足为unknown，N/A需理由和批准；关键安全缺口不得被其他维度平均值抵消。路线图阶段仅为建议窗口，必须由组织按风险和资源批准。
+- 成熟度不等于SL-T/SL-C/SL-A或PLr/SIL；未进行真实组织评估、现场测试或认证。研究游标56.158；01.01继续进行中，01.02尚未开始。
