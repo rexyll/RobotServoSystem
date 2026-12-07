@@ -1,0 +1,11 @@
+zone_id,scenario_id,scenario_class,test_approach,test_object_ref,test_position_ref,expected_detection_state,observed_detection_state,expected_safety_output,observed_safety_output,configuration_sha256,test_status,evidence_ref,reviewer,notes
+ZONE-TBD,SCN-BOUNDARY,boundary_coverage,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,TBD,TBD,Field edge and corner coverage
+ZONE-TBD,SCN-OCCLUSION,blind_spot_occlusion,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,TBD,TBD,Columns fixtures robot links and temporary obstacles
+ZONE-TBD,SCN-REACH,undercut_overreach,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,TBD,TBD,Access below above and through gaps
+ZONE-TBD,SCN-AROUND,reach_around_through,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,TBD,TBD,Reach around barriers or through openings
+ZONE-TBD,SCN-TARGET,body_part_resolution,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,TBD,TBD,Approved target objects and sensing capability
+ZONE-TBD,SCN-ENV,environmental_interference,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,TBD,TBD,Reflection contamination lighting dust vibration temperature and EMC
+ZONE-TBD,SCN-MULTI,multi_person_crossing,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,TBD,TBD,Multiple people occlusion crossing and tracking capacity
+ZONE-TBD,SCN-SWITCH,field_switching,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,TBD,TBD,Field transition only after approved safe monitored-speed condition
+ZONE-TBD,SCN-FAULT,fault_response,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,TBD,TBD,Sensor output communication watchdog and configuration faults
+ZONE-TBD,SCN-RESTART,restart_interlock,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,TBD,TBD,Reset separated from restart and personnel clear sequence
