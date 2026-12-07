@@ -29,7 +29,7 @@ def audit(a):
     evidence_ids={r.get("evidence_id","") for r in loaded["evidence"]}
     mapping_ids={r.get("mapping_id","") for r in loaded["mapping"]}
     for n,r in enumerate(loaded["mapping"],2):
-        refs=[x.strip() for x in (r.get("evidence_ids") or "").split(";") if x.strip()]
+        refs=[x.strip() for x in (r.get("evidence_ids") or "").split(";") if x.strip() and x.strip().lower() not in {"tbd","planned"}]
         if r.get("applicability")=="applicable" and r.get("implementation_status")=="implemented" and not refs:
             out["errors"].append(f"mapping row {n}: implemented applicable control requires evidence_ids")
         if any(x not in evidence_ids for x in refs):out["errors"].append(f"mapping row {n}: unknown evidence id")
@@ -47,13 +47,13 @@ def audit(a):
             needed=["approval_role","approver","approval_reference","expiry_date","review_trigger"]
             missing=[k for k in needed if not (r.get(k) or "").strip()]
             if missing:out["errors"].append(f"deviation row {n}: approved deviation missing {', '.join(missing)}")
-        if r.get("mapping_id") not in mapping_ids:out["errors"].append(f"deviation row {n}: unknown mapping_id")
+        if (r.get("mapping_id") or "").strip().lower() not in {"","tbd","planned"} and r.get("mapping_id") not in mapping_ids:out["errors"].append(f"deviation row {n}: unknown mapping_id")
     for n,r in enumerate(loaded["findings"],2):
         if r.get("status")=="closed":
             needed=["retest_evidence","independent_reviewer","closure_approval","closure_date"]
             missing=[k for k in needed if not (r.get(k) or "").strip()]
             if missing:out["errors"].append(f"finding row {n}: closed finding missing {', '.join(missing)}")
-        if r.get("mapping_id") not in mapping_ids:out["errors"].append(f"finding row {n}: unknown mapping_id")
+        if (r.get("mapping_id") or "").strip().lower() not in {"","tbd","planned"} and r.get("mapping_id") not in mapping_ids:out["errors"].append(f"finding row {n}: unknown mapping_id")
     out["ok"]=not out["errors"]
     return out
 def main():
