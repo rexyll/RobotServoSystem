@@ -2,7 +2,7 @@
 
 获取/核验日期：2026-12-08。仅保存元数据、官方链接和摘要；未复制受版权保护的标准全文。
 
-## SRC-01-0894 — IEC 62443-2-1:2024
+## SRC-01-0889复用 — IEC 62443-2-1:2024
 - 标题：Security for industrial automation and control systems — Part 2-1: Security program requirements for IACS asset owners。
 - 发布者：IEC；2024-08-07；Edition 2.0。
 - 官方目录：https://webstore.iec.ch/en/publication/62883
