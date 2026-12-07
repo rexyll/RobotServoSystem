@@ -1,0 +1,38 @@
+{
+  "model": "simplified non-diagnostic 1oo2 with beta-factor CCF",
+  "status": "synthetic_educational_example_not_standard_calculation",
+  "inputs": {
+    "lambda_d_per_channel_per_hour": 1e-07,
+    "beta_factor": 0.02,
+    "mission_years": 20.0,
+    "mission_hours": 175200.0
+  },
+  "transitions": [
+    {
+      "from": "BOTH_AVAILABLE",
+      "to": "ONE_CHANNEL_LATENT",
+      "rate_per_hour": 1.9599999999999998e-07
+    },
+    {
+      "from": "BOTH_AVAILABLE",
+      "to": "DANGEROUS_FAILURE",
+      "rate_per_hour": 2e-09
+    },
+    {
+      "from": "ONE_CHANNEL_LATENT",
+      "to": "DANGEROUS_FAILURE",
+      "rate_per_hour": 1e-07
+    }
+  ],
+  "probabilities_at_mission_end": {
+    "BOTH_AVAILABLE": 0.9659051867007388,
+    "ONE_CHANNEL_LATENT": 0.033454792232300495,
+    "DANGEROUS_FAILURE": 0.0006400210669607067
+  },
+  "summary": {
+    "mission_end_dangerous_failure_probability": 0.0006400210669607067,
+    "mission_average_frequency_per_hour": 3.653088281739193e-09,
+    "mission_time_hours": 175200.0
+  },
+  "interpretation": "Illustrative CTMC output only. No diagnostic coverage, proof-test, repair, test-channel, multi-axis dependency, systematic failure, or certified component data is modelled. Do not claim PL/SIL/PFHd."
+}
