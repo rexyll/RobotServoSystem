@@ -1,0 +1,2 @@
+test_plan_id,system_id,environment,scope_asset_ids,excluded_asset_ids,test_type,method,authorization_id,change_ticket,maintenance_window_start,maintenance_window_end,ot_owner,safety_observer,test_lead,rollback_owner,preconditions,backup_reference,baseline_reference,abort_criteria,stop_method,rollback_plan,communications_plan,evidence_location,status,approval_status,approval_date,reviewer,notes
+TBD-OT-TEST-PLAN,TBD,TBD,TBD,TBD,offline_review,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,resources/evidence/TBD,not_run,pending,TBD,TBD,
