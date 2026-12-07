@@ -1,0 +1,2 @@
+assessment_id,dimension_id,assessment_scope,asset_or_process_scope,current_level,target_level,evidence_ids,evidence_coverage,confidence,unknown_reason,gap_description,risk_reference,critical_gap,assessor,independent_reviewer,assessment_date,next_review_date,status
+MAT-ASSESS-001,MAT-DIM-01,robot OT program,TBD,TBD,TBD,TBD,TBD,unknown,TBD,TBD,TBD,unknown,TBD,TBD,TBD,TBD,not_assessed
