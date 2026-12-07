@@ -1,0 +1,2 @@
+mapping_id,system_scope,risk_scenario,asset_zone_conduit,standard_id,edition,requirement_reference,control_domain,local_control_objective,applicability,implementation_status,effectiveness_status,owner_role,executor_role,reviewer_role,approver_role,evidence_ids,test_method,gap_id,compensating_control,risk_acceptance_id,servo_safety_impact,source_version,review_date,status
+MAP-EXAMPLE,TBD,TBD,TBD,IEC62443-2-1,2024,TBD,security_program,TBD,pending,planned,not_assessed,AO,TBD,TBD,AO,TBD,TBD,TBD,TBD,TBD,not_assessed,TBD,TBD,planned
