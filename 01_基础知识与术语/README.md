@@ -596,3 +596,16 @@
 - 对应研究游标：56.145；01.01继续进行中，01.02尚未开始。
 
 - GitHub Actions运行ID 47799594188成功：Python 3.12编译通过，70/70项单元测试通过；SPE三份模板审计errors=[]，未运行及TBD字段仅作为warning输出。
+
+
+## 2026-12-07 机器人伺服安全接口链路、诊断覆盖与故障反应（56.146）
+- [56.146专题](01.01_补充研究_56.146_安全接口链路诊断覆盖与故障反应.md)：SPE/OSSD、Safety I/O/PLC、FSoE、驱动安全输入/反馈、上层普通状态路径、故障锁存和复位。
+- resources/webpages/safety-interface-chain-and-diagnostics-sources.md：SRC-01-0831～0835 IEC/ETG/Beckhoff资料摘要；沿用SRC-01-0830 SICK S3000和SRC-01-0804/0805 Delta ASDA-A3。
+- resources/templates/safety-interface-contract-register-template.csv：接口端点、安全角色、信号语义、诊断、响应预算、配置和证据合同。
+- resources/templates/safety-interface-fault-validation-matrix-template.csv：14类OSSD、Safety PLC、FSoE、驱动器及多轴故障验证场景。
+- resources/templates/safety-chain-diagnostic-event-template.csv：跨设备故障事件、时钟/时序、原始诊断、配置校验和及复位追溯。
+- resources/diagrams/safety-interface-chain-and-diagnostic-evidence.mmd：安全功能路径与普通状态/维护路径分离。
+- resources/tools/audit_safety_interface_chain.py、test_audit_safety_interface_chain.py：接口角色、故障场景、实测证据和诊断事件一致性审计。
+- resources/term-audits/2026-12-07-safety-interface-and-diagnostic-semantics-review.md：复用既有术语，不新增RBS-TERM ID。
+- 目标系统未提供；接口参数及现场测试仍为TBD/not_run，不代表实际接口安全验证。
+- 对应研究游标：56.146；01.01继续进行中，01.02尚未开始。
