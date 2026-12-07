@@ -1,0 +1,2 @@
+scenario_id,component_id,component_kind,geometry_file,geometry_sha256,coordinate_frame,parent_link,transform_source,kinematic_model_id,geometry_tolerance_mm,include_in_hazard_envelope,calibration_reference,configuration_id,review_status,notes
+TBD,TBD,link_tool_workpiece_external_axis_cable_fixture,TBD,TBD,TBD,TBD,TBD,TBD,TBD,yes,TBD,TBD,TBD,TBD
