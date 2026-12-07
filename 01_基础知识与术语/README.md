@@ -609,3 +609,5 @@
 - resources/term-audits/2026-12-07-safety-interface-and-diagnostic-semantics-review.md：复用既有术语，不新增RBS-TERM ID。
 - 目标系统未提供；接口参数及现场测试仍为TBD/not_run，不代表实际接口安全验证。
 - 对应研究游标：56.146；01.01继续进行中，01.02尚未开始。
+
+- GitHub Actions运行ID 47801078599成功：82/82单元测试通过，接口契约/故障矩阵/诊断事件模板审计errors=[]；14类现场故障验证仍为not_run。
