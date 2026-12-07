@@ -142,6 +142,8 @@ def audit_distance_rows(rows: Iterable[Mapping[str, str]]) -> dict[str, object]:
             "required_distance_upper_mm": required_upper,
             "available_separation_mm": available,
             "available_separation_lower_mm": available_lower,
+            "required_distance_coverage_factor": required_coverage,
+            "available_distance_coverage_factor": available_coverage,
             "decision_margin_mm": margin,
             "screening_within_budget": margin >= 0,
             "not_a_safety_release": True,
