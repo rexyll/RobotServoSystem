@@ -1228,3 +1228,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0896 — NIST SP 1299, CSF 2.0 Resource and Overview Guide。** https://csrc.nist.gov/pubs/sp/1299/final；DOI https://doi.org/10.6028/NIST.SP.1299。2024-02，Final。CSF 2.0概览及相关资源导航。摘要同上。
 - **SRC-01-0897 — CISA Cybersecurity Performance Goals 2.0。** https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0；发布公告 https://content.govdelivery.com/accounts/USDHSCISA/bulletins/3ff7850。2025-12-10发布信息。自愿性跨行业高优先级基础实践，覆盖IT/OT及治理，不是完整控制目录。摘要同上。
 - **SRC-01-0883复用 — NIST SP 800-82 Rev.3。** https://csrc.nist.gov/pubs/sp/800/82/r3/final。2023-09-28 Final，OT系统安全指南；复用既有登记，不重复编号。
+
+
+## 本轮新增来源（2026-12-08，56.159成熟度评估实操）
+- **SRC-01-0894 — NIST SP 1301：CSF 2.0 Quick-Start Guide for Creating and Using Organizational Profiles。** https://csrc.nist.gov/pubs/sp/1301/final；DOI https://doi.org/10.6028/NIST.SP.1301。2024-02-26，Final。当前/目标Profile用于描述组织网络安全状态、识别差距、排序和跟踪进展。摘要见resources/webpages/robot-ot-assessment-practical-sources.md。
+- **SRC-01-0898 — NIST SP 1302：CSF 2.0 Quick-Start Guide for Using the CSF Tiers。** https://csrc.nist.gov/pubs/sp/1302/final；DOI https://doi.org/10.6028/NIST.SP.1302。2024-10-21，Final。解释CSF Tiers在组织Profile中的用途；不与本项目L0-L4作机械换算。摘要同上。
+- **SRC-01-0899 — NIST SP 800-82 Rev.4 Initial Public Draft。** https://csrc.nist.gov/pubs/sp/800/82/r4/ipd。2026-09-21发布的Initial Public Draft；评论期截止2026-11-30。截至本轮记录仍按IPD草案引用，不视为Final；正式OT安全参考继续使用SRC-01-0883的Rev.3 Final。摘要同上。
+- **SRC-01-0883复用 — NIST SP 800-82 Rev.3 Final。** https://csrc.nist.gov/pubs/sp/800/82/r3/final。2023-09-28，Final；强调OT性能、可靠性和安全要求。复用既有登记。
