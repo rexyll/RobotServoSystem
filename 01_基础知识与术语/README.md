@@ -857,7 +857,7 @@
 
 ## 56.158 机器人 OT 网络安全成熟度模型与路线图
 - 专题：01.01_补充研究_56.158_机器人OT网络安全成熟度模型分阶段路线图与能力建设.md。
-- 来源摘要：resources/webpages/robot-ot-maturity-roadmap-sources.md（SRC-01-0894～0897；复用SRC-01-0883）。
+- 来源摘要：resources/webpages/robot-ot-maturity-roadmap-sources.md（SRC-01-0895～0897；复用SRC-01-0889及SRC-01-0883）。
 - 成熟度维度：robot-ot-maturity-dimension-catalog-template.csv；现状评估：robot-ot-maturity-assessment-template.csv；路线图：robot-ot-security-roadmap-backlog-template.csv；阶段里程碑：robot-ot-maturity-milestone-template.csv；人员能力：robot-ot-cybersecurity-competency-matrix-template.csv。
 - 流程图：resources/diagrams/robot-ot-maturity-roadmap-loop.mmd；术语审查：resources/term-audits/2026-12-08-robot-ot-maturity-review.md。
 - 离线审计器/测试：resources/tools/audit_robot_ot_maturity.py、test_audit_robot_ot_maturity.py。
