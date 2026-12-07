@@ -784,3 +784,12 @@
 - resources/tools/audit_robot_ot_architecture.py、test_audit_robot_ot_architecture.py：离线审计与13项测试。
 - resources/term-audits/2026-12-07-robot-ot-zones-dmz-zero-trust-review.md：Zone、Conduit、DMZ、ZT、PEP/PDP及遗留设备术语审查。
 - 未执行现场网络扫描、流量抓取、ACL/防火墙变更、ZTNA部署或实时/安全测试。研究游标56.154；01.01继续进行中，01.02尚未开始。
+
+
+### 56.154 自动化验证结果
+- GitHub Actions运行ID **47855261906**成功，Job **146754377113**成功；Python 3.12全量审计脚本语法编译通过。
+- 新增Zone/Conduit/DMZ/ZT架构治理单元测试**14/14**通过；本流水线既有196项总测试通过（其中本轮新增14项，前一轮累计182项）。
+- 五份模板审计均返回`ok=true`、`errors=[]`：Zone 22列×1条、Conduit 29列×1条、DMZ服务27列×1条、ZT策略28列×1条、网络变更33列×1条；TBD占位行只产生预期警告。
+- 新增门禁覆盖：活动Zone默认拒绝和安全边界；Conduit Zone引用、目的/审批、禁止企业IT直连机器人控制区、特权通信身份和安全/实时性验证；DMZ双网卡透明桥接、服务区域和日志；ZT主体/设备/资源/工作流上下文、遗留设备补偿控制；网络变更的功能安全/实时影响通过证据、测试与回退。
+- 本次CI运行链接：https://github.com/rexyll/RobotServoSystem/actions/runs/47855261906。
+- CI只证明离线模板/治理规则和测试通过；不代表现场已建立网络分区、部署工业DMZ/ZTNA、完成防火墙规则审核或通过伺服实时性/功能安全验证。
