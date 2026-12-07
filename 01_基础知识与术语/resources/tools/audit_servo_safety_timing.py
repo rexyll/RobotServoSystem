@@ -357,7 +357,7 @@ def resolve_stop_profile(
     conflict = len(profiles) > 1
     if conflict:
         fallbacks = {_text(row.get("conflict_resolution_profile")) for row in top}
-        if len(fallbacks) != 1 or next(iter(fallbacks)).lower() in INVALID_TEXT:
+        if len(fallbacks) != 1 or _is_unset(next(iter(fallbacks))):
             raise SafetyDecisionRequired("same-rank simultaneous requests conflict; no common approved conflict_resolution_profile is configured")
         profile = next(iter(fallbacks))
     else:
