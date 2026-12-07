@@ -1,0 +1,21 @@
+flowchart TD
+    A["Safety demand detected"] --> B["Latch request ID and timestamp"]
+    B --> C["Load approved SRS/profile mapping"]
+    C --> D{"Simultaneous requests?"}
+    D -->|No| E["Select mapped stop profile"]
+    D -->|Yes| F["Resolve project-defined priority rank"]
+    F --> G{"Same highest rank, conflicting profiles?"}
+    G -->|No| E
+    G -->|Yes| H{"Approved conflict profile exists?"}
+    H -->|No| X["Fault lockout / safety decision required"]
+    H -->|Yes| I["Select approved conflict profile"]
+    E --> J["Command coordinated stop"]
+    I --> J
+    J --> K["Monitor all required axes and terminal conditions"]
+    K --> L{"All required safety states achieved within limits?"}
+    L -->|No| X
+    L -->|Yes| M["Safe state confirmed; keep restart inhibited"]
+    M --> N["Clear cause and perform deliberate manual reset"]
+    N --> O["Separate deliberate start command"]
+    J -. "New demand while stopping" .-> B
+    M -. "Latched demand remains until reset" .-> B
