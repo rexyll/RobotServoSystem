@@ -24,9 +24,9 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.125「PMSM滑模电流观察器设计、稳定性分析与离散实现」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
-- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1325 条记录、14 列；RBS-TERM-1320～1325 已合并。
-- 最近资料来源：SRC-01-0648～0661；对应官方资料摘要位于resources/webpages/。
+- 01.01 正文内部研究游标：56.137「机器人伺服安全功能需求规格、PLr/SIL分配与验证闭环」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
+- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1407 条记录、14 列；截至56.137，本轮复用既有术语，不新增ID。
+- 最近资料来源：SRC-01-0799～0803；对应官方资料摘要位于resources/webpages/。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
 
@@ -452,3 +452,15 @@
 - 合成残差流（随机种子127）样本级TP=29、FP=0、FN=11、TN=260，TPR=72.5%、FPR=0%；仅是指定合成数据与参数的演示结果。
 - 未取得目标PMSM/ADC/AFE/PWM/MCU参数和健康残差数据；未完成目标稳定性证明、阈值标定、SIL/PIL/HIL、台架或实机验证。
 - 研究游标：56.127；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-07 机器人伺服安全功能需求规格与PLr/SIL研究（56.137）
+
+- [56.137专题](01.01_补充研究_56.137_机器人伺服安全功能需求规格与PLr_SIL分配及验证.md)：机器边界、风险评估、SRS字段、ISO 13849与IEC 62061路线区分、多轴安全组、定量分析、验证和确认闭环。
+- `resources/webpages/servo-safety-requirements-plr-sil-validation.md`：ISO 12100、ISO 13849-1/-2、ISO/TR 13849-3:2026、IEC 62061、ISO 10218与IFA SISTEMA官方资料摘要（SRC-01-0799～0803及既有来源）。
+- `resources/diagrams/servo-safety-function-lifecycle-flow.mmd`：从风险评估至SRS、PLr/SIL、设计验证、机器确认和变更管理的流程图源。
+- `resources/templates/servo-safety-function-specification-template.csv`：安全功能需求规格字段模板；样例行仅为占位。
+- `resources/templates/servo-safety-function-validation-traceability-template.csv`：安全功能验证/确认的配置、工况、响应时间、停止距离、证据和审批追溯模板。
+- `resources/term-audits/2026-12-07-servo-safety-plr-sil-requirements-review.md`：复用既有安全/PLr/PFHd/DCavg/验证术语，不新增重复词条。
+- 本轮未对具体机器人单元确定PLr/SIL、执行SISTEMA或Markov定量计算、开展故障注入/HIL/停止距离实测或安全认证。
+- 对应研究游标：56.137；01.01继续进行中，01.02尚未开始。
