@@ -25,7 +25,7 @@ SCHEMAS = {
         "retention_policy_reference", "expected_event_rate", "observed_event_rate",
         "dropped_event_count", "drop_rate_percent", "allowed_drop_rate_percent",
         "queue_depth", "ingest_delay_ms", "parse_error_percent",
-        "clock_normalization_status", "health_status", "owner", "status"
+        "clock_normalization_status", "health_status", "health_alert_rule_id", "owner", "exception_id", "compensating_control", "risk_owner", "status"
     ]),
     "time": ("ot-time-source-integrity-register-template.csv", [
         "time_source_record_id", "asset_id", "clock_domain", "time_protocol", "time_role",
