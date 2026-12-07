@@ -581,3 +581,16 @@
 - GitHub Actions最终运行ID 47795696917：58/58测试通过，并审计状态策略模板，ok=true、errors=[]；实际证据字段仍待项目配置。
 - 本轮没有目标机器人/传感器/Safety PLC/驱动器安全参数和SRS，未得到真实动态SSM速度上限或分离距离。
 - 对应研究游标：56.144；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-07 SPE安全检测设备资格与保护场覆盖验证（56.145）
+- [56.145专题](01.01_补充研究_56.145_SPE安全检测能力与保护场覆盖验证.md)：设备资格、标准适用性、保护场几何/遮挡/盲区、现场测试和变更再验证。
+- resources/webpages/spe-detection-capability-and-protective-field-validation.md：SRC-01-0823～0830的IEC标准/技术规范及SICK S3000官方手册摘要；沿用SRC-01-0814、0820～0822。
+- resources/templates/spe-device-qualification-register-template.csv：设备型号、HW/FW、标准/证书范围、检测能力、响应时间、环境、配置哈希与审批记录。
+- resources/templates/spe-protective-field-validation-matrix-template.csv：10类边界、遮挡、绕行、目标特性、环境、多人、切换、故障与重启场景。
+- resources/templates/spe-commissioning-revalidation-checklist-template.csv：初次调试、配置/安装/固件/逻辑/布局变化、周期检查、清洁或撞击后的影响复核。
+- resources/diagrams/spe-protective-field-validation-evidence-chain.mmd：设备资格到应用现场覆盖、机器人响应与变更复核的证据链。
+- resources/tools/audit_spe_validation.py、test_audit_spe_validation.py：台账结构、覆盖场景完整性、测试结果证据和变更关闭审计。
+- resources/term-audits/2026-12-07-spe-detection-capability-and-field-coverage-review.md：复用既有术语，不新增RBS-TERM ID。
+- 目标设备/现场尚未提供，所有测试模板仍为TBD/not_run，不代表完成实际保护场验证。
+- 对应研究游标：56.145；01.01继续进行中，01.02尚未开始。
