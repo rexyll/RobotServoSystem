@@ -526,3 +526,18 @@
 - .github/workflows/servo-safety-timing-audit.yml：Python 3.12 py_compile和单元测试工作流。
 - CI成功运行ID 47747573012；18/18项测试全部通过。首轮发现的TBD冲突回退配置检查缺陷已修复，并验证fail-closed行为。
 - resources/datasets/servo-safety-stop-time-budget-synthetic-results.json：四轴合成时间预算结果；仅用于验证算法，不是产品数据或实测结果。
+
+
+## 2026-12-07 机器人多轴安全停止最不利工况与实测统计（56.142）
+- [56.142专题](01.01_补充研究_56.142_机器人多轴安全停止最不利工况建模实测方案与统计验证.md)：多轴最不利工况、t0/停止终点、时间/位移定义、时钟同步、测量不确定度和统计接受方法。
+- resources/webpages/robot-multiaxis-stop-measurement-standards-and-manufacturer-methods.md：新增SRC-01-0814 ISO 13855:2024、SRC-01-0815 ABB停止距离产品规格、SRC-01-0816 Mitsubishi安全通信功能手册；沿用ISO 10218-2:2025 SRC-01-0797。
+- resources/templates/robot-stop-worst-case-test-matrix-template.csv：负载惯量、运动状态、姿态/重力、轴间耦合、制动/热态、供电、通信和EMC角点。
+- resources/templates/robot-stop-measurement-record-template.csv：逐轴时间戳、STO、机械静止、保持反馈、TCP/危险方向位移及原始证据。
+- resources/templates/robot-stop-instrument-calibration-template.csv：DAQ、外部位移/相机和同步仪器校准/时基/不确定度。
+- resources/templates/robot-stop-statistical-analysis-plan-template.csv：固定工况样本单位、覆盖率、置信度、样本量依据和异常值规则。
+- resources/datasets/robot-stop-validation-scenario-catalog.csv：多轴、竖直保持、耦合、DC母线再生、FSoE故障和分离距离场景目录。
+- resources/diagrams/robot-stop-test-evidence-chain.mmd：从SRS到测量、统计、保护距离和验收的证据链。
+- resources/tools/audit_robot_stop_measurements.py、test_audit_robot_stop_measurements.py：检查记录追溯、时间顺序、必需轴覆盖、统计计划和样本量示例；不计算PL/SIL/PFH或认证。
+- resources/term-audits/2026-12-07-robot-multiaxis-stop-testing-statistics-review.md：术语复核，不新增RBS-TERM ID。
+- 没有目标设备实测数据；所有空白记录仍为TBD。不得声称目标机器人停止性能/分离距离符合标准。
+- 对应研究游标：56.142；01.01继续进行中，01.02尚未开始。
