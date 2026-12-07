@@ -11,7 +11,7 @@
 
 ## SRC-01-0881 — NSA：Hardening DoW Critical OT Environments with Zero Trust Principles
 - 公告：https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4621936/nsa-releases-zero-trust-guidance-for-protecting-operational-technology-systems/
-- PDF入口：https://media.defense.gov/2026/Oct/08/200XXXXXXX/-1/-1/0/CSI_HARDENING_DOW_CRITICAL_OT_ENVIRONMENTS_WITH_ZERO_TRUST_PRINCIPLES.PDF
+- PDF入口：https://media.defense.gov/2026/Oct/08/2004013274/-1/-1/0/CSI_HARDENING_OT_WITH_ZT.PDF
 - 发布：2026-10-08。主要面向NSS、DoW和DIB，但可供OT管理与技术团队参考。
 - 摘要：强调假设可能已被入侵、持续验证用户/设备/工作流/通信，降低未授权访问、横向移动和持久化风险。正式实施需以实际PDF和适用范围为准。
 - 注意：本记录保存官方公告链接；PDF路径需从公告的“Read the report”链接确认后再归档，当前不声称已下载/核验PDF正文。
