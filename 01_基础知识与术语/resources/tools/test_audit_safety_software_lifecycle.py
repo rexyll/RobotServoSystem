@@ -50,7 +50,7 @@ def periodic_row(**overrides):
     row = {
         "test_record_id": "PT-1", "safety_function_id": "SF1",
         "requirement_ids": "SRS1", "test_type": "proof_test",
-        "test_interval_value": "TBD", "test_interval_unit": "TBD",
+        "test_interval_value": "6", "test_interval_unit": "months",
         "interval_source_ref": "SRC1", "approved_interval_ref": "APP-INT1",
         "last_test_date": "2026-12-01", "next_due_date": "2027-06-01",
         "due_status": "not_due", "test_scope": "scope",
