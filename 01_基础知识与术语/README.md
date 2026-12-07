@@ -744,3 +744,18 @@
 - 新增门禁覆盖：已批准服务的用途/责任人与安全依赖；互联网暴露服务例外；活跃默认/共享账户；管理员/远程账户MFA补偿；ACL范围/期限及禁止any-any allow；FSoE不得替代网络身份认证；弱协议配置的补偿控制；批准基线的采集来源和SHA-256格式；高/关键漂移责任人与安全再验证。
 - CI仅证明Python工具编译、离线单元测试和CSV治理逻辑通过；不表示真实设备完成账号清理、端口扫描、网络加固、证书核验、基线采集、漂移监控或功能安全验证。
 - 运行链接：https://github.com/rexyll/RobotServoSystem/actions/runs/47849891868。
+
+
+## 56.153 机器人OT安全监控、集中日志与时间完整性
+- [56.153专题](01.01_补充研究_56.153_机器人OT安全监控集中日志时间完整性异常检测与告警关联.md)：事件源覆盖、日志中继/集中存储、时间完整性、OT行为基线、检测用例、告警关联与传感器影响验证。
+- resources/webpages/robot-ot-security-monitoring-central-logging-time-integrity-sources.md：SRC-01-0873～0879联合指南、NIST、IETF、MITRE和OPC Foundation官方资料摘要；MITRE ATT&CK当前v20.1，旧Data Sources已弃用。
+- resources/templates/ot-security-event-source-register-template.csv：资产安全事件源、采集模式、优先级、时钟域、缓冲和保留策略。
+- resources/templates/ot-central-log-pipeline-health-template.csv：日志传输身份/完整性、丢弃率、积压、延迟、解析失败和存储保护。
+- resources/templates/ot-time-source-integrity-register-template.csv：NTP/NTS、PTP、厂商DC时钟域、冗余源、认证、偏差/抖动、保持与失效测试。
+- resources/templates/ot-detection-use-case-catalog-template.csv：ATT&CK关联、日志字段、基线、检测逻辑、误报、可见性缺口、响应方式和验证证据。
+- resources/templates/ot-security-alert-correlation-register-template.csv：事件/工单关联、时钟质量、不确定度、严重性、研判、证据保全和关闭复核。
+- resources/templates/ot-monitoring-sensor-safety-impact-validation-template.csv：TAP/SPAN/主机Agent/inline传感器部署、CPU/内存/延迟/抖动/丢包/控制周期和回退验证。
+- resources/diagrams/robot-ot-logging-time-detection-correlation.mmd：日志采集、时间质量、检测关联与OT事件响应流程。
+- resources/tools/audit_robot_ot_monitoring.py、test_audit_robot_ot_monitoring.py：六类日志/时钟/检测/告警/传感器记录的离线治理门禁。
+- resources/term-audits/2026-12-07-robot-ot-logging-time-monitoring-review.md：日志、时源、检测、告警关联和自动响应安全边界审查。
+- 未连接生产设备或日志平台；未执行时间校准、真实攻击检测、传感器部署、自动隔离或现场安全验证。研究游标56.153；01.01继续进行中，01.02尚未开始。
