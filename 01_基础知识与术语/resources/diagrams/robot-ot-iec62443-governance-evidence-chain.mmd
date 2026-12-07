@@ -1,0 +1,12 @@
+flowchart TD
+ A[Define robot SuC and boundaries] --> B[Confirm IEC 62443 editions and roles]
+ B --> C[Risk scenarios and control-domain mapping]
+ C --> D[Applicability and responsibility assignment]
+ D --> E[Collect evidence with provenance and integrity]
+ E --> F{Evidence valid and objective met?}
+ F -->|No| G[Gap, compensating control or risk acceptance]
+ G --> H[Remediation and retest]
+ H --> E
+ F -->|Yes| I[Independent review and management approval]
+ I --> J[Audit trail and periodic/event-driven review]
+ J --> C
