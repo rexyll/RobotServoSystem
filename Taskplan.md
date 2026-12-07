@@ -1137,3 +1137,5 @@
 - 本轮不新增全局术语ID，复用响应时间、停止时间/距离、STO、SS1/SS2/SOS/SBC、FSoE、watchdog、SRS和验证/确认条目。
 - 本轮未取得目标机器人安全需求、驱动器安全证书、FSoE实际配置和最不利姿态/载荷/温度/制动磨损实测数据；未执行HIL/故障注入/实机停止时间/距离验证或安全认证；所有真实响应时间和安全指标保持TBD。
 - 01.01继续进行中，内部研究游标更新为56.141；01.02尚未开始；V1.0原始任务标题、编号、顺序、范围和状态基线不变。
+
+- GitHub Actions：新增.github/workflows/servo-safety-timing-audit.yml；Python 3.12 py_compile通过，18项单元测试全部通过。首轮运行发现TBD占位冲突回退配置未被识别的问题，已修正为fail-closed检查并重跑成功；成功运行ID 47747573012，所有步骤conclusion=success。
