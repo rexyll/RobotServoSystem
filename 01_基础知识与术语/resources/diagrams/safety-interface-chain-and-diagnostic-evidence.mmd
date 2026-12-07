@@ -1,0 +1,19 @@
+flowchart TD
+  subgraph SAFE["Safety-related function path"]
+    A["SPE / ESPE<br/>OSSD or certified safety endpoint"] --> B["Safety input / Safety PLC<br/>dual-channel checks and safety logic"]
+    B --> C["FSoE master / safety output<br/>or direct certified safety wiring"]
+    C --> D["FSoE slave / drive safety input<br/>CRC, Connection ID, watchdog, diagnostics"]
+    D --> E["Drive safety subfunction<br/>STO / SS1 / SS2 / SOS / SLS as supported"]
+    E --> F["Robot application safe reaction<br/>axis state, stop, standstill / holding evidence"]
+  end
+  subgraph INFO["Ordinary status and maintenance path"]
+    B -.-> G["Standard PLC / ROS 2 / HMI"]
+    D -.-> G
+    E -.-> G
+    G --> H["Logs, alarms, maintenance and fleet diagnostics"]
+  end
+  F --> I{"Safe state proven by required evidence?"}
+  I -- No --> J["Fault latched / restart inhibited"]
+  I -- Yes --> K["Requalification, reset and independent start gate"]
+  J --> K
+  K --> B
