@@ -1,0 +1,17 @@
+flowchart TD
+  A[Authorize assessment and define scope] --> B[Inventory robot OT assets and stakeholders]
+  B --> C[Plan interviews, samples and safe observations]
+  C --> D[Collect evidence with provenance and integrity]
+  D --> E{Evidence sufficient for level?}
+  E -- No --> F[Mark unknown or low confidence; request evidence]
+  F --> D
+  E -- Yes --> G[Assess current level and target profile]
+  G --> H[Identify critical gaps and risk]
+  H --> I[Review with asset owner, OT, cyber and safety roles]
+  I --> J[Approve actions, owner, due date and acceptance criteria]
+  J --> K[Implement in approved maintenance window]
+  K --> L[Retest and independently review evidence]
+  L --> M{Criteria met?}
+  M -- No --> H
+  M -- Yes --> N[Close finding with residual risk decision]
+  N --> O[Update profile and schedule reassessment]
