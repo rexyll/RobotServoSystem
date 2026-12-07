@@ -24,9 +24,9 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.140「多轴共享安全子系统、跨轴共因失效与系统级安全功能组合建模」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
-- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1407 条记录、14 列；截至56.140，本轮复用既有术语，不新增ID。
-- 最近资料来源：SRC-01-0810～0811；对应官方/厂商资料摘要位于resources/webpages/。
+- 01.01 正文内部研究游标：56.141「多轴安全功能协调停止、优先级仲裁与端到端响应时间预算」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
+- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1407 条记录、14 列；截至56.141，本轮复用既有术语，不新增ID。
+- 最近资料来源：SRC-01-0812～0813；对应官方/厂商资料摘要位于resources/webpages/。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
 
@@ -506,3 +506,17 @@
 - resources/term-audits/2026-12-07-servo-safety-shared-dependency-review.md：复用已有CCF、依赖失效、系统性失效和FSoE术语，不新增术语ID。
 - 本轮没有目标机器人安全证书/完整BOM/风险评估；不作实际PL/SIL/PFH结论。
 - 对应研究游标：56.140；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-07 多轴安全功能协调停止与端到端响应时间（56.141）
+
+- [56.141专题](01.01_补充研究_56.141_多轴安全功能协调停止优先级仲裁与端到端响应时间预算.md)：SRS时间终点定义、FSoE/控制器/驱动响应预算、机械停止时间分离、多轴关键路径和停止请求优先级仲裁。
+- resources/webpages/servo-safety-stop-timing-and-arbitration.md：沿用IEC 61800-5-2:2016+A1:2026（SRC-01-0790）、IEC 60204-1、ISO 10218-1/-2及ETG.2200；新增Siemens S210 2025安全手册SRC-01-0812和Lenze FSoE响应时间应用说明SRC-01-0813。
+- resources/templates/servo-safety-stop-time-budget-template.csv：按安全终点、时间指标、路径、轴、串行顺序和并发组记录最大响应时间、SRS限值、运行角和证据配置。
+- resources/templates/servo-safety-stop-priority-policy-template.csv：请求ID、项目优先级、停止配置、作用范围、同级冲突配置、锁存/复位条件及SRS追溯。
+- resources/datasets/servo-safety-stop-arbitration-scenarios.csv：多停止请求并发、停止过程中新请求、锁存、复位/重启分离测试场景。
+- resources/diagrams/servo-safety-stop-timing-and-arbitration.mmd：安全请求锁存、优先级解析、协调停止、状态确认、复位和独立启动流程。
+- resources/tools/audit_servo_safety_timing.py及test_audit_servo_safety_timing.py：串行求和、并行取最大、跨轴最慢必需路径和优先级/锁存审计工具。
+- resources/term-audits/2026-12-07-servo-safety-stop-timing-and-arbitration-review.md：复用既有响应时间、停止时间/距离、SS1/STO/FSoE等术语，不新增ID。
+- 本轮未取得目标设备证书、SRS、FSoE端点配置、最不利工况停止实测；不输出真实产品停止时间或安全等级结论。
+- 对应研究游标：56.141；01.01继续进行中，01.02尚未开始。
