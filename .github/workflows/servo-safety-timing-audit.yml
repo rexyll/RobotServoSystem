@@ -18,6 +18,11 @@ on:
       - "01_基础知识与术语/resources/tools/test_audit_spe_validation.py"
       - "01_基础知识与术语/resources/tools/audit_safety_interface_chain.py"
       - "01_基础知识与术语/resources/tools/test_audit_safety_interface_chain.py"
+      - "01_基础知识与术语/resources/tools/audit_robot_safety_srs_validation.py"
+      - "01_基础知识与术语/resources/tools/test_audit_robot_safety_srs_validation.py"
+      - "01_基础知识与术语/resources/templates/robot-safety-requirement-traceability-template.csv"
+      - "01_基础知识与术语/resources/templates/robot-multiaxis-safety-validation-matrix-template.csv"
+      - "01_基础知识与术语/resources/templates/robot-safety-validation-evidence-manifest-template.csv"
       - "01_基础知识与术语/resources/templates/safety-interface-contract-register-template.csv"
       - "01_基础知识与术语/resources/templates/safety-interface-fault-validation-matrix-template.csv"
       - "01_基础知识与术语/resources/templates/safety-chain-diagnostic-event-template.csv"
@@ -41,7 +46,7 @@ jobs:
           python-version: "3.12"
       - name: Compile safety audit tools
         working-directory: 01_基础知识与术语/resources/tools
-        run: python -m py_compile audit_servo_safety_timing.py test_audit_servo_safety_timing.py audit_robot_stop_measurements.py test_audit_robot_stop_measurements.py audit_robot_separation_distance.py test_audit_robot_separation_distance.py audit_robot_ssm.py test_audit_robot_ssm.py audit_spe_validation.py test_audit_spe_validation.py audit_safety_interface_chain.py test_audit_safety_interface_chain.py
+        run: python -m py_compile audit_servo_safety_timing.py test_audit_servo_safety_timing.py audit_robot_stop_measurements.py test_audit_robot_stop_measurements.py audit_robot_separation_distance.py test_audit_robot_separation_distance.py audit_robot_ssm.py test_audit_robot_ssm.py audit_spe_validation.py test_audit_spe_validation.py audit_safety_interface_chain.py test_audit_safety_interface_chain.py audit_robot_safety_srs_validation.py test_audit_robot_safety_srs_validation.py
       - name: Run unit tests and template audits
         working-directory: 01_基础知识与术语/resources/tools
         run: |
@@ -54,3 +59,5 @@ jobs:
           python audit_spe_validation.py --devices ../templates/spe-device-qualification-register-template.csv --coverage ../templates/spe-protective-field-validation-matrix-template.csv --changes ../templates/spe-commissioning-revalidation-checklist-template.csv
           python -m unittest -v test_audit_safety_interface_chain.py
           python audit_safety_interface_chain.py --contracts ../templates/safety-interface-contract-register-template.csv --faults ../templates/safety-interface-fault-validation-matrix-template.csv --trace ../templates/safety-chain-diagnostic-event-template.csv
+          python -m unittest -v test_audit_robot_safety_srs_validation.py
+          python audit_robot_safety_srs_validation.py --srs ../templates/robot-safety-requirement-traceability-template.csv --validation ../templates/robot-multiaxis-safety-validation-matrix-template.csv --evidence ../templates/robot-safety-validation-evidence-manifest-template.csv
