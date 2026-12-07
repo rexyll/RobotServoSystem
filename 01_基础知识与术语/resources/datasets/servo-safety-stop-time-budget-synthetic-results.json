@@ -1,0 +1,37 @@
+{
+  "model_id": "SF-GROUP-STOP-01",
+  "status": "synthetic_method_demonstration_not_device_validation",
+  "time_unit": "ms",
+  "assumptions": [
+    "All stage times are invented synthetic values used only to validate calculation arithmetic.",
+    "The four axis paths are required concurrently; group completion time is the maximum path time.",
+    "Stages in the example use serial sequence_order values; concurrent operations are covered separately by unit tests.",
+    "The safety-response measure terminates at STO_ACTIVE and does not mean physical standstill.",
+    "The physical-standstill drive stage includes the modelled SS1 deceleration and concurrent timer behavior; no second SS1 timer is added."
+  ],
+  "safety_response_to_sto": {
+    "requirement_limit_ms": 100,
+    "axis_path_times_ms": {
+      "A1": 60,
+      "A2": 67,
+      "A3": 64,
+      "A4": 72
+    },
+    "critical_axis": "A4",
+    "group_worst_path_ms": 72,
+    "arithmetic_margin_ms": 28
+  },
+  "physical_standstill": {
+    "requirement_limit_ms": 400,
+    "axis_path_times_ms": {
+      "A1": 265,
+      "A2": 290,
+      "A3": 275,
+      "A4": 325
+    },
+    "critical_axis": "A4",
+    "group_worst_path_ms": 325,
+    "arithmetic_margin_ms": 75
+  },
+  "warning": "No part of this JSON is a measured, certified, or validated time for any robot, servo drive, FSoE device, or safety PLC. Do not infer PL, SIL, safety distance, or compliance."
+}
