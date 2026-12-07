@@ -1,0 +1,8 @@
+scenario_id,configuration_id,path_id,phase_order,concurrency_group,component_id,component_name,delay_max_ms,data_basis,evidence_id,clock_id,measurement_or_calculation_ref,validity_limit_ms,notes
+TBD,TBD,SSM-TO-SAFE-SPEED,1,parallel-detection,PSD-SENSOR,SPE frame/scan and detection response,TBD,TBD,TBD,TBD,TBD,TBD,TBD
+TBD,TBD,SSM-TO-SAFE-SPEED,1,parallel-detection,TRACK-ENGINE,tracking/fusion update,TBD,TBD,TBD,TBD,TBD,TBD,TBD
+TBD,TBD,SSM-TO-SAFE-SPEED,2,serial,AGE-CHECK,measurement data age and timestamp validation,TBD,TBD,TBD,TBD,TBD,TBD,TBD
+TBD,TBD,SSM-TO-SAFE-SPEED,3,serial,SAFETY-LOGIC,safety controller processing/T-cycle,TBD,TBD,TBD,TBD,TBD,TBD,TBD
+TBD,TBD,SSM-TO-SAFE-SPEED,4,serial,SAFE-COMMS,FSoE/safety communication update and timeout budget,TBD,TBD,TBD,TBD,TBD,TBD,TBD
+TBD,TBD,SSM-TO-SAFE-SPEED,5,serial,SPEED-MONITOR,safety monitored-speed limit activation/confirmation,TBD,TBD,TBD,TBD,TBD,TBD,TBD
+TBD,TBD,SSM-TO-SAFE-SPEED,6,serial,ROBOT-APP,robot application reaction until reduced speed/stop action is effective,TBD,TBD,TBD,TBD,TBD,TBD,TBD
