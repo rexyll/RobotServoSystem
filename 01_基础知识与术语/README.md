@@ -870,3 +870,13 @@
 - GitHub Actions运行47864516262 / Job 146787106659成功；Python 3.12语法编译通过；累计234/234测试通过，本轮新增9/9。
 - 五份成熟度模板审计均ok=true、errors=[]。首轮YAML换行问题已修复，未放宽审计门禁。
 - CI仅证明离线工具/模板治理通过，不代表真实组织评估或现场验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/47864516262。
+
+
+## 56.159 机器人 OT 网络安全成熟度评估实操
+- 专题：01.01_补充研究_56.159_机器人OT网络安全成熟度评估实操案例与结果分析.md。
+- 来源：resources/webpages/robot-ot-assessment-practical-sources.md（SRC-01-0894、0898、0899；复用SRC-01-0883）。NIST SP 1301当前/目标Profile用于差距识别；CSF Tiers不与内部L0-L4换算；SP 800-82 Rev.4目前仍是IPD。
+- 模板：robot-ot-assessment-evidence-register-template.csv、robot-ot-assessment-interview-observation-template.csv、robot-ot-assessment-scenario-cases-template.csv、robot-ot-assessment-finding-and-action-template.csv。
+- 工具：resources/tools/audit_robot_ot_assessment.py、test_audit_robot_ot_assessment.py；流程图：resources/diagrams/robot-ot-maturity-assessment-practical-flow.mmd；术语审查：resources/term-audits/2026-12-08-robot-ot-assessment-practical-review.md。
+- 案例A远程维护、B固件漏洞补丁、C备份恢复全部为虚构SIM数据；证据充分性E0-E3是本项目内部标记。未执行真实组织评估或现场验证。
+- 评估必须留存来源、时间、样本、覆盖限制和复核信息；访谈不能独立作为执行证据；发现关闭必须复测并记录残余风险批准。
+- 研究游标56.159；01.01继续进行中，01.02尚未开始。
