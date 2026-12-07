@@ -547,3 +547,18 @@
 - GitHub Actions运行ID 47761105517：Python 3.12语法编译成功，时序/仲裁18项与停止测量审计13项单元测试均通过。
 - 五份CSV模板/数据集均完成列数复核；停止测量记录模板样例行修复后与67列表头一致。
 - 该验证不代表真实机器人停止时间、停止距离或安全等级通过。
+
+
+## 2026-12-07 机器人保护分离距离与三维空间包络（56.143）
+- [56.143专题](01.01_补充研究_56.143_机器人保护分离距离空间包络分析与测量不确定度合成.md)：ISO 10218-2:2025 Annex L分项、一维保护距离预算、三维机器人/工具/工件扫掠体、人员可达区域及GUM不确定度。
+- resources/webpages/robot-separation-distance-and-measurement-uncertainty.md：沿用ISO 10218-2:2025 SRC-01-0797、ISO 13855:2024 SRC-01-0814、ABB SRC-01-0815 Revision AG、Mitsubishi SRC-01-0816；新增BIPM/JCGM SRC-01-0817～0819。
+- resources/templates/robot-separation-distance-budget-template.csv：Sh/Sr/Ss/C/Zd/Zr、反应/停止时间、可用距离、两侧不确定度和判定边界。
+- resources/templates/robot-separation-uncertainty-budget-template.csv：输入量、标准不确定度、灵敏度、相关性、模型类型及覆盖因子。
+- resources/templates/robot-spatial-envelope-geometry-template.csv：连杆/工具/工件/外部轴/附件几何、CAD哈希、坐标系和变换证据。
+- resources/datasets/robot-separation-spatial-validation-scenarios.csv：多轴、工具工件、外部轴、人员检测边界、网格/采样和坐标相关误差场景。
+- resources/diagrams/robot-separation-distance-components.mmd、robot-separation-spatial-evidence-chain.mmd：Annex L距离分项及三维空间验证链。
+- resources/tools/audit_robot_separation_distance.py及test_audit_robot_separation_distance.py：距离分项求和、重复计入、guarded-distance筛查和不确定度相关性审计。
+- resources/term-audits/2026-12-07-robot-separation-distance-uncertainty-review.md：局部术语精化，不新增RBS-TERM ID。
+- CI运行ID 47787166044：44/44单元测试全部通过；该结果仅验证工具逻辑，不证明机器人应用的距离合规或安全认证。
+- 本轮无目标机器人CAD/运动轨迹/人员检测配置/位置精度/校准/SRS及风险评估；没有产生目标机器的真实保护分离距离结果。
+- 对应研究游标：56.143；01.01继续进行中，01.02尚未开始。
