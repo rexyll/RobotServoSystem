@@ -140,7 +140,10 @@ def audit_change_rows(rows: list[dict[str, str]]) -> dict[str, object]:
                 errors.append(_err("FIRMWARE_CHANGE_METADATA_MISSING", n, f"{cid}: {','.join(missing)}"))
             digest = _s(row.get("firmware_package_sha256"))
             if not SHA256_RE.fullmatch(digest):
-                errors.append(_err("INVALID_FIRMWARE_PACKAGE_SHA256", n, cid))
+                if status == "released":
+                    errors.append(_err("INVALID_FIRMWARE_PACKAGE_SHA256", n, cid))
+                else:
+                    warnings.append(_warn("FIRMWARE_PACKAGE_IDENTITY_PENDING", n, cid))
             for key, accepted in (
                 ("firmware_package_signature_status", "verified"),
                 ("compatibility_review_status", "approved"),
@@ -187,7 +190,8 @@ def audit_baseline_rows(rows: list[dict[str, str]]) -> dict[str, object]:
                 "safety_controller_model_hw", "safety_controller_firmware", "drive_models_hw_fw",
                 "robot_controller_software", "engineering_toolchain_version", "safety_project_id",
                 "safety_program_signature_online", "safety_program_signature_offline",
-                "safety_hardware_signature", "parameter_mapping_checksum", "certificate_scope_ref",
+                "safety_hardware_signature", "communication_signature_or_revision",
+                "parameter_mapping_checksum", "certificate_scope_ref",
                 "release_evidence_ref", "reviewer", "approval_ref", "approved_at",
             ]
             missing = [key for key in required if _unset(row.get(key))]
@@ -195,6 +199,8 @@ def audit_baseline_rows(rows: list[dict[str, str]]) -> dict[str, object]:
                 errors.append(_err("ACCEPTED_BASELINE_INCOMPLETE", n, f"{bid}: {','.join(missing)}"))
             if match != "yes":
                 errors.append(_err("ACCEPTED_BASELINE_IDENTITY_MISMATCH", n, bid))
+            if _s(row.get("safety_program_signature_online")) != _s(row.get("safety_program_signature_offline")):
+                errors.append(_err("ONLINE_OFFLINE_SIGNATURE_MISMATCH", n, bid))
             for key in ("safety_project_sha256", "configuration_sha256"):
                 if not SHA256_RE.fullmatch(_s(row.get(key))):
                     errors.append(_err("ACCEPTED_BASELINE_HASH_MISSING", n, f"{bid}: {key}"))
@@ -222,10 +228,10 @@ def audit_periodic_rows(rows: list[dict[str, str]]) -> dict[str, object]:
         if due == "overdue" and status not in {"pass", "not_applicable"}:
             warnings.append(_warn("PERIODIC_TEST_OVERDUE", n, tid))
         if status == "pass":
-            must = ["interval_source_ref", "approved_interval_ref", "last_test_date",
-                    "next_due_date", "configuration_baseline_id", "test_plan_ref",
-                    "raw_evidence_uri", "tester", "independent_reviewer",
-                    "approval_ref", "execution_date"]
+            must = ["test_interval_value", "test_interval_unit", "interval_source_ref",
+                    "approved_interval_ref", "last_test_date", "next_due_date",
+                    "configuration_baseline_id", "test_plan_ref", "raw_evidence_uri",
+                    "tester", "independent_reviewer", "approval_ref", "execution_date"]
             missing = [key for key in must if _unset(row.get(key))]
             if missing:
                 errors.append(_err("PERIODIC_PASS_EVIDENCE_MISSING", n, f"{tid}: {','.join(missing)}"))
@@ -250,7 +256,13 @@ def audit_files(changes: Path, baselines: Path, periodic: Path) -> dict[str, obj
         "baselines": audit_baseline_rows(baseline_rows),
         "periodic_tests": audit_periodic_rows(periodic_rows),
     }
-    errors = [{"area": area, **e} for area, report in reports.items() for e in report["errors"]]
+    header_errors = (
+        _headers(change_rows, CHANGE_REQUIRED, "changes")
+        + _headers(baseline_rows, BASELINE_REQUIRED, "baselines")
+        + _headers(periodic_rows, PERIODIC_REQUIRED, "periodic_tests")
+    )
+    errors = [{"area": "headers", **e} for e in header_errors]
+    errors.extend({"area": area, **e} for area, report in reports.items() for e in report["errors"])
     warnings = [{"area": area, **w} for area, report in reports.items() for w in report["warnings"]]
     return {
         "ok": not errors,
