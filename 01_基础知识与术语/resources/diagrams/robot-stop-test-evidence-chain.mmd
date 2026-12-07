@@ -1,0 +1,17 @@
+flowchart TD
+    A[SRS and application risk assessment] --> B[Define stop function and test endpoints]
+    B --> C[Worst-case factor and interaction matrix]
+    C --> D[Approved safeguarded test plan]
+    D --> E[Clock sync and instrument calibration]
+    E --> F[Run scenario and capture raw signals]
+    F --> G[Validate event timestamps and data quality]
+    G --> H[Per-axis stopping time and displacement]
+    H --> I[Group result: latest required axis]
+    I --> J[Robot/TCP/tool/workpiece swept envelope]
+    J --> K[Statistical upper tolerance bound]
+    K --> L[Add traceable measurement uncertainty]
+    L --> M[Application separation-distance and risk review]
+    M --> N{All acceptance criteria met?}
+    N -->|Yes| O[Release validated result for exact configuration]
+    N -->|No| P[Risk control / design change / retest]
+    P --> C
