@@ -1232,3 +1232,18 @@
 - 研究游标更新至56.146；01.01继续进行中，01.02尚未开始；V1.0原始任务标题、编号、顺序、范围和状态基线不变。
 
 - 56.146自动化验证：GitHub Actions运行ID 47801078599成功；Python 3.12语法编译通过，18+13+14+13+12+12项单元测试全部通过，共82/82；SPE和安全接口链三个模板审计均errors=[]。14类安全接口故障场景仍为not_run并输出warning，不代表已完成目标设备故障注入或现场安全验证。
+
+
+## 2026-12-07 研究进度追加：56.147 多轴机器人安全功能端到端SRS追溯与分层验证验收（不改变V1.0任务基线）
+
+- 在01.01新增[56.147专题](01_基础知识与术语/01.01_补充研究_56.147_多轴机器人安全功能端到端SRS追溯与分层验证验收.md)，把危险源/风险评估/SRS/安全功能/实现配置/验证用例/原始证据/独立复核/发布基线串成可双向追溯链。
+- 新增来源SRC-01-0836～0841：IEC 62061:2021+AMD1:2024+AMD2:2026；ISO 10218-1:2025；ISO 10218-2:2025；IEC 61800-5-2:2016+AMD1:2026；ISO 13849-1:2023；ISO 13849-2:2012及第3版FDIS生命周期状态。官方资料摘要：resources/webpages/robot-multiaxis-safety-srs-validation-sources.md。
+- 适用性边界：ISO 10218-1/-2限于工业机器人/应用与单元，不能自动覆盖所有机器人类别；IEC 62061覆盖机器及协调机器组安全控制系统设计/集成/验证；IEC 61800-5-2作为驱动子系统标准不等于整机认证。
+- 版本核对：IEC 62061合并版Edition 2.2于2026-03-20发布；IEC 61800-5-2合并版Edition 2.1于2026-10-30发布；ISO 13849-1:2023仍为已发布Edition 4；ISO 13849-2:2012仍为已发布版本，新版第3版处于FDIS草案/审批阶段，未作为正式出版标准使用。
+- PLr/SIL必须来自项目批准的风险评估与选定标准方法；不得从设备型号推断或将PL/SIL字段任意混填。风险评估未批准时保持TBD。
+- 新增三份模板：robot-safety-requirement-traceability-template.csv、robot-multiaxis-safety-validation-matrix-template.csv、robot-safety-validation-evidence-manifest-template.csv；覆盖危险/SRS/实现/用例、组件/子系统/多轴/单元/变更层级、配置哈希/校准/时钟/不确定度/审批。
+- 新增robot-safety-srs-validation-evidence-chain.mmd、audit_robot_safety_srs_validation.py及test_audit_robot_safety_srs_validation.py；审计ID唯一性、PL/SIL方法和风险审批、SRS/验证/证据跨表关联、验证pass证据门和反应时间限值，不计算安全等级或执行现场测试。
+- 新增术语审查resources/term-audits/2026-12-07-multiaxis-safety-srs-validation-review.md；复用既有词项，不新增RBS-TERM ID。
+- 五级验证结构：组件/产品、子系统集成、多轴机器人系统、应用/机器人单元、变更/回归。多轴覆盖共享安全逻辑/通信/供电、单轴失效、外部轴、垂直轴/机械保持、恢复/复位/启动和配置变更。
+- 本轮无目标机器人类别、完整BOM、风险评估、批准SRS、产品证书集合、现场/台架和校准测量数据；所有等级/响应限值/实测结果保持TBD/not_run，不作整机安全认证或放行声明。
+- 对应研究游标：56.147；01.01继续进行中，01.02尚未开始；V1.0初始任务标题、编号、顺序、范围和状态基线不变。
