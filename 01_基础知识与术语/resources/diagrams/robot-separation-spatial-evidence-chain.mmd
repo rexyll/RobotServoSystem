@@ -1,0 +1,15 @@
+flowchart TD
+    A[Freeze SRS, hazard, safeguard and configuration] --> B[Load robot link, tool, workpiece and external-axis geometry]
+    B --> C[Bind kinematics, frames, CAD hashes and calibration]
+    C --> D[Import synchronized reaction and stopping trajectories]
+    D --> E[Construct time-dependent robot swept volume]
+    E --> F[Construct operator reachable set and detection boundary]
+    F --> G[Apply C, Zd, Zr and geometry/model uncertainty once]
+    G --> H[Compute minimum distance and directional projections]
+    H --> I[Propagate measurement uncertainty and correlations]
+    I --> J[Build statistical upper stopping-performance bound]
+    J --> K[Apply approved guarded-acceptance rule]
+    K --> L{All risk and separation criteria met?}
+    L -->|Yes| M[Release for exact application configuration]
+    L -->|No| N[Redesign safeguard, geometry, speed or stop function]
+    N --> A
