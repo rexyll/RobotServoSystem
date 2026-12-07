@@ -1,0 +1,2 @@
+record_id,asset_or_axis,configuration_id,measurement_window,baseline_ref,security_change_ref,servo_cycle_requirement,servo_cycle_observed,deadline_miss_count,latency_metric,jitter_metric,packet_loss_metric,wkc_metric,ethercat_dc_metric,watchdog_events,fsoe_diagnostics,axis_feedback_status,multiaxis_sync_status,safety_impact_assessment,threshold_source,measurement_tool,operator,independent_reviewer,evidence_ref,status
+SERVO-IMPACT-EXAMPLE,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed,TBD,TBD,TBD,TBD,TBD,planned
