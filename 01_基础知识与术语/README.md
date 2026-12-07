@@ -24,9 +24,9 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.139「多轴伺服安全功能 PFH 定量计算与 Markov 建模」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
-- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1407 条记录、14 列；截至56.139，本轮复用既有术语，不新增ID。
-- 最近资料来源：SRC-01-0806～0809；对应官方/厂商资料摘要位于resources/webpages/。
+- 01.01 正文内部研究游标：56.140「多轴共享安全子系统、跨轴共因失效与系统级安全功能组合建模」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
+- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1407 条记录、14 列；截至56.140，本轮复用既有术语，不新增ID。
+- 最近资料来源：SRC-01-0810～0813；对应官方/厂商资料摘要位于resources/webpages/。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
 
@@ -491,3 +491,18 @@
 - resources/term-audits/2026-12-07-servo-safety-pfh-markov-model-review.md：PFH/PFHd/MTTFd/DCavg/CCF等术语复用审查，不新增ID。
 - 本轮没有目标设备数据，未完成PL/SIL、PFH/PFHd、SISTEMA、IEC 62061完整安全链计算或HIL/实机验证。
 - 对应研究游标：56.139；01.01继续进行中，01.02尚未开始。
+
+
+## 2026-12-07 多轴共享安全子系统与跨轴共因失效（56.140）
+
+- [56.140专题](01.01_补充研究_56.140_多轴共享安全子系统跨轴共因失效与系统级安全功能组合建模.md)：共享安全逻辑、FSoE端点、黑通道、逐轴驱动安全、机械保持和组级SRS依赖边界。
+- resources/webpages/servo-safety-shared-dependency-and-multiaxis-ccf.md：IEC 62061、ETG FSoE/FAQ、DGUV/IFA关于子系统分解和CCF按子系统评估的公开资料摘要。
+- resources/diagrams/servo-safety-shared-dependency-architecture.mmd：四轴组级安全功能共享资源/逐轴组件/黑通道/机械保持关系图。
+- resources/diagrams/servo-safety-group-stop-fault-tree.mmd：组级停止顶层危险失效概念故障树。
+- resources/templates/servo-safety-shared-dependency-ccf-review-template.csv：共享资源、共因类别、影响范围、措施与验证场景审查矩阵。
+- resources/templates/servo-safety-shared-subsystem-ledger-template.csv：组级功能共享/逐轴子系统、认证父子边界及计入标识。
+- resources/datasets/servo-safety-shared-dependency-fault-scenarios.csv：多轴共享资源、通信、传感器、供电、EMC、制动、软件配置和复位故障验证场景。
+- resources/tools/audit_servo_safety_dependencies.py及test_audit_servo_safety_dependencies.py：共享边界与重复计入审计工具和单元测试。
+- resources/term-audits/2026-12-07-servo-safety-shared-dependency-review.md：复用已有CCF、依赖失效、系统性失效和FSoE术语，不新增术语ID。
+- 本轮没有目标机器人安全证书/完整BOM/风险评估；不作实际PL/SIL/PFH结论。
+- 对应研究游标：56.140；01.01继续进行中，01.02尚未开始。
