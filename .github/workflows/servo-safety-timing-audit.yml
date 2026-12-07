@@ -40,6 +40,12 @@ on:
       - "01_基础知识与术语/resources/templates/ot-incident-evidence-chain-of-custody-template.csv"
       - "01_基础知识与术语/resources/templates/ot-backup-catalog-and-restore-test-template.csv"
       - "01_基础知识与术语/resources/templates/ot-recovery-safety-requalification-checklist-template.csv"
+      - "01_基础知识与术语/resources/tools/audit_robot_ot_supply_chain.py"
+      - "01_基础知识与术语/resources/tools/test_audit_robot_ot_supply_chain.py"
+      - "01_基础知识与术语/resources/templates/robot-ot-sbom-component-inventory-template.csv"
+      - "01_基础知识与术语/resources/templates/robot-ot-firmware-provenance-verification-template.csv"
+      - "01_基础知识与术语/resources/templates/robot-ot-supplier-cybersecurity-due-diligence-template.csv"
+      - "01_基础知识与术语/resources/templates/robot-ot-supply-chain-vulnerability-impact-template.csv"
       - "01_基础知识与术语/resources/templates/safety-interface-contract-register-template.csv"
       - "01_基础知识与术语/resources/templates/safety-interface-fault-validation-matrix-template.csv"
       - "01_基础知识与术语/resources/templates/safety-chain-diagnostic-event-template.csv"
@@ -63,7 +69,7 @@ jobs:
           python-version: "3.12"
       - name: Compile safety audit tools
         working-directory: 01_基础知识与术语/resources/tools
-        run: python -m py_compile audit_servo_safety_timing.py test_audit_servo_safety_timing.py audit_robot_stop_measurements.py test_audit_robot_stop_measurements.py audit_robot_separation_distance.py test_audit_robot_separation_distance.py audit_robot_ssm.py test_audit_robot_ssm.py audit_spe_validation.py test_audit_spe_validation.py audit_safety_interface_chain.py test_audit_safety_interface_chain.py audit_robot_safety_srs_validation.py test_audit_robot_safety_srs_validation.py audit_safety_software_lifecycle.py test_audit_safety_software_lifecycle.py audit_robot_ot_cyber_safety.py test_audit_robot_ot_cyber_safety.py audit_ot_incident_recovery.py test_audit_ot_incident_recovery.py
+        run: python -m py_compile audit_servo_safety_timing.py test_audit_servo_safety_timing.py audit_robot_stop_measurements.py test_audit_robot_stop_measurements.py audit_robot_separation_distance.py test_audit_robot_separation_distance.py audit_robot_ssm.py test_audit_robot_ssm.py audit_spe_validation.py test_audit_spe_validation.py audit_safety_interface_chain.py test_audit_safety_interface_chain.py audit_robot_safety_srs_validation.py test_audit_robot_safety_srs_validation.py audit_safety_software_lifecycle.py test_audit_safety_software_lifecycle.py audit_robot_ot_cyber_safety.py test_audit_robot_ot_cyber_safety.py audit_ot_incident_recovery.py test_audit_ot_incident_recovery.py audit_robot_ot_supply_chain.py test_audit_robot_ot_supply_chain.py
       - name: Run unit tests and template audits
         working-directory: 01_基础知识与术语/resources/tools
         run: |
@@ -84,3 +90,5 @@ jobs:
           python audit_robot_ot_cyber_safety.py --assets ../templates/ot-cybersecurity-asset-zone-conduit-register-template.csv --sessions ../templates/ot-remote-access-authorization-session-register-template.csv --vulnerabilities ../templates/ot-vulnerability-triage-and-patch-response-register-template.csv --safety-impact ../templates/cybersecurity-change-functional-safety-impact-assessment-template.csv
           python -m unittest -v test_audit_ot_incident_recovery.py
           python audit_ot_incident_recovery.py --incidents ../templates/ot-cyber-incident-register-template.csv --evidence ../templates/ot-incident-evidence-chain-of-custody-template.csv --backups ../templates/ot-backup-catalog-and-restore-test-template.csv --requalification ../templates/ot-recovery-safety-requalification-checklist-template.csv
+          python -m unittest -v test_audit_robot_ot_supply_chain.py
+          python audit_robot_ot_supply_chain.py --sbom ../templates/robot-ot-sbom-component-inventory-template.csv --provenance ../templates/robot-ot-firmware-provenance-verification-template.csv --suppliers ../templates/robot-ot-supplier-cybersecurity-due-diligence-template.csv --vulnerabilities ../templates/robot-ot-supply-chain-vulnerability-impact-template.csv
