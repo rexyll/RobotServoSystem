@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> NORMAL_FULL_SPEED
+    NORMAL_FULL_SPEED --> WARNING_APPROACH: warning field/person enters
+    WARNING_APPROACH --> REDUCED_SPEED_PENDING: request lower ordinary speed
+    REDUCED_SPEED_PENDING --> REDUCED_SPEED_MONITORED: safety monitor confirms actual speed <= approved reduced limit
+    REDUCED_SPEED_PENDING --> PROTECTIVE_STOP_LATCHED: timeout, overspeed, stale data or separation violation
+    REDUCED_SPEED_MONITORED --> PROTECTIVE_STOP_LATCHED: protective boundary breach, sensor fault or speed violation
+    NORMAL_FULL_SPEED --> PROTECTIVE_STOP_LATCHED: invalid safety data / tracking / communication
+    WARNING_APPROACH --> PROTECTIVE_STOP_LATCHED: person breaches stop threshold before speed reduced
+    REDUCED_SPEED_MONITORED --> WARNING_APPROACH: approach condition clears but full-speed conditions not yet met
+    PROTECTIVE_STOP_LATCHED --> STOPPED_RESET_WAIT: required safe state confirmed
+    STOPPED_RESET_WAIT --> RESTART_INTERLOCK: person exit and reset conditions validated
+    RESTART_INTERLOCK --> NORMAL_FULL_SPEED: separate approved start command
+    RESTART_INTERLOCK --> REDUCED_SPEED_MONITORED: approved reduced-speed restart path
