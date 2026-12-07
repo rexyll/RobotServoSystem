@@ -734,3 +734,13 @@
 - resources/tools/audit_robot_ot_security_baseline.py、test_audit_robot_ot_security_baseline.py：CSV数据结构、账户/ACL/协议/漂移审批门禁离线审计。
 - resources/term-audits/2026-12-07-robot-ot-asset-hardening-and-drift-review.md：配置基线、身份、ACL、协议安全和哈希证据边界复核。
 - 未取得真实资产清单、设备手册、账号、ACL或生产配置；未进行扫描、现场配置、网络改动或漂移检测。对应研究游标56.152；01.01继续进行中，01.02尚未开始。
+
+
+### 56.152 自动化验证结果
+- GitHub Actions运行ID **47849891868**成功，Job **146735468463**成功；Python 3.12语法编译通过。
+- 本轮新增OT资产安全基线审计单元测试**15/15**通过；上一轮累计150项测试继续通过，总计**165/165**。
+- 五份模板结构审计均返回`ok=true`、`errors=[]`：服务/端口29列×1条，账户审查26列×1条，Zone/Conduit ACL 24列×1条，协议安全配置27列×1条，配置基线/漂移30列×1条。
+- 占位字段均以`INCOMPLETE_OR_PLANNED_RECORD`警告保留，不把TBD数据误判为已部署配置；CI输出没有模板错误。
+- 新增门禁覆盖：已批准服务的用途/责任人与安全依赖；互联网暴露服务例外；活跃默认/共享账户；管理员/远程账户MFA补偿；ACL范围/期限及禁止any-any allow；FSoE不得替代网络身份认证；弱协议配置的补偿控制；批准基线的采集来源和SHA-256格式；高/关键漂移责任人与安全再验证。
+- CI仅证明Python工具编译、离线单元测试和CSV治理逻辑通过；不表示真实设备完成账号清理、端口扫描、网络加固、证书核验、基线采集、漂移监控或功能安全验证。
+- 运行链接：https://github.com/rexyll/RobotServoSystem/actions/runs/47849891868。
