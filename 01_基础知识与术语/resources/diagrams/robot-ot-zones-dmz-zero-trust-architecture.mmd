@@ -1,0 +1,39 @@
+flowchart TB
+  subgraph ENT["企业 IT / Z-ENT"]
+    ERP["ERP / MES企业接口"]
+    USER["企业用户与身份服务"]
+  end
+  subgraph DMZ["工业 DMZ / Z-DMZ"]
+    GW["远程接入代理 / MFA / 跳板"]
+    FILE["文件交换与固件暂存"]
+    HIST["历史数据/日志中继"]
+    PDP["策略决策与会话审计"]
+  end
+  subgraph OPS["OT运营 / Z-OPS"]
+    HMI["HMI / SCADA"]
+    ENG["受控工程维护区 / Z-ENG"]
+  end
+  subgraph CELL["机器人控制单元 / Z-CELL"]
+    CTRL["机器人/运动控制器"]
+    SERVO["伺服主站与驱动器 / Z-DRIVE"]
+  end
+  subgraph SAFE["安全功能区 / Z-SAFETY"]
+    SAFETY["Safety PLC / 安全 I/O"]
+  end
+  subgraph MON["监控区 / Z-MON"]
+    TAP["TAP/SPAN 被动传感器"]
+    LOG["日志采集与SIEM"]
+  end
+  USER -->|"身份与工单验证"| PDP
+  ERP -->|"受控业务数据交换"| HIST
+  PDP --> GW
+  GW -->|"按资源/工单/时窗授权"| ENG
+  FILE -->|"签名/哈希/恶意代码检查后发布"| ENG
+  HIST --> LOG
+  ENG -->|"批准的工程维护流"| CTRL
+  HMI -->|"经批准的监控/操作流"| CTRL
+  CTRL -->|"确定性控制网络"| SERVO
+  CTRL -.->|"独立安全通信/按安全设计"| SAFETY
+  TAP -.->|"只读被动镜像"| LOG
+  style DMZ fill:#e8f1fb,stroke:#326b9a
+  style SAFE fill:#fff2e5,stroke:#b56b21
