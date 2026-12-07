@@ -1,0 +1,2 @@
+zone_id,zone_name,functional_scope,asset_ids,trust_level,criticality,safety_related,management_authority,physical_boundary_reference,logical_boundary_reference,allowed_inbound_conduits,allowed_outbound_conduits,default_policy,monitoring_requirement,owner,risk_assessment_reference,exception_id,compensating_control,risk_owner,review_due_utc,status,notes
+ZONE-TBD-001,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,deny_by_default,TBD,TBD,TBD,TBD,TBD,TBD,TBD,draft,Placeholder_only_not_a_deployed_zone
