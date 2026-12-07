@@ -1,0 +1,2 @@
+profile_id,scenario_id,configuration_id,pose_class,payload_tool_class,approach_direction,external_axis_state,available_distance_lower_mm,speed_limit_upper_mm_s,monitored_speed_point_set,stop_function,stopping_time_upper_ms,stopping_distance_upper_mm,validity_basis,evidence_id,review_status,notes
+TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD
