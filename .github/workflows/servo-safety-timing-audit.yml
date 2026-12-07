@@ -39,3 +39,4 @@ jobs:
           python -m unittest -v test_audit_robot_stop_measurements.py
           python -m unittest -v test_audit_robot_separation_distance.py
           python -m unittest -v test_audit_robot_ssm.py
+          python audit_robot_ssm.py transition ../templates/robot-ssm-state-transition-policy-template.csv
