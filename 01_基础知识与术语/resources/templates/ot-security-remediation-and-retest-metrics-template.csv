@@ -1,0 +1,2 @@
+finding_id,source_control_or_test,severity,risk_basis,detected_at,triaged_at,mitigated_at,remediated_at,retested_at,closed_at,remediation_owner,due_date,overdue_status,retest_result,retest_evidence,independent_review,risk_acceptance_id,recurrence,lessons_learned,status
+FINDING-EXAMPLE,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,unknown,not_run,TBD,TBD,TBD,TBD,TBD,planned
