@@ -21,9 +21,9 @@ DISTANCE_COLUMNS = {
     "intrusion_c_mm", "operator_position_uncertainty_zd_mm",
     "robot_position_uncertainty_zr_mm", "legacy_robot_stop_distance_additional_mm",
     "measured_available_separation_mm", "required_distance_expanded_uncertainty_mm",
-    "available_distance_expanded_uncertainty_mm", "uncertainty_coverage_factor",
+    "available_distance_expanded_uncertainty_mm", "required_distance_coverage_factor", "available_distance_coverage_factor",
     "uncertainty_method", "stop_variability_upper_bound_basis", "data_basis",
-    "safety_standard_reference", "evidence_id", "configuration_id",
+    "safety_standard_reference", "sh_evidence_id", "sr_evidence_id",\n    "ss_evidence_id", "c_evidence_id", "zd_evidence_id", "zr_evidence_id",\n    "evidence_id", "configuration_id",
     "geometry_manifest_id", "review_status",
 }
 DISTANCE_TERMS = (
@@ -113,7 +113,8 @@ def audit_distance_rows(rows: Iterable[Mapping[str, str]]) -> dict[str, object]:
             available = _number(row.get("measured_available_separation_mm"), "measured_available_separation_mm")
             u_required = _number(row.get("required_distance_expanded_uncertainty_mm"), "required_distance_expanded_uncertainty_mm")
             u_available = _number(row.get("available_distance_expanded_uncertainty_mm"), "available_distance_expanded_uncertainty_mm")
-            coverage = _number(row.get("uncertainty_coverage_factor"), "uncertainty_coverage_factor", positive=True)
+            required_coverage = _number(row.get("required_distance_coverage_factor"), "required_distance_coverage_factor", positive=True)
+            available_coverage = _number(row.get("available_distance_coverage_factor"), "available_distance_coverage_factor", positive=True)
         except ValueError as exc:
             errors.append({"code": "INVALID_OR_TBD_DISTANCE_VALUE", "scenario_id": scenario, "message": str(exc)})
             continue
