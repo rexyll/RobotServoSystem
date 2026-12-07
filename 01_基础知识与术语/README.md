@@ -611,3 +611,16 @@
 - 对应研究游标：56.146；01.01继续进行中，01.02尚未开始。
 
 - GitHub Actions运行ID 47801078599成功：82/82单元测试通过，接口契约/故障矩阵/诊断事件模板审计errors=[]；14类现场故障验证仍为not_run。
+
+
+## 2026-12-07 多轴机器人安全功能端到端SRS追溯与分层验证验收（56.147）
+- [56.147专题](01.01_补充研究_56.147_多轴机器人安全功能端到端SRS追溯与分层验证验收.md)：危险/风险评估/SRS/安全功能/实现配置/测试证据/批准的双向追溯，建立组件、子系统、多轴、应用单元、变更回归五级验证结构。
+- resources/webpages/robot-multiaxis-safety-srs-validation-sources.md：SRC-01-0836～0841 IEC/ISO官方目录与生命周期摘要；核对IEC 62061:2021+AMD1:2024+AMD2:2026、IEC 61800-5-2:2016+AMD1:2026、ISO 10218-1/-2:2025、ISO 13849-1:2023和ISO 13849-2新版状态。
+- resources/templates/robot-safety-requirement-traceability-template.csv：危险源、风险评估批准、运行模式/触发、安全终态、轴集合、PL/SIL方法、实现、配置、验证和审批追溯。
+- resources/templates/robot-multiaxis-safety-validation-matrix-template.csv：20项多轴组件/子系统/系统/单元/变更验证场景；均为not_run规划场景。
+- resources/templates/robot-safety-validation-evidence-manifest-template.csv：原始数据URI/哈希、硬件固件、安全程序/驱动参数校验、测试环境、校准、时钟、不确定度、复核和批准。
+- resources/diagrams/robot-safety-srs-validation-evidence-chain.mmd：SRS到分层验证、证据、批准和变更回归关系。
+- resources/tools/audit_robot_safety_srs_validation.py、test_audit_robot_safety_srs_validation.py：PL/SIL门、跨表ID、证据完整性、时间限值和not_run警告审计。
+- resources/term-audits/2026-12-07-multiaxis-safety-srs-validation-review.md：统一SRS、PLr、SIL、PDS(SR)、SRP/CS、verification/validation等口径，不新增RBS-TERM ID。
+- 目标系统、批准风险评估和实际测试环境未提供；所有目标等级、参数、证据和结果保持TBD/not_run，不构成产品/整机安全验证。
+- 对应研究游标：56.147；01.01继续进行中，01.02尚未开始。
