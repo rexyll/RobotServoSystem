@@ -770,3 +770,17 @@
 - 首轮CI **47853121284**发现测试夹具使用了模板/审计模式未列入必需字段的例外控制列；已将例外/补偿控制/风险负责人补齐到日志源、管道与时源的结构模型并复跑通过。语法编译和既有测试在首轮中也已通过。
 - CI仅证明离线审计、结构及治理规则通过；不表示已部署SIEM/NDR、接入生产日志、启用NTP/NTS/PTP认证、完成时钟校准、检测真实攻击或验证自动响应安全性。
 - 运行链接：https://github.com/rexyll/RobotServoSystem/actions/runs/47853397172。
+
+
+## 56.154 机器人OT网络安全架构、工业DMZ与零信任接入
+- [56.154专题](01.01_补充研究_56.154_机器人OT网络安全架构分区工业DMZ跨区通信与零信任接入.md)：Zone/Conduit、IT/OT隔离、工业DMZ、跨区通信、ZT接入和网络变更实时/安全验证。
+- resources/webpages/robot-ot-network-zones-dmz-zero-trust-sources.md：SRC-01-0880～0883 CISA、NSA、NIST官方来源摘要；复用既有IEC 62443和NIST OT指南来源。
+- resources/templates/ot-zone-security-architecture-register-template.csv：Zone功能/资产/信任/关键性/边界/责任人登记。
+- resources/templates/ot-conduit-cross-zone-communication-rule-template.csv：跨区端点、方向、协议、端口、目的、身份、审批、到期和测试。
+- resources/templates/ot-industrial-dmz-service-register-template.csv：DMZ代理、文件交换、补丁暂存、历史数据中继和双网卡风险。
+- resources/templates/ot-zero-trust-access-policy-template.csv：主体/设备/资源/工作流、MFA、操作范围、时窗、审计和遗留设备补偿控制。
+- resources/templates/ot-network-change-safety-impact-validation-template.csv：网络变更前后控制周期、延迟、抖动、丢包、WKC、DC、安全诊断和回退验证。
+- resources/diagrams/robot-ot-zones-dmz-zero-trust-architecture.mmd：机器人OT分区、DMZ和ZT访问架构示意。
+- resources/tools/audit_robot_ot_architecture.py、test_audit_robot_ot_architecture.py：离线审计与13项测试。
+- resources/term-audits/2026-12-07-robot-ot-zones-dmz-zero-trust-review.md：Zone、Conduit、DMZ、ZT、PEP/PDP及遗留设备术语审查。
+- 未执行现场网络扫描、流量抓取、ACL/防火墙变更、ZTNA部署或实时/安全测试。研究游标56.154；01.01继续进行中，01.02尚未开始。
