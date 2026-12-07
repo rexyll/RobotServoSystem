@@ -2,7 +2,14 @@
 
 访问日期：2026-12-07。仅记录官方公开元数据、摘要与工程适用性，不复制标准全文或付费内容。
 
-## SRC-01-0806 — ISO/TR 13849-3:2026
+## SRC-01-0806 — ISO, “ISO stages and deliverables”
+
+官方页面：https://www.iso.org/stage-codes.html
+
+- 用于解释ISO标准生命周期阶段代码；Stage 50.20表示FDIS ballot initiated，可用于判断ISO/FDIS 13849-2处于最终国际标准草案投票阶段而尚未发布。
+- 该页面是通用状态代码参考，不替代具体标准的项目状态页。
+
+## 复用 SRC-01-0802 — ISO/TR 13849-3:2026
 
 官方页面：https://www.iso.org/standard/88489.html
 官方预览：https://www.iso.org/obp/ui?_escaped_fragment_=iso%3Astd%3Aiso%3Atr%3A13849%3A-3%3Aed-1%3Av1%3Aen
