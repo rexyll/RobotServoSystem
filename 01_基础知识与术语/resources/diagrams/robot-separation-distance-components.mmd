@@ -1,0 +1,14 @@
+flowchart LR
+    P[Operator / presence sensing] --> H[Sh: Human approach contribution]
+    P --> C[C: Intrusion distance]
+    P --> ZD[Zd: Operator position uncertainty]
+    R[Robot application] --> SR[Sr: Robot reaction movement]
+    R --> SS[Ss: Robot stopping movement]
+    R --> ZR[Zr: Robot position uncertainty]
+    H --> SUM[Application separation distance budget]
+    C --> SUM
+    ZD --> SUM
+    SR --> SUM
+    SS --> SUM
+    ZR --> SUM
+    SUM --> DEC[Guarded acceptance against available distance]
