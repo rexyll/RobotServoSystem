@@ -12,6 +12,8 @@ on:
       - "01_基础知识与术语/resources/tools/test_audit_robot_stop_measurements.py"
       - "01_基础知识与术语/resources/tools/audit_robot_separation_distance.py"
       - "01_基础知识与术语/resources/tools/test_audit_robot_separation_distance.py"
+      - "01_基础知识与术语/resources/tools/audit_robot_ssm.py"
+      - "01_基础知识与术语/resources/tools/test_audit_robot_ssm.py"
       - ".github/workflows/servo-safety-timing-audit.yml"
 
 permissions:
@@ -29,10 +31,11 @@ jobs:
           python-version: "3.12"
       - name: Compile timing audit tool
         working-directory: 01_基础知识与术语/resources/tools
-        run: python -m py_compile audit_servo_safety_timing.py test_audit_servo_safety_timing.py audit_robot_stop_measurements.py test_audit_robot_stop_measurements.py audit_robot_separation_distance.py test_audit_robot_separation_distance.py
+        run: python -m py_compile audit_servo_safety_timing.py test_audit_servo_safety_timing.py audit_robot_stop_measurements.py test_audit_robot_stop_measurements.py audit_robot_separation_distance.py test_audit_robot_separation_distance.py audit_robot_ssm.py test_audit_robot_ssm.py
       - name: Run unit tests
         working-directory: 01_基础知识与术语/resources/tools
         run: |
           python -m unittest -v test_audit_servo_safety_timing.py
           python -m unittest -v test_audit_robot_stop_measurements.py
           python -m unittest -v test_audit_robot_separation_distance.py
+          python -m unittest -v test_audit_robot_ssm.py
