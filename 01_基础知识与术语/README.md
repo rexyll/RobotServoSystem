@@ -995,3 +995,12 @@
 - 图与术语审查：resources/diagrams/robot-ot-poc-benchmark-comparison-flow.mmd；resources/term-audits/2026-12-08-robot-ot-poc-benchmark-comparability-review.md。
 - CI：同一runner、相同seed/profile生成两份基准报告并运行比较器；编译和新增单测纳入servo-safety-timing-audit.yml。
 - 边界：只比较本机Python合成微基准；环境指纹仅覆盖已采集字段，不证明物理环境完全等价；未执行真实OT协议、网络、Broker/数据库、真实硬件、伺服实时性、生产SLO或功能安全验证。
+
+
+### 56.165 自动化验证结果
+
+- GitHub Actions运行 **48018929623** / Job **147314840786**成功；Python 语法编译步骤通过。
+- 全流水线 **28个测试套件、336/336测试通过**；本专题新增基准/审计/比较测试均通过。
+- 同一CI runner生成两份100条SYNTHETIC基准报告，比较器输出comparable=true、8项指标和REVIEW_REQUIRED；未输出自动验收通过。
+- 八份既有性能模板及回归模板审计均ok=true、errors=[]；本轮新增比较模板保持待填表头，不伪造真实运行记录。
+- CI只证明本机Python合成微基准、报告指纹和比较治理逻辑通过；不代表真实平台/网络/协议/现场设备性能或伺服安全验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48018929623。
