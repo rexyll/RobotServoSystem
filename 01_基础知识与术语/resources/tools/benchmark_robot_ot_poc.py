@@ -7,6 +7,7 @@ OPC UA, a broker, a database, a network, or any physical robot equipment.
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import math
@@ -123,7 +124,43 @@ def calculate_capacity(avg_eps, peak_eps, payload_bytes, retention_days,
     }
 
 
+def _proc_snapshot():
+    """Best-effort Linux scheduler/load observations; unavailable fields stay null."""
+    snapshot = {
+        "load_average_1m": None,
+        "load_average_5m": None,
+        "load_average_15m": None,
+        "runnable_threads": None,
+        "voluntary_context_switches": None,
+        "involuntary_context_switches": None,
+    }
+    try:
+        loads = os.getloadavg()
+        snapshot["load_average_1m"] = loads[0]
+        snapshot["load_average_5m"] = loads[1]
+        snapshot["load_average_15m"] = loads[2]
+    except (AttributeError, OSError):
+        pass
+    try:
+        with open("/proc/loadavg", encoding="ascii") as handle:
+            fields = handle.read().split()
+        snapshot["runnable_threads"] = int(fields[3].split("/", 1)[0])
+    except (OSError, IndexError, ValueError):
+        pass
+    try:
+        with open("/proc/self/status", encoding="ascii") as handle:
+            for line in handle:
+                if line.startswith("voluntary_ctxt_switches:"):
+                    snapshot["voluntary_context_switches"] = int(line.split(":", 1)[1].strip())
+                elif line.startswith("nonvoluntary_ctxt_switches:"):
+                    snapshot["involuntary_context_switches"] = int(line.split(":", 1)[1].strip())
+    except (OSError, ValueError):
+        pass
+    return snapshot
+
+
 def _measure_once(records, queue_capacity, outage_start, outage_count):
+    noise_before = _proc_snapshot()
     tracemalloc.start()
     cpu_start = time.process_time_ns()
     wall_start = time.perf_counter_ns()
@@ -132,7 +169,23 @@ def _measure_once(records, queue_capacity, outage_start, outage_count):
     cpu_ns = time.process_time_ns() - cpu_start
     _, peak_bytes = tracemalloc.get_traced_memory()
     tracemalloc.stop()
-    return {"wall_ns": wall_ns, "cpu_ns": cpu_ns, "tracemalloc_peak_bytes": peak_bytes, "summary": summary}
+    noise_after = _proc_snapshot()
+    context_switch_delta = {}
+    for field in ("voluntary_context_switches", "involuntary_context_switches"):
+        before = noise_before.get(field)
+        after = noise_after.get(field)
+        context_switch_delta[field] = after - before if isinstance(before, int) and isinstance(after, int) else None
+    return {
+        "wall_ns": wall_ns,
+        "cpu_ns": cpu_ns,
+        "tracemalloc_peak_bytes": peak_bytes,
+        "summary": summary,
+        "system_noise": {
+            "before": noise_before,
+            "after": noise_after,
+            "context_switch_delta": context_switch_delta,
+        },
+    }
 
 
 def run_benchmark(profile="smoke", count=None, repetitions=None, warmup=None,
@@ -149,6 +202,7 @@ def run_benchmark(profile="smoke", count=None, repetitions=None, warmup=None,
         raise ValueError("count/queue_capacity/warmup must be >= 0 and repetitions >= 1")
     if outage_start < -1 or outage_count < 0:
         raise ValueError("invalid outage window")
+    started_at_utc = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="microseconds")
     records, generation = build_records(count, scenario, seed)
     encoded_sizes = [len(json.dumps(row, separators=(",", ":"), ensure_ascii=False).encode("utf-8")) for row in records]
     validation_latencies = []
@@ -163,6 +217,25 @@ def run_benchmark(profile="smoke", count=None, repetitions=None, warmup=None,
     received_eps = [len(records) / value if value > 0 else 0.0 for value in wall_seconds]
     accepted_eps = [item["summary"]["accepted"] / seconds if seconds > 0 else 0.0 for item, seconds in zip(runs, wall_seconds)]
     first = runs[0]["summary"]
+    run_measurements = []
+    for run_index, (item, wall_time, cpu_time) in enumerate(zip(runs, wall_seconds, cpu_seconds), 1):
+        summary = item["summary"]
+        run_measurements.append({
+            "run_index": run_index,
+            "wall_seconds": wall_time,
+            "cpu_seconds": cpu_time,
+            "tracemalloc_peak_bytes": item["tracemalloc_peak_bytes"],
+            "received_events_per_second": len(records) / wall_time if wall_time > 0 else 0.0,
+            "accepted_events_per_second": summary["accepted"] / wall_time if wall_time > 0 else 0.0,
+            "accepted_events": summary["accepted"],
+            "partial_events": summary["partial"],
+            "rejected_events": summary["rejected"],
+            "duplicates": summary["duplicates"],
+            "dropped_queue_full": summary["dropped_queue_full"],
+            "sequence_gaps": summary["sequence_gaps"],
+            "pipeline_result": summary["result"],
+            "system_noise": item["system_noise"],
+        })
     try:
         cpu_affinity_count = len(os.sched_getaffinity(0))
     except (AttributeError, OSError):
@@ -180,20 +253,22 @@ def run_benchmark(profile="smoke", count=None, repetitions=None, warmup=None,
     execution = {
         "code_revision": os.environ.get("GITHUB_SHA") or os.environ.get("GIT_COMMIT") or "unknown",
         "ci_run_id": os.environ.get("GITHUB_RUN_ID") or "unknown",
+        "started_at_utc": started_at_utc,
     }
     conditions = {
         "repetitions": repetitions, "warmup_iterations": warmup,
         "queue_capacity_events": queue_capacity, "outage_start_index": outage_start,
         "outage_count": outage_count, "timer": "time.perf_counter_ns",
+        "measurement_order": "sequential",
         "memory_measurement": "tracemalloc Python allocations only; not process RSS or native allocations",
         "latency_scope": "single-event validate_event call; not end-to-end pipeline latency",
     }
     average_event_bytes = statistics.mean(encoded_sizes) if encoded_sizes else 0
     workload_fingerprint = build_workload_fingerprint(
-        "1.1", profile, scenario, seed, generation, len(records), average_event_bytes, conditions)
+        "1.2", profile, scenario, seed, generation, len(records), average_event_bytes, conditions)
     environment_fingerprint = build_environment_fingerprint(environment)
     return {
-        "benchmark_version": "1.1", "classification": "SYNTHETIC", "evidence_class": "synthetic",
+        "benchmark_version": "1.2", "classification": "SYNTHETIC", "evidence_class": "synthetic",
         "measurement_scope": "local_process_microbenchmark", "production_performance_claim": False,
         "network_calls": 0, "control_write_count": 0, "profile": profile, "scenario": scenario, "seed": seed,
         "generation": generation, "generated_event_count": len(records),
@@ -221,6 +296,11 @@ def run_benchmark(profile="smoke", count=None, repetitions=None, warmup=None,
             "sample_count": len(validation_latencies)},
         "warmup_summary": [item["summary"] for item in warmup_results],
         "run_summaries": [item["summary"] for item in runs],
+        "run_measurements": run_measurements,
+        "system_noise_observations": {
+            "source": "best-effort /proc and os.getloadavg snapshots outside timed region",
+            "limitations": "Linux fields may be unavailable; load average is host-wide and not CPU utilization",
+        },
         "limitations": ["synthetic local Python process only", "no OT protocol client, network, broker, database or physical device",
             "not a production capacity or real-time performance result", "tracemalloc excludes native allocations and is not RSS",
             "validation latency is not end-to-end delivery latency",
