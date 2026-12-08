@@ -1,0 +1,2 @@
+action_id,anomaly_id,action_type,action_owner,risk_owner,action_plan,approval_reference,change_window,safety_realtime_review,acceptance_criteria,rollback_plan_reference,execution_evidence,retest_method,retest_evidence,independent_reviewer,residual_risk_approval,closure_status,closed_utc,status
+ACTION-TBD,ANOMALY-TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed,TBD,TBD,TBD,TBD,TBD,TBD,TBD,open,TBD,planned
