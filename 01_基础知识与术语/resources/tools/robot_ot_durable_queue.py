@@ -232,15 +232,16 @@ class SQLiteDurableQueue:
         self._begin()
         try:
             row = self.connection.execute(
-                "SELECT state, lease_token FROM queue_events WHERE event_id=?", (event_id,)
+                "SELECT state, lease_token, lease_until FROM queue_events WHERE event_id=?", (event_id,)
             ).fetchone()
             if row is None:
                 raise QueueLeaseLost("queue event does not exist")
             if row["state"] == "acked":
                 self.connection.execute("COMMIT")
                 return False
-            if row["state"] != "leased" or row["lease_token"] != lease_token:
-                raise QueueLeaseLost("lease is stale or no longer owned by this worker")
+            if (row["state"] != "leased" or row["lease_token"] != lease_token
+                    or row["lease_until"] is None or row["lease_until"] <= timestamp):
+                raise QueueLeaseLost("lease is stale, expired, or no longer owned by this worker")
             self.connection.execute(
                 """UPDATE queue_events
                    SET state='acked', lease_owner=NULL, lease_token=NULL, lease_until=NULL, acked_at=?
