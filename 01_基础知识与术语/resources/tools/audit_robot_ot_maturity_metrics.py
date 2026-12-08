@@ -82,23 +82,35 @@ def audit_observations(path, defs):
             errors.append(f"ROW_{i}_VERIFIED_OBSERVATION_MISSING_PROVENANCE")
     return {"file":str(path),"kind":"observations","rows":len(data),"ok":not errors,"errors":errors,"warnings":warnings}
 def audit_calibration(path):
-    headers,data=rows(path);errors=[];warnings=[];pairs=defaultdict(list)
+    headers,data=rows(path);errors=[];warnings=[];pairs=defaultdict(list);unknown_pairs=defaultdict(lambda:{"both_unknown_pairs":0,"one_unknown_pairs":0,"both_na_pairs":0,"one_na_pairs":0})
     for col in REQUIRED["calibration"]:
         if col not in headers: errors.append("MISSING_COLUMN:"+col)
     for i,row in enumerate(data,2):
         a=(row.get("assessor_a_level") or "").strip(); b=(row.get("assessor_b_level") or "").strip()
+        assessment=row.get("assessment_id","")
         for label,value in (("A",a),("B",b)):
             if value not in LEVELS|UNKNOWN|NA: errors.append(f"ROW_{i}_INVALID_ASSESSOR_{label}_LEVEL")
         if a in LEVELS and b in LEVELS:
-            pairs[row.get("assessment_id","")].append(a==b)
+            pairs[assessment].append(a==b)
+        elif a in UNKNOWN and b in UNKNOWN:
+            unknown_pairs[assessment]["both_unknown_pairs"]+=1
+        elif (a in UNKNOWN and b in LEVELS) or (b in UNKNOWN and a in LEVELS):
+            unknown_pairs[assessment]["one_unknown_pairs"]+=1
+        elif a in NA and b in NA:
+            unknown_pairs[assessment]["both_na_pairs"]+=1
+        elif (a in NA and b in LEVELS) or (b in NA and a in LEVELS):
+            unknown_pairs[assessment]["one_na_pairs"]+=1
         if row.get("status")=="resolved" and any((row.get(k) or "").strip() in UNKNOWN for k in ("evidence_ids","resolution","adjudicator")):
             errors.append(f"ROW_{i}_RESOLVED_SAMPLE_MISSING_EVIDENCE_OR_ADJUDICATOR")
         if row.get("independent_sample")=="yes" and row.get("assessor_a")==row.get("assessor_b") and row.get("assessor_a") not in UNKNOWN:
             errors.append(f"ROW_{i}_ASSESSORS_NOT_INDEPENDENT_IDENTITIES")
     stats={}
-    for assessment,results in pairs.items():
-        stats[assessment]={"assessable_samples":len(results),"exact_agreement":sum(results),
-                           "exact_agreement_percent":round(sum(results)/len(results)*100,2)}
+    for assessment in set(pairs)|set(unknown_pairs):
+        results=pairs.get(assessment,[])
+        stats[assessment]={"assessable_samples":len(results),
+                           "exact_agreement":sum(results),
+                           "exact_agreement_percent":round(sum(results)/len(results)*100,2) if results else None,
+                           **unknown_pairs.get(assessment,{"both_unknown_pairs":0,"one_unknown_pairs":0,"both_na_pairs":0,"one_na_pairs":0})}
     return {"file":str(path),"kind":"calibration","rows":len(data),"ok":not errors,"errors":errors,"warnings":warnings,"agreement":stats}
 def audit_benchmark(path):
     headers,data=rows(path);errors=[];warnings=[]
