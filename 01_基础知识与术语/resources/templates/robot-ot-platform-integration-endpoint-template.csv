@@ -1,0 +1,2 @@
+endpoint_id,component,system_name,asset_scope,protocol,endpoint_reference,adapter,access_mode,operation_whitelist,identity_reference,certificate_trust_reference,tls_or_secure_channel,credential_vault_reference,vendor_support_reference,sampling_or_subscription_policy,timeout_retry_policy,buffer_policy,health_check,owner,change_approval,safety_impact_assessment,status,notes
+ENDPOINT-TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed,planned,Placeholder_only_no_credentials_or_real_endpoints
