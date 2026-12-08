@@ -1679,7 +1679,7 @@
 
 ## 追加修订任务 56.171：机器人OT持久化队列生产准入、RPO/RTO、恢复演练与运维交付验收
 
-- 状态：生产准入/RPO-RTO策略模型、恢复演练计划、门禁评估器、报告审计器、6份模板、专题/来源摘要/流程图/术语审查已提交；等待GitHub Actions验证。
+- 状态：已完成生产准入/RPO-RTO策略模型、恢复演练计划、门禁评估器、报告审计器、6份模板、专题/来源摘要/流程图/术语审查和CI验证；最终CI run 48066592043成功，41个测试套件432/432通过。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及标题/编号/顺序/范围。
 - 指标口径：Actual RPO=outage start−latest verified recoverable durable event；Actual RTO=outage start−usable service restored；backlog drain=steady state−service restored，三项分开报告；MTD单独管理。所有测量时间戳需时区/UTC offset和可验证时钟源。
 - 数据完整性证据：分别报告unrecoverable events、sequence gaps、duplicate replay deliveries和duplicate downstream side effects；重复投递不等同重复业务副作用。
@@ -1688,4 +1688,5 @@
 - 决策规则：缺少required gate或任何关键gate失败 -> NO_GO；关键门禁不可waive；非关键waiver需风险编号、审批人和到期日 -> CONDITIONAL_GO；全部通过 -> GO predicate，但脚本永不授予production_release_authorized。
 - 交付：robot_ot_production_readiness.py、run_robot_ot_production_readiness.py、audit_robot_ot_production_readiness.py、两组测试、gate/drill/RPO-RTO/handover/risk/release六份CSV模板、专题、NIST/CISA来源摘要、流程图和术语审查。
 - 来源：新增SRC-01-0944～0948（NIST SP 800-34 Rev.1、NIST SP 800-53 Rev.5、NIST SP 800-82 Rev.3、CISA ICS incident response、CISA Ransomware Guide），复用SRC-01-0929。
+- CI验证：run **48066592043** / Job **147478096081** success；Python编译通过；41个测试套件 **432/432** 通过；本专题核心测试12/12、审计测试5/5通过；审计检查及5份模板schema全部通过。合成RPO/RTO/drain=15/480/1200秒，目标60/900/1800秒；GO/NO_GO/CONDITIONAL_GO路径全部验证且无生产release authority。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48066592043。
 - 严格限制：本轮工具/证据/角色均为SYNTHETIC；不连接真实OT平台/机器人，不进行现场中断、灾备切换、真实备份恢复或功能安全测试；生产RPO/RTO必须由业务/OT负责人批准并在生产等价配置演练实测。
