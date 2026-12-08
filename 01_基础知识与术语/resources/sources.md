@@ -1275,3 +1275,11 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0917 — OpenTelemetry Collector Resiliency.** https://opentelemetry.io/docs/collector/resiliency/。说明发送队列、重试退避、队列容量和可选持久化存储对端点不可用时的行为；内存队列不能证明进程重启恢复，队列满/重试超时可能导致丢弃。56.163进程内模拟未实现WAL和真实重启恢复。摘要同上。核验E1。
 - **SRC-01-0918 — Prometheus Histograms and Summaries.** https://prometheus.io/docs/practices/histograms/。直方图可汇总桶观察并用于跨实例分位数估计；Summary预计算分位数通常不能简单平均；桶边界/分辨率影响分位估计误差。本项目nearest-rank仅用于有限离线样本统计，不能当作Prometheus直方图或时间窗SLI。摘要同上。核验E1。
 - **SRC-01-0919 — OpenTelemetry Performance Benchmark of API.** https://opentelemetry.io/docs/specs/otel/performance-benchmark/。定义吞吐、CPU、内存基准的输入特征和重复测量建议，属于OTel API instrumentation基准而不是机器人OT平台SLO。本项目只借鉴固定样本、重复测量和环境记录方法，不声称复现其基准。摘要同上。核验E1。
+
+
+## 本轮新增来源（2026-12-08，56.165 基准可复现性与回归比较）
+
+- **SRC-01-0920 — pyperf 2.11.0 documentation.** 官方文档：https://pyperf.readthedocs.io/en/latest/；运行基准：https://pyperf.readthedocs.io/en/latest/run_benchmark.html；套件比较：https://pyperf.readthedocs.io/en/latest/cli.html#pyperf-compare-to。访问日期：2026-12-08；文档页面标注pyperf 2.11.0。用于多worker/多次运行、预热、运行稳定性检查、机器与基准元数据、统计汇总和比较方法参考。pyperf compare_to包含双样本双侧Student t-test；本项目56.165只输出描述性相对变化，不实现或声称执行该统计检验。适用范围为Python基准工具，非机器人OT性能标准。摘要：resources/webpages/robot-ot-poc-benchmark-reproducibility-sources.md。核验E1（官方项目文档）。
+- **SRC-01-0921 — Google Benchmark User Guide.** 官方文档：https://github.com/google/benchmark/blob/main/docs/user_guide.md。访问日期：2026-12-08；上游main分支在线文档，持续更新。用于重复运行、warm-up、测量单位、机器上下文元数据和聚合统计的通用微基准方法参考；不作为本项目强制依赖，也不定义机器人OT SLO。摘要同上。核验E1（官方项目文档）。
+- **SRC-01-0915～0919复用 — OpenTelemetry Collector Performance/Scaling/Resiliency、Prometheus Histograms、OpenTelemetry API Performance Benchmark。** 沿用56.164来源记录，不重新分配编号；用于负载基线、队列/后端瓶颈、统计口径与重复测试方法。
+- **SRC-01-0883复用 — NIST SP 800-82 Rev.3。** 沿用OT性能、可靠性与安全约束来源编号，不重复登记。
