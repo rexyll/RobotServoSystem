@@ -1118,3 +1118,4 @@
 - 关键边界：file_storage上游状态为Beta；max_size是每个bbolt DB上限，不是volume总额；recreate可能以空库替换损坏数据库；compaction需单独评估；持久卷不等于备份。
 - 隔离预生产及生产验收仍待执行：真实卷、fsync/快照、ENOSPC/inode/quota、损坏副本、独立备份恢复、compaction、长断网、目标RPO/RTO、OT/功能安全审批。
 - 本轮没有实体机器人、现场OT网络或生产控制路径接入；所有CI输入为SYNTHETIC。
+- CI验证：run **48086870596** success；42个测试套件439/439通过；真实Contrib v0.166.0软件级SIGKILL/restart smoke 8/8 unique delivery、0重复、0缺失；模板和报告审计通过。隔离预生产仍未执行。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48086870596。
