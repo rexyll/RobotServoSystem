@@ -1630,3 +1630,18 @@
 - 交付：专题文档、资源采集/Soak/分析/审计工具及单测、Soak CSV模板、官方来源摘要、资源流转图、术语审查、README和CI更新。
 - 验证：GitHub Actions run **48046445092** / Job **147408775314** success；Python py_compile通过；33个测试套件 **374/374** 通过；Soak smoke最多2轮，实际执行2轮、实际耗时约0.01447秒，pipeline结果passed，工作负载/环境指纹未漂移；分析器输出 **INSUFFICIENT_SAMPLE**、decision=REVIEW_REQUIRED、review_flag_count=0；Soak模板/报告/分析审计通过。CI链接：https://github.com/rexyll/RobotServoSystem/actions/runs/48046445092。
 - 限制：CI短时最多2轮SYNTHETIC smoke不代表小时/天级Soak；无真实Collector/Broker/数据库/协议网络、物理伺服、控制周期、功能安全或生产容量测试。
+
+
+## 追加修订任务 56.168：机器人OT监测PoC故障注入、进程重启恢复与队列持久化验证
+
+- 状态：已完成SQLite/WAL持久化队列原型、子进程异常退出注入、提交前后恢复、lease回收、token fencing、模拟sink幂等和证据审计；最终CI run **48052488310** 成功，35个测试套件 **386/386** 通过。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及其标题/编号/顺序/范围。
+- 队列模型：本机SQLite文件数据库，PRAGMA journal_mode=WAL、synchronous=FULL；queue_events跟踪pending/leased/acked、attempts、lease_owner/token/until、acked_at；simulated_sink_receipts按event_id唯一键去重。
+- 故障点：enqueue事务提交前退出、领取lease后退出、sink副作用提交后/ACK前退出、ACK提交后退出。
+- 恢复行为：未提交事务行在重启后不可见；已提交pending消息可在进程重启后领取；lease到期后可回收并重投；ACK须校验未过期lease_token，防止旧worker晚到ACK；ACK提交后重启不应再次领取。
+- 交付语义：使用at-least-once重投模型。sink副作用已提交而ACK未提交时允许重复投递；稳定event_id和幂等sink只抑制重复可见副作用，不构成任意外部系统端到端exactly-once保证。
+- 新增工具：robot_ot_durable_queue.py、simulate_robot_ot_durable_queue_recovery.py、audit_robot_ot_durable_queue.py；新增队列恢复/故障注入测试与审计测试；新增故障矩阵和恢复证据CSV模板、SQLite WAL/OTel file_storage来源摘要、流程图和术语审查。
+- 来源：新增SRC-01-0927 SQLite WAL、SRC-01-0928 SQLite PRAGMA synchronous、SRC-01-0929 OpenTelemetry Collector Resiliency、SRC-01-0930 OpenTelemetry Collector File Storage Extension（上游标示Beta）；复用SRC-01-0917既有OTel resiliency记录。
+- 验证：GitHub Actions run **48052488310** / Job **147429487717** success；Python py_compile通过；35个测试套件 **386/386** 通过。故障演示断言全部为true：uncommitted_enqueue_rolled_back、claimed_message_recovered、downstream_effect_idempotent_on_replay、ack_commit_survives_process_exit、all_integrity_checks_ok。报告审计ok=true。
+- CI链接：https://github.com/rexyll/RobotServoSystem/actions/runs/48052488310。
+- 限制：仅本机SQLite WAL、用户态进程异常退出和模拟sink；未进行内核/OS崩溃、断电、存储控制器/文件系统故障、网络分区、Collector/Broker/数据库、HA/复制、生产设备、伺服实时性或功能安全测试。SQLite WAL仅适合同机模型，不是分布式消息代理。
