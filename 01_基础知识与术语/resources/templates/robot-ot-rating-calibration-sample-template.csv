@@ -1,0 +1,2 @@
+sample_id,assessment_id,dimension_id,asset_scope,assessor_a,assessor_a_level,assessor_b,assessor_b_level,evidence_ids,independent_sample,disagreement_reason,resolution,resolved_level,adjudicator,calibration_date,status
+CAL-001,TBD,TBD,TBD,TBD,unknown,TBD,unknown,TBD,no,TBD,TBD,unknown,TBD,TBD,planned
