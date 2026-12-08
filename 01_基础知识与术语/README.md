@@ -904,3 +904,13 @@
 - 五份新模板审计均`ok=true`、`errors=[]`；TBD占位数据没有被当作真实测量或对标记录。
 - 校准审计同时单列双方unknown和单方unknown/N/A配对数，避免未评级样本被误纳入等级一致率。首轮运行 **47967171830** 暴露一个测试夹具问题：`TBD`为合法占位符，不能用来模拟真实未知指标引用；已将夹具改为`UNKNOWN-METRIC`并加强真实重复ID测试，最终复跑通过，未放宽审计规则。
 - CI仅验证离线工具、模板结构和治理门禁，不代表生产环境已开展指标采集、组织成熟度评估、项目排名或功能安全验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/47967408921。
+
+
+## 56.161 机器人OT成熟度指标自动采集、持续监测与风险闭环
+- 专题：01.01_补充研究_56.161_机器人OT成熟度指标自动采集持续监测趋势分析与风险处置闭环.md。
+- 来源摘要：resources/webpages/robot-ot-continuous-metrics-monitoring-sources.md；新增SRC-01-0901（NIST SP 800-137A）和SRC-01-0902（CISA等多国机构Foundations for OT Cybersecurity: Asset Inventory Guidance）；复用SRC-01-0888（NIST SP 800-137）、SRC-01-0883（NIST SP 800-82 Rev.3）和56.153的日志/检测/时间源。
+- 六份模板：robot-ot-metric-telemetry-source-template.csv、robot-ot-metric-collection-run-template.csv、robot-ot-metric-data-quality-template.csv、robot-ot-maturity-trend-observation-template.csv、robot-ot-metric-anomaly-risk-triage-template.csv、robot-ot-monitoring-action-retest-template.csv。
+- 流程图：resources/diagrams/robot-ot-continuous-metrics-monitoring-loop.mmd；术语审查：resources/term-audits/2026-12-08-robot-ot-continuous-monitoring-review.md。
+- 离线审计器/测试：resources/tools/audit_robot_ot_continuous_monitoring.py、test_audit_robot_ot_continuous_monitoring.py。
+- 原则：采集频率/数据质量阈值按系统和指标批准，不设行业默认值；只读/被动采集也评估负载和实时性；数据缺失/过期不能写成0或正常；趋势阈值必须有来源；自动控制动作不得仅因指标异常触发。
+- 边界：未接入真实生产资产、SIEM/NDR/漏洞平台或日志，未部署Agent/探针、未执行现场采集/网络测试/伺服实时性测量/功能安全验证；所有模板为TBD/planned。
