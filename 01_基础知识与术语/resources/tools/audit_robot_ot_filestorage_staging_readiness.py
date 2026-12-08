@@ -160,15 +160,19 @@ def audit_snapshot_evidence(record: dict[str, Any]) -> dict[str, Any]:
     """Validate one claimed restore result without touching its storage."""
     errors: list[str] = []
     level = str(record.get("execution_level", "")).strip()
-    if level not in VALID_EXECUTION_LEVELS:
-        errors.append("invalid_execution_level")
     result = str(record.get("execution_result", "")).strip().upper()
     if result not in {"PASS", "FAIL", "NOT_EXECUTED", "BLOCKED", "INCONCLUSIVE"}:
         errors.append("invalid_execution_result")
+    if (result != "NOT_EXECUTED" or level) and level not in VALID_EXECUTION_LEVELS:
+        errors.append("invalid_execution_level")
     if result == "PASS":
         if level not in {"ISOLATED_STAGING", "CONTROLLED_LAB", "AUTHORIZED_PRODUCTION_DRILL"}:
             errors.append("synthetic_or_tabletop_evidence_cannot_pass_staging_acceptance")
-        for field in ("evidence_ref", "reviewer", "approval_reference"):
+        for field in (
+            "evidence_ref", "reviewer", "approval_reference", "collector_version",
+            "csi_driver_version", "filesystem", "storage_class", "snapshot_id",
+            "observed_at_utc", "restore_started_at_utc", "restore_completed_at_utc",
+        ):
             if str(record.get(field, "")).strip().upper() in PLACEHOLDERS:
                 errors.append(f"missing_{field}")
         if not _truth(record.get("snapshot_ready_to_use")):
@@ -248,6 +252,46 @@ def audit_failure_domain_record(record: dict[str, Any]) -> dict[str, Any]:
     return {"ok": not errors, "errors": errors}
 
 
+def audit_volume_profile_record(record: dict[str, Any]) -> dict[str, Any]:
+    """Validate a profile only when it is marked as verified/accepted."""
+    errors: list[str] = []
+    status = str(record.get("status", "")).strip().upper()
+    if status in {"PASS", "VERIFIED", "ACCEPTED"}:
+        required = (
+            "os_distribution", "kernel_version", "collector_version", "csi_driver",
+            "driver_version", "storage_backend", "volume_mode", "access_mode",
+            "volume_id", "filesystem", "filesystem_version", "mount_path",
+            "fsync_semantics_reference", "uid", "gid", "mode", "observed_at_utc",
+            "source_evidence_ref", "reviewer", "approval_ref",
+        )
+        for field in required:
+            if str(record.get(field, "")).strip().upper() in PLACEHOLDERS:
+                errors.append(f"missing_{field}")
+        capacity, free = _number(record, "capacity_bytes"), _number(record, "free_bytes")
+        total_inodes, free_inodes = _number(record, "total_inodes"), _number(record, "free_inodes")
+        if capacity is None or capacity <= 0 or free is None or free < 0 or free > capacity:
+            errors.append("invalid_capacity_or_free_bytes")
+        if total_inodes is None or total_inodes <= 0 or free_inodes is None or free_inodes < 0 or free_inodes > total_inodes:
+            errors.append("invalid_inode_capacity")
+        if not _truth(record.get("read_write_verified")):
+            errors.append("read_write_not_verified")
+    return {"ok": not errors, "errors": errors}
+
+
+def _audit_rows(path: Path, validator: Any, label: str) -> dict[str, Any]:
+    if not path.is_file():
+        return {"ok": False, "record_count": 0, "errors": [f"{label}: missing file"]}
+    try:
+        _, rows = _read_csv(path)
+    except (OSError, csv.Error, UnicodeError) as exc:
+        return {"ok": False, "record_count": 0, "errors": [f"{label}: cannot read file: {exc}"]}
+    errors: list[str] = []
+    for row_number, row in enumerate(rows, start=2):
+        result = validator(row)
+        errors.extend(f"row {row_number}: {item}" for item in result["errors"])
+    return {"ok": not errors, "record_count": len(rows), "errors": errors}
+
+
 def audit_bundle(
     profile_path: Path,
     snapshot_plan_path: Path,
@@ -260,22 +304,44 @@ def audit_bundle(
         "failure_domain": audit_template(failure_domain_path, FAILURE_DOMAIN_SCHEMA),
         "restore_evidence": audit_template(restore_evidence_path, RESTORE_EVIDENCE_SCHEMA),
     }
+    profile_records = _audit_rows(profile_path, audit_volume_profile_record, "volume_profile") if templates["volume_profile"]["ok"] else {"ok": False, "record_count": 0, "errors": ["volume_profile schema invalid"]}
+    failure_domain_records = _audit_rows(failure_domain_path, audit_failure_domain_record, "failure_domain") if templates["failure_domain"]["ok"] else {"ok": False, "record_count": 0, "errors": ["failure_domain schema invalid"]}
+    restore_records = _audit_rows(restore_evidence_path, audit_snapshot_evidence, "restore_evidence") if templates["restore_evidence"]["ok"] else {"ok": False, "record_count": 0, "errors": ["restore_evidence schema invalid"]}
     checks = {
         "all_template_schemas_valid": all(item["ok"] for item in templates.values()),
         "required_snapshot_and_restore_scenarios_present": templates["snapshot_plan"]["ok"],
         "planned_scenarios_are_not_claimed_as_executed": templates["snapshot_plan"]["ok"],
+        "populated_volume_profiles_valid": profile_records["ok"],
+        "populated_failure_domain_records_valid": failure_domain_records["ok"],
+        "populated_restore_evidence_records_valid": restore_records["ok"],
         "no_production_release_authority": True,
         "no_storage_or_network_operations_performed": True,
     }
+    execution_records = restore_records["record_count"]
+    staging_runs = 0
+    if templates["restore_evidence"]["ok"]:
+        _, rows = _read_csv(restore_evidence_path)
+        staging_runs = sum(
+            row.get("execution_level", "").strip() in {"ISOLATED_STAGING", "CONTROLLED_LAB", "AUTHORIZED_PRODUCTION_DRILL"}
+            and row.get("execution_result", "").strip().upper() != "NOT_EXECUTED"
+            for row in rows
+        )
+    any_records = profile_records["record_count"] + failure_domain_records["record_count"] + execution_records
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "task_id": "56.174",
-        "data_origin": "DESIGN_ONLY",
+        "data_origin": "DESIGN_ONLY" if any_records == 0 else "REVIEW_RECORDS",
         "evidence_class": "staging_readiness_framework",
-        "decision": "PREPARATION_ONLY",
+        "decision": "PREPARATION_ONLY" if execution_records == 0 else "REVIEW_REQUIRED",
         "templates": templates,
+        "record_audits": {
+            "volume_profile": profile_records,
+            "failure_domain": failure_domain_records,
+            "restore_evidence": restore_records,
+        },
         "planned_scenario_count": len(EXPECTED_CASES),
-        "preproduction_execution_count": 0,
+        "execution_record_count": execution_records,
+        "preproduction_execution_count": staging_runs,
         "external_storage_operations_performed": False,
         "network_calls": 0,
         "host_volume_mutation_attempted": False,
@@ -284,12 +350,12 @@ def audit_bundle(
         "ok": all(checks.values()),
         "errors": [name for name, passed in checks.items() if not passed],
         "limitations": [
-            "No target volume, filesystem, CSI driver, snapshot controller, or Collector was contacted.",
+            "The audit process only reads CSV evidence; it does not contact or mutate target storage.",
             "Template and policy tests do not establish storage or application consistency.",
             "Snapshot consistency semantics must be confirmed for the exact provider, driver, filesystem, and versions.",
             "A snapshot marked ready-to-use is not by itself proof of application consistency or successful restore.",
             "Independent failure-domain status requires site evidence and accountable security/operations review.",
-            "Production authorization and return-to-service approval remain outside this tool.",
+            "A passing row is an evidence review input, not a release decision; production authorization and return-to-service approval remain outside this tool.",
         ],
     }
 

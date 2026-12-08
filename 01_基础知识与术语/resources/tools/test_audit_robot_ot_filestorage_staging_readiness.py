@@ -14,6 +14,7 @@ from audit_robot_ot_filestorage_staging_readiness import (
     audit_bundle,
     audit_failure_domain_record,
     audit_snapshot_evidence,
+    audit_volume_profile_record,
 )
 
 
@@ -69,7 +70,8 @@ class FileStorageStagingReadinessTests(unittest.TestCase):
         self.assertFalse(result["templates"]["volume_profile"]["ok"])
 
     def test_missing_snapshot_case_is_rejected(self) -> None:
-        rows = list(csv.DictReader(self.plan.open(encoding="utf-8")))
+        with self.plan.open("r", encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
         with self.plan.open("w", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=SNAPSHOT_PLAN_SCHEMA)
             writer.writeheader()
@@ -79,7 +81,8 @@ class FileStorageStagingReadinessTests(unittest.TestCase):
         self.assertIn("SNAP-03", result["templates"]["snapshot_plan"]["missing_scenarios"])
 
     def test_duplicate_snapshot_case_is_rejected(self) -> None:
-        rows = list(csv.DictReader(self.plan.open(encoding="utf-8")))
+        with self.plan.open("r", encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
         rows.append(dict(rows[0]))
         with self.plan.open("w", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=SNAPSHOT_PLAN_SCHEMA)
@@ -89,7 +92,8 @@ class FileStorageStagingReadinessTests(unittest.TestCase):
         self.assertFalse(result["templates"]["snapshot_plan"]["ok"])
 
     def test_plan_cannot_claim_pass_without_evidence(self) -> None:
-        rows = list(csv.DictReader(self.plan.open(encoding="utf-8")))
+        with self.plan.open("r", encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
         rows[0]["execution_state"] = "PASS"
         with self.plan.open("w", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=SNAPSHOT_PLAN_SCHEMA)
@@ -231,6 +235,101 @@ class FileStorageStagingReadinessTests(unittest.TestCase):
             "approval_ref": "SEC-10",
         }
         self.assertTrue(audit_failure_domain_record(record)["ok"])
+
+    def test_verified_volume_profile_requires_capacity_and_fsync_evidence(self) -> None:
+        record = {
+            "status": "VERIFIED",
+            "os_distribution": "Ubuntu",
+            "kernel_version": "6.x",
+            "collector_version": "0.166.0",
+            "csi_driver": "driver-x",
+            "driver_version": "1.2.3",
+            "storage_backend": "storage-x",
+            "volume_mode": "Filesystem",
+            "access_mode": "ReadWriteOnce",
+            "volume_id": "vol-123",
+            "filesystem": "ext4",
+            "filesystem_version": "1.0",
+            "mount_path": "/var/lib/otelcol",
+            "fsync_semantics_reference": "vendor://flush-contract",
+            "uid": "10001",
+            "gid": "10001",
+            "mode": "0700",
+            "observed_at_utc": "2026-12-08T00:00:00Z",
+            "source_evidence_ref": "inventory://profile",
+            "reviewer": "reviewer",
+            "approval_ref": "CHG-123",
+            "capacity_bytes": "1000000",
+            "free_bytes": "600000",
+            "total_inodes": "10000",
+            "free_inodes": "7000",
+            "read_write_verified": "true",
+        }
+        self.assertTrue(audit_volume_profile_record(record)["ok"])
+        record["fsync_semantics_reference"] = "TBD"
+        result = audit_volume_profile_record(record)
+        self.assertIn("missing_fsync_semantics_reference", result["errors"])
+
+    def test_verified_volume_profile_rejects_free_space_above_capacity(self) -> None:
+        record = {"status": "VERIFIED", "capacity_bytes": "100", "free_bytes": "101",
+                  "total_inodes": "10", "free_inodes": "5"}
+        result = audit_volume_profile_record(record)
+        self.assertIn("invalid_capacity_or_free_bytes", result["errors"])
+
+    def test_cli_bundle_audits_populated_restore_rows(self) -> None:
+        record = self.passing_evidence()
+        record.update({
+            "case_id": "REST-03", "observed_at_utc": "2026-12-08T00:00:00Z",
+            "collector_version": "0.166.0", "csi_driver_version": "1.2.3",
+            "filesystem": "ext4", "storage_class": "staging-sc",
+            "snapshot_id": "snapshot-001", "restore_started_at_utc": "2026-12-08T00:01:00Z",
+            "restore_completed_at_utc": "2026-12-08T00:02:00Z",
+        })
+        fields = list(RESTORE_EVIDENCE_SCHEMA)
+        with self.evidence.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerow({field: record.get(field, "") for field in fields})
+        result = audit_bundle(self.profile, self.plan, self.domain, self.evidence)
+        self.assertTrue(result["ok"], result["errors"])
+        self.assertEqual(result["decision"], "REVIEW_REQUIRED")
+        self.assertEqual(result["preproduction_execution_count"], 1)
+        self.assertFalse(result["production_release_authorized"])
+
+    def test_cli_bundle_rejects_synthetic_pass_in_restore_csv(self) -> None:
+        record = self.passing_evidence()
+        record.update({
+            "case_id": "REST-03", "execution_level": "SYNTHETIC",
+            "observed_at_utc": "2026-12-08T00:00:00Z",
+            "collector_version": "0.166.0", "csi_driver_version": "1.2.3",
+            "filesystem": "ext4", "storage_class": "staging-sc",
+            "snapshot_id": "snapshot-001", "restore_started_at_utc": "2026-12-08T00:01:00Z",
+            "restore_completed_at_utc": "2026-12-08T00:02:00Z",
+        })
+        with self.evidence.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=RESTORE_EVIDENCE_SCHEMA)
+            writer.writeheader()
+            writer.writerow({field: record.get(field, "") for field in RESTORE_EVIDENCE_SCHEMA})
+        result = audit_bundle(self.profile, self.plan, self.domain, self.evidence)
+        self.assertFalse(result["record_audits"]["restore_evidence"]["ok"])
+        self.assertIn("synthetic_or_tabletop_evidence_cannot_pass_staging_acceptance",
+                      result["record_audits"]["restore_evidence"]["errors"][0])
+
+    def test_cli_bundle_rejects_claimed_failure_domain_with_shared_admin(self) -> None:
+        record = {
+            "assessment_id": "FD-1", "source_site": "site-a", "backup_site": "site-b",
+            "source_storage_account": "acct-a", "backup_storage_account": "acct-b",
+            "source_identity_domain": "iam-a", "backup_identity_domain": "iam-b",
+            "source_delete_admin_domain": "admin-a", "backup_delete_admin_domain": "admin-a",
+            "backup_immutable": "true", "independent_failure_domain_claim": "true",
+            "evidence_ref": "audit://fd", "reviewer": "reviewer", "approval_ref": "SEC-1",
+        }
+        with self.domain.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=FAILURE_DOMAIN_SCHEMA)
+            writer.writeheader()
+            writer.writerow({field: record.get(field, "") for field in FAILURE_DOMAIN_SCHEMA})
+        result = audit_bundle(self.profile, self.plan, self.domain, self.evidence)
+        self.assertFalse(result["record_audits"]["failure_domain"]["ok"])
 
 
 if __name__ == "__main__":
