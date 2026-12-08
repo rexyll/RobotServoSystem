@@ -1614,3 +1614,19 @@
 - 自动化验证：GitHub Actions运行 **48030984501** / Job **147355607733** 成功；Python编译步骤成功；29个测试套件 **352/352** 通过。双报告比较输出comparable=true/REVIEW_REQUIRED；稳定性分析输出INSUFFICIENT_SAMPLE，session_count=2；稳定性与既有性能模板审计均ok=true、errors=[]。
 - CI链接：https://github.com/rexyll/RobotServoSystem/actions/runs/48030984501。
 - 限制：CI仅执行两次短时ci_smoke合成报告，明确不构成长稳试验；没有真实Collector/Broker/数据库、网络、WAL/HA、容器RSS、物理设备、温度/频率/NUMA/宿主机噪声控制、伺服实时性或功能安全测量。
+
+
+## 追加修订任务 56.167：机器人OT监测PoC基准测试环境控制、Soak测试与资源退化分析
+
+- 状态：已新增只读资源采集模块、基准逐次资源快照、限时/限轮次Soak执行器、资源/吞吐趋势分析、Soak证据审计模板和CI验证；最终CI结果待运行确认。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及其标题/编号/顺序/范围。
+- 环境控制：明确受控实验室、观测但未完全控制、环境不可比三类；登记主机/OS/内核/CPU/affinity/cpuset/governor/频率/温度/NUMA/内存/cgroup/存储/虚拟化和后台任务。
+- 资源观测：新增/proc/self/status RSS/HWM、/proc/self/io、系统/cgroup PSI、cgroup v2 cpu.stat节流、memory.current/peak/events、io.stat、cpu.max/memory.max/cpuset及PID limits；best-effort只读采样，缺失为null。
+- 计时与范围：资源快照位于管道计时区间外；报告保留不同内存/IO口径。脚本不写sysfs/cgroup，不改CPU调度/频率，不生成网络或控制写入。
+- Soak：固定seed/profile/scenario/count/queue，在一个进程内重复单批次运行；支持duration、interval、max_cycles；周期边界停止，实际时长可能超过目标一个批次。
+- 分析：周期EPS和RSS/VMHWM/cgroup memory/PSI趋势，进程I/O差值、cgroup CPU throttling与OOM计数差值；quality loss/fingerprint drift与项目阈值仅产生人工review flags。
+- 决策：默认至少10周期仅为项目内可配置筛查值；样本不足为INSUFFICIENT_SAMPLE，样本足够仍为REVIEW_REQUIRED，不自动PASS/STABLE；RSS上升不能单独证明内存泄漏。
+- 来源：新增SRC-01-0924～0926（Linux Kernel PSI、cgroup v2、/proc官方文档）；复用pyperf、NIST/SEMATECH、OpenTelemetry Collector和NIST SP 800-82。
+- 交付：专题文档、资源采集/Soak/分析/审计工具及单测、Soak CSV模板、官方来源摘要、资源流转图、术语审查、README和CI更新。
+- 验证：CI运行号、测试套件/用例数、Soak smoke分析状态及模板审计结果待运行完成后补记。
+- 限制：CI短时最多2轮SYNTHETIC smoke不代表小时/天级Soak；无真实Collector/Broker/数据库/协议网络、物理伺服、控制周期、功能安全或生产容量测试。
