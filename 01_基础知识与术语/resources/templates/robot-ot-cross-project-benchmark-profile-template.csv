@@ -1,0 +1,2 @@
+benchmark_id,project_alias,model_version,scope_type,asset_class,period_start,period_end,assessment_method,evidence_threshold,exposure_band,production_criticality,metric_id,normalized_value,unit,sample_size,anonymization_status,consent,data_owner,comparability_caveats,status
+BENCH-001,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_anonymized,no,TBD,TBD,planned
