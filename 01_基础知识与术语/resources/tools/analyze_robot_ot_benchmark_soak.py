@@ -142,7 +142,7 @@ def analyze_report(report, minimum_cycles=10, max_rss_growth_pct=None,
         values = [cycle.get(field) for cycle in cycles if _finite(cycle.get(field))]
         quality[field] = sum(values) if values else None
     non_ok_cycles = [cycle.get("cycle_index") for cycle in cycles
-                     if cycle.get("pipeline_result") not in ("ok", "success")]
+                     if cycle.get("pipeline_result") not in ("ok", "success", "passed")]
     fingerprint_drift = report.get("conditions", {}).get("fingerprint_drift_cycles", [])
 
     flags = []
