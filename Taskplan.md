@@ -1735,3 +1735,11 @@
 - 测试原则：CI使用DESIGN_ONLY空白环境模板/合成审计记录；不访问Kubernetes/CSI/云存储、不创建/删除卷或快照、不进行文件系统写入、不连接OT网络。计划模板的12项用例全部保持NOT_EXECUTED。
 - 门禁：SYNTHETIC/TABLETOP证据不能通过隔离预生产验收；PASS必须来自ISOLATED_STAGING、CONTROLLED_LAB或经正式授权的生产演练，并包含独立目标卷、bbolt reopen、事件对账、queue drain、证据/审阅/审批。工具永不授予production release authority。
 - 未完成事项：真实文件系统/fsync/快照语义、目标卷恢复、供应商支持矩阵、故障域隔离、RPO/RTO、运行手册演练和业务/OT/安全签核均须目标环境执行。
+
+- 最终CI验证：GitHub Actions run **48100370671**（#217）整体success；test与collector-integration-smoke两个job均成功；44个unittest套件合计 **471/471** 通过，本专题新增审计/门禁测试 **22/22** 通过；测试日志无ResourceWarning。
+- 新审计器已把填写后的volume profile、failure-domain和restore-evidence记录纳入CLI逐行审核；测试覆盖app-consistency证据缺失、多卷快照缺少group/quiesce证据、synthetic证据冒充现场、恢复卷与源卷相同、事件丢失/重复业务副作用、RPO/RTO超标、身份/删除管理域共享等拒绝规则。
+- 空白设计模板审计输出：decision=PREPARATION_ONLY、planned_scenario_count=12、preproduction_execution_count=0、errors=[]、production_release_authorized=false；12项仍全部NOT_EXECUTED。
+- 既有Collector真实发行版软件级job再验证通过：Contrib v0.166.0 Linux amd64归档SHA-256核验成功；SIGKILL/restart与SIGTERM停机备份/恢复两条smoke链路各自 accepted=8、delivered=8、unique=8、duplicates=0、missing=0；审计errors=[]。此仍为GitHub-hosted runner上的合成事件与本机sink。
+- 证据Artifact **16186935400**（robot-ot-file-storage-smoke-evidence）；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48100370671。
+- 迭代记录：前一轮加严必填恢复元数据后，run #216测试夹具遗漏若干字段导致测试失败；已补齐夹具并由#217完整复验通过。此前发现的未关闭CSV文件句柄也已改为上下文管理器，最终日志ResourceWarning=0。
+- 严格限制：#217没有访问真实Kubernetes/CSI/云存储、目标文件系统或OT网络；没有真实volume/snapshot创建、fsync掉电/内核/磁盘故障测试、隔离预生产快照恢复或生产故障域验证。不得把本次CI当作现场验证或生产发布授权。
