@@ -54,6 +54,11 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(report["run_measurements"][0]["run_index"], 1)
         self.assertIn("system_noise", report["run_measurements"][0])
         self.assertIn("context_switch_delta", report["run_measurements"][0]["system_noise"])
+        self.assertIn("resource_observations", report["run_measurements"][0])
+        observations = report["run_measurements"][0]["resource_observations"]
+        self.assertIn("before", observations)
+        self.assertIn("after", observations)
+        self.assertEqual(report["resource_observation_schema"], "1.0")
 
     def test_same_workload_has_stable_fingerprint(self):
         first = run_benchmark(profile="ci_smoke", count=12, repetitions=2, warmup=0, seed=77)
