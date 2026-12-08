@@ -43,6 +43,19 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(report["pipeline"]["accepted"], 12)
         self.assertGreaterEqual(report["pipeline"]["received_events_per_second_mean"], 0)
         self.assertEqual(report["single_event_validation_latency_ns"]["sample_count"], 12)
+        self.assertEqual(report["benchmark_version"], "1.1")
+        self.assertEqual(len(report["workload_fingerprint"]), 64)
+        self.assertEqual(len(report["environment_fingerprint"]), 64)
+        self.assertIn("python_implementation", report["environment"])
+        self.assertIn("cpu_affinity_count", report["environment"])
+        self.assertIn("code_revision", report["execution"])
+
+    def test_same_workload_has_stable_fingerprint(self):
+        first = run_benchmark(profile="ci_smoke", count=12, repetitions=2, warmup=0, seed=77)
+        second = run_benchmark(profile="ci_smoke", count=12, repetitions=2, warmup=0, seed=77)
+        self.assertEqual(first["workload_fingerprint"], second["workload_fingerprint"])
+        self.assertEqual(first["environment_fingerprint"], second["environment_fingerprint"])
+
 
     def test_duplicate_scenario_is_visible_in_benchmark_summary(self):
         report = run_benchmark(profile="ci_smoke", count=10, repetitions=1, warmup=0, scenario="duplicate", seed=9)
