@@ -1105,3 +1105,4 @@
 - 核心口径：RPO/RTO/backlog drain分别计量；恢复证据分别报告丢失事件、序号缺口、重复投递、重复下游副作用。时间戳需时区和可靠时钟证据。
 - 生产门禁：16项required gates；缺项或关键项失败为NO_GO；critical不得豁免；non-critical waiver需要risk owner/approver/expiry；脚本永不签发生产发布授权。
 - 边界：本轮所有数据与证据均为SYNTHETIC；没有真实生产OT/机器人恢复演练，不代表任何生产RPO/RTO达标。
+- 最终CI：run **48066592043** / Job **147478096081** success；41个测试套件 **432/432** 通过；新增12/12核心测试、5/5审计测试及5份模板schema通过。RPO/RTO/drain规则与GO/NO_GO/CONDITIONAL_GO策略演示通过，但不授权生产发布。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48066592043。
