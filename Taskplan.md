@@ -1675,3 +1675,17 @@
 - CI验证：GitHub Actions run **48064280065** / Job **147470087029** success；Python编译步骤通过；39个测试套件 **415/415** 通过；本专题容量/策略测试 **12/12**、审计测试 **5/5** 通过。策略报告/审计器全部检查通过，errors=[]，四份CSV模板schema通过。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48064280065。
 - Prometheus样例仅做规则名称文本审计，未运行promtool/Prometheus；真实部署前必须按目标版本执行promtool check rules并校验指标映射和告警路由。
 - 限制：仅SYNTHETIC数值/内存对象策略模拟；未读取实际statvfs、未清理文件、未执行SQLite VACUUM、未运行Prometheus/Alertmanager/OTel、未做真实磁盘/volume/quota/网络/机器人/伺服/功能安全测试。
+
+
+## 追加修订任务 56.171：机器人OT持久化队列生产准入、RPO/RTO、恢复演练与运维交付验收
+
+- 状态：生产准入/RPO-RTO策略模型、恢复演练计划、门禁评估器、报告审计器、6份模板、专题/来源摘要/流程图/术语审查已提交；等待GitHub Actions验证。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及标题/编号/顺序/范围。
+- 指标口径：Actual RPO=outage start−latest verified recoverable durable event；Actual RTO=outage start−usable service restored；backlog drain=steady state−service restored，三项分开报告；MTD单独管理。所有测量时间戳需时区/UTC offset和可验证时钟源。
+- 数据完整性证据：分别报告unrecoverable events、sequence gaps、duplicate replay deliveries和duplicate downstream side effects；重复投递不等同重复业务副作用。
+- 演练分级：TABLETOP、SYNTHETIC、OFFLINE_LAB、ISOLATED_STAGING、CONTROLLED_LAB、AUTHORIZED_PRODUCTION_DRILL；任何现场/控制路径故障注入必须先获工厂/OT/功能安全/变更授权，定义维护窗口、stop/rollback和return-to-service批准。
+- 生产准入16项required gates：BIA/服务等级、数据类RPO/RTO、容量、队列语义、独立备份、恢复演练、RPO/RTO测量、排空与数据一致性、告警、身份/密钥、OT安全影响、升级/回退、角色/供应商、保留/法务、操作员交接、周期演练。
+- 决策规则：缺少required gate或任何关键gate失败 -> NO_GO；关键门禁不可waive；非关键waiver需风险编号、审批人和到期日 -> CONDITIONAL_GO；全部通过 -> GO predicate，但脚本永不授予production_release_authorized。
+- 交付：robot_ot_production_readiness.py、run_robot_ot_production_readiness.py、audit_robot_ot_production_readiness.py、两组测试、gate/drill/RPO-RTO/handover/risk/release六份CSV模板、专题、NIST/CISA来源摘要、流程图和术语审查。
+- 来源：新增SRC-01-0944～0948（NIST SP 800-34 Rev.1、NIST SP 800-53 Rev.5、NIST SP 800-82 Rev.3、CISA ICS incident response、CISA Ransomware Guide），复用SRC-01-0929。
+- 严格限制：本轮工具/证据/角色均为SYNTHETIC；不连接真实OT平台/机器人，不进行现场中断、灾备切换、真实备份恢复或功能安全测试；生产RPO/RTO必须由业务/OT负责人批准并在生产等价配置演练实测。
