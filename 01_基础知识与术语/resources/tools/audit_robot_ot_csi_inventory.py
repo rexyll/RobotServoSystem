@@ -89,10 +89,10 @@ def _safe_mount_options(value: Any) -> list[str]:
 def _parameter_summary(value: Any) -> dict[str, Any]:
     if not isinstance(value, dict):
         return {"keys": [], "values_redacted": False}
-    return {
-        "keys": sorted(str(key) for key in value),
-        "values_redacted": bool(value),
-    }
+    keys = []
+    for key in sorted((str(item) for item in value)):
+        keys.append("<sensitive-key-redacted>" if SENSITIVE_KEY.search(key) else key)
+    return {"keys": keys, "values_redacted": bool(value)}
 
 
 def _load_items(path: Path, expected_kind: str, *, required: bool) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -121,7 +121,17 @@ def _load_items(path: Path, expected_kind: str, *, required: bool) -> tuple[list
         if kind and kind != expected_kind:
             raise ValueError(f"{path}: item {index} kind {kind!r} is not {expected_kind!r}")
         valid.append(item)
-    return valid, {"state": "PROVIDED", "path": str(path), "kind": observed_kind, "count": len(valid)}
+    try:
+        raw_bytes = path.read_bytes()
+        stat_result = path.stat()
+    except OSError as exc:
+        raise ValueError(f"cannot fingerprint JSON export {path}: {exc}") from exc
+    return valid, {
+        "state": "PROVIDED", "path": str(path), "kind": observed_kind, "count": len(valid),
+        "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+        "size_bytes": len(raw_bytes),
+        "modified_at_utc": dt.datetime.fromtimestamp(stat_result.st_mtime, dt.timezone.utc).isoformat(),
+    }
 
 
 def _filter_namespace(items: list[dict[str, Any]], namespace: str | None) -> list[dict[str, Any]]:
@@ -297,6 +307,9 @@ def build_inventory(
         sc_obj = sc_by_name.get(sc_name)
         # StorageClass is a cluster-scoped top-level API object; its fields are not nested in spec.
         sc_fields = sc_obj or {}
+        if sc_name and sc_obj is None:
+            finding("STORAGECLASS_NOT_IN_EXPORT", "MEDIUM",
+                    f"PVC {claim_ns}/{claim_name} references StorageClass {sc_name} absent from the supplied export")
         provisioner = str(sc_fields.get("provisioner") or "")
         if csi_driver and provisioner and csi_driver != provisioner:
             finding("PV_CSI_DRIVER_STORAGECLASS_PROVISIONER_MISMATCH", "HIGH",
@@ -385,6 +398,9 @@ def build_inventory(
         # VolumeSnapshotClass, like StorageClass, stores driver/deletionPolicy/parameters at top level.
         class_obj = snapshot_class_by_name.get(class_name)
         class_fields = class_obj or {}
+        if class_name and class_obj is None:
+            finding("VOLUMESNAPSHOTCLASS_NOT_IN_EXPORT", "MEDIUM",
+                    f"VolumeSnapshot {_namespace(snapshot)}/{_name(snapshot)} references VolumeSnapshotClass {class_name} absent from the supplied export")
         params = _parameter_summary(class_fields.get("parameters"))
         snapshot_records.append({
             "namespace": _namespace(snapshot),
@@ -439,6 +455,7 @@ def build_inventory(
     group_classes = volume_group_snapshot_classes or []
     findings.sort(key=lambda item: (item["severity"], item["code"], item["message"]))
 
+    crd_export_state = ((export_manifest or {}).get("crds") or {}).get("state", "NOT_PROVIDED")
     return {
         "schema_version": "1.0",
         "task_id": "56.176",
@@ -464,7 +481,8 @@ def build_inventory(
         "csi_nodes": node_records,
         "volume_snapshots": snapshot_records,
         "snapshot_api": {
-            "snapshot_crds_exported": bool(crds),
+            "crd_export_state": crd_export_state,
+            "snapshot_crds_observed": bool(snapshot_crds),
             "snapshot_crd_names": snapshot_crds,
             "group_snapshot_crd_names": group_crds,
             "snapshotter_sidecar_images": _sidecar_images(pods),
@@ -516,7 +534,8 @@ def load_export_bundle(args: argparse.Namespace) -> tuple[dict[str, list[dict[st
             objects[field] = []
             manifest[field] = {"state": "NOT_PROVIDED", "path": None, "count": 0}
         else:
-            items, info = _load_items(path, kind, required=False)
+            # If the operator explicitly supplied a path, a missing/unreadable file is an error.
+            items, info = _load_items(path, kind, required=True)
             objects[field], manifest[field] = items, info
     return objects, manifest
 
