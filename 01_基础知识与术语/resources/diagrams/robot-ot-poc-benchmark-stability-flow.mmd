@@ -1,0 +1,15 @@
+flowchart TD
+    A[Benchmark session report] --> B[Validate SYNTHETIC scope and schema]
+    B --> C{Same benchmark version, workload, environment and code revision?}
+    C -- No --> X[Separate history group / INCOMPARABLE]
+    C -- Yes --> D[Preserve each raw repetition]
+    D --> E[Within-session mean, median, SD, CV, MAD and percentiles]
+    E --> F[Flag potential outliers and inspect scheduler-noise snapshots]
+    F --> G[Keep each session median as a separate time-series point]
+    G --> H[Across-session median trend and history coverage]
+    H --> I{Minimum samples available?}
+    I -- No --> J[INSUFFICIENT_SAMPLE]
+    I -- Yes --> K[REVIEW_REQUIRED]
+    J --> L[Human review with approved workload and thresholds]
+    K --> L
+    L --> M[Record evidence, context, exclusions and decision]
