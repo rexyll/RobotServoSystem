@@ -174,6 +174,7 @@ def collect_resource_snapshot():
             cgroup = {"version": 2, "relative_path": relative, "available": False}
         else:
             cpu_raw = _read_text(directory / "cpu.stat")
+            cpu_local_raw = _read_text(directory / "cpu.stat.local")
             events_raw = _read_text(directory / "memory.events")
             memory_stat_raw = _read_text(directory / "memory.stat")
             io_stat_raw = _read_text(directory / "io.stat")
@@ -189,6 +190,7 @@ def collect_resource_snapshot():
                 "pids_current": _read_int(directory / "pids.current"),
                 "pids_max": (_read_text(directory / "pids.max") or "").strip() or None,
                 "cpu_stat": parse_flat_key_value(cpu_raw) if cpu_raw is not None else None,
+                "cpu_stat_local": parse_flat_key_value(cpu_local_raw) if cpu_local_raw is not None else None,
                 "memory_current_bytes": _read_int(directory / "memory.current"),
                 "memory_peak_bytes": _read_int(directory / "memory.peak"),
                 "memory_events": parse_flat_key_value(events_raw) if events_raw is not None else None,
