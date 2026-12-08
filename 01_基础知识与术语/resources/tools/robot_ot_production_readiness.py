@@ -24,6 +24,7 @@ REQUIRED_GATES={
  "G16":"Periodic exercise and plan review cadence assigned"
 }
 CRITICAL_GATES={"G01","G02","G04","G05","G06","G07","G08","G10","G11","G12","G13"}
+OPTIONAL_GATES={"G17":"Optional management dashboard presentation polish"}
 
 def parse_timestamp(value,field):
     if not isinstance(value,str) or not value.strip(): raise ValueError(f"{field} must be an ISO-8601 timestamp")
@@ -70,9 +71,10 @@ def measure_recovery(scenario):
       "recovery_service_eps":service,"continuing_ingress_eps":ingress,
       "net_drain_eps":service-ingress,"backlog_drain_feasible":drain_feasible,
       "unrecoverable_event_count":unrecoverable,"duplicate_replay_event_count":duplicate,
+      "duplicate_side_effect_count":_nonnegative(scenario.get("duplicate_side_effect_count",0),"duplicate_side_effect_count",True),
       "sequence_gap_count":sequence_gaps,
-      "data_integrity_checks_clean":unrecoverable==0 and sequence_gaps==0,
-      "recovery_objectives_met":rpo<=target_rpo and rto<=target_rto and drain<=target_drain and drain_feasible and unrecoverable==0 and sequence_gaps==0
+      "data_integrity_checks_clean":unrecoverable==0 and sequence_gaps==0 and _nonnegative(scenario.get("duplicate_side_effect_count",0),"duplicate_side_effect_count",True)==0,
+      "recovery_objectives_met":rpo<=target_rpo and rto<=target_rto and drain<=target_drain and drain_feasible and unrecoverable==0 and sequence_gaps==0 and _nonnegative(scenario.get("duplicate_side_effect_count",0),"duplicate_side_effect_count",True)==0
     }
     return metrics
 
@@ -103,6 +105,24 @@ def evaluate_gate_set(gates):
                 else: waivers.append(gate_id)
         else:
             failures.append(gate_id+":"+("not_passed" if status!="FAIL" else "failed"))
+    for gate_id,title in OPTIONAL_GATES.items():
+        item=by_id.get(gate_id)
+        if not item: continue
+        status=str(item.get("status","")).upper()
+        if status=="PASS":
+            if not item.get("evidence_reference") or not item.get("owner_role") or not item.get("approver"):
+                failures.append(gate_id+":missing_evidence_owner_or_approver")
+            else: passed.append(gate_id)
+        elif status=="WAIVED":
+            expiry=item.get("risk_expiry_date")
+            if not item.get("risk_reference") or not item.get("approver") or not expiry:
+                failures.append(gate_id+":waiver_missing_risk_expiry_or_approver")
+            else:
+                try: datetime.fromisoformat(expiry)
+                except ValueError: failures.append(gate_id+":invalid_risk_expiry_date")
+                else: waivers.append(gate_id)
+        else:
+            failures.append(gate_id+":not_passed")
     if failures: decision="NO_GO"
     elif waivers: decision="CONDITIONAL_GO"
     else: decision="GO"
@@ -120,7 +140,7 @@ def build_demo():
       "steady_state_at":"2026-12-08T10:28:00+00:00",
       "target_rpo_seconds":60,"target_rto_seconds":900,"target_backlog_drain_seconds":1800,
       "recovery_service_eps":240,"continuing_ingress_eps":140,
-      "unrecoverable_event_count":0,"duplicate_replay_event_count":12,"sequence_gap_count":0,
+      "unrecoverable_event_count":0,"duplicate_replay_event_count":12,"duplicate_side_effect_count":0,"sequence_gap_count":0,
       "measured_evidence_reference":"synthetic://56.171/recovery-drill-001"}
     recovery=measure_recovery(scenario)
     passed=[]
