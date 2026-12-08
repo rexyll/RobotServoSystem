@@ -1556,7 +1556,7 @@
 
 ## 追加修订任务 56.163：机器人OT监测平台PoC验证方案、模拟数据源、接口适配器及端到端集成测试体系
 
-- 状态：已建立离线PoC验证设计、确定性合成遥测生成器、进程内管道模拟器、事件Schema、审计器和8份CSV模板；CI结果待最终运行核对。
+- 状态：已建立离线PoC验证设计、确定性合成遥测生成器、进程内管道模拟器、事件Schema、审计器和8份CSV模板；GitHub Actions运行48006410469成功：Python 3.12编译通过，25个测试套件305/305通过，本轮新增3个测试套件23/23通过；8份CSV模板与3条合成事件审计ok=true。
 - 归属：01.01追加研究；不改变V1.0原始23个一级章节、269个二级任务及原始标题/编号/顺序/范围。
 - PoC边界：仅本地文件/进程内模拟；不连接真实机器人、伺服、PLC、EtherCAT、工业交换机或生产网络；不调用真实OTLP/MQTT/OPC UA客户端；不部署Broker/数据库。
 - 合成数据：控制器、伺服驱动、PLC、EtherCAT主站、工业交换机；场景含normal、duplicate、out_of_order、clock_skew、drop、corrupt_schema；所有记录必须标记data_origin=SYNTHETIC、evidence_class=synthetic、read_only=true。
@@ -1566,4 +1566,5 @@
 - 故障与韧性：Schema错误、重复/乱序/缺口、时钟偏差、坏消息、短时断网、有界缓存、队列满、背压、重放去重、逻辑多消费者；真实网络与实体设备故障注入不在范围。
 - 交付：56.163专题、官方来源摘要、PoC数据流图、术语审查、事件Schema、合成样本、3个离线工具/测试文件组、8份CSV模板。
 - 来源：新增SRC-01-0910（OTLP Specification 1.12.0）、0911（OpenTelemetry Events Semantic Conventions，页面为Development）、0912（JSON Schema 2020-12）、0913（OPC UA Part 4 v1.05.07）、0914（NIST SP 800-115，2008通用安全测试指南）；复用SRC-01-0905（MQTT 5.0）和SRC-01-0883（NIST SP 800-82 Rev.3）。
+- 自动化验证：GitHub Actions运行 **48006410469** / Job **147273592013**成功（验证提交e4e580af03044921dcc22b07756b8c5faf3512b3）。Python 3.12编译通过；25个测试套件累计**305/305**通过，本轮新增生成器/管道模拟/PoC审计三组测试**23/23**通过；8份新模板审计及3条JSONL合成样本审计均ok=true、errors=[]，审计报告control_write_count=0、network_calls=0。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48006410469。
 - 限制：CI通过仅代表脚本/契约/合成样本离线检查；不证明设备连接、真实协议栈互操作、TLS证书/身份服务、Broker队列、数据库持久化/恢复、真实吞吐、现场实时性、功能安全或生产安全结论。
