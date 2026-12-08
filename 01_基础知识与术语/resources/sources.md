@@ -1283,3 +1283,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0921 — Google Benchmark User Guide.** 官方文档：https://github.com/google/benchmark/blob/main/docs/user_guide.md。访问日期：2026-12-08；上游main分支在线文档，持续更新。用于重复运行、warm-up、测量单位、机器上下文元数据和聚合统计的通用微基准方法参考；不作为本项目强制依赖，也不定义机器人OT SLO。摘要同上。核验E1（官方项目文档）。
 - **SRC-01-0915～0919复用 — OpenTelemetry Collector Performance/Scaling/Resiliency、Prometheus Histograms、OpenTelemetry API Performance Benchmark。** 沿用56.164来源记录，不重新分配编号；用于负载基线、队列/后端瓶颈、统计口径与重复测试方法。
 - **SRC-01-0883复用 — NIST SP 800-82 Rev.3。** 沿用OT性能、可靠性与安全约束来源编号，不重复登记。
+
+
+## 本轮新增来源（2026-12-08，56.166 基准噪声、重复性与长期稳定性）
+
+- **SRC-01-0922 — NIST/SEMATECH Engineering Statistics Handbook, Chapter 2: Measurement Process Characterization.** 官方出版页：https://www.nist.gov/publications/nistsematech-engineering-statistics-handbook-chapter-2-measurement-process。作者C. M. Croarkin；发布2003-06-01，NIST页面更新2017-02-17；获取日期2026-12-08。NIST摘要列出测量过程重复性、再现性和稳定性表征、过程控制、校准及报告不确定度。用于区分会话内重复性与跨会话稳定性；不是软件微基准或机器人OT性能通过标准。摘要：resources/webpages/robot-ot-poc-benchmark-noise-stability-sources.md。核验E1（NIST官方出版页面）。
+- **SRC-01-0923 — Google Benchmark User Guide.** 官方文档：https://github.com/google/benchmark/blob/main/docs/user_guide.md。上游main分支在线文档；获取日期2026-12-08。参考benchmark repetitions、均值/标准差、可配置warm-up并排除warm-up观测、机器上下文元数据。该文档属于通用C++微基准工具方法，不构成机器人OT性能门槛。摘要同上。核验E1（官方项目文档）。
+- **SRC-01-0920复用 — Python pyperf 2.11.0 documentation.** 运行基准：https://pyperf.readthedocs.io/en/latest/run_benchmark.html；系统调优：https://pyperf.readthedocs.io/en/latest/system.html。获取日期2026-12-08。用于多worker/多次值、预热、分布/异常值检查、CPU pinning/隔离、NUMA、runnable threads和上下文切换观察；pyperf的默认样本结构不是本项目通用规定，也不意味着本项目执行了其统计显著性比较。沿用56.165已登记来源号，不重复编号。
+- **SRC-01-0915～0919复用 — OpenTelemetry Collector Performance/Scaling/Resiliency、Prometheus Histograms、OpenTelemetry API Performance Benchmark。** 沿用56.164已登记来源号，不重复分配。
+- **SRC-01-0883复用 — NIST SP 800-82 Rev.3。** 沿用OT性能、可靠性和安全约束来源号，不重复登记。
