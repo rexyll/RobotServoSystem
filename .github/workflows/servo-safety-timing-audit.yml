@@ -391,7 +391,12 @@ jobs:
           base=https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.166.0
           curl --fail --location --retry 3 "$base/$archive" --output "$archive"
           curl --fail --location --retry 3 "$base/$archive.sha256" --output "$archive.sha256"
-          sha256sum --check "$archive.sha256"
+          expected_sha=$(tr -d '\r\n' < "$archive.sha256")
+          if [[ ! "$expected_sha" =~ ^[0-9a-fA-F]{64}$ ]]; then
+            echo "Unexpected SHA-256 sidecar format" >&2
+            exit 1
+          fi
+          printf '%s  %s\n' "$expected_sha" "$archive" | sha256sum --check -
           tar -xzf "$archive"
           chmod +x otelcol-contrib
           ./otelcol-contrib --version
