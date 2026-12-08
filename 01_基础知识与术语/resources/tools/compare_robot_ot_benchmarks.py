@@ -43,6 +43,8 @@ def _nested(report, path):
 def validate_report(report, label="report"):
     if not isinstance(report, dict):
         raise ValueError(label + " must be a JSON object")
+    if report.get("benchmark_version") != "1.2":
+        raise ValueError(label + " must use benchmark_version 1.2")
     required = ("benchmark_version", "classification", "evidence_class", "measurement_scope",
                 "production_performance_claim", "network_calls", "control_write_count",
                 "profile", "scenario", "seed", "generation", "generated_event_count",
@@ -75,6 +77,12 @@ def validate_report(report, label="report"):
     runs = report["run_summaries"]
     if not isinstance(runs, list) or len(runs) != repetitions:
         raise ValueError(label + " run_summaries must match the repetition count")
+    measurements = report.get("run_measurements")
+    if not isinstance(measurements, list) or len(measurements) != repetitions:
+        raise ValueError(label + " run_measurements must match the repetition count")
+    execution = report.get("execution")
+    if not isinstance(execution, dict) or not execution.get("started_at_utc"):
+        raise ValueError(label + " is missing execution.started_at_utc")
     latency = report["single_event_validation_latency_ns"]
     if not isinstance(latency, dict) or latency.get("sample_count") != count:
         raise ValueError(label + " validation latency sample count must match generated events")
