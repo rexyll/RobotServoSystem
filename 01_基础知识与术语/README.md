@@ -949,7 +949,7 @@
 - 数据流图：resources/diagrams/robot-ot-poc-validation-dataflow.mmd；术语审查：resources/term-audits/2026-12-08-robot-ot-poc-validation-review.md。
 - 工具：resources/tools/generate_robot_ot_synthetic_telemetry.py、simulate_robot_ot_poc_pipeline.py、audit_robot_ot_poc.py；测试：test_generate_robot_ot_synthetic_telemetry.py、test_simulate_robot_ot_poc_pipeline.py、test_audit_robot_ot_poc.py。
 - 八份CSV模板：robot-ot-poc-environment-register-template.csv、robot-ot-poc-synthetic-source-profile-template.csv、robot-ot-canonical-event-schema-register-template.csv、robot-ot-adapter-contract-test-template.csv、robot-ot-ingestion-e2e-test-case-template.csv、robot-ot-poc-failure-injection-matrix-template.csv、robot-ot-poc-acceptance-evidence-template.csv、robot-ot-poc-test-result-summary-template.csv。
-- 设计重点：确定性注入正常/重复/乱序/时钟偏差/丢包/错误Schema；管道模拟去重、拒收、队列上限、断网缓存重放和三路逻辑分发。
+- 设计重点：确定性注入正常/重复/乱序/时钟偏差/丢包/错误Schema；管道模拟去重、partial质量隔离、拒收、sequence_gaps统计、队列上限、断网缓存重放和三路逻辑分发。
 - 安全门禁：所有数据明确标记SYNTHETIC/synthetic；适配器只读/被动/导出；拒绝控制写入/运动命令/方法调用；故障注入仅对本地文件和模拟状态。
 - 边界：没有真实协议客户端、网络Broker、数据库或设备连接；进程内模拟不证明持久缓存、跨进程恢复、真实吞吐、伺服实时性或功能安全。
 
