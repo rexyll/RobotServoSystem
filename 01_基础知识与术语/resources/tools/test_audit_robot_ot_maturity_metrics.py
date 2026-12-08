@@ -15,10 +15,11 @@ class MetricsAuditTests(unittest.TestCase):
         r=self.base("definitions");r.update(metric_id="M1",status="active",calculation_rule="ratio_percent",hard_stop="no")
         self.assertIn("ROW_2_ACTIVE_METRIC_DEFINITION_INCOMPLETE",audit_definitions(self.make("definitions",r))["result"]["errors"])
     def test_duplicate_metric_id_rejected(self):
-        p=self.make("definitions",self.base("definitions"))
-        with p.open("a",encoding="utf-8",newline="") as f: csv.DictWriter(f,fieldnames=REQUIRED["definitions"]).writerow(self.base("definitions"))
-        # Placeholder IDs are intentionally ignored; real duplicates are checked in active datasets.
-        self.assertTrue(audit_definitions(p)["result"]["ok"])
+        row=self.base("definitions");row.update(metric_id="M-DUP")
+        p=self.make("definitions",row)
+        with p.open("a",encoding="utf-8",newline="") as f:
+            csv.DictWriter(f,fieldnames=REQUIRED["definitions"]).writerow(row)
+        self.assertIn("ROW_3_DUPLICATE_METRIC_ID",audit_definitions(p)["result"]["errors"])
     def test_unknown_cannot_be_zero(self):
         defs=self.base("definitions");defs.update(metric_id="M1",calculation_rule="ratio_percent")
         dr=audit_definitions(self.make("definitions",defs))["ids"]
@@ -35,7 +36,8 @@ class MetricsAuditTests(unittest.TestCase):
         obs=self.base("observations");obs.update(metric_id="M1",status="verified",period_start="2026-12-01",period_end="2026-12-07",scope_id="cell-A",numerator="8",denominator="10",observed_value="90",unit="percent",unknown_reason="none",data_source="export",coverage_scope="10 assets",confidence="medium",reviewer="reviewer")
         self.assertIn("ROW_2_RATIO_VALUE_MISMATCH",audit_observations(self.make("observations",obs),dr)["errors"])
     def test_missing_metric_reference_rejected(self):
-        self.assertIn("ROW_2_UNKNOWN_METRIC_ID",audit_observations(self.make("observations",self.base("observations")), {})["errors"])
+        row=self.base("observations");row.update(metric_id="UNKNOWN-METRIC")
+        self.assertIn("ROW_2_UNKNOWN_METRIC_ID",audit_observations(self.make("observations",row), {})["errors"])
     def test_resolved_rating_needs_independent_adjudication(self):
         r=self.base("calibration");r.update(status="resolved",assessor_a_level="L2",assessor_b_level="L3")
         self.assertIn("ROW_2_RESOLVED_SAMPLE_MISSING_EVIDENCE_OR_ADJUDICATOR",audit_calibration(self.make("calibration",r))["errors"])
