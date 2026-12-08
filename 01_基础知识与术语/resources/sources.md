@@ -1323,3 +1323,17 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0935 — Python sqlite3 module / Connection.backup.** https://docs.python.org/3/library/sqlite3.html。Python官方文档；获取日期2026-12-08。用于确认Connection.backup(target)接口及其并发访问使用说明；部署时仍需核对目标Python/SQLite运行时版本。摘要同上。核验E1（Python官方文档）。
 - **SRC-01-0927复用 — SQLite Write-Ahead Logging.** 复用既有WAL同机约束、单writer及checkpoint背景，不重复登记。
 - **SRC-01-0929/0930复用 — OpenTelemetry Collector Resiliency/File Storage Extension.** 仅作为真实Collector持久化sending queue后续专项验证参考；不将本地SQLite模型等同Collector bbolt实现。
+
+
+## 本轮新增来源（2026-12-08，56.170容量规划、WAL维护、保留、背压与告警）
+
+- **SRC-01-0936 — SQLite VACUUM.** https://www.sqlite.org/lang_vacuum.html。SQLite官方在线文档；获取日期2026-12-08。用于解释DELETE后页面通常进入freelist、不保证主文件缩小，以及VACUUM重建数据库和最多约需原文件两倍可用空间的维护预算；须安排非实时维护窗口。摘要：resources/webpages/robot-ot-storage-operations-sources.md。核验E1（SQLite官方文档）。
+- **SRC-01-0937 — SQLite PRAGMA auto_vacuum.** https://www.sqlite.org/pragma.html#pragma_auto_vacuum。SQLite官方在线文档；获取日期2026-12-08。用于比较NONE/FULL/INCREMENTAL auto-vacuum，说明模式需要数据库额外元数据、配置时机、incremental_vacuum操作和碎片折衷。摘要同上。核验E1（SQLite官方文档）。
+- **SRC-01-0938 — Python os.statvfs.** https://docs.python.org/3/library/os.html#os.statvfs。Python官方在线文档；获取日期2026-12-08。用于区分总块数/可用块数及inode/file entry总量、可用量，尤其f_bavail与f_favail非特权用户视角；目标系统另需检查quota/container volume/只读挂载。摘要同上。核验E1（Python官方文档）。
+- **SRC-01-0939 — OpenTelemetry Collector Internal Telemetry.** https://opentelemetry.io/docs/collector/internal-telemetry/。OpenTelemetry官方在线文档；获取日期2026-12-08。用于队列size/capacity、enqueue失败、receiver accepted/refused、exporter sent/failed等监控指标及版本/稳定性边界。摘要同上。核验E1（官方项目文档）。
+- **SRC-01-0940 — OpenTelemetry Collector Scaling.** https://opentelemetry.io/docs/collector/scaling/。OpenTelemetry官方在线文档；获取日期2026-12-08。用于识别队列积压、后端瓶颈和扩缩容判断。文档的60–70%提示属于Collector扩缩容建议，不是机器人OT磁盘/队列统一告警阈值。摘要同上。核验E1（官方项目文档）。
+- **SRC-01-0941 — OpenTelemetry Collector Exporter Helper Queue Configuration.** https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/exporterhelper/README.md。上游main文档；获取日期2026-12-08。用于核对queue sizer requests/items/bytes、queue capacity及block_on_overflow对调用路径的行为影响；须按实际Collector版本核验。摘要同上。核验E1（上游官方仓库）。
+- **SRC-01-0942 — Prometheus Alerting Rules.** https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/。Prometheus官方在线文档；获取日期2026-12-08。用于告警表达式、for/keep_firing_for、labels/annotations和Alertmanager通知管理的规则依据。摘要同上。核验E1（官方项目文档）。
+- **SRC-01-0943 — Prometheus Recording Rules.** https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/。Prometheus官方在线文档；获取日期2026-12-08。用于容量/利用率/速率等派生指标预计算和规则语法检查；`promtool check rules`应在目标版本执行。摘要同上。核验E1（官方项目文档）。
+- **SRC-01-0927复用 — SQLite WAL.** 复用自动checkpoint阈值、长读事务与checkpoint starvation的官方说明，不重复登记。
+- **SRC-01-0929/0930复用 — OpenTelemetry Collector Resiliency/File Storage.** 复用持久化队列与磁盘失效边界，不将本专题内存策略模型等同真实Collector实现。
