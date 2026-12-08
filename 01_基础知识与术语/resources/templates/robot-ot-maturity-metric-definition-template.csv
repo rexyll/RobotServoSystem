@@ -1,0 +1,2 @@
+metric_id,metric_name,decision_question,metric_type,numerator_definition,denominator_definition,calculation_rule,unit,scope_definition,data_source,owner,frequency,measurement_window_days,target_value,target_operator,criticality,hard_stop,exclusion_rule,confidence_method,aggregation_rule,status
+METRIC-001,TBD,TBD,TBD,TBD,TBD,ratio_percent,percent,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,no,TBD,TBD,no_aggregation,planned
