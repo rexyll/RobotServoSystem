@@ -1,0 +1,31 @@
+flowchart LR
+ subgraph OT[OT cells and management zones]
+  A[Controllers drives PLC and master diagnostics]
+  B[Passive taps switches and native logs]
+  C[Read-only protocol adapters]
+  A --> C
+  B --> C
+  C --> D[Edge collector and bounded local buffer]
+ end
+ D -->|Outbound allow-listed telemetry| E[OT DMZ ingress gateway]
+ E --> F{Traffic and scale needs}
+ F -->|Simple| G[Collector direct export]
+ F -->|Multi consumer| H[DMZ MQTT broker]
+ F -->|Multi site high scale| I[Enterprise event stream]
+ G --> J[Normalization and data quality]
+ H --> J
+ I --> J
+ J --> K[Time-series store]
+ J --> L[Log search and SIEM]
+ J --> M[Asset and metric registry]
+ J --> N[Evidence object store]
+ K --> O[Dashboards metrics trend]
+ L --> O
+ M --> O
+ N --> P[Evidence and audit]
+ O --> Q[Human triage and ticketing]
+ Q --> R[Approved change and independent retest]
+ R --> O
+ S[Identity secrets certificates audit backup] -.-> E
+ S -.-> J
+ S -.-> O
