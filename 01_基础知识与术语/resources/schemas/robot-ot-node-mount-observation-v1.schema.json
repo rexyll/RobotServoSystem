@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Robot OT read-only node and container mount observation v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "task_id",
+    "collected_at_utc",
+    "evidence_class",
+    "decision",
+    "production_release_authorized",
+    "node_identity",
+    "container_identity",
+    "namespace_context",
+    "node_host_view",
+    "container_process_view",
+    "mapping",
+    "findings",
+    "finding_count",
+    "limitations",
+    "scope"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "task_id": {
+      "const": "56.178"
+    },
+    "collected_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidence_class": {
+      "const": "READ_ONLY_NODE_AND_PROCESS_MOUNT_OBSERVATION"
+    },
+    "decision": {
+      "const": "NODE_VIEW_CAPTURE_ONLY_NO_READINESS_VERDICT"
+    },
+    "production_release_authorized": {
+      "const": false
+    },
+    "node_identity": {
+      "type": "object"
+    },
+    "container_identity": {
+      "type": "object"
+    },
+    "namespace_context": {
+      "type": "object"
+    },
+    "node_host_view": {
+      "type": "object"
+    },
+    "container_process_view": {
+      "type": "object"
+    },
+    "mapping": {
+      "type": "object"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "severity"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "INFO",
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          }
+        }
+      }
+    },
+    "finding_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "procfs_reads_only",
+        "network_calls",
+        "kubectl_executed",
+        "crictl_executed",
+        "cri_socket_calls",
+        "csi_rpc_calls",
+        "namespace_switch_or_setns_calls",
+        "mount_or_umount_calls",
+        "host_configuration_changed",
+        "cluster_mutations",
+        "target_path_write_attempted",
+        "target_path_mutated"
+      ],
+      "properties": {
+        "procfs_reads_only": {
+          "const": true
+        },
+        "network_calls": {
+          "const": 0
+        },
+        "kubectl_executed": {
+          "const": false
+        },
+        "crictl_executed": {
+          "const": false
+        },
+        "cri_socket_calls": {
+          "const": 0
+        },
+        "csi_rpc_calls": {
+          "const": 0
+        },
+        "namespace_switch_or_setns_calls": {
+          "const": 0
+        },
+        "mount_or_umount_calls": {
+          "const": 0
+        },
+        "host_configuration_changed": {
+          "const": false
+        },
+        "cluster_mutations": {
+          "const": 0
+        },
+        "target_path_write_attempted": {
+          "const": false
+        },
+        "target_path_mutated": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

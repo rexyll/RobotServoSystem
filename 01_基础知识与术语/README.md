@@ -1190,3 +1190,11 @@
 - 最终CI run **48107960665**（#226）整体success；47个测试模块 **527/527** 通过，本专题 **28/28**，ResourceWarning=0。
 - Collector Contrib v0.166.0发行版SHA-256校验成功；SIGKILL/restart与SIGTERM备份恢复软件级smoke各自8/8 unique delivery、0重复、0缺失；Artifact **16189056550**。
 - 仅为GitHub runner软件级验证；未执行目标节点/CRI/CSI/存储或OT现场验证。
+
+
+## 56.178 Linux 节点容器进程与挂载命名空间只读证据采集
+- tools/capture_robot_ot_node_mount_evidence.py、tools/test_capture_robot_ot_node_mount_evidence.py：只读采集 PID 1 及目标容器 PID 的 mountinfo、root 路径 stat、namespace 身份 hash、process starttime 和 cgroup 候选 ID hash。
+- schemas/robot-ot-node-mount-observation-v1.schema.json：采集报告结构。
+- templates/robot-ot-node-mount-capture-evidence-template.csv：采集记录、进程身份、节点身份与证据引用登记。
+- webpages/robot-ot-node-mount-capture-sources.md、diagrams/robot-ot-node-mount-capture-flow.mmd、term-audits/2026-12-09-robot-ot-node-mount-capture-review.md。
+- 必须由授权运维提供 CRI PID 与 Pod UID 证据、PID1 host 身份、host/container mount 映射证据；采集器不连接 CRI socket、不执行 kubectl/crictl、不进入 namespace。

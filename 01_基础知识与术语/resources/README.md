@@ -192,3 +192,11 @@
 
 ### 56.177 CI验证
 - GitHub Actions #226（run 48107960665）通过；47 modules / 527 tests，跨层关联新增28 tests；Collector两条software smoke分别8/8、0 duplicate、0 missing。Artifact 16189056550。无真实节点或CSI现场访问。
+
+
+## 2026-12-09 Linux 节点容器进程与挂载命名空间只读采集（56.178）
+- tools/capture_robot_ot_node_mount_evidence.py、tools/test_capture_robot_ot_node_mount_evidence.py：读取指定 PID 与 PID 1 的 procfs 视图，测试使用合成 procfs 目录。
+- schemas/robot-ot-node-mount-observation-v1.schema.json：节点/容器观测报告 Schema。
+- templates/robot-ot-node-mount-capture-evidence-template.csv：采集 ID、Pod UID、PID/starttime、namespace hash、mount/device 和证据引用台账。
+- webpages/robot-ot-node-mount-capture-sources.md、diagrams/robot-ot-node-mount-capture-flow.mmd、term-audits/2026-12-09-robot-ot-node-mount-capture-review.md。
+- 只输出 hash 和必要挂载元数据；真实报告存放受限证据库，禁止提交 Git。

@@ -1,0 +1,11 @@
+flowchart TD
+ A["Operator-approved Pod / CRI identity evidence"] --> B["Read-only node procfs collector"]
+ B --> C["PID 1 mountinfo + root path"]
+ B --> D["Container PID mountinfo + root path"]
+ B --> E["PID starttime / namespace IDs / cgroup ID hash"]
+ C --> F["Redacted observation JSON"]
+ D --> F
+ E --> F
+ F --> G["Operator evidence review and custody"]
+ G --> H["56.177 cross-layer correlation"]
+ H --> I["No readiness / production verdict"]

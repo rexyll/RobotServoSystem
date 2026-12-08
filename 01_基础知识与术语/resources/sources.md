@@ -1387,3 +1387,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0963 — Kubernetes Volumes / Pod volumeMount / mount propagation.** https://kubernetes.io/docs/concepts/storage/volumes/。访问日期2026-12-09。用于确认Pod volumes与容器volumeMounts结构、mountPath为容器内路径、mountPropagation影响容器与主机之间挂载可见性；不允许由mountPath直接推导宿主机路径。摘要：resources/webpages/robot-ot-host-csi-correlation-sources.md。核验E1（Kubernetes官方文档）。
 - **SRC-01-0964 — Linux mount_namespaces(7) and proc_pid_mountinfo(5).** https://man7.org/linux/man-pages/man7/mount_namespaces.7.html；https://man7.org/linux/man-pages/man5/proc_pid_mountinfo.5.html。访问日期2026-12-09。用于确认mount namespace为每个进程提供隔离的mount view，/proc/PID/mountinfo对应该PID所在namespace，包含mount ID/parent、major:minor、root、mount point等信息。摘要同上。核验E1（Linux man-pages）。
 - **SRC-01-0957/0958/0960复用**：复用Linux mountinfo、Kubernetes PV/PVC与CSINode注册语义，不重复登记。
+
+
+## 本轮新增来源（2026-12-09，56.178 Linux 节点容器进程与挂载 namespace 只读采集）
+- **SRC-01-0965 — Linux proc_pid_root(5).** https://man7.org/linux/man-pages/man5/proc_pid_root.5.html。访问日期 2026-12-09。用于解释 /proc/PID/root 指向目标进程 root 并提供目标进程 filesystem/mount view；访问受 ptrace 权限检查约束。摘要：resources/webpages/robot-ot-node-mount-capture-sources.md。核验 E1（Linux man-pages）。
+- **SRC-01-0966 — Linux proc_pid_stat(5).** https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html。访问日期 2026-12-09。用于 /proc/PID/stat 字段 22 starttime ticks，采集前后比对以发现 PID reuse/进程生命周期变化；不构成身份认证。摘要同上。核验 E1（Linux man-pages）。
+- **SRC-01-0967 — Kubernetes Container Runtime Interface (CRI).** https://kubernetes.io/docs/concepts/containers/cri/。访问日期 2026-12-09。用于解释 kubelet 与容器 runtime 之间的 CRI 插件接口；采集器不调用 CRI，现场需提供 runtime PID/container 映射证据。摘要同上。核验 E1（Kubernetes 官方文档）。
+- **SRC-01-0963/0964 复用**：复用 Kubernetes volumeMount/mountPropagation 与 Linux mount namespace/mountinfo 语义，不重复登记。

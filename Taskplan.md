@@ -1793,3 +1793,19 @@
 - 最终GitHub Actions CI run **48107960665**（#226）overall success，test与collector-integration-smoke两个job均成功；**47个测试模块合计527/527** 通过，本专题 **28/28**，ResourceWarning=0；Python编译与JSON Schema语法检查成功。
 - Collector Contrib **v0.166.0** 官方发行归档SHA-256校验成功；SIGKILL/restart与SIGTERM停机备份/恢复两条软件级smoke分别accepted=8、delivered=8、unique=8、duplicates=0、missing=0，errors=[]。Artifact **16189056550**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48107960665。
 - 以上为GitHub-hosted runner软件级验证与合成/临时本地环境测试；没有执行真实节点身份采集、CRI检查、mount namespace进入、真实Kubernetes API/CSI RPC或目标存储/OT验证。
+
+
+## 追加修订任务 56.178：Linux 节点容器进程与挂载命名空间只读证据采集
+
+- 状态：只读 procfs 采集器、31 项单测、JSON Schema、证据 CSV 模板、专题、来源摘要、流程图、术语审查和 CI 接入已完成；真实节点现场采集未执行。
+- 归属：01.01 基本概念与定义追加研究；保持原 V1.0 的 23 个一级章节和 269 个二级任务标题/编号/顺序/范围不变。
+- 采集对象：可见节点 PID 1 的 mountinfo/root 路径与 operator 指定容器 PID 的 mountinfo/root 路径；记录 PID/mount namespace 标识 hash、PID1/观察者/目标进程 namespace 相等关系、effective UID/GID、cgroup 容器 ID 候选 hash。
+- PID 生命周期：读取目标 PID 和 PID1 的 /proc/PID/stat 字段 22 starttime，采集前后比较；变化时输出 PID reuse/lifecycle finding。
+- 路径验证：容器 mountPath 与 host 目标路径分开输入、分开 stat；分别解析目标 PID 与 PID1 mountinfo 最长挂载匹配；核验 stat st_dev major:minor 与 mountinfo 一致。
+- 输入前置：operator 提供 Node name、Pod UID/namespace/name、container name/ID、PID、volume name、container mountPath/propagation/readOnly、host target path，以及 CRI process、node identity、PID1 identity、host/container mount mapping 证据引用。
+- 关键边界：不假设 PID1 必然是节点 init，需独立证明；不假设 container mountPath 等于 host path；不执行 kubectl/crictl、不访问 CRI socket、不调用 CSI RPC、不执行 setns/nsenter、不挂载/卸载、不联网、不写目标目录。
+- 脱敏与输出：machine-id/hostname/namespace/container ID/cgroup 候选 ID/mount source/root 只输出 SHA-256；常见 mount option 凭据值脱敏；报告 0600/O_EXCL/O_NOFOLLOW/fsync，目标输出 st_dev 必须与容器/host 两个观察目录均不同。
+- 来源：新增 SRC-01-0965 Linux proc_pid_root、SRC-01-0966 proc_pid_stat starttime、SRC-01-0967 Kubernetes CRI；复用 SRC-01-0963/0964。
+- 交付：resources/tools/capture_robot_ot_node_mount_evidence.py、test_capture_robot_ot_node_mount_evidence.py；resources/schemas/robot-ot-node-mount-observation-v1.schema.json；resources/templates/robot-ot-node-mount-capture-evidence-template.csv；专题/来源摘要/流程图/术语审查与 CI 接入。
+- 限制：CI 只运行合成 procfs fixture；真实 PID/Pod/Node 映射、PID1 host 身份、mount namespace 视图、CRI PID 来源及 CSI 挂载关联必须由目标节点授权人员现场采集和复核。
+- 决策固定 NODE_VIEW_CAPTURE_ONLY_NO_READINESS_VERDICT，production_release_authorized=false；本工具不授予存储/生产准入。
