@@ -1,0 +1,19 @@
+flowchart TD
+    A[Business impact analysis and service classification] --> B[Approve per-data-class RPO RTO and drain objectives]
+    B --> C[Queue semantics and capacity/retention verified]
+    C --> D[Independent backup and recovery security]
+    D --> E[Authorized recovery exercise]
+    E --> F[Measure RPO, RTO and backlog drain separately]
+    F --> G[Reconcile unrecoverable events, sequence gaps and duplicate side effects]
+    G --> H[Operational handover: owners, runbooks, alerts, support]
+    H --> I[OT safety impact and return-to-service approval]
+    I --> J{All mandatory gates passed?}
+    J -->|No| K[NO_GO: remediate blockers]
+    J -->|Non-critical risk approved| L[CONDITIONAL_GO: risk expiry and compensating control]
+    J -->|Yes| M[GO recommendation for authorized release board]
+    K --> N[Lessons learned and retest]
+    L --> N
+    M --> O[Controlled rollout and monitored acceptance]
+    O --> P{Stop/rollback trigger?}
+    P -->|Yes| Q[Approved rollback and recovery plan]
+    P -->|No| R[Periodic drills and plan maintenance]
