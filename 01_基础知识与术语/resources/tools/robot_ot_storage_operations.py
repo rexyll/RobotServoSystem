@@ -75,7 +75,7 @@ def evaluate_pressure(observation, thresholds=None):
     if thresholds:t.update(thresholds)
     for k in t: _number(t,k,0,1)
     required=("filesystem_total_bytes","filesystem_free_bytes","filesystem_total_inodes","filesystem_free_inodes",
-              "queue_bytes","queue_capacity_bytes")
+              "queue_bytes","queue_capacity_bytes","storage_write_error_delta")
     missing=[k for k in required if observation.get(k) is None]
     if missing:
         return {"mode":"OBSERVABILITY_DEGRADED","quality":"INSUFFICIENT","missing_metrics":missing,
@@ -92,9 +92,11 @@ def evaluate_pressure(observation, thresholds=None):
     disk_used=1-vals["filesystem_free_bytes"]/vals["filesystem_total_bytes"]
     inode_free=vals["filesystem_free_inodes"]/vals["filesystem_total_inodes"]
     queue_used=vals["queue_bytes"]/vals["queue_capacity_bytes"]
+    if vals["filesystem_free_bytes"]>vals["filesystem_total_bytes"] or vals["filesystem_free_inodes"]>vals["filesystem_total_inodes"]:
+        raise ValueError("free filesystem capacity cannot exceed total")
     reasons=[]
-    if observation.get("storage_write_error_delta",0)>0: reasons.append("storage_write_errors")
-    if disk_used>=t["disk_emergency_used"] or queue_used>=t["queue_emergency_used"] or observation.get("storage_write_error_delta",0)>0:
+    if vals["storage_write_error_delta"]>0: reasons.append("storage_write_errors")
+    if disk_used>=t["disk_emergency_used"] or queue_used>=t["queue_emergency_used"] or vals["storage_write_error_delta"]>0:
         mode="REJECT_NONCRITICAL"
     elif disk_used>=t["disk_critical_used"] or queue_used>=t["queue_critical_used"] or inode_free<=t["inode_critical_free"]:
         mode="PAUSE_OPTIONAL_EXPORT"
@@ -137,7 +139,7 @@ def ingest_decision(event_class, pressure_mode, event_bytes, event_ordinal=0,
     return {"action":"ACCEPT","persisted":True,"producer_blocking":False}
 
 def apply_retention(records, now_epoch, retention_days_by_class, max_live_bytes=None,
-                    eviction_order=("telemetry","diagnostic","fault","audit")):
+                    eviction_order=("telemetry","diagnostic")):
     """Expire/trim ACKed records only; unacked, leased and legal-hold records are retained."""
     for name,value in (("now_epoch",now_epoch),):
         if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value): raise ValueError(f"{name} invalid")
@@ -152,16 +154,19 @@ def apply_retention(records, now_epoch, retention_days_by_class, max_live_bytes=
         if not isinstance(item.get("bytes"),int) or item["bytes"]<0: raise ValueError("record bytes invalid")
         if item.get("state") not in ("pending","leased","acked"): raise ValueError("record state invalid")
         if not isinstance(item.get("created_at"),(int,float)): raise ValueError("created_at invalid")
+    def delete_eligible(item):
+        return (item["state"]=="acked" and not item.get("legal_hold",False)
+                and (not item.get("archive_required",False) or item.get("archive_verified",False)))
     removed=[]
     for item in list(live):
         ttl=retention_days_by_class.get(item["class"])
         expired=ttl is not None and (float(now_epoch)-float(item["created_at"]))>ttl*86400
-        if expired and item["state"]=="acked" and not item.get("legal_hold",False):
+        if expired and delete_eligible(item):
             removed.append({"id":item.get("id"),"reason":"retention_expired"});live.remove(item)
     if max_live_bytes is not None:
         def used(): return sum(x["bytes"] for x in live)
         for cls in eviction_order:
-            candidates=sorted((x for x in live if x["class"]==cls and x["state"]=="acked" and not x.get("legal_hold",False)),
+            candidates=sorted((x for x in live if x["class"]==cls and delete_eligible(x)),
                               key=lambda x:(x["created_at"],str(x.get("id",""))))
             for item in candidates:
                 if used()<=max_live_bytes: break
