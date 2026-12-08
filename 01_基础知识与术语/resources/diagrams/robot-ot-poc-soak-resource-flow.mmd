@@ -1,0 +1,13 @@
+flowchart TD
+    A[Declare test scope and safety authorization] --> B[Record host OS CPU NUMA and cgroup configuration]
+    B --> C[Fix workload seed profile count and queue capacity]
+    C --> D[Read-only resource snapshot before batch]
+    D --> E[Run one synthetic in-process pipeline batch]
+    E --> F[Read-only resource snapshot after batch]
+    F --> G[Append cycle result and integrity metadata]
+    G --> H{Duration or cycle limit reached?}
+    H -- No --> D
+    H -- Yes --> I[Validate workload and environment fingerprints]
+    I --> J[Analyze EPS RSS I/O PSI cgroup throttling and OOM trends]
+    J --> K[Audit provenance scope limitations and SHA-256]
+    K --> L[Human review and authorized follow-up]
