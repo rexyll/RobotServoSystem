@@ -1241,3 +1241,11 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0886/0887复用 — NIST SP 800-55 Vol.1/Vol.2（2024-12-04 Final）。** 本专题复用已有来源登记，不重新分配编号；分别支撑度量选择与测量项目管理。摘要见本专题sources文件。
 - **SRC-01-0894/0898复用 — NIST SP 1301/1302（2024 Final）。** 当前/目标Profile与CSF Tiers的风险沟通；不得机械换算为本项目L0-L4。
 - **SRC-01-0883复用 — NIST SP 800-82 Rev.3（2023-09-28 Final）。** OT性能、可靠性和安全约束；沿用已有登记。
+
+
+## 本轮新增来源（2026-12-08，56.161持续监测与OT自动化采集）
+- **SRC-01-0901 — NIST SP 800-137A, Assessing Information Security Continuous Monitoring (ISCM) Programs: Developing an ISCM Program Assessment.** https://csrc.nist.gov/pubs/sp/800/137/a/final；DOI：https://doi.org/10.6028/NIST.SP.800-137A。2020-05-21 Final。评估组织ISCM项目策略、政策、程序、运营和持续监测数据分析的完整性/有效性。适用于项目级监测治理评估，机器人OT应用需追加安全、可用性和实时性考量。摘要：resources/webpages/robot-ot-continuous-metrics-monitoring-sources.md。核验E1（NIST官方目录）。
+- **SRC-01-0902 — CISA等多国机构《Foundations for OT Cybersecurity: Asset Inventory Guidance for Owners and Operators》。** https://www.cisa.gov/sites/default/files/2025-08/joint-guide-foundations-for-OT-cybersecurity-asset-inventory-guidance_508c.pdf。官方托管路径含2025-08；参与机构包括CISA、EPA、NSA、FBI及澳大利亚、加拿大、德国、荷兰、新西兰网络安全机构。建议持续监测OT资产性能/状态、网络与系统诊断，建立报告机制、资产分类责任、变更管理和定期复核。没有规定机器人伺服统一采样频率或实时阈值。摘要：resources/webpages/robot-ot-continuous-metrics-monitoring-sources.md。核验E1（官方PDF位置及检索摘录，未逐页复制/复核全文）。
+- **SRC-01-0888复用 — NIST SP 800-137（2011-09-30 Final）。** https://csrc.nist.gov/pubs/sp/800/137/final。用于持续监测策略、资产/威胁/漏洞可见性和控制有效性；复用已有来源号。
+- **SRC-01-0883复用 — NIST SP 800-82 Rev.3（2023-09-28 Final）。** https://csrc.nist.gov/pubs/sp/800/82/r3/final。OT性能、可靠性和安全约束；复用已有来源号。
+- **SRC-01-0873～0879复用 — 56.153日志、检测、时间完整性和协议审计资料。** 沿用已有来源号及摘要，不重复登记。
