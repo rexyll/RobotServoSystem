@@ -183,6 +183,7 @@ on:
       - "01_基础知识与术语/resources/tools/compare_robot_ot_benchmarks.py"
       - "01_基础知识与术语/resources/tools/test_compare_robot_ot_benchmarks.py"
       - "01_基础知识与术语/resources/templates/robot-ot-poc-benchmark-comparison-template.csv"
+      - "01_基础知识与术语/resources/templates/robot-ot-poc-performance-regression-template.csv"
       - "01_基础知识与术语/resources/schemas/robot-ot-canonical-event-v1.schema.json"
       - "01_基础知识与术语/resources/datasets/robot-ot-poc-synthetic-fixture.jsonl"
       - "01_基础知识与术语/resources/templates/robot-ot-poc-environment-register-template.csv"
