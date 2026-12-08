@@ -1,0 +1,34 @@
+extensions:
+  file_storage/robot_ot:
+    directory: ${env:ROBOT_OT_STORAGE_DIR}
+    create_directory: true
+    max_size: 67108864
+    timeout: 1s
+    fsync: true
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: ${env:ROBOT_OT_RECEIVER_ENDPOINT}
+
+exporters:
+  otlphttp:
+    endpoint: ${env:ROBOT_OT_SINK_ENDPOINT}
+    sending_queue:
+      enabled: true
+      storage: file_storage/robot_ot
+      queue_size: 64
+      sizer: requests
+    retry_on_failure:
+      enabled: true
+      initial_interval: 1s
+      max_interval: 2s
+      max_elapsed_time: 10m
+
+service:
+  extensions: [file_storage/robot_ot]
+  pipelines:
+    logs:
+      receivers: [otlp]
+      exporters: [otlphttp]
