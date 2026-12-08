@@ -1658,3 +1658,18 @@
 - 来源：新增SRC-01-0931～0935（SQLite WAL checkpoint API、max_page_count/limits、integrity_check、Online Backup API、Python sqlite3 backup），复用SRC-01-0927 WAL及SRC-01-0929/0930 OTel Collector持久化队列资料。
 - CI验证：GitHub Actions run **48058314322** / Job **147449502160** success；Python py_compile通过；37个测试套件累计 **398/398** 通过，本专题新增存储韧性/审计测试分别 **7/7、5/5** 通过。11项演示断言全部true，报告审计ok=true、errors=[]，两份CSV模板schema审计通过。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48058314322。
 - 严格限制：SQLite max_page_count只模拟数据库逻辑页数上限，不模拟文件系统ENOSPC/inode/quota/IOERR；corruption只针对临时副本头部；本地备份不验证异地/不可变/加密/密钥、RPO/RTO；没有Collector/bbolt、Broker、网络、HA、断电、存储控制器、实体机器人、伺服周期或功能安全测试。
+
+
+## 追加修订任务 56.170：机器人OT持久化队列容量规划、数据保留、磁盘告警、背压降级与运维验收闭环
+
+- 状态：容量/保留/压力/排空模型、审计器、两组测试、Prometheus规则样例、5份CSV模板、专题、来源摘要、流程图与术语审查已提交；等待CI最终验证。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及其标题/编号/顺序/范围。
+- 容量模型：average/peak EPS、平均事件字节、存储放大、保留天数、最长中断、积压余量、WAL、备份暂存、VACUUM/维护临时空间、OS余量和目标卷利用率；保守地将保留数据和outage backlog相加，若存在重叠必须以事件生命周期证据校正。
+- 文件系统/队列指标：可用bytes、inode、quota/volume、DB/WAL/backup大小、queue bytes/容量、oldest pending age、ingress/egress EPS、enqueue失败、checkpoint pending帧、最近备份和恢复演练状态；关键指标缺失输出OBSERVABILITY_DEGRADED而非0。
+- 保留治理：仅删除过期且ACKed、非legal-hold记录；archive_required记录必须archive_verified后才允许删除；容量挤压默认只优先清退telemetry/diagnostic，fault/audit预算不足不虚报成功；无法持久化时产生UNPERSISTED_PRIORITY_ESCALATION。
+- 背压：NORMAL、THROTTLE_BULK、PAUSE_OPTIONAL_EXPORT、REJECT_NONCRITICAL；事件采样/拒收/暂停动作均为non-blocking模拟，不在伺服线程阻塞；逻辑priority reserve不是独立物理卷或安全认证。
+- 排空：backlog/(recovery_service_eps-continuing_ingress_eps)；恢复服务率≤持续流入时返回不可收敛，不用扩队列掩盖下游瓶颈。
+- 告警：示例覆盖磁盘字节/inode、队列用量、enqueue失败、写错误、WAL checkpoint backlog、最老事件年龄、备份过期和排空不可行；阈值/for时间是项目占位值，PromQL需映射真实Exporter并用promtool核验。
+- 交付：robot_ot_storage_operations.py、run_robot_ot_storage_operations.py、audit_robot_ot_storage_operations.py、两组测试、Prometheus YAML示例、容量/保留/运维证据/Runbook/阈值CSV模板、专题/来源摘要/流程图/术语审查。
+- 来源：新增SRC-01-0936～0943（SQLite VACUUM/auto_vacuum、Python statvfs、OTel Internal Telemetry/Scaling/Exporter Helper Queue、Prometheus Alerting/Recording Rules）；复用SRC-01-0927、0929、0930。
+- 限制：仅SYNTHETIC数值/内存对象策略模拟；未读取实际statvfs、未清理文件、未执行SQLite VACUUM、未运行Prometheus/Alertmanager/OTel、未做真实磁盘/volume/quota/网络/机器人/伺服/功能安全测试。
