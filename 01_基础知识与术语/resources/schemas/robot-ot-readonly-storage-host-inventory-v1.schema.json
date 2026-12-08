@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Robot OT read-only storage host inventory v1",
+  "type": "object",
+  "required": ["schema_version", "task_id", "profile_id", "environment", "evidence_class", "collected_at_utc", "host", "process_context", "target", "not_discovered", "scope", "limitations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "task_id": {"const": "56.175"},
+    "profile_id": {"type": "string"},
+    "environment": {"type": "string"},
+    "evidence_class": {"const": "READ_ONLY_HOST_OBSERVATION"},
+    "collected_at_utc": {"type": "string", "format": "date-time"},
+    "host": {
+      "type": "object",
+      "required": ["system", "kernel_release", "machine_architecture", "os_release"],
+      "properties": {
+        "system": {"type": "string"},
+        "kernel_release": {"type": "string"},
+        "machine_architecture": {"type": "string"},
+        "os_release": {"type": "object", "additionalProperties": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "process_context": {
+      "type": "object",
+      "required": ["effective_uid", "effective_gid", "target_directory_uid", "target_directory_gid", "target_directory_mode_octal", "access_checks", "collector_service_identity_verified"],
+      "properties": {
+        "effective_uid": {"type": ["integer", "null"]},
+        "effective_gid": {"type": ["integer", "null"]},
+        "target_directory_uid": {"type": "integer"},
+        "target_directory_gid": {"type": "integer"},
+        "target_directory_mode_octal": {"type": "string"},
+        "owner_matches_effective_uid": {"type": ["boolean", "null"]},
+        "access_checks": {"type": "object"},
+        "collector_service_identity_verified": {"const": false}
+      },
+      "additionalProperties": true
+    },
+    "target": {
+      "type": "object",
+      "required": ["requested_path", "resolved_path", "is_directory", "device_major_minor", "mount", "filesystem_capacity"],
+      "properties": {
+        "requested_path": {"type": "string"},
+        "resolved_path": {"type": "string"},
+        "is_directory": {"const": true},
+        "device_major_minor": {"type": "string"},
+        "mount": {"type": "object", "required": ["mount_id", "mount_point", "filesystem_type", "mount_options", "mount_source", "super_options"]},
+        "filesystem_capacity": {"type": "object", "required": ["total_bytes", "free_bytes", "available_bytes_unprivileged", "inode_metrics_supported", "read_only_flag"]}
+      },
+      "additionalProperties": false
+    },
+    "not_discovered": {"type": "object", "additionalProperties": {"type": "string"}},
+    "scope": {
+      "type": "object",
+      "required": ["target_directory_write_attempted", "target_directory_mutated", "network_calls", "host_configuration_changed", "report_output_is_separate_from_target_path"],
+      "properties": {
+        "target_directory_write_attempted": {"const": false},
+        "target_directory_mutated": {"const": false},
+        "network_calls": {"const": 0},
+        "host_configuration_changed": {"const": false},
+        "report_output_is_separate_from_target_path": {"const": "CHECKED_BY_WRITER"}
+      },
+      "additionalProperties": false
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
