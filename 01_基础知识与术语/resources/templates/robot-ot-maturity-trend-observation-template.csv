@@ -1,0 +1,2 @@
+trend_id,metric_id,scope_id,baseline_start_utc,baseline_end_utc,current_start_utc,current_end_utc,baseline_value,current_value,unit,trend_method,expected_direction,materiality_threshold,threshold_source,change_detected,confidence,sample_count,seasonality_or_context,model_or_query_version,analyst,action_reference,status
+TREND-TBD,METRIC-TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed,TBD,TBD,not_assessed,unknown,TBD,TBD,TBD,TBD,TBD,planned
