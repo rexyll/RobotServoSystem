@@ -232,6 +232,7 @@ def run_smoke(binary: Path, config: Path, events: int, timeout: float, expected_
         report["version_output"] = version_text
         if expected_version not in version_text:
             raise RuntimeError(f"Expected Collector {expected_version}, got: {version_text}")
+        report["collector_version"] = expected_version
 
         validation = subprocess.run(
             [str(binary), "validate", "--config", str(config)],
