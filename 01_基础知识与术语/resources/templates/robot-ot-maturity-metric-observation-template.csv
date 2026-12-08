@@ -1,0 +1,2 @@
+observation_id,metric_id,period_start,period_end,scope_id,numerator,denominator,observed_value,unit,status,unknown_reason,data_source,source_timestamp_timezone,coverage_scope,confidence,reviewer,hard_stop_trigger,action_owner,notes
+OBS-001,METRIC-001,TBD,TBD,TBD,TBD,TBD,TBD,percent,not_assessed,TBD,TBD,TBD,TBD,TBD,TBD,no,TBD,TBD
