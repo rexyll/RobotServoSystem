@@ -53,11 +53,11 @@ class ContinuousMonitoringAuditTests(unittest.TestCase):
   self.assertIn("ROW_2_AUTOMATED_ACTION_SAFETY_IMPACT_NOT_PASSED",e)
  def test_production_change_requires_safety_review(self):
   r=self.base("actions");r.update(action_id="ACT1",anomaly_id="A1",status="approved",action_type="production_change",approval_reference="APP-1",change_window="MW-1",rollback_plan_reference="RB-1",safety_realtime_review="not_assessed")
-  self.assertIn("ROW_2_PRODUCTION_CHANGE_MISSING_APPROVAL_SAFETY_OR_ROLLBACK",audit_actions(self.make("actions",[r]),{"A1"})["result"]["errors"])
+  self.assertIn("ROW_2_PRODUCTION_CHANGE_MISSING_APPROVAL_SAFETY_OR_ROLLBACK",audit_actions(self.make("actions",[r]),{"A1"})["errors"])
  def test_closed_action_requires_independent_retest(self):
   r=self.base("actions");r.update(action_id="ACT1",anomaly_id="A1",status="closed",closure_status="closed")
   self.assertTrue(any("CLOSED_ACTION_MISSING_RETEST_EVIDENCE" in x for x in audit_actions(self.make("actions",[r]),{"A1"})["result"]["errors"]))
  def test_closed_action_with_complete_evidence_passes(self):
   r=self.base("actions");r.update(action_id="ACT1",anomaly_id="A1",status="closed",closure_status="closed",action_owner="owner",risk_owner="risk",acceptance_criteria="pass conditions",execution_evidence="E1",retest_method="independent retest",retest_evidence="E2",independent_reviewer="reviewer",residual_risk_approval="approved",closed_utc="2026-12-08T02:00:00Z")
-  self.assertTrue(audit_actions(self.make("actions",[r]),{"A1"})["result"]["ok"])
+  self.assertTrue(audit_actions(self.make("actions",[r]),{"A1"})["ok"])
 if __name__=="__main__":unittest.main()
