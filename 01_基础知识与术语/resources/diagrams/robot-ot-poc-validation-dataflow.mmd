@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph LAB["隔离PoC / 仅合成数据"]
+    S["Synthetic Source<br/>Controller / Servo / PLC / EtherCAT / Switch"]
+    A["Adapter Contract<br/>OTLP Export / MQTT Subscribe / OPC UA Read / Syslog / File"]
+    E["Edge Collector Logic<br/>Bounded Buffer / Metadata"]
+    D["OT-DMZ Gateway Logic<br/>Identity / Policy Boundary"]
+    N["Normalize & Quality<br/>Schema / Time / Asset / Idempotency"]
+    M["Logical Sink Fan-out<br/>Metrics / Events / Evidence"]
+    R["Test Evidence<br/>Audit / Defect / Retest"]
+    S --> A --> E --> D --> N --> M --> R
+  end
+  X["禁止：真实设备访问 / 控制写入 / 生产网络故障注入"] -.-> S
+  X -.-> A
+  X -.-> E
+  classDef synthetic fill:#e8f1ff,stroke:#315b8a,color:#102a43
+  classDef prohibited fill:#fff0f0,stroke:#a33,color:#611
+  class S,A,E,D,N,M,R synthetic
+  class X prohibited
