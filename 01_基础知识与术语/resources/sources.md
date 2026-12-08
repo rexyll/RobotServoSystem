@@ -1347,3 +1347,11 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0947 — CISA, Recommended Practice: Developing an Industrial Control Systems Cybersecurity Incident Response Capability.** https://www.cisa.gov/sites/default/files/2023-01/final-RP_ics_cybersecurity_incident_response_100609.pdf。访问日期2026-12-08。用于ICS恢复/重新投运、备用/隔离能力、恢复后测试和恢复宣布权限责任等设计指导。摘要同上。核验E1（CISA官方资料）。
 - **SRC-01-0948 — CISA/MS-ISAC Ransomware Guide.** https://www.cisa.gov/sites/default/files/publications/CISA_MS-ISAC_Ransomware%20Guide_S508C.pdf。访问日期2026-12-08。用于离线加密备份、定期恢复测试、备份隔离及恢复后的清洁环境/事件复盘建议。摘要同上。核验E1（CISA官方指南）。
 - **SRC-01-0929复用 — OpenTelemetry Collector Resiliency.** 复用持久化队列空间不足、队列溢出、重试超时和恢复语义；本专题未部署Collector/file_storage。
+
+## 本轮新增来源（2026-12-08，56.172 Collector file_storage/bbolt集成验证）
+
+- **SRC-01-0949 — OpenTelemetry Collector Contrib File Storage Extension.** https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/storage/filestorage/README.md。官方组件文档；访问日期2026-12-08。用于file_storage Beta稳定性、本地bbolt目录、每个DB max_size、fsync、create_directory、recreate、compaction与持久卷注意事项。摘要：resources/webpages/robot-ot-file-storage-integration-sources.md。核验E1（上游官方文档）。
+- **SRC-01-0950 — OpenTelemetry Collector Exporter Helper Queue Configuration.** https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/exporterhelper/README.md。访问日期2026-12-08。用于sending_queue.storage、queue_size/sizer requests/items/bytes、持久队列及容量/存储错误行为；具体字段须按固定发行版本验证。摘要同上。核验E1（上游官方仓库）。
+- **SRC-01-0951 — OpenTelemetry Collector Resiliency.** https://opentelemetry.io/docs/collector/resiliency/。访问日期2026-12-08。用于持久化队列适用边界、队列满、存储故障、重试超时、下游不可达造成的数据丢失风险与监控指标。摘要同上。核验E1（OpenTelemetry官方文档）。
+- **SRC-01-0952 — OpenTelemetry Collector Contrib v0.166.0 Release.** https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/v0.166.0。发布日期2026-11-24；访问日期2026-12-08（页面Latest）。用于固定CI二进制发行版本和官方SHA-256校验；本仓库CI目标为Linux amd64，不代表目标生产环境平台已验证。摘要同上。核验E1（官方发行页）。
+- **SRC-01-0946复用 — NIST SP 800-82 Rev.3.** 复用OT性能、可靠性、安全和现场恢复限制；不重复登记。
