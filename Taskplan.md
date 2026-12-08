@@ -1710,11 +1710,12 @@
 
 ## 追加修订任务 56.173：机器人 OT Collector file_storage 停机备份与独立目录恢复验证
 
-- 状态：已建立固定版本真实Collector执行器、停机备份/独立目录恢复流程、文件清单SHA-256对账、审计器/单测、CSV模板、流程图、来源摘要、术语审查和CI接入；真实CI执行结果待本次提交后核验。
+- 状态：软件级CI验证已完成；GitHub Actions run **48097321137**（#213）整体success，43个unittest套件 **449/449** 通过；真实Contrib v0.166.0停机备份/恢复 smoke 成功。隔离预生产/生产等价存储验证仍待目标环境和授权。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及标题/编号/顺序/范围。
 - 过程：提交合成OTLP Logs并让下游sink不可用；SIGTERM正常关闭源Collector且要求exit code 0；确认进程退出后复制file_storage目录；比较source/backup/restore三份逐文件相对路径、大小、SHA-256 manifest；仅以restore副本启动同版本Collector；启动本机sink并对账交付/唯一/重复/缺失。
 - 证据门禁：固定Contrib v0.166.0；记录二进制/配置SHA-256；源停机、备份发生在停机后；三目录路径不同；源与备份、备份与恢复副本在恢复启动前文件清单一致；恢复Collector不修改源和备份；所有合成数据成功重新导出；production_release_authorized=false。
 - 重要限制：backup_method为quiesced_directory_copy_same_host，所有目录在同一CI主机临时目录，independent_failure_domain=false。该结果不证明在线快照一致性、异地/不可变备份、断电/内核/介质耐久性、bbolt损坏恢复、实际文件系统ENOSPC/inode/quota、compaction、真实OT或生产灾备。
 - 交付：resources/tools/run_otelcol_filestorage_backup_restore_smoke.py、audit_robot_ot_filestorage_backup_restore.py、test_audit_robot_ot_filestorage_backup_restore.py；CSV模板、专题文档、来源摘要、Mermaid流程图和术语审查；更新56.172交叉引用、章节README、CI及日报。
 - 来源：复用SRC-01-0949（File Storage）、SRC-01-0945（NIST 800-53备份/备用地点控制）、SRC-01-0948（CISA备份/恢复测试）、SRC-01-0946（NIST OT约束）、SRC-01-0952（固定Collector发行版）；不新增重复来源。
-- 后续：CI通过后仍须在隔离预生产环境验证实际目标卷、文件系统/快照一致性、权限、独立故障域、加密/密钥、容量/inode/quota、备份保留、compaction和经批准的恢复演练；未经责任人授权不得向真实OT/机器人控制路径注入故障。
+- CI结果：源 Collector SIGTERM 正常退出（exit 0）后才创建备份；source/backup/restore 三目录manifest在恢复启动前一致；恢复副本成功启动并重新导出8条合成事件，重复0、缺失0；源目录和备份目录恢复后保持不变。审计errors=[]，independent_failure_domain=false，production_release_authorized=false。Artifact **16184881516**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48097321137。
+- 后续：仍须在隔离预生产环境验证实际目标卷、文件系统/快照一致性、权限、独立故障域、加密/密钥、容量/inode/quota、备份保留、compaction和经批准的恢复演练；未经责任人授权不得向真实OT/机器人控制路径注入故障。

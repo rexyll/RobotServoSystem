@@ -1129,3 +1129,4 @@
 - 审计：resources/tools/audit_robot_ot_filestorage_backup_restore.py、test_audit_robot_ot_filestorage_backup_restore.py；模板robot-ot-file-storage-backup-restore-software-smoke-template.csv。
 - 边界：源/备份/恢复目录位于同一CI主机临时目录，独立故障域=false；只证明停机目录复制副本可由同版Collector恢复，不证明在线快照、断电耐久性、物理磁盘/文件系统故障、异地备份、HA或生产RPO/RTO。
 - 来源复用SRC-01-0949、0945、0948、0946和0952，不重复登记。
+- CI验证：run **48097321137**（#213）整体success；43个unittest套件 **449/449** 通过；真实Contrib v0.166.0停机备份/恢复 smoke 成功，SIGTERM exit 0、源/备份/恢复manifest一致、8/8唯一payload送达、0重复/0缺失，源及备份副本保持不变。Artifact **16184881516**；独立故障域及生产发布授权均为false。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48097321137。
