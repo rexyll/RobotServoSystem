@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Robot OT offline Kubernetes CSI inventory report v1",
+  "type": "object",
+  "required": [
+    "schema_version", "task_id", "cluster_id", "collected_at_utc", "data_origin",
+    "evidence_class", "decision", "production_release_authorized", "input_exports",
+    "selection", "resource_counts", "pvcs", "csi_drivers", "csi_nodes",
+    "volume_snapshots", "snapshot_api", "findings", "redaction", "scope", "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "task_id": {"const": "56.176"},
+    "cluster_id": {"type": "string"},
+    "collected_at_utc": {"type": "string", "format": "date-time"},
+    "data_origin": {"const": "KUBERNETES_API_EXPORT"},
+    "evidence_class": {"const": "OFFLINE_READ_ONLY_INVENTORY"},
+    "decision": {"const": "INVENTORY_ONLY_NO_READINESS_VERDICT"},
+    "production_release_authorized": {"const": false},
+    "input_exports": {"type": "object", "additionalProperties": {"type": "object"}},
+    "selection": {"type": "object"},
+    "resource_counts": {
+      "type": "object",
+      "required": [
+        "pvcs", "pvs", "storage_classes", "csi_drivers", "csi_nodes", "pods",
+        "volume_snapshots", "volume_snapshot_contents", "volume_snapshot_classes",
+        "volume_group_snapshots", "volume_group_snapshot_contents", "volume_group_snapshot_classes"
+      ],
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "pvcs": {"type": "array", "items": {"type": "object"}},
+    "csi_drivers": {"type": "array", "items": {"type": "object"}},
+    "csi_nodes": {"type": "array", "items": {"type": "object"}},
+    "volume_snapshots": {"type": "array", "items": {"type": "object"}},
+    "snapshot_api": {"type": "object"},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "message"],
+        "properties": {
+          "code": {"type": "string"},
+          "severity": {"enum": ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"]},
+          "message": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "finding_count": {"type": "integer", "minimum": 0},
+    "redaction": {"type": "object"},
+    "scope": {
+      "type": "object",
+      "required": [
+        "kubectl_executed_by_adapter", "kubernetes_api_calls", "network_calls",
+        "cluster_mutations", "secret_objects_read", "source_exports_modified"
+      ],
+      "properties": {
+        "kubectl_executed_by_adapter": {"const": false},
+        "kubernetes_api_calls": {"const": 0},
+        "network_calls": {"const": 0},
+        "cluster_mutations": {"const": 0},
+        "secret_objects_read": {"const": 0},
+        "source_exports_modified": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

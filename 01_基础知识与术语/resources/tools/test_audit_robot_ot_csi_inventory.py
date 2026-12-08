@@ -26,8 +26,7 @@ def fixtures():
         "volumeName": "pv-otel", "storageClassName": "fast-csi",
         "accessModes": ["ReadWriteOnce"], "resources": {"requests": {"storage": "20Gi"}},
     }, {"phase": "Bound", "capacity": {"storage": "20Gi"}})
-    pv = obj("PersistentVolume", "pv-otel", {
-    } if False else None, {
+    pv = obj("PersistentVolume", "pv-otel", spec={
         "storageClassName": "fast-csi", "persistentVolumeReclaimPolicy": "Retain",
         "accessModes": ["ReadWriteOnce"], "capacity": {"storage": "20Gi"},
         "csi": {
@@ -36,7 +35,7 @@ def fixtures():
             "nodeStageSecretRef": {"name": "csi-secret", "namespace": "system"},
         },
         "claimRef": {"namespace": "ot", "name": "otel-data"},
-    }, {"phase": "Bound"})
+    }, status={"phase": "Bound"})
     # StorageClass fields are top-level in the Kubernetes API, not nested in spec.
     sc = obj("StorageClass", "fast-csi")
     sc.update({
@@ -215,6 +214,30 @@ class CSIInventoryTests(unittest.TestCase):
             self.assertEqual(output.stat().st_mode & 0o777, 0o600)
             with self.assertRaises(FileExistsError):
                 write_report({"replace": True}, output)
+
+    def test_sensitive_parameter_key_names_are_redacted(self):
+        data = fixtures()
+        data["storage_classes"][0]["parameters"]["csi.storage.k8s.io/controller-publish-secret-name"] = "secret-name"
+        report = build_inventory(**data)
+        serialized = json.dumps(report)
+        self.assertNotIn("controller-publish-secret-name", serialized)
+        self.assertIn("<sensitive-key-redacted>", report["pvcs"][0]["storage_class"]["parameter_keys"])
+
+    def test_explicitly_supplied_missing_optional_file_is_an_error(self):
+        with tempfile.TemporaryDirectory() as root:
+            missing = Path(root) / "missing.json"
+            with self.assertRaises(ValueError):
+                _load_items(missing, "VolumeSnapshot", required=True)
+
+    def test_export_manifest_has_hash_and_stat_metadata(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "pvc.json"
+            raw = json.dumps({"kind": "PersistentVolumeClaimList", "items": []})
+            path.write_text(raw, encoding="utf-8")
+            _, info = _load_items(path, "PersistentVolumeClaim", required=True)
+            self.assertEqual(info["sha256"], hashlib.sha256(raw.encode("utf-8")).hexdigest())
+            self.assertEqual(info["size_bytes"], len(raw.encode("utf-8")))
+            self.assertTrue(info["modified_at_utc"].endswith("+00:00"))
 
 
 if __name__ == "__main__":
