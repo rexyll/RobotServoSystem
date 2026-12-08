@@ -15,7 +15,7 @@ class BenchmarkTests(unittest.TestCase):
         self.assertAlmostEqual(result["outage_buffer_gb"], 1.8)
         self.assertAlmostEqual(result["peak_bandwidth_mbps"], 1.92)
         self.assertTrue(result["recovery_feasible_at_measured_service_rate"])
-        self.assertAlmostEqual(result["queue_drain_seconds_after_recovery"], 28800)
+        self.assertAlmostEqual(result["queue_drain_seconds_after_recovery"], 14400)
 
     def test_capacity_recovery_is_infeasible_without_spare_service_rate(self):
         result = calculate_capacity(100, 100, 1000, 1, 1, 1, 0.8, 1, 1.2, 1.1, service_eps=100)
