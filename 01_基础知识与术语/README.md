@@ -1062,3 +1062,12 @@
 - 恢复语义：lease过期回收、attempt增加、ACK token fencing、稳定event_id幂等sink。明确at-least-once重投；sink副作用与ACK存在独立事务窗口，不宣称端到端exactly-once。
 - 新增审计工具resources/tools/audit_robot_ot_durable_queue.py；模板robot-ot-durable-queue-recovery-evidence-template.csv、robot-ot-durable-queue-fault-injection-matrix-template.csv；队列和审计测试、恢复流程图和术语审查。
 - 边界：本机SQLite同机模型，不是分布式Broker；os._exit仅为进程级突然终止，不是内核/OS崩溃、断电或存储设备故障；没有真实OT协议、Collector、file_storage、网络、数据库、HA、物理设备或功能安全测试。
+
+
+### 56.168 自动化验证结果
+
+- GitHub Actions运行 **48052488310** / Job **147429487717**成功；Python语法编译通过；全流水线 **35个测试套件、386/386测试通过**。
+- 故障演示确认SQLite WAL与synchronous FULL（PRAGMA值2）；覆盖未提交enqueue事务退出、领取后进程退出、sink副作用后ACK前退出、ACK提交后退出四类场景。
+- 演示器5项断言全部为true：未提交事务回滚、已领取消息lease回收并成功重投、sink幂等重投、ACK提交后保持acked、完整性检查全部通过；故障报告及证据模板审计ok=true。
+- 本地演示的重复投递窗口保留at-least-once语义；幂等sink仅证明同一event_id下模拟副作用不重复，不构成跨系统端到端exactly-once。
+- CI只证明本机SQLite WAL模型与用户态进程异常退出逻辑通过；不是断电/文件系统/存储硬件、真实Collector/Broker/HA、生产数据库、机器人伺服或功能安全验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48052488310。
