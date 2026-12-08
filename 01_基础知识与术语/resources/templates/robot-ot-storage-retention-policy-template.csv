@@ -1,0 +1,1 @@
+event_class,retention_days,delete_only_after_ack,legal_hold_supported,archive_required,archive_verification,priority_order,owner,approval_reference,review_date
