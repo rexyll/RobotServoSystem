@@ -1,0 +1,77 @@
+# Example rules only. Metric names are a project instrumentation contract.
+# Thresholds and "for" durations are placeholders; validate with promtool and approved SLOs.
+groups:
+  - name: robot-ot-storage-capacity
+    rules:
+      - alert: RobotOTStorageFilesystemLow
+        expr: (RobotOTStorageFilesystemFreeBytes / RobotOTStorageFilesystemTotalBytes) < 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "OT storage filesystem free space is low"
+          description: "Check queue/DB/WAL/backup growth, filesystem quota and retention policy."
+      - alert: RobotOTStorageInodesLow
+        expr: (RobotOTStorageFilesystemFreeInodes / RobotOTStorageFilesystemTotalInodes) < 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "OT storage filesystem inode reserve is low"
+          description: "Check small-file growth, stale segments and inode/quota exhaustion."
+      - alert: RobotOTQueueUsageHigh
+        expr: (RobotOTQueueBytes / RobotOTQueueCapacityBytes) > 0.70
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "OT durable queue is approaching capacity"
+          description: "Compare ingress, egress, retry rate, queue age and predicted drain time."
+      - alert: RobotOTQueueEnqueueFailures
+        expr: increase(RobotOTQueueEnqueueRejectedTotal[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "OT queue rejected new records"
+          description: "Reconcile accepted, persisted, sampled and rejected event counters."
+      - alert: RobotOTStorageWriteErrors
+        expr: increase(RobotOTStorageWriteErrorsTotal[5m]) > 0
+        for: 0s
+        labels:
+          severity: critical
+        annotations:
+          summary: "OT persistent storage write errors detected"
+          description: "Check SQLITE_FULL, SQLITE_IOERR, READONLY, permissions and volume health."
+      - alert: RobotOTWALCheckpointBacklog
+        expr: RobotOTWALFramesPendingCheckpoint > 10000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "OT SQLite WAL checkpoint backlog is elevated"
+          description: "Inspect long read transactions, checkpoint progress, WAL bytes and free space."
+      - alert: RobotOTOldestPendingEventTooOld
+        expr: RobotOTQueueOldestPendingAgeSeconds > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Oldest OT queue item is aging"
+          description: "Compare persistent ingress/egress rates and backend recovery service rate."
+      - alert: RobotOTBackupStale
+        expr: (time() - RobotOTStorageBackupLastSuccessTimestampSeconds) > 86400
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "OT storage backup is stale"
+          description: "Verify backup completion, integrity checks, off-host copy and restore-test recency."
+      - alert: RobotOTQueueDrainInfeasible
+        expr: RobotOTQueueRecoveryServiceRate <= RobotOTQueueContinuingIngressRate
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "OT queue cannot drain at the current recovery service rate"
+          description: "Backlog will not converge unless ingress is reduced or verified service capacity increases."
