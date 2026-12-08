@@ -24,7 +24,7 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.141「多轴安全功能协调停止、优先级仲裁与端到端响应时间预算」。该编号为章节内部研究进度，不改变V1.0二级任务编号。
+- 01.01 正文内部研究游标：56.169「机器人OT持久化队列磁盘容量、WAL checkpoint、完整性检测与备份恢复验证」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1407 条记录、14 列；截至56.141，本轮复用既有术语，不新增ID。
 - 最近资料来源：SRC-01-0812～0813；对应官方/厂商资料摘要位于resources/webpages/。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
@@ -1071,3 +1071,14 @@
 - 演示器5项断言全部为true：未提交事务回滚、已领取消息lease回收并成功重投、sink幂等重投、ACK提交后保持acked、完整性检查全部通过；故障报告及证据模板审计ok=true。
 - 本地演示的重复投递窗口保留at-least-once语义；幂等sink仅证明同一event_id下模拟副作用不重复，不构成跨系统端到端exactly-once。
 - CI只证明本机SQLite WAL模型与用户态进程异常退出逻辑通过；不是断电/文件系统/存储硬件、真实Collector/Broker/HA、生产数据库、机器人伺服或功能安全验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48052488310。
+
+
+## 56.169 机器人OT持久化队列存储韧性
+
+- 专题：01.01_补充研究_56.169_机器人OT持久化队列磁盘容量WAL检查点完整性检测与备份恢复验证.md。
+- 来源摘要：resources/webpages/robot-ot-storage-resilience-sources.md；新增SRC-01-0931～0935，复用SRC-01-0927及SRC-01-0929/0930。
+- 工具：resources/tools/robot_ot_storage_resilience.py、run_robot_ot_storage_resilience.py、audit_robot_ot_storage_resilience.py；测试：test_robot_ot_storage_resilience.py、test_audit_robot_ot_storage_resilience.py。
+- 故障矩阵与证据模板：resources/templates/robot-ot-storage-resilience-fault-matrix-template.csv、robot-ot-storage-resilience-evidence-template.csv；流程图和术语审查已归档。
+- 验证点：SQLite max_page_count触发有界SQLITE_FULL；reader pinning下PASSIVE checkpoint；读事务释放后TRUNCATE；Online Backup API、SHA-256、损坏副本识别和独立恢复。
+- 安全边界：只使用一次性临时数据库，未填充宿主机磁盘；网络调用/控制写入均为0。max_page_count不是实际文件系统ENOSPC；损坏只注入副本文件头；本地备份不代表异地灾备或RPO/RTO达标。
+- 本CI只验证SYNTHETIC本地SQLite软件行为，不代表真实Collector/bbolt、磁盘/文件系统、掉电、HA、网络、机器人伺服或功能安全测试。
