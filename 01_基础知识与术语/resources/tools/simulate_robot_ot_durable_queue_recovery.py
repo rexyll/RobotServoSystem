@@ -74,7 +74,9 @@ def run_demo(database_path):
     database.unlink(missing_ok=True)
     Path(str(database) + "-wal").unlink(missing_ok=True)
     Path(str(database) + "-shm").unlink(missing_ok=True)
-    lease_seconds = 0.05
+    # Leave enough wall-clock headroom for fresh Python worker startup and CI scheduling.
+    # Expiry is still injected deterministically using a future recovery timestamp below.
+    lease_seconds = 5.0
     started_at_utc = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
     with SQLiteDurableQueue(database) as queue:
