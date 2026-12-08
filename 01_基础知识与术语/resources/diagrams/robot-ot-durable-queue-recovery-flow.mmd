@@ -1,0 +1,19 @@
+flowchart TD
+    A[Generate synthetic event with stable event_id] --> B[Open local SQLite WAL store]
+    B --> C[BEGIN IMMEDIATE and enqueue]
+    C --> D{Enqueue transaction committed?}
+    D -- No / crash --> E[Restart: uncommitted row absent and integrity check]
+    D -- Yes --> F[Pending event survives process exit]
+    F --> G[Claim event and commit lease token]
+    G --> H{Process exits before sink?}
+    H -- Yes --> I[Lease expires and event is reclaimed]
+    I --> G
+    H -- No --> J[Apply downstream effect using idempotency key]
+    J --> K{Crash before ACK?}
+    K -- Yes --> L[Lease expires and event is redelivered]
+    L --> M[Idempotent sink suppresses duplicate visible effect]
+    M --> N[Commit ACK]
+    K -- No --> N
+    N --> O{Process exits after ACK commit?}
+    O -- Yes --> P[Restart: event remains acked and is not claimed]
+    O -- No --> Q[Continue next event]
