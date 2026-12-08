@@ -1778,7 +1778,7 @@
 
 ## 追加修订任务 56.177：Linux主机与Kubernetes CSI跨层证据关联审计
 
-- 状态：离线跨层关联器、23项单测、输出JSON Schema、显式映射CSV、来源摘要、流程图、术语审查和CI接入已完成；真实节点映射证据尚未采集。
+- 状态：离线跨层关联器、28项单测、输出JSON Schema、显式映射CSV、来源摘要、流程图、术语审查和CI接入已完成；真实节点映射证据尚未采集。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
 - 输入：56.175 Linux只读host inventory、56.176 Kubernetes CSI inventory、人工填写的host/CSI mapping CSV。工具记录各输入SHA-256、size、mtime。
 - 关联：cluster/namespace/PVC/PV、PV CSI driver、Pod/node/container/volume/mountPath、CSINode driver registration；关联56.175 host profile、目标realpath、device major:minor、mount point与filesystem type。
@@ -1789,3 +1789,7 @@
 - 交付：resources/tools/audit_robot_ot_host_csi_correlation.py及test；resources/schemas/robot-ot-host-csi-correlation-report-v1.schema.json；resources/templates/robot-ot-host-csi-mount-mapping-template.csv；专题、来源摘要、流程图、术语审查与CI接入。
 - 限制：工具只读取本地文件；无kubectl/Kubernetes API、CRI、namespace进入、CSI RPC、主机/集群修改或OT连接。匹配状态只说明字段一致、引用登记完成和时间窗满足，不证明真实挂载映射、持久性、fsync、quota、应用一致性、恢复成功或生产就绪。
 - 决策：固定CORRELATION_ONLY_NO_READINESS_VERDICT，production_release_authorized=false。真实目标节点身份、kubelet/CRI/CSI映射及Collector进程mount namespace必须由授权人员现场采集与审核。
+
+- 最终GitHub Actions CI run **48107960665**（#226）overall success，test与collector-integration-smoke两个job均成功；**47个测试模块合计527/527** 通过，本专题 **28/28**，ResourceWarning=0；Python编译与JSON Schema语法检查成功。
+- Collector Contrib **v0.166.0** 官方发行归档SHA-256校验成功；SIGKILL/restart与SIGTERM停机备份/恢复两条软件级smoke分别accepted=8、delivered=8、unique=8、duplicates=0、missing=0，errors=[]。Artifact **16189056550**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48107960665。
+- 以上为GitHub-hosted runner软件级验证与合成/临时本地环境测试；没有执行真实节点身份采集、CRI检查、mount namespace进入、真实Kubernetes API/CSI RPC或目标存储/OT验证。

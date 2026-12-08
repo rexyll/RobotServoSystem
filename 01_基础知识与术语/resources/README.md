@@ -188,3 +188,7 @@
 - templates/robot-ot-host-csi-mount-mapping-template.csv：需由授权操作人员填写并附节点身份与挂载映射证据引用。
 - webpages/robot-ot-host-csi-correlation-sources.md、diagrams/robot-ot-host-csi-correlation-flow.mmd、term-audits/2026-12-09-robot-ot-host-csi-correlation-review.md。
 - 不可将container mountPath当作node/host path；本地引用不等于内容核实，匹配状态不等于存储准入。
+
+
+### 56.177 CI验证
+- GitHub Actions #226（run 48107960665）通过；47 modules / 527 tests，跨层关联新增28 tests；Collector两条software smoke分别8/8、0 duplicate、0 missing。Artifact 16189056550。无真实节点或CSI现场访问。

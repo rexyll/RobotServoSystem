@@ -1184,3 +1184,9 @@
 - templates/robot-ot-host-csi-mount-mapping-template.csv：PVC/PV、Pod/节点/容器挂载与主机目标卷之间的人工证据映射。
 - webpages/robot-ot-host-csi-correlation-sources.md、diagrams/robot-ot-host-csi-correlation-flow.mmd、term-audits/2026-12-09-robot-ot-host-csi-correlation-review.md。
 - 严禁将容器volumeMount.mountPath等同宿主机路径；必须提供独立节点身份、CRI/CSI/host mount mapping证据引用。工具不验证引用内容，不给出生产准入判定。
+
+
+### 56.177 自动化验证结果
+- 最终CI run **48107960665**（#226）整体success；47个测试模块 **527/527** 通过，本专题 **28/28**，ResourceWarning=0。
+- Collector Contrib v0.166.0发行版SHA-256校验成功；SIGKILL/restart与SIGTERM备份恢复软件级smoke各自8/8 unique delivery、0重复、0缺失；Artifact **16189056550**。
+- 仅为GitHub runner软件级验证；未执行目标节点/CRI/CSI/存储或OT现场验证。
