@@ -1563,7 +1563,7 @@
 - 事件契约：JSON Schema Draft 2020-12；字段包含schema_version、event_id、event_name/kind、occurred_at、observed_at、sequence_no、asset/source、time_quality、quality_status、数据来源和payload；事件发生时间与观察时间分开保存。
 - 适配器契约：OTLP Export、MQTT Subscribe、OPC UA Read/MonitoredItems、Syslog Receive、CSV/JSONL Offline Import；只允许read_only/passive/export_only；禁止write、method call、motion command、control Topic发布和设定值写入。
 - E2E逻辑链：Synthetic Source→Adapter Contract→Edge→DMZ Gateway→Normalize/Quality→Metrics/Events/Evidence逻辑分发；进程内模拟，明确不构成协议互操作或生产系统测试。
-- 故障与韧性：Schema错误、重复/乱序/缺口、时钟偏差、坏消息、短时断网、有界缓存、队列满、背压、重放去重、逻辑多消费者；真实网络与实体设备故障注入不在范围。
+- 故障与韧性：Schema错误、重复/乱序/缺口、时钟偏差、坏消息、partial质量隔离、短时断网、有界缓存、队列满、背压、重放去重、逻辑多消费者；管道摘要独立报告sequence_gaps；真实网络与实体设备故障注入不在范围。
 - 交付：56.163专题、官方来源摘要、PoC数据流图、术语审查、事件Schema、合成样本、3个离线工具/测试文件组、8份CSV模板。
 - 来源：新增SRC-01-0910（OTLP Specification 1.12.0）、0911（OpenTelemetry Events Semantic Conventions，页面为Development）、0912（JSON Schema 2020-12）、0913（OPC UA Part 4 v1.05.07）、0914（NIST SP 800-115，2008通用安全测试指南）；复用SRC-01-0905（MQTT 5.0）和SRC-01-0883（NIST SP 800-82 Rev.3）。
 - 自动化验证：GitHub Actions运行 **48006410469** / Job **147273592013**成功（验证提交e4e580af03044921dcc22b07756b8c5faf3512b3）。Python 3.12编译通过；25个测试套件累计**305/305**通过，本轮新增生成器/管道模拟/PoC审计三组测试**23/23**通过；8份新模板审计及3条JSONL合成样本审计均ok=true、errors=[]，审计报告control_write_count=0、network_calls=0。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48006410469。
