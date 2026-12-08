@@ -1292,3 +1292,14 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0920复用 — Python pyperf 2.11.0 documentation.** 运行基准：https://pyperf.readthedocs.io/en/latest/run_benchmark.html；系统调优：https://pyperf.readthedocs.io/en/latest/system.html。获取日期2026-12-08。用于多worker/多次值、预热、分布/异常值检查、CPU pinning/隔离、NUMA、runnable threads和上下文切换观察；pyperf的默认样本结构不是本项目通用规定，也不意味着本项目执行了其统计显著性比较。沿用56.165已登记来源号，不重复编号。
 - **SRC-01-0915～0919复用 — OpenTelemetry Collector Performance/Scaling/Resiliency、Prometheus Histograms、OpenTelemetry API Performance Benchmark。** 沿用56.164已登记来源号，不重复分配。
 - **SRC-01-0883复用 — NIST SP 800-82 Rev.3。** 沿用OT性能、可靠性和安全约束来源号，不重复登记。
+
+
+## 本轮新增来源（2026-12-08，56.167 Soak环境控制与资源退化分析）
+
+- **SRC-01-0924 — Linux Kernel Documentation, PSI — Pressure Stall Information.** https://www.kernel.org/doc/html/v6.6/accounting/psi.html。页面版本：Linux Kernel v6.6文档；获取日期2026-12-08。说明系统级CPU/内存/I/O压力可从/proc/pressure读取some/full及avg10/60/300、total；用于资源争用趋势观察，不等于CPU利用率、进程专属延迟或机器人伺服抖动。摘要：resources/webpages/robot-ot-poc-soak-resource-sources.md。核验E1（Linux Kernel官方文档）。
+- **SRC-01-0925 — Linux Kernel Documentation, Control Group v2.** https://docs.kernel.org/admin-guide/cgroup-v2.html。官方在线文档；获取日期2026-12-08。用于读取cpu.stat节流/使用计数、memory.current/peak/events、io.stat及层级资源限制；需注意CPU节流字段的非层级范围、父级约束和同组进程共享。摘要同上。核验E1（Linux Kernel官方文档）。
+- **SRC-01-0926 — Linux Kernel Documentation, The /proc Filesystem.** https://docs.kernel.org/filesystems/proc.html。官方在线文档；获取日期2026-12-08。用于/proc/self/status的VmRSS/VmHWM及/proc/self/io进程I/O字段；RSS计数可能异步不够精确，rchar/wchar不等同于物理设备I/O。摘要同上。核验E1（Linux Kernel官方文档）。
+- **SRC-01-0920复用 — pyperf 2.11.0 documentation.** 复用系统调优、CPU affinity/isolation、NUMA及可运行线程/上下文切换记录方法，不重复分配来源号。
+- **SRC-01-0922复用 — NIST/SEMATECH Engineering Statistics Handbook Chapter 2.** 复用测量过程重复性、再现性、稳定性表征方法；该方法不定义本项目Soak轮数或性能通过阈值。
+- **SRC-01-0915～0917复用 — OpenTelemetry Collector Performance/Scaling/Resiliency.** 复用真实Collector后续性能/队列/持久化测试的设计参考；当前Soak脚本没有部署或测试Collector。
+- **SRC-01-0883复用 — NIST SP 800-82 Rev.3.** 复用OT性能、可靠性与安全约束；任何现场试验仍需工厂授权和功能安全影响评估。
