@@ -1051,3 +1051,14 @@
 - Soak smoke最多2轮，实际运行2轮/约0.01447秒，pipeline结果passed，工作负载/环境指纹未漂移；分析器按10轮最低样本数输出INSUFFICIENT_SAMPLE，decision=REVIEW_REQUIRED，review_flag_count=0。
 - Soak模板、报告和分析审计均通过；基准比较器comparable=true/REVIEW_REQUIRED，原稳定性分析仍为INSUFFICIENT_SAMPLE。
 - CI仅证明合成短时Soak工具链和证据门禁通过；不是小时/天级长稳运行、真实平台/网络/设备性能、伺服实时性或功能安全验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48046445092。
+
+
+## 56.168 机器人OT监测PoC故障注入、进程重启恢复与队列持久化验证
+
+- 专题：01.01_补充研究_56.168_机器人OT监测PoC故障注入进程重启恢复与队列持久化验证.md。
+- 来源摘要：resources/webpages/robot-ot-durable-queue-recovery-sources.md；新增SRC-01-0927～0930（SQLite WAL/synchronous、OpenTelemetry Collector Resiliency/File Storage Extension）。
+- 新增本机持久化队列原型：resources/tools/robot_ot_durable_queue.py；SQLite WAL + synchronous FULL，pending/leased/acked状态、attempt计数、lease token/expiry和ACK状态。
+- 新增故障注入演示器：resources/tools/simulate_robot_ot_durable_queue_recovery.py；覆盖未提交enqueue、提交后领取、sink副作用后ACK前、ACK提交后四个子进程异常退出窗口。
+- 恢复语义：lease过期回收、attempt增加、ACK token fencing、稳定event_id幂等sink。明确at-least-once重投；sink副作用与ACK存在独立事务窗口，不宣称端到端exactly-once。
+- 新增审计工具resources/tools/audit_robot_ot_durable_queue.py；模板robot-ot-durable-queue-recovery-evidence-template.csv、robot-ot-durable-queue-fault-injection-matrix-template.csv；队列和审计测试、恢复流程图和术语审查。
+- 边界：本机SQLite同机模型，不是分布式Broker；os._exit仅为进程级突然终止，不是内核/OS崩溃、断电或存储设备故障；没有真实OT协议、Collector、file_storage、网络、数据库、HA、物理设备或功能安全测试。
