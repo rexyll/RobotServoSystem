@@ -1,0 +1,2 @@
+source_id,metric_id,asset_scope,data_owner,source_type,source_endpoint_reference,collection_method,collection_mode,collection_frequency,collection_window,expected_latency_s,safety_realtime_impact_assessment,vendor_supported,authorization_reference,credential_reference,no_secret_material,failure_behavior,change_control_reference,retention_policy_reference,status,notes
+SRC-TBD,METRIC-TBD,TBD,TBD,TBD,TBD,TBD,not_assessed,TBD,TBD,TBD,not_assessed,not_assessed,TBD,TBD,yes,TBD,TBD,TBD,planned,Placeholder_only_use_read_only_or_passive_collection_where_possible
