@@ -1249,3 +1249,14 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0888复用 — NIST SP 800-137（2011-09-30 Final）。** https://csrc.nist.gov/pubs/sp/800/137/final。用于持续监测策略、资产/威胁/漏洞可见性和控制有效性；复用已有来源号。
 - **SRC-01-0883复用 — NIST SP 800-82 Rev.3（2023-09-28 Final）。** https://csrc.nist.gov/pubs/sp/800/82/r3/final。OT性能、可靠性和安全约束；复用已有来源号。
 - **SRC-01-0873～0879复用 — 56.153日志、检测、时间完整性和协议审计资料。** 沿用已有来源号及摘要，不重复登记。
+
+
+## 本轮新增来源（2026-12-08，56.162平台架构选型与集成）
+- **SRC-01-0903 — OpenTelemetry Collector Architecture.** https://opentelemetry.io/docs/collector/architecture/。官方架构描述Receiver/Processor/Exporter流水线，支持logs/metrics/traces及多后端导出。用于遥测管道设计；不是现场数据采集授权依据。摘要：resources/webpages/robot-ot-platform-architecture-selection-sources.md。核验E1（官方项目文档，在线维护）。
+- **SRC-01-0904 — OpenTelemetry Collector Agent-to-Gateway Deployment Pattern.** https://opentelemetry.io/docs/collector/deploy/other/agent-to-gateway/。Agent轻量近源采集、Gateway集中处理/出口；官方建议关注Memory Limiter/Batch等处理器。OT不应因此默认向PLC/驱动器安装Agent。摘要同上。核验E1。
+- **SRC-01-0905 — OASIS MQTT Version 5.0.** https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html。标准定义QoS、会话状态、遗嘱消息及会话/消息过期等行为。支持消息代理选型和断连缓冲设计；不能将单链路QoS推导为端到端恰好一次。核验E1（OASIS标准）。
+- **SRC-01-0906 — OPC UA Part 2 Security Model, Application Authentication.** https://reference.opcfoundation.org/specs/OPC-10000-2/4.10。OPC Foundation规范说明应用实例证书、SecureChannel和TrustList信任检查；仍需另行审查节点/方法访问授权和负载。核验E1（官方规范）。
+- **SRC-01-0907 — Apache Kafka 4.4 Security.** https://kafka.apache.org/44/security/。文档列出TLS/SSL、SASL、ACL和客户端/代理安全配置。Kafka为多站点/高吞吐场景的可选事件流组件，必须量化运维复杂度。页面核验日期2026-12-08。核验E1（官方项目文档）。
+- **SRC-01-0908 — OpenSearch Security Analytics.** https://docs.opensearch.org/latest/security-analytics/。日志分析、检测规则和告警能力说明，作为SIEM候选能力参考；具体版本/权限/索引/规模仍需PoC验证。核验E1（官方文档）。
+- **SRC-01-0909 — InfluxDB 3 Core Retention and Downsampler.** https://docs.influxdata.com/influxdb3/core/reference/internals/data-retention/；https://docs.influxdata.com/influxdb3/core/plugins/library/official/downsampler/。官方文档描述Retention与时间窗口降采样；查询不可见与物理删除不是同一概念，应单独验证归档/备份/销毁。核验E1（InfluxData官方文档）。
+- **SRC-01-0883、0901、0902及SRC-01-0873～0879复用。** NIST SP 800-82 Rev.3、NIST SP 800-137A、CISA等OT资产清单指南及56.153日志/检测/时间来源，复用既有编号。
