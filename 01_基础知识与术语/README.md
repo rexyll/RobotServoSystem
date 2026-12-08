@@ -1004,3 +1004,18 @@
 - 同一CI runner生成两份100条SYNTHETIC基准报告，比较器输出comparable=true、8项指标和REVIEW_REQUIRED；未输出自动验收通过。
 - 八份既有性能模板及回归模板审计均ok=true、errors=[]；本轮新增比较模板保持待填表头，不伪造真实运行记录。
 - CI只证明本机Python合成微基准、报告指纹和比较治理逻辑通过；不代表真实平台/网络/协议/现场设备性能或伺服安全验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48018929623。
+
+
+## 56.166 机器人OT监测PoC基准噪声、重复性与长期稳定性
+
+- 专题：01.01_补充研究_56.166_机器人OT监测PoC基准噪声重复性运行稳定性与长期统计分析.md。
+- 来源摘要：resources/webpages/robot-ot-poc-benchmark-noise-stability-sources.md；新增SRC-01-0922（NIST/SEMATECH Measurement Process Characterization）、SRC-01-0923（Google Benchmark User Guide）；复用SRC-01-0920（pyperf 2.11.0）。
+- 基准升级到v1.2：每次重复运行保留wall_seconds、cpu_seconds、tracemalloc峰值、received/accepted EPS和质量计数；记录started_at_utc。
+- 噪声观察：尽力记录Linux load average、runnable_threads、进程voluntary/nonvoluntary context-switch deltas；快照位于计时区间之外，不可用字段为null。load average是主机级调度线索，不是CPU利用率。
+- 新工具：resources/tools/analyze_robot_ot_benchmark_stability.py；测试：resources/tools/test_analyze_robot_ot_benchmark_stability.py。
+- 统计：会话内mean/median/sample SD/CV/MAD/normalized MAD/robust CV/nearest-rank p50/p90/p95/p99、趋势斜率和modified-z-score潜在异常值候选；跨会话先保留每次会话中位数再分析长期趋势。
+- 异常值不自动删除；样本不足标记INSUFFICIENT_SAMPLE；达到筛查量后仍为REVIEW_REQUIRED。默认每会话10次重复、跨日期5个会话，仅为可配置的项目内筛查默认值，不是行业标准或统计保证。
+- 历史分析要求benchmark version、workload fingerprint、environment fingerprint、code revision相同；代码变更使用56.165对照流程或另建历史组。
+- 新增CSV模板resources/templates/robot-ot-poc-benchmark-stability-template.csv；扩展benchmark审计器和单测；新增稳定性流程图和术语审查。
+- CI使用两份短时ci_smoke报告验证原始数据、比较和分析器流程；该测试样本会被明确标记为INSUFFICIENT_SAMPLE，不能宣称长期稳定性。
+- 边界：仅SYNTHETIC本机Python进程基准；未执行真实长稳、Collector/Broker/数据库、网络、物理设备、真实RSS、热节流、CPU频率、伺服实时性或功能安全测试。
