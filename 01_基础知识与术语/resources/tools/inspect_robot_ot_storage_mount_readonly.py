@@ -197,7 +197,7 @@ def collect_inventory(
             "target_directory_mutated": False,
             "network_calls": 0,
             "host_configuration_changed": False,
-            "report_output_is_separate_from_target_path": "CHECKED_BY_WRITER",
+            "report_output_is_separate_from_target_path": "CHECKED_OUTSIDE_TARGET_DIRECTORY_AND_DEVICE",
         },
         "limitations": [
             "Run on the target Linux host and, for meaningful permission context, under the actual Collector service account.",
@@ -212,13 +212,19 @@ def collect_inventory(
 
 
 def write_report(report: dict[str, Any], output_path: Path, target_path: Path) -> None:
-    """Create a new JSON evidence file outside the inspected target directory."""
+    """Create a new JSON evidence file on a different filesystem device."""
     target = target_path.resolve(strict=True)
     output = output_path.expanduser().resolve(strict=False)
     if output == target or target in output.parents:
         raise ValueError("report output must not be inside the inspected target directory")
     if not output.parent.is_dir():
         raise ValueError(f"report parent directory does not exist: {output.parent}")
+    target_device = target.stat().st_dev
+    output_parent = output.parent.resolve(strict=True)
+    output_device = output_parent.stat().st_dev
+    if target_device == output_device:
+        raise ValueError("report output parent must be on a different filesystem device from the inspected target")
+    output = output_parent / output.name
     encoded = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
     if hasattr(os, "O_NOFOLLOW"):

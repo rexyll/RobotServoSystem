@@ -58,7 +58,7 @@
         "target_directory_mutated": {"const": false},
         "network_calls": {"const": 0},
         "host_configuration_changed": {"const": false},
-        "report_output_is_separate_from_target_path": {"const": "CHECKED_BY_WRITER"}
+        "report_output_is_separate_from_target_path": {"const": "CHECKED_OUTSIDE_TARGET_DIRECTORY_AND_DEVICE"}
       },
       "additionalProperties": false
     },

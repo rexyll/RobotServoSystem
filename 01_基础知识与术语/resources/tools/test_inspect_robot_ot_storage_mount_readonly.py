@@ -96,20 +96,35 @@ class ReadOnlyStorageInventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "must not be inside"):
                 write_report({"ok": True}, target / "inventory.json", target)
 
-    def test_report_is_created_exclusively_outside_target(self) -> None:
+    def test_output_on_same_filesystem_device_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as root:
             parent = Path(root)
             target = parent / "collector"
             evidence = parent / "evidence"
             target.mkdir()
             evidence.mkdir()
-            output = evidence / "run.json"
-            write_report({"scope": {"target_directory_mutated": False}}, output, target)
-            data = json.loads(output.read_text(encoding="utf-8"))
-            self.assertFalse(data["scope"]["target_directory_mutated"])
-            self.assertEqual(list(target.iterdir()), [])
-            with self.assertRaises(FileExistsError):
-                write_report({"second": True}, output, target)
+            self.assertEqual(target.stat().st_dev, evidence.stat().st_dev)
+            with self.assertRaisesRegex(ValueError, "different filesystem device"):
+                write_report({"ok": True}, evidence / "run.json", target)
+
+    def test_report_is_created_exclusively_on_separate_device(self) -> None:
+        shared_memory = Path("/dev/shm")
+        if not shared_memory.is_dir():
+            self.skipTest("/dev/shm is unavailable on this runner")
+        with tempfile.TemporaryDirectory() as root:
+            target = Path(root) / "collector"
+            target.mkdir()
+            with tempfile.TemporaryDirectory(dir=shared_memory) as evidence_root:
+                evidence = Path(evidence_root)
+                if target.stat().st_dev == evidence.stat().st_dev:
+                    self.skipTest("/dev/shm does not expose a different device on this runner")
+                output = evidence / "run.json"
+                write_report({"scope": {"target_directory_mutated": False}}, output, target)
+                data = json.loads(output.read_text(encoding="utf-8"))
+                self.assertFalse(data["scope"]["target_directory_mutated"])
+                self.assertEqual(list(target.iterdir()), [])
+                with self.assertRaises(FileExistsError):
+                    write_report({"second": True}, output, target)
 
 
 if __name__ == "__main__":
