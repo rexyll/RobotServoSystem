@@ -63,6 +63,7 @@ class BenchmarkSoakAnalysisTests(unittest.TestCase):
         self.assertLess(eps["growth_percent"], 0)
         self.assertEqual(result["counter_totals"]["process_read_bytes_delta"]["total"], 30)
         self.assertEqual(result["counter_totals"]["cgroup_cpu_throttled_usec_delta"]["total"], 6)
+        self.assertIsNone(result["counter_totals"]["cgroup_cpu_throttled_usec_local_delta"]["total"])
 
     def test_configured_screening_limits_only_add_review_flags(self):
         result = analyze_report(make_report(), minimum_cycles=2,
