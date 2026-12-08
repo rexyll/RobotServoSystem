@@ -1235,3 +1235,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0898 — NIST SP 1302：CSF 2.0 Quick-Start Guide for Using the CSF Tiers。** https://csrc.nist.gov/pubs/sp/1302/final；DOI https://doi.org/10.6028/NIST.SP.1302。2024-10-21，Final。解释CSF Tiers在组织Profile中的用途；不与本项目L0-L4作机械换算。摘要同上。
 - **SRC-01-0899 — NIST SP 800-82 Rev.4 Initial Public Draft。** https://csrc.nist.gov/pubs/sp/800/82/r4/ipd。2026-09-21发布的Initial Public Draft；评论期截止2026-11-30。截至本轮记录仍按IPD草案引用，不视为Final；正式OT安全参考继续使用SRC-01-0883的Rev.3 Final。摘要同上。
 - **SRC-01-0883复用 — NIST SP 800-82 Rev.3 Final。** https://csrc.nist.gov/pubs/sp/800/82/r3/final。2023-09-28，Final；强调OT性能、可靠性和安全要求。复用既有登记。
+
+## 本轮新增来源（2026-12-08，56.160成熟度量化/评估校准）
+- **SRC-01-0900 — NIST SP 800-53A Rev.5, Assessing Security and Privacy Controls in Information Systems and Organizations.** https://csrc.nist.gov/pubs/sp/800/53/a/r5/final；DOI：https://doi.org/10.6028/NIST.SP.800-53Ar5。2022-01-25 Final；NIST于2025-08-27发布Release 5.2.0小版本更新，新增/更新部分评估程序。提供风险导向、可裁剪的控制评估程序与评估计划/结果分析方法。机器人OT应增加设备安全、生产可用性和伺服实时性约束。摘要：resources/webpages/robot-ot-maturity-metrics-management-report-sources.md。核验E1（NIST官方目录/更新说明）。
+- **SRC-01-0886/0887复用 — NIST SP 800-55 Vol.1/Vol.2（2024-12-04 Final）。** 本专题复用已有来源登记，不重新分配编号；分别支撑度量选择与测量项目管理。摘要见本专题sources文件。
+- **SRC-01-0894/0898复用 — NIST SP 1301/1302（2024 Final）。** 当前/目标Profile与CSF Tiers的风险沟通；不得机械换算为本项目L0-L4。
+- **SRC-01-0883复用 — NIST SP 800-82 Rev.3（2023-09-28 Final）。** OT性能、可靠性和安全约束；沿用已有登记。
