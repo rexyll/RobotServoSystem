@@ -1,0 +1,2 @@
+collection_run_id,source_id,metric_id,scheduled_start_utc,started_utc,completed_utc,collector_id,expected_record_count,received_record_count,rejected_record_count,duplicate_record_count,late_record_count,data_watermark_utc,source_integrity_status,checksum_reference,run_status,failure_reason,operator,evidence_reference,status
+RUN-TBD,SRC-TBD,METRIC-TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed,TBD,planned,TBD,TBD,TBD,planned
