@@ -18,6 +18,7 @@ SCHEMAS = {
     "gates": ["gate_id", "metric_id", "comparison", "threshold_value", "threshold_unit", "threshold_authority", "scope", "failure_action", "safety_review_reference", "owner", "status"],
     "evidence": ["evidence_id", "run_id", "artifact_path", "integrity_sha256", "environment_reference", "configuration_reference", "measurement_method", "limitations", "reviewer", "data_origin", "evidence_class", "decision", "status"],
     "regressions": ["comparison_id", "baseline_run_id", "candidate_run_id", "same_workload", "same_environment", "changed_variables", "metric_id", "baseline_value", "candidate_value", "difference_percent", "decision", "reviewer", "status", "baseline_report_sha256", "candidate_report_sha256", "workload_fingerprint", "environment_fingerprint", "comparison_method", "threshold_authority"],
+    "stability": ["analysis_id", "session_group_id", "report_path", "report_sha256", "workload_fingerprint", "environment_fingerprint", "metric_id", "scope", "sample_count", "minimum_samples", "mean", "median", "sample_standard_deviation", "coefficient_of_variation_percent", "median_absolute_deviation", "robust_coefficient_of_variation_percent", "p95", "p99", "potential_outlier_count", "trend_percent_per_observation", "analysis_status", "configured_cv_limit_percent", "threshold_authority", "reviewer", "decision", "status"],
 }
 ACTIVE = {"active", "approved", "executed", "passed", "accepted"}
 PLACEHOLDERS = {"", "TBD", "planned", "not_run", "not_assessed", "unknown", "N/A", "n/a"}
@@ -124,6 +125,28 @@ def audit_table(path, kind):
                 errors.append(f"ROW_{line}_UNSUPPORTED_COMPARISON_METHOD")
             if decision in {"pass", "accepted", "regression_free"} and _v(row, "threshold_authority") in PLACEHOLDERS:
                 errors.append(f"ROW_{line}_PASS_DECISION_WITHOUT_APPROVED_THRESHOLD_AUTHORITY")
+        elif kind == "stability" and status in ACTIVE:
+            for field in ("report_sha256", "workload_fingerprint", "environment_fingerprint"):
+                if not re.fullmatch(r"[0-9a-fA-F]{64}", _v(row, field)):
+                    errors.append(f"ROW_{line}_INVALID_{field.upper()}")
+            if _v(row, "scope") != "local_process_microbenchmark_stability_analysis":
+                errors.append(f"ROW_{line}_INVALID_STABILITY_SCOPE")
+            if _v(row, "analysis_status") not in {"INSUFFICIENT_SAMPLE", "REVIEW_REQUIRED"}:
+                errors.append(f"ROW_{line}_INVALID_STABILITY_STATUS")
+            for field in ("sample_count", "minimum_samples", "mean", "median", "potential_outlier_count"):
+                value = _number(_v(row, field))
+                if value is None or value < 0:
+                    errors.append(f"ROW_{line}_INVALID_STABILITY_{field.upper()}")
+            count = _number(_v(row, "sample_count"))
+            minimum = _number(_v(row, "minimum_samples"))
+            if count is not None and minimum is not None and count < minimum and _v(row, "analysis_status") != "INSUFFICIENT_SAMPLE":
+                errors.append(f"ROW_{line}_LOW_SAMPLE_CANNOT_BE_REVIEWED_AS_SUFFICIENT")
+            if any(_v(row, field) in PLACEHOLDERS for field in ("analysis_id", "session_group_id", "report_path", "metric_id", "reviewer")):
+                errors.append(f"ROW_{line}_STABILITY_REVIEW_CONTEXT_INCOMPLETE")
+            if _v(row, "decision").lower() in {"pass", "accepted", "stable"} and (
+                _v(row, "threshold_authority") in PLACEHOLDERS or _v(row, "reviewer") in PLACEHOLDERS
+            ):
+                errors.append(f"ROW_{line}_STABILITY_PASS_WITHOUT_APPROVED_THRESHOLD_AND_REVIEWER")
     return {"kind": kind, "file": str(path), "rows": len(rows), "ok": not errors, "errors": errors}
 
 
