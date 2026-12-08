@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/robot-ot-canonical-event-v1.schema.json",
+  "title": "Robot OT Canonical Telemetry Event",
+  "description": "Synthetic-only PoC fixture schema; not a production interface contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "event_id", "event_name", "event_kind", "occurred_at",
+    "observed_at", "sequence_no", "asset", "source", "time_quality",
+    "quality_status", "data_origin", "evidence_class", "read_only", "payload"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "event_id": {"type": "string", "minLength": 1},
+    "event_name": {"type": "string", "minLength": 1},
+    "event_kind": {"enum": ["metric", "status", "alarm", "heartbeat", "network"]},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "sequence_no": {"type": "integer", "minimum": 0},
+    "asset": {
+      "type": "object",
+      "required": ["asset_id", "asset_type", "zone"],
+      "properties": {
+        "asset_id": {"type": "string", "minLength": 1},
+        "asset_type": {"type": "string", "minLength": 1},
+        "zone": {"type": "string", "minLength": 1},
+        "cell": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "source": {
+      "type": "object",
+      "required": ["system", "interface", "adapter_version"],
+      "properties": {
+        "system": {"type": "string"},
+        "interface": {"type": "string"},
+        "adapter_version": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "time_quality": {
+      "type": "object",
+      "required": ["clock_domain", "offset_ms", "uncertainty_ms", "status"],
+      "properties": {
+        "clock_domain": {"type": "string"},
+        "offset_ms": {"type": "number"},
+        "uncertainty_ms": {"type": "number", "minimum": 0},
+        "status": {"enum": ["synchronized", "degraded", "unknown"]}
+      },
+      "additionalProperties": false
+    },
+    "quality_status": {"enum": ["accepted", "partial", "rejected", "unknown"]},
+    "data_origin": {"const": "SYNTHETIC"},
+    "evidence_class": {"const": "synthetic"},
+    "read_only": {"const": true},
+    "payload": {"type": "object"}
+  }
+}
