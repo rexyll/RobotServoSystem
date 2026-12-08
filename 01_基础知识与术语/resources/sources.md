@@ -1337,3 +1337,13 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0943 — Prometheus Recording Rules.** https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/。Prometheus官方在线文档；获取日期2026-12-08。用于容量/利用率/速率等派生指标预计算和规则语法检查；`promtool check rules`应在目标版本执行。摘要同上。核验E1（官方项目文档）。
 - **SRC-01-0927复用 — SQLite WAL.** 复用自动checkpoint阈值、长读事务与checkpoint starvation的官方说明，不重复登记。
 - **SRC-01-0929/0930复用 — OpenTelemetry Collector Resiliency/File Storage.** 复用持久化队列与磁盘失效边界，不将本专题内存策略模型等同真实Collector实现。
+
+
+## 本轮新增来源（2026-12-08，56.171 OT生产准入、RPO/RTO与恢复演练）
+
+- **SRC-01-0944 — NIST SP 800-34 Rev.1, Contingency Planning Guide for Federal Information Systems.** 官方页面：https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final；全文：https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-34r1.pdf。出版2010-05，2010-11-11更新；访问日期2026-12-08。用于RTO、RPO、MTD的术语定义、目标关联和应急计划流程。摘要：resources/webpages/robot-ot-production-recovery-sources.md。核验E1（NIST官方出版）。
+- **SRC-01-0945 — NIST SP 800-53 Rev.5, Security and Privacy Controls for Information Systems and Organizations.** 控制来源OSCAL PDF：https://csrc.nist.gov/CSRC/media/Projects/risk-management/800-53%20Downloads/800-53r5/SP_800-53_v5_1-derived-OSCAL.pdf。访问日期2026-12-08。用于CP-2应急计划责任/恢复目标/审批/维护、CP-4计划测试与完整恢复/重新构成、CP-6备用存储地点等控制参考；具体控制基线/增强项由组织裁剪。摘要同上。核验E1（NIST官方控制目录）。
+- **SRC-01-0946 — NIST SP 800-82 Rev.3, Guide to Operational Technology (OT) Security.** https://csrc.nist.gov/pubs/sp/800/82/r3/final。出版2023-09-28；访问日期2026-12-08。用于OT性能、可靠性、安全和现场恢复约束背景，不能代替项目风险评估或功能安全认证。摘要同上。核验E1（NIST官方出版）。
+- **SRC-01-0947 — CISA, Recommended Practice: Developing an Industrial Control Systems Cybersecurity Incident Response Capability.** https://www.cisa.gov/sites/default/files/2023-01/final-RP_ics_cybersecurity_incident_response_100609.pdf。访问日期2026-12-08。用于ICS恢复/重新投运、备用/隔离能力、恢复后测试和恢复宣布权限责任等设计指导。摘要同上。核验E1（CISA官方资料）。
+- **SRC-01-0948 — CISA/MS-ISAC Ransomware Guide.** https://www.cisa.gov/sites/default/files/publications/CISA_MS-ISAC_Ransomware%20Guide_S508C.pdf。访问日期2026-12-08。用于离线加密备份、定期恢复测试、备份隔离及恢复后的清洁环境/事件复盘建议。摘要同上。核验E1（CISA官方指南）。
+- **SRC-01-0929复用 — OpenTelemetry Collector Resiliency.** 复用持久化队列空间不足、队列溢出、重试超时和恢复语义；本专题未部署Collector/file_storage。
