@@ -1743,3 +1743,18 @@
 - 证据Artifact **16186935400**（robot-ot-file-storage-smoke-evidence）；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48100370671。
 - 迭代记录：前一轮加严必填恢复元数据后，run #216测试夹具遗漏若干字段导致测试失败；已补齐夹具并由#217完整复验通过。此前发现的未关闭CSV文件句柄也已改为上下文管理器，最终日志ResourceWarning=0。
 - 严格限制：#217没有访问真实Kubernetes/CSI/云存储、目标文件系统或OT网络；没有真实volume/snapshot创建、fsync掉电/内核/磁盘故障测试、隔离预生产快照恢复或生产故障域验证。不得把本次CI当作现场验证或生产发布授权。
+
+
+## 追加修订任务 56.175：Linux目标卷文件系统与挂载点只读盘点工具
+
+- 状态：只读采集脚本、JSON Schema、11项单测和CI接入已完成；CI仅在runner临时目录及独立设备fixture上执行工具逻辑，未运行真实目标主机盘点。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
+- 采集：OS release、内核、架构、目标目录realpath、设备major:minor、当前进程mount namespace中的最长匹配mountinfo条目、文件系统bytes/inodes、目录UID/GID/mode、当前进程EUID/EGID和os.access权限检查。
+- 安全：目标目录只读，不创建探针文件、不写入/删除/填充/改权限、不改mount、不运行外部命令、不访问网络/CSI/Kubernetes/cloud API；仅在调用者指定的目标目录之外、且st_dev不同的独立文件系统上独占创建新JSON报告文件，不覆盖旧证据。报告0600。
+- 未知项：quota bytes/inodes、CSI driver/StorageClass/PV/PVC/volume ID、Collector配置和service identity、fsync durable flush语义、snapshot/group snapshot能力均明确输出UNKNOWN，须独立平台/供应商证据。
+- 安全脱敏：mount options/source中的常见password/token/credential/userinfo进行脱敏；外发前仍需人工检查完整报告。
+- 来源：新增SRC-01-0956 Python 3.12 os.statvfs、SRC-01-0957 Linux /proc/self/mountinfo；复用SRC-01-0953/0954/0949。
+- 交付：resources/tools/inspect_robot_ot_storage_mount_readonly.py、test_inspect_robot_ot_storage_mount_readonly.py、resources/schemas/robot-ot-readonly-storage-host-inventory-v1.schema.json、专题/来源摘要/流程图/术语审查及CI接入。
+- 限制：CI单测使用本机临时目录、fixture mountinfo和不同st_dev（/dev/shm）测试，不代表目标现场主机/存储/Collector权限已盘点；statvfs不是quota证据，os.access不是实际写入证明，也不证明fsync/断电耐久或快照恢复。
+- 最终CI：run **48102456801**（#221）overall success；45 suites **482/482**，本专题 **11/11**，ResourceWarning=0；两个job成功。固定Collector v0.166.0发行版校验、SIGKILL/restart与SIGTERM停机备份/restore software smokes均通过，分别8/8唯一送达、0重复、0缺失。Artifact **16185962436**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48102456801。
+- 工程修正：run #219暴露既有SQLite/WAL恢复demo 50ms lease受子进程启动时序影响；将demo租约调为5s，仍用future timestamp确定性制造过期，#220通过。随后报告输出约束增加不同st_dev验证，#221最终通过。

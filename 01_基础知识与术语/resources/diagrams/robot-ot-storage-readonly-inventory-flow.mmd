@@ -1,0 +1,11 @@
+flowchart TD
+    A[Select existing Collector storage directory] --> B[Resolve path and verify directory]
+    B --> C[Read current process mountinfo]
+    C --> D[Select deepest matching mount]
+    D --> E[Read stat and statvfs counters]
+    E --> F[Capture current process and directory permission metadata]
+    F --> G[Mark quota CSI fsync snapshot semantics UNKNOWN]
+    G --> H[Redact mount option/source credentials]
+    H --> I[Validate report outside target directory and on different st_dev]
+    I --> J[Create new JSON evidence file with exclusive create]
+    J --> K[Operator reviews and maps evidence into volume profile]

@@ -1364,3 +1364,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0955 — etcd-io/bbolt Database Backups.** https://github.com/etcd-io/bbolt。访问日期2026-12-08。文档描述只读事务Tx.WriteTo()导出一致性数据库视图；此API资料不代表Collector File Storage Extension暴露通用在线备份接口。摘要同上。核验E1（bbolt上游仓库）。
 - **SRC-01-0946复用 — NIST SP 800-82 Rev.3.** 复用OT可靠性、性能、安全和恢复/投运限制，不重复登记。
 - **SRC-01-0949复用 — OpenTelemetry Collector Contrib File Storage Extension.** 复用本地bbolt目录、权限、fsync和版本边界，不重复登记。
+
+
+## 本轮新增来源（2026-12-08，56.175 Linux目标卷只读盘点）
+
+- **SRC-01-0956 — Python 3.12 os.statvfs.** https://docs.python.org/3.12/library/os.html#os.statvfs。访问日期2026-12-08。用于文件系统块/文件项容量、free与unprivileged-available两组数值、mount flags；statvfs本身不提供quota/CSI/provider或应用一致性。摘要：resources/webpages/robot-ot-storage-readonly-inventory-sources.md。核验E1（Python官方文档）。
+- **SRC-01-0957 — Linux /proc/self/mountinfo.** https://www.kernel.org/doc/html/latest/filesystems/proc.html#proc-pid-mountinfo。访问日期2026-12-08。用于解析mount ID、parent、major:minor、root、mountpoint、mount options、optional fields、filesystem type、source和super options；数据属于当前进程mount namespace。摘要同上。核验E1（Linux Kernel官方文档）。
+- **SRC-01-0953/0954/0949复用 — NIST OT Backup、Kubernetes CSI Snapshot、OpenTelemetry Collector File Storage.** 复用既有现场备份/存储平台/Collector持久队列边界，不重复登记。

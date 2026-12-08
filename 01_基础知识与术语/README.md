@@ -1146,3 +1146,18 @@
 - CLI输出 PREPARATION_ONLY，12项计划场景全部NOT_EXECUTED、preproduction_execution_count=0、errors=[]，production_release_authorized=false；已填写的volume profile、failure-domain和restore-evidence记录也纳入逐行审计。
 - 既有固定Contrib v0.166.0发行版软件级Collector集成/备份恢复smoke重验通过；每条链路8/8 unique delivery、duplicates=0、missing=0。Artifact **16186935400**。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48100370671。
 - 仅为CI软件级/合成数据/审计规则验证；未连接目标卷、CSI/存储平台、生产OT或实体机器人，不代表快照一致性、独立故障域、隔离预生产或生产恢复已通过。
+
+
+## 56.175 Linux目标卷文件系统与挂载点只读盘点
+- 专题：01.01_补充研究_56.175_Linux目标卷文件系统与挂载点只读盘点工具.md。
+- 工具：resources/tools/inspect_robot_ot_storage_mount_readonly.py；测试：resources/tools/test_inspect_robot_ot_storage_mount_readonly.py（11项）。
+- JSON Schema：resources/schemas/robot-ot-readonly-storage-host-inventory-v1.schema.json。
+- 采集：OS/kernel/architecture、目标目录realpath和设备major:minor、当前process mount namespace最长匹配mountinfo、filesystem/mount options、statvfs bytes/inodes、目录owner/mode及当前进程权限检查。
+- 输出约束：报告目录必须在目标目录外且位于不同st_dev设备，0600权限、独占新建、不覆盖旧证据；这不代表独立故障域。
+- 限制：不做写探针/改权限/挂载更改/网络访问；quota、CSI/provider、Collector service identity、fsync durability与快照语义显式保持UNKNOWN。
+- 来源：SRC-01-0956 Python os.statvfs、SRC-01-0957 Linux mountinfo；复用SRC-01-0953/0954/0949。
+
+### 56.175 自动化验证结果
+- 最终CI run **48102456801**（#221）整体success；45个测试套件 **482/482** 通过；本专题 **11/11**，ResourceWarning=0。
+- 同设备报告目录被拒绝；不同设备报告目录通过O_EXCL新建测试。Collector软件级两条smoke链路均8/8 unique delivery、duplicates=0、missing=0；Artifact **16185962436**。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48102456801。
+- 仅为CI临时环境/合成mountinfo的软件级测试；没有实际目标主机盘点、真实卷/CSI/快照/fsync或OT生产验证。

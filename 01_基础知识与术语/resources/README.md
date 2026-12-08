@@ -164,3 +164,10 @@
 - templates/robot-ot-filestorage-failure-domain-template.csv：位置、存储账户、身份/删除管理域和不可变备份证据。
 - templates/robot-ot-filestorage-restore-evidence-template.csv：快照类别、恢复卷、bbolt、事件对账、RPO/RTO与审批证据。
 - webpages/robot-ot-filestorage-staging-readiness-sources.md、diagrams/robot-ot-filestorage-staging-readiness.mmd、term-audits/2026-12-08-robot-ot-filestorage-staging-readiness-review.md。
+
+
+## 2026-12-08 Linux目标卷只读盘点（56.175）
+- tools/inspect_robot_ot_storage_mount_readonly.py、tools/test_inspect_robot_ot_storage_mount_readonly.py：读取目录stat/statvfs和当前mount namespace信息；目标目录不写入。
+- schemas/robot-ot-readonly-storage-host-inventory-v1.schema.json：主机侧只读盘点JSON结构。
+- webpages/robot-ot-storage-readonly-inventory-sources.md、diagrams/robot-ot-storage-readonly-inventory-flow.mmd、term-audits/2026-12-08-robot-ot-storage-readonly-inventory-review.md。
+- 报告必须输出到目标目录之外的不同st_dev设备；目标主机需在真实Collector service identity上下文运行。quota、CSI/provider、fsync/snapshot语义不能由本机探针确认。
