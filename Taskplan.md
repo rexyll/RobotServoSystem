@@ -1649,11 +1649,12 @@
 
 ## 追加修订任务 56.169：机器人OT持久化队列磁盘容量、WAL checkpoint、完整性检测与备份恢复验证
 
-- 状态：工具、测试、专题文档、来源摘要、流程图、术语审查和CI集成已提交；等待本次GitHub Actions最终验证结果回填。
+- 状态：已完成工具、测试、专题文档、来源摘要、流程图、术语审查和CI验证；最终GitHub Actions run 48058314322成功，37个测试套件398/398通过。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及其原始标题/编号/顺序/范围。
 - 容量故障注入：在一次性临时SQLite DB上使用PRAGMA max_page_count=20触发SQLITE_FULL；成功提交的数据仍可查询，integrity_check通过。没有fallocate、真实分区/volume/quota修改或宿主机磁盘填充。
 - WAL checkpoint：使用长读事务固定快照，writer继续追加；PASSIVE返回busy/log/checkpointed三项，示例观测0/78/14；释放读事务后TRUNCATE返回0/0/0且本次WAL文件归零。样例帧/字节不是生产门槛。
 - 完整性和备份：区分integrity_check、quick_check、foreign_key_check及应用层事件语义核对；Python sqlite3.Connection.backup创建50条合成记录备份，校验integrity_check/行数/SHA-256；只损坏备份文件副本的SQLite magic header，检测损坏后从良好备份恢复到新DB。
 - 交付：robot_ot_storage_resilience.py、run_robot_ot_storage_resilience.py、audit_robot_ot_storage_resilience.py及两组测试；故障矩阵/证据CSV模板、SQLite官方来源摘要、流程图、术语审查和本专题。
 - 来源：新增SRC-01-0931～0935（SQLite WAL checkpoint API、max_page_count/limits、integrity_check、Online Backup API、Python sqlite3 backup），复用SRC-01-0927 WAL及SRC-01-0929/0930 OTel Collector持久化队列资料。
+- CI验证：GitHub Actions run **48058314322** / Job **147449502160** success；Python py_compile通过；37个测试套件累计 **398/398** 通过，本专题新增存储韧性/审计测试分别 **7/7、5/5** 通过。11项演示断言全部true，报告审计ok=true、errors=[]，两份CSV模板schema审计通过。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48058314322。
 - 严格限制：SQLite max_page_count只模拟数据库逻辑页数上限，不模拟文件系统ENOSPC/inode/quota/IOERR；corruption只针对临时副本头部；本地备份不验证异地/不可变/加密/密钥、RPO/RTO；没有Collector/bbolt、Broker、网络、HA、断电、存储控制器、实体机器人、伺服周期或功能安全测试。
