@@ -41,6 +41,8 @@ class DurableQueueTests(unittest.TestCase):
             queue.enqueue("evt-1", {"x": 1}, now=100.0)
             first = queue.claim_next("worker-a", lease_seconds=5, now=100.0)
             self.assertEqual(first["attempts"], 1)
+            with self.assertRaises(QueueLeaseLost):
+                queue.acknowledge("evt-1", first["lease_token"], now=106.0)
             self.assertEqual(queue.recover_expired_leases(now=106.0), 1)
             second = queue.claim_next("worker-b", lease_seconds=5, now=107.0)
             self.assertEqual(second["attempts"], 2)
