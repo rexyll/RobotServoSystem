@@ -82,6 +82,13 @@ class BenchmarkSoakAnalysisTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             analyze_report(report)
 
+    def test_passed_pipeline_cycles_are_not_flagged_as_failures(self):
+        report = make_report()
+        report["cycles"][0]["pipeline_result"] = "passed"
+        result = analyze_report(report, minimum_cycles=3)
+        codes = {flag["code"] for flag in result["review_flags"]}
+        self.assertNotIn("PIPELINE_NON_OK_CYCLE", codes)
+
     def test_flags_loss_and_fingerprint_drift_without_erasing_samples(self):
         report = make_report()
         report["cycles"][1]["dropped_queue_full"] = 2
