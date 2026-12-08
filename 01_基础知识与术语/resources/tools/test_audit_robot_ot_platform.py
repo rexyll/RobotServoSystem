@@ -37,7 +37,7 @@ class PlatformAuditTests(unittest.TestCase):
   r=self.base("sizing");r.update(average_eps="100",peak_eps="200",average_payload_bytes="1000",protocol_overhead_factor="1.2",retention_days="30",storage_overhead_factor="1.5",replication_factor="2",storage_utilization_target_percent="70",outage_tolerance_hours="4",buffer_headroom_factor="1.25")
   expected=expected_capacity(r)
   self.assertAlmostEqual(expected[0],8.64)
-  self.assertAlmostEqual(expected[1],555.4285714286)
+  self.assertAlmostEqual(expected[1],1110.8571428571)
   self.assertAlmostEqual(expected[2],1.8)
   self.assertAlmostEqual(expected[3],1.92)
  def test_sized_capacity_rejects_invalid_utilization(self):
