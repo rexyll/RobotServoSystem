@@ -1693,7 +1693,7 @@
 
 ## 追加修订任务 56.172：机器人 OT OpenTelemetry Collector file_storage/bbolt 集成与隔离预生产恢复演练
 
-- 状态：上游规范核验、固定版本 smoke 配置、真实 Collector 发行二进制重启 smoke harness、审计器/单测、5份CSV模板、来源摘要、流程图和术语审查已落盘；CI已接入固定版本组件级验证，最终结果待本次工作流完成后登记；隔离预生产演练未执行。
+- 状态：上游规范核验、固定版本 smoke 配置、真实 Collector 发行二进制重启 smoke harness、审计器/单测、5份CSV模板、来源摘要、流程图和术语审查已落盘；CI已接入固定版本组件级验证；首轮验证发现上游SHA-256 sidecar为纯哈希字符串，校验命令已修正，复验结果待登记；隔离预生产演练未执行。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及标题/编号/顺序/范围。
 - 上游边界：OpenTelemetry Collector Contrib file_storage当前标记Beta，后端本地bbolt；max_size限制每个DB文件而非卷总容量；fsync每次写入存在性能代价；create_directory不代表持久卷；recreate可能隔离损坏DB后新建空库并丢失旧队列；compaction需评估临时空间/IO。
 - 版本锁定：Contrib v0.166.0（2026-11-24发布；核对日2026-12-08发行页标记Latest）；CI下载官方Linux amd64发行物并核对SHA-256 sidecar，不用浮动latest。
