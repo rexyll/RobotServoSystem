@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    participant G as OTLP Generator
+    participant C as Collector
+    participant Q as file_storage / bbolt
+    participant S as Test Sink
+
+    G->>C: OTLP Logs request with unique event_id
+    C->>Q: Persist exporter queue item (fsync)
+    C->>S: Export attempt
+    S--xC: Sink unavailable / retry
+    Note over C,Q: Queue remains in persistent local directory
+    C-xC: SIGKILL (isolated software test only)
+    Note over Q: Keep storage directory unchanged
+    C->>Q: Restart and reopen bbolt state
+    C->>S: Retry queued requests
+    S-->>C: HTTP 200
+    Note over G,S: Reconcile event IDs, sequence, payload hashes and side effects
