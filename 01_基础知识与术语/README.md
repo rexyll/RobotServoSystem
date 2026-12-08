@@ -1106,3 +1106,15 @@
 - 生产门禁：16项required gates；缺项或关键项失败为NO_GO；critical不得豁免；non-critical waiver需要risk owner/approver/expiry；脚本永不签发生产发布授权。
 - 边界：本轮所有数据与证据均为SYNTHETIC；没有真实生产OT/机器人恢复演练，不代表任何生产RPO/RTO达标。
 - 最终CI：run **48066592043** / Job **147478096081** success；41个测试套件 **432/432** 通过；新增12/12核心测试、5/5审计测试及5份模板schema通过。RPO/RTO/drain规则与GO/NO_GO/CONDITIONAL_GO策略演示通过，但不授权生产发布。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48066592043。
+
+## 56.172 机器人 OT OpenTelemetry Collector file_storage/bbolt 集成与恢复演练
+
+- 专题：01.01_补充研究_56.172_机器人OT_OpenTelemetry_Collector_file_storage_bbolt集成与隔离预生产恢复演练.md。
+- 来源摘要：resources/webpages/robot-ot-file-storage-integration-sources.md；新增SRC-01-0949～0952；复用SRC-01-0946。
+- 配置：resources/collector/robot-ot-file-storage-smoke.yaml，固定Contrib v0.166.0；file_storage/bbolt、fsync=true、单DB max_size 64MiB、queue_size 64 requests，均是CI smoke参数。
+- 工具：resources/tools/run_otelcol_filestorage_restart_smoke.py、audit_robot_ot_filestorage_integration.py、test_audit_robot_ot_filestorage_integration.py。
+- 验证思路：官方发行物SHA-256校验、Collector validate、8条合成OTLP日志在sink离线时入队、SIGKILL、同目录重启、本机sink重新送达并检查重复/缺失；不能等同断电/存储故障或端到端exactly-once。
+- 5份模板：版本兼容、集成证据、恢复演练、备份恢复、运维验收；配套Mermaid恢复时序与术语审查。
+- 关键边界：file_storage上游状态为Beta；max_size是每个bbolt DB上限，不是volume总额；recreate可能以空库替换损坏数据库；compaction需单独评估；持久卷不等于备份。
+- 隔离预生产及生产验收仍待执行：真实卷、fsync/快照、ENOSPC/inode/quota、损坏副本、独立备份恢复、compaction、长断网、目标RPO/RTO、OT/功能安全审批。
+- 本轮没有实体机器人、现场OT网络或生产控制路径接入；所有CI输入为SYNTHETIC。
