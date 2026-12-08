@@ -940,3 +940,15 @@
 - 审计覆盖：选型必须项/证据、企业区至控制区直连、活动接口授权/证书/厂商支持、容量公式与输入约束、通过用例证据、生产准入就绪门禁、关键验收测试和ADR决策依据。
 - 本轮容量公式按实测存储放大系数、复制系数与磁盘使用目标计算，不能以默认压缩率或产品宣传吞吐作为容量结论。
 - CI只验证离线规则和模板，不代表已选定或采购平台、真实集成、生产部署、HA/断网恢复验证或伺服实时性/功能安全测试。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/47999465563。
+
+## 56.163 机器人OT监测平台PoC验证与端到端集成测试体系
+
+- 专题：01.01_补充研究_56.163_机器人OT监测平台PoC验证方案模拟数据源接口适配器与端到端集成测试体系.md。
+- 来源摘要：resources/webpages/robot-ot-poc-validation-sources.md；新增SRC-01-0910～0914；复用SRC-01-0905、SRC-01-0883及56.162平台架构来源。
+- 事件Schema：resources/schemas/robot-ot-canonical-event-v1.schema.json；合成样本：resources/datasets/robot-ot-poc-synthetic-fixture.jsonl。
+- 数据流图：resources/diagrams/robot-ot-poc-validation-dataflow.mmd；术语审查：resources/term-audits/2026-12-08-robot-ot-poc-validation-review.md。
+- 工具：resources/tools/generate_robot_ot_synthetic_telemetry.py、simulate_robot_ot_poc_pipeline.py、audit_robot_ot_poc.py；测试：test_generate_robot_ot_synthetic_telemetry.py、test_simulate_robot_ot_poc_pipeline.py、test_audit_robot_ot_poc.py。
+- 八份CSV模板：robot-ot-poc-environment-register-template.csv、robot-ot-poc-synthetic-source-profile-template.csv、robot-ot-canonical-event-schema-register-template.csv、robot-ot-adapter-contract-test-template.csv、robot-ot-ingestion-e2e-test-case-template.csv、robot-ot-poc-failure-injection-matrix-template.csv、robot-ot-poc-acceptance-evidence-template.csv、robot-ot-poc-test-result-summary-template.csv。
+- 设计重点：确定性注入正常/重复/乱序/时钟偏差/丢包/错误Schema；管道模拟去重、拒收、队列上限、断网缓存重放和三路逻辑分发。
+- 安全门禁：所有数据明确标记SYNTHETIC/synthetic；适配器只读/被动/导出；拒绝控制写入/运动命令/方法调用；故障注入仅对本地文件和模拟状态。
+- 边界：没有真实协议客户端、网络Broker、数据库或设备连接；进程内模拟不证明持久缓存、跨进程恢复、真实吞吐、伺服实时性或功能安全。
