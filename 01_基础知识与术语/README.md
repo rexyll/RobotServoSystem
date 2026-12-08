@@ -1019,3 +1019,12 @@
 - 新增CSV模板resources/templates/robot-ot-poc-benchmark-stability-template.csv；扩展benchmark审计器和单测；新增稳定性流程图和术语审查。
 - CI使用两份短时ci_smoke报告验证原始数据、比较和分析器流程；该测试样本会被明确标记为INSUFFICIENT_SAMPLE，不能宣称长期稳定性。
 - 边界：仅SYNTHETIC本机Python进程基准；未执行真实长稳、Collector/Broker/数据库、网络、物理设备、真实RSS、热节流、CPU频率、伺服实时性或功能安全测试。
+
+
+### 56.166 自动化验证结果
+
+- GitHub Actions运行 **48030984501** / Job **147355607733**成功；Python语法编译步骤通过。
+- 全流水线 **29个测试套件、352/352测试通过**。
+- 双报告性能比较结果：comparable=true、decision=REVIEW_REQUIRED；稳定性分析结果：session_count=2、analysis_status=INSUFFICIENT_SAMPLE。
+- 新增稳定性模板与既有性能/回归模板审计全部ok=true、errors=[]。
+- CI短时ci_smoke只验证统计工具/证据门禁，不代表完成10次重复/5个会话长期稳定性试验或真实平台测量。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48030984501。
