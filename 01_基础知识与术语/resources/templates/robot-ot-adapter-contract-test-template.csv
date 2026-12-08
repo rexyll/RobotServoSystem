@@ -1,0 +1,1 @@
+test_id,adapter_type,access_mode,allowed_operations,forbidden_operations,authentication_profile,timeout_ms,retry_policy,idempotency_key,expected_result,evidence_reference,owner,status
