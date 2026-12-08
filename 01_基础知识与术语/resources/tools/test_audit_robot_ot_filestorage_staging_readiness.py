@@ -104,6 +104,14 @@ class FileStorageStagingReadinessTests(unittest.TestCase):
 
     def passing_evidence(self) -> dict[str, str]:
         return {
+            "observed_at_utc": "2026-12-08T00:00:00Z",
+            "collector_version": "0.166.0",
+            "csi_driver_version": "1.2.3",
+            "filesystem": "ext4",
+            "storage_class": "staging-sc",
+            "snapshot_id": "snapshot-001",
+            "restore_started_at_utc": "2026-12-08T00:01:00Z",
+            "restore_completed_at_utc": "2026-12-08T00:02:00Z",
             "execution_level": "ISOLATED_STAGING",
             "execution_result": "PASS",
             "evidence_ref": "evidence://restore-run-001",
