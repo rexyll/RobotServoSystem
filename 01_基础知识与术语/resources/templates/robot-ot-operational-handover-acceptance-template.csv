@@ -1,0 +1,1 @@
+handover_id,service_component,service_owner,primary_operator,backup_operator,on_call_route,vendor_support_route,runbook_reference,backup_location_reference,restore_secret_owner,monitoring_dashboard,alert_route,known_limits,open_risks,training_evidence,acceptance_owner,acceptance_date,status,notes
