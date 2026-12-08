@@ -1,0 +1,17 @@
+flowchart TD
+    A[Isolated temporary SQLite databases] --> B[Capacity cap: PRAGMA max_page_count]
+    B --> C{SQLITE_FULL observed?}
+    C -->|Yes| D[Reconcile committed rows]
+    D --> E[PRAGMA integrity_check]
+    E --> F[WAL writer + pinned reader]
+    F --> G[PASSIVE checkpoint metrics]
+    G --> H[Release reader]
+    H --> I[TRUNCATE checkpoint]
+    I --> J[Verify WAL size and DB integrity]
+    J --> K[Online backup API]
+    K --> L[Backup integrity + SHA-256]
+    L --> M[Corrupt disposable copy only]
+    M --> N[Detect and quarantine invalid copy]
+    N --> O[Restore from known-good backup]
+    O --> P[Verify rows, event IDs, integrity and hash]
+    P --> Q[Evidence audit + CI]
