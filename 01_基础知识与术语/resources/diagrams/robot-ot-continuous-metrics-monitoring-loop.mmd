@@ -1,0 +1,19 @@
+flowchart TD
+ A[Metric registry and scope] --> B[Authorize telemetry source]
+ B --> C[Safe scheduled or passive collection]
+ C --> D[Ingest and normalize]
+ D --> E{Data quality accepted?}
+ E -- no --> F[unknown partial stale or rejected]
+ F --> G[Data quality incident and owner]
+ E -- yes --> H[Versioned metric calculation]
+ H --> I[Baseline trend and drift analysis]
+ I --> J{Risk threshold or anomaly?}
+ J -- no --> K[Dashboard and periodic review]
+ J -- yes --> L[Evidence preservation and human triage]
+ L --> M{Approved response required?}
+ M -- no --> K
+ M -- yes --> N[OT safety change approval and rollback]
+ N --> O[Action execution in approved window]
+ O --> P[Independent retest and residual risk review]
+ P --> K
+ K --> A
