@@ -1690,3 +1690,18 @@
 - 来源：新增SRC-01-0944～0948（NIST SP 800-34 Rev.1、NIST SP 800-53 Rev.5、NIST SP 800-82 Rev.3、CISA ICS incident response、CISA Ransomware Guide），复用SRC-01-0929。
 - CI验证：run **48066592043** / Job **147478096081** success；Python编译通过；41个测试套件 **432/432** 通过；本专题核心测试12/12、审计测试5/5通过；审计检查及5份模板schema全部通过。合成RPO/RTO/drain=15/480/1200秒，目标60/900/1800秒；GO/NO_GO/CONDITIONAL_GO路径全部验证且无生产release authority。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48066592043。
 - 严格限制：本轮工具/证据/角色均为SYNTHETIC；不连接真实OT平台/机器人，不进行现场中断、灾备切换、真实备份恢复或功能安全测试；生产RPO/RTO必须由业务/OT负责人批准并在生产等价配置演练实测。
+
+## 追加修订任务 56.172：机器人 OT OpenTelemetry Collector file_storage/bbolt 集成与隔离预生产恢复演练
+
+- 状态：上游规范核验、固定版本 smoke 配置、真实 Collector 发行二进制重启 smoke harness、审计器/单测、5份CSV模板、来源摘要、流程图和术语审查已落盘；CI组件级运行待完成；隔离预生产演练未执行。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及标题/编号/顺序/范围。
+- 上游边界：OpenTelemetry Collector Contrib file_storage当前标记Beta，后端本地bbolt；max_size限制每个DB文件而非卷总容量；fsync每次写入存在性能代价；create_directory不代表持久卷；recreate可能隔离损坏DB后新建空库并丢失旧队列；compaction需评估临时空间/IO。
+- 版本锁定：Contrib v0.166.0（2026-11-24发布；核对日2026-12-08发行页标记Latest）；CI下载官方Linux amd64发行物并核对SHA-256 sidecar，不用浮动latest。
+- 配置：resources/collector/robot-ot-file-storage-smoke.yaml；使用file_storage/robot_ot、fsync=true、单DB max_size 64MiB、queue_size 64 requests和受控重试；均为CI参数而非生产容量/策略建议。
+- 工具：resources/tools/run_otelcol_filestorage_restart_smoke.py执行真实上游二进制配置validate、8条合成OTLP Logs提交、下游不可达、数据库非空观察、Collector SIGKILL、相同目录重启和本机sink重新送达；resources/tools/audit_robot_ot_filestorage_integration.py及test_audit_robot_ot_filestorage_integration.py审计5个CSV schema和smoke报告。
+- 模板：版本兼容、集成证据、恢复演练、备份恢复、运维验收5份CSV，均在resources/templates/。
+- 专题：01.01_补充研究_56.172_机器人OT_OpenTelemetry_Collector_file_storage_bbolt集成与隔离预生产恢复演练.md；来源摘要、Mermaid时序图、术语审查位于resources相应子目录。
+- 来源：新增SRC-01-0949～0952（OTel File Storage Extension、Exporter Helper Queue、Collector Resiliency、Contrib v0.166.0 release）；复用SRC-01-0946 NIST SP 800-82 Rev.3有关OT性能/可靠性/安全边界。
+- 证据分级：CI真实发行二进制SIGKILL smoke只证明同版本/同目录的用户态进程重启行为，不证明断电、内核崩溃、物理磁盘/文件系统故障、卷快照一致性、跨节点HA、真实OT网络或生产RPO/RTO。
+- 隔离预生产待执行：真实目标卷/fsync/快照、ENOSPC/inode/quota、bbolt损坏副本、备份恢复、compaction、长断网/重试上限、事件ID/序列/重复副作用对账与授权审批；所有现场故障注入须独立授权。
+- 严格限制：无实体机器人、真实驱动控制路径、现场网络或生产发布授权；本轮只使用CI临时目录、合成事件与本机sink。
