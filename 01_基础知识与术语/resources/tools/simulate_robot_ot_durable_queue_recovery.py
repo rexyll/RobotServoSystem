@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 from pathlib import Path
@@ -74,6 +75,7 @@ def run_demo(database_path):
     Path(str(database) + "-wal").unlink(missing_ok=True)
     Path(str(database) + "-shm").unlink(missing_ok=True)
     lease_seconds = 0.05
+    started_at_utc = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
     with SQLiteDurableQueue(database) as queue:
         storage = {"journal_mode": queue.journal_mode, "synchronous": queue.synchronous}
@@ -175,7 +177,8 @@ def run_demo(database_path):
         "storage": storage,
         "database_path": str(database),
         "execution": {
-            "started_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "started_at_utc": started_at_utc,
+            "ended_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
             "python_version": sys.version.split()[0],
             "crash_exit_codes": CRASH_CODES,
         },
