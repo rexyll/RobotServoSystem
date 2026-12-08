@@ -244,6 +244,16 @@ class HostCsiCorrelationTests(unittest.TestCase):
         self.assertEqual(report["correlations"][0]["status"], "MATCHED_RECORDED_EVIDENCE")
         self.assertFalse(report["correlations"][0]["container_mount_path_is_host_path"])
 
+    def test_container_mount_read_only_mismatch_is_rejected(self):
+        report = self.evaluate(row=mapping_fixture(container_mount_read_only="true"))
+        self.assertIn("CONTAINER_READ_ONLY_MISMATCH", report["correlations"][0]["finding_codes"])
+
+    def test_csi_mount_propagation_mismatch_is_rejected(self):
+        csi = csi_fixture()
+        csi["pvcs"][0]["pod_mounts"][0]["volume_mounts"][0]["mount_propagation"] = "Bidirectional"
+        report = self.evaluate(csi=csi)
+        self.assertIn("CONTAINER_MOUNT_NOT_FOUND_OR_AMBIGUOUS", report["correlations"][0]["finding_codes"])
+
     def test_node_report_required_contract_is_enforced(self):
         bad = node_fixture()
         bad["task_id"] = "other"

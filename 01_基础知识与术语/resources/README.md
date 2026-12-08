@@ -212,3 +212,7 @@
 - templates/robot-ot-host-csi-mount-mapping-template.csv：增加Pod UID/mountPropagation/readOnly、container hash、PID/starttime/namespace、两侧mount ID/device、machine-id hash、node report digest和引用字段。
 - schemas/robot-ot-host-csi-node-correlation-report-v1.schema.json：56.179四层关联报告结构。
 - CSI offline inventory新增Pod UID与mountPropagation输出；不连接集群。
+
+
+- CI #231（run 48115010485）已暴露新接口初始迭代的两项问题：缺少re导入，以及mapping CSV字段清单漏列container_mount_read_only。已补齐，并将CSV观察时间也纳入host/CSI/node三份报告的最大时间偏差计算；Collector smoke job在#231已成功。
+- 56.179 新增验证用例覆盖readOnly和CSI mountPropagation不一致；待后续CI完整复验后记录最终测试总数与Artifact。

@@ -14,6 +14,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +25,7 @@ REQUIRED_MAPPING_FIELDS = (
     "host_target_path", "host_device_major_minor", "host_mount_point",
     "host_filesystem_type", "csi_driver", "node_identity_method",
     "node_identity_evidence_ref", "mount_mapping_method", "mount_mapping_evidence_ref",
-    "container_id_sha256", "process_pid", "process_starttime_ticks",
+    "container_mount_read_only", "container_id_sha256", "process_pid", "process_starttime_ticks",
     "process_mount_namespace_id_sha256", "container_mount_id", "container_device_major_minor",
     "node_host_mount_namespace_id_sha256", "host_mount_id", "node_machine_id_sha256",
     "node_observation_report_sha256", "node_capture_identity_evidence_ref",
@@ -409,9 +410,9 @@ def correlate_reports(
         observed = _parse_time(row.get("observed_at_utc"))
         checks["mapping_timestamp_valid"] = observed is not None
         checks["mapping_timestamp_within_window"] = False
-        if observed and host_time and csi_time:
-            skew = max(abs((observed - host_time).total_seconds()),
-                       abs((observed - csi_time).total_seconds())) / 3600.0
+        if observed and host_time and csi_time and node_time:
+            skew = max(abs((observed - source_time).total_seconds())
+                       for source_time in (host_time, csi_time, node_time)) / 3600.0
             checks["mapping_timestamp_within_window"] = skew <= max_evidence_skew_hours
             if not checks["mapping_timestamp_within_window"]:
                 row_findings.append(_finding(
@@ -421,7 +422,7 @@ def correlate_reports(
         else:
             row_findings.append(_finding(
                 "MAPPING_TIMESTAMP_UNASSESSABLE", "MEDIUM", mid,
-                "Mapping timestamp and both report timestamps must be timezone-aware ISO-8601 values",
+                "Mapping timestamp and all three source report timestamps must be timezone-aware ISO-8601 values",
             ))
 
         row_findings.sort(key=lambda item: (item["severity"], item["code"]))

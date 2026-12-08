@@ -1213,3 +1213,7 @@
 - 专题：01.01_补充研究_56.179_Linux节点采集结果与跨层关联统一证据接口.md。
 - 不匹配/缺失节点采集报告、Pod UID、container ID hash、PID starttime、namespace、mount/device、证据引用或报告digest时，不得判定为MATCHED_RECORDED_EVIDENCE。
 - 不授予生产准入，不验证证据引用内容或真实runtime/CSI行为。
+
+
+- CI #231（run 48115010485）已暴露新接口初始迭代的两项问题：缺少re导入，以及mapping CSV字段清单漏列container_mount_read_only。已补齐，并将CSV观察时间也纳入host/CSI/node三份报告的最大时间偏差计算；Collector smoke job在#231已成功。
+- 56.179 新增验证用例覆盖readOnly和CSI mountPropagation不一致；待后续CI完整复验后记录最终测试总数与Artifact。
