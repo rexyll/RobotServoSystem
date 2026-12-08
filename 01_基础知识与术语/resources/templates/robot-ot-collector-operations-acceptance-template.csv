@@ -1,0 +1,7 @@
+control_id,control,metric_or_log_source,metric_name,expected_behavior,warning_threshold,critical_threshold,for_duration,owner,runbook_id,alert_route,validation_method,last_test_utc,result,exception_id,evidence_ref
+OP01,queue utilization,Collector internal telemetry,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_EXECUTED,TBD,TBD
+OP02,oldest queued event age,custom event timestamp gauge,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_EXECUTED,TBD,TBD
+OP03,storage bytes/inodes,host or volume exporter,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_EXECUTED,TBD,TBD
+OP04,storage-full / IO error,Collector logs and host telemetry,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_EXECUTED,TBD,TBD
+OP05,backup and restore freshness,backup catalog and drill record,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_EXECUTED,TBD,TBD
+OP06,retry exhaustion and downstream errors,Collector exporter metrics,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_EXECUTED,TBD,TBD
