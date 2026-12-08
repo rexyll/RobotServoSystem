@@ -25,7 +25,7 @@ def audit(report,gate_path,drill_path,handover_path,metrics_path,risk_path):
       "no_production_release_authority":report.get("production_release_authorized") is False and report.get("synthetic_gate_pass_is_production_authority") is False,
       "rpo_rto_and_drain_measured_separately":all(k in recovery for k in ("actual_rpo_seconds","actual_rto_seconds","actual_backlog_drain_seconds")),
       "synthetic_recovery_targets_met":recovery.get("recovery_objectives_met") is True and recovery.get("data_integrity_checks_clean") is True,
-      "duplicate_replay_count_is_explicit":recovery.get("duplicate_replay_event_count") is not None,
+      "duplicate_replay_count_is_explicit":recovery.get("duplicate_replay_event_count") is not None and recovery.get("duplicate_side_effect_count")==0,
       "missing_gate_blocks_release":examples.get("missing_gate",{}).get("decision")=="NO_GO",
       "critical_waiver_blocks_release":examples.get("critical_waiver",{}).get("decision")=="NO_GO",
       "noncritical_waiver_is_conditional":examples.get("noncritical_waiver",{}).get("decision")=="CONDITIONAL_GO",
