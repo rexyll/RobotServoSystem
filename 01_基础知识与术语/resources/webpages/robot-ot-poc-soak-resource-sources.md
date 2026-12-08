@@ -17,7 +17,7 @@
 - 版本页面：Linux kernel在线官方文档；获取日期2026-12-08。
 - 关键内容：cgroup v2以层级方式组织进程并分配/限制资源。CPU控制器的`cpu.stat`包含usage/user/system时间及在带宽控制启用时的nr_periods、nr_throttled、throttled_usec等字段；内存控制器有memory.current、memory.peak、memory.events等接口；I/O统计使用io.stat。
 - 本项目用途：读取当前进程所属cgroup v2的CPU统计/节流、内存当前/峰值/事件、I/O统计与配置限额（如cpu.max、memory.max、cpuset有效集合），辅助判断是否受容器配额或资源争用影响。
-- 边界：当前容器namespace内可见路径/值不必然等于宿主机全局设置；cgroup可能包含同组其他进程或子组。官方文档对cpu.stat中CFS带宽节流字段说明为非层级统计，并不计入祖先cgroup限制造成的节流；因此单独读取一个cgroup文件不能覆盖所有祖先限制或解释全部配额。缺失文件记为null，不把不可见解释成无限资源或零使用。
+- 边界：当前容器namespace内可见路径/值不必然等于宿主机全局设置；cgroup可能包含同组其他进程或子组。官方文档对cpu.stat中CFS带宽节流字段说明为非层级统计，只计当前cgroup自身带宽限制造成的节流；cpu.stat.local则报告当前组runqueue实际节流时间，可能包含从祖先cgroup继承的带宽限制影响。本项目两种字段并列采集，不简单相加。仍应结合层级限额解释配额影响，不能仅读取单个cgroup文件覆盖全部祖先约束。缺失文件记为null，不把不可见解释成无限资源或零使用。
 
 ## SRC-01-0926 — Linux Kernel /proc Filesystem
 
