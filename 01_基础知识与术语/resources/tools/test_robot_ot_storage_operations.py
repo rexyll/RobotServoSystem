@@ -69,5 +69,18 @@ class StorageOperationsTests(unittest.TestCase):
     def test_event_class_and_ttl_schema(self):
         self.assertIn("fault",EVENT_CLASSES)
         with self.assertRaises(ValueError):apply_retention([{"id":"x","class":"bad","created_at":0,"bytes":1,"state":"acked"}],1,{})
+    def test_archive_required_record_waits_for_verified_archive(self):
+        rec={"id":"archive-first","class":"telemetry","created_at":0,"bytes":10,"state":"acked","archive_required":True,"archive_verified":False}
+        first=apply_retention([rec],100000,{"telemetry":0.5})
+        self.assertEqual(first["kept_records"][0]["id"],"archive-first")
+        rec["archive_verified"]=True
+        second=apply_retention([rec],100000,{"telemetry":0.5})
+        self.assertEqual(second["removed_records"][0]["reason"],"retention_expired")
+    def test_capacity_eviction_never_uses_fault_or_audit_by_default(self):
+        records=[{"id":"fault","class":"fault","created_at":1,"bytes":100,"state":"acked"},
+                 {"id":"audit","class":"audit","created_at":1,"bytes":100,"state":"acked"}]
+        result=apply_retention(records,100,{},max_live_bytes=0)
+        self.assertTrue(result["over_budget"])
+        self.assertEqual({x["id"] for x in result["kept_records"]},{"fault","audit"})
 
 if __name__=="__main__":unittest.main()
