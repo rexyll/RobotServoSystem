@@ -46,5 +46,18 @@ class ProductionReadinessTests(unittest.TestCase):
             gates.append({"gate_id":gid,"status":"PASS","evidence_reference":"evidence","owner_role":"owner","approver":"approver"})
         gates[0].pop("evidence_reference")
         self.assertEqual(evaluate_gate_set(gates)["decision"],"NO_GO")
+    def test_optional_waiver_requires_expiry_and_approver(self):
+        gates=[]
+        for gid in REQUIRED_GATES:
+            gates.append({"gate_id":gid,"status":"PASS","evidence_reference":"evidence","owner_role":"owner","approver":"approver"})
+        gates.append({"gate_id":"G17","status":"WAIVED","risk_reference":"RISK-1","risk_expiry_date":"2026-12-31","approver":"approver"})
+        self.assertEqual(evaluate_gate_set(gates)["decision"],"CONDITIONAL_GO")
+        gates[-1].pop("risk_expiry_date")
+        self.assertEqual(evaluate_gate_set(gates)["decision"],"NO_GO")
+    def test_duplicate_side_effects_fail_data_integrity_gate(self):
+        x=self.scenario();x["duplicate_side_effect_count"]=1
+        r=measure_recovery(x)
+        self.assertFalse(r["data_integrity_checks_clean"])
+        self.assertFalse(r["recovery_objectives_met"])
 
 if __name__=="__main__":unittest.main()
