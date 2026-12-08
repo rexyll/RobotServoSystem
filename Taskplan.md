@@ -1583,3 +1583,18 @@
 - 交付：专题、来源摘要、测量数据流图、术语审查、8份CSV模板、微基准脚本、容量函数、审计器、两组单测和CI。
 - 来源：新增SRC-01-0915～0919（OpenTelemetry Collector Performance/Scaling/Resiliency、Prometheus Histograms、OpenTelemetry API Performance Benchmark）；复用SRC-01-0883（NIST SP 800-82 Rev.3）及SRC-01-0910（OTLP规范）。
 - 限制：没有部署真实Collector/Broker/数据库，没有网络或真实协议流量，没有运行物理设备、伺服周期、实时性、HA、WAL/重启恢复、生产容量或功能安全测试。
+
+
+## 追加修订任务 56.165：机器人OT监测PoC基准可复现性、环境指纹与性能回归比较
+
+- 状态：已完成工具、模板、章节专题和CI集成；最终GitHub Actions运行 **48018929623** 成功，28个测试套件累计 **336/336** 通过；比较器报告可比性检查通过，结果明确为REVIEW_REQUIRED，未自动作性能验收通过。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及其标题/编号/顺序/范围。
+- 设计：基准版本升级到1.1；增加工作负载SHA-256指纹、环境SHA-256指纹和执行来源（代码revision/CI run ID）。环境字段包括Python版本/实现、OS平台/内核、机器/处理器、逻辑CPU数及进程CPU affinity数量。
+- 比较器：仅接受SYNTHETIC/synthetic、本机进程微基准、无网络调用/控制写入、至少两次重复且报告样本量一致的输入；重新计算并校验报告指纹。
+- 可比性：基准版本、工作负载和环境指纹全部一致才做描述性比较；代码revision允许不同并披露。不可比输出INCOMPARABLE；可比输出REVIEW_REQUIRED。
+- 对比指标：批次墙钟均值、received/accepted EPS、CPU时间、tracemalloc峰值及单事件校验p50/p95/p99；零基线相对变化不定义时输出null。
+- 治理：不实施t检验/置信区间/显著性推断；不制定通用SLO；审计器要求通过/接受的正式回归结论关联批准阈值来源。指纹相同只表示已登记字段一致，不证明完整物理环境等价。
+- 交付：56.165专题文档、比较器及9项单测、基准增强及1项新增单测、回归审计schema及1项新增单测、比较记录CSV、流程图、术语审查、pyperf/Google Benchmark来源摘要；更新章节README、sources登记和CI。
+- 验证：GitHub Actions运行 **48018929623** / Job **147314840786** 成功；Python语法编译步骤成功；28个测试套件 **336/336** 通过；比较器生成8项指标比较且comparable=true、decision=REVIEW_REQUIRED；既有OT PoC与基准模板审计全部ok=true、errors=[]。
+- CI链接：https://github.com/rexyll/RobotServoSystem/actions/runs/48018929623。
+- 限制：仅验证CI runner上的本地Python合成微基准，不证明真实OT协议互操作、Collector/Broker/数据库、网络吞吐/时延、持久化恢复/HA、物理设备、生产容量、伺服实时性、功能安全或生产SLO。
