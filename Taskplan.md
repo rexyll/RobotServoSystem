@@ -1618,7 +1618,7 @@
 
 ## 追加修订任务 56.167：机器人OT监测PoC基准测试环境控制、Soak测试与资源退化分析
 
-- 状态：已新增只读资源采集模块、基准逐次资源快照、限时/限轮次Soak执行器、资源/吞吐趋势分析、Soak证据审计模板和CI验证；最终CI结果待运行确认。
+- 状态：已完成只读资源采集模块、基准逐次资源快照、限时/限轮次Soak执行器、资源/吞吐趋势分析、Soak证据审计模板和CI验证；GitHub Actions run 48046112292 成功，33个测试套件373/373通过。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及其标题/编号/顺序/范围。
 - 环境控制：明确受控实验室、观测但未完全控制、环境不可比三类；登记主机/OS/内核/CPU/affinity/cpuset/governor/频率/温度/NUMA/内存/cgroup/存储/虚拟化和后台任务。
 - 资源观测：新增/proc/self/status RSS/HWM、/proc/self/io、系统/cgroup PSI、cgroup v2 cpu.stat节流、memory.current/peak/events、io.stat、cpu.max/memory.max/cpuset及PID limits；best-effort只读采样，缺失为null。
