@@ -1047,7 +1047,7 @@
 
 ### 56.167 自动化验证结果
 
-- GitHub Actions运行 **48046445092** / Job **147408726983**成功；Python语法编译通过；全流水线 **33个测试套件、374/374测试通过**。
-- Soak smoke最多2轮，实际运行2轮/约0.01750秒，pipeline结果passed，工作负载/环境指纹未漂移；分析器按10轮最低样本数输出INSUFFICIENT_SAMPLE，decision=REVIEW_REQUIRED，review_flag_count=0。
+- GitHub Actions运行 **48046458267** / Job **147408775314**成功；Python语法编译通过；全流水线 **33个测试套件、374/374测试通过**。
+- Soak smoke最多2轮，实际运行2轮/约0.01447秒，pipeline结果passed，工作负载/环境指纹未漂移；分析器按10轮最低样本数输出INSUFFICIENT_SAMPLE，decision=REVIEW_REQUIRED，review_flag_count=0。
 - Soak模板、报告和分析审计均通过；基准比较器comparable=true/REVIEW_REQUIRED，原稳定性分析仍为INSUFFICIENT_SAMPLE。
 - CI仅证明合成短时Soak工具链和证据门禁通过；不是小时/天级长稳运行、真实平台/网络/设备性能、伺服实时性或功能安全验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48046445092。
