@@ -1028,3 +1028,18 @@
 - 双报告性能比较结果：comparable=true、decision=REVIEW_REQUIRED；稳定性分析结果：session_count=2、analysis_status=INSUFFICIENT_SAMPLE。
 - 新增稳定性模板与既有性能/回归模板审计全部ok=true、errors=[]。
 - CI短时ci_smoke只验证统计工具/证据门禁，不代表完成10次重复/5个会话长期稳定性试验或真实平台测量。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48030984501。
+
+
+## 56.167 机器人OT监测PoC基准环境控制、Soak测试与资源退化分析
+
+- 专题：01.01_补充研究_56.167_机器人OT监测PoC基准测试环境控制Soak测试与资源退化分析.md。
+- 来源摘要：resources/webpages/robot-ot-poc-soak-resource-sources.md；新增SRC-01-0924～0926（Linux Kernel PSI、cgroup v2、/proc官方文档），复用pyperf/NIST/OTel方法资料。
+- 新增只读资源采集：resources/tools/robot_ot_resource_observation.py；采集进程VmRSS/VmHWM、进程I/O、系统与cgroup PSI、cgroup v2 CPU节流/内存/OOM/I/O计数及部分CPU/内存/PID限制；平台/权限/内核不支持时保持null。
+- 基准逐次测量新增资源观测前后快照；观测在计时窗口外。tracemalloc、RSS、cgroup memory.current/peak、进程I/O分别保留，不混为单一资源数。
+- 新增Soak执行器resources/tools/run_robot_ot_benchmark_soak.py：固定seed/配置，在一个进程中循环进行合成基准批次，支持目标时长/轮数上限/轮间隔，记录每轮吞吐、质量计数和资源快照。
+- 新增退化分析器resources/tools/analyze_robot_ot_benchmark_soak.py：分周期计算EPS、RSS、cgroup memory、PSI趋势，统计进程I/O差值、CPU throttled_usec与OOM事件增量；可选阈值仅添加review flag。
+- 状态门禁：周期数不足输出INSUFFICIENT_SAMPLE；足够仍为REVIEW_REQUIRED；没有自动PASS/STABLE。默认10周期为本项目内部可配置筛查值，不是行业标准或统计保证。
+- 新增resources/tools/audit_robot_ot_soak.py、Soak run CSV模板、资源采集/Soak/分析/审计四类测试、资源流转图和术语/证据边界审查。
+- 环境控制指导覆盖CPU亲和性/隔离、频率/温度、NUMA、内存与cgroup配额、存储I/O、后台任务和虚拟机宿主争用。工具本身不写sysfs/cgroup、不改调度策略/频率、不向设备或网络发送流量。
+- CI新增最多2轮短时SYNTHETIC Soak smoke，最低分析周期数10，应输出INSUFFICIENT_SAMPLE；CI只验证逻辑和证据门禁，不代表小时/天级Soak或现场测量。
+- 边界：无真实OTLP/MQTT/OPC UA、Collector/Broker/数据库、网络、WAL/HA、物理伺服、实时控制或功能安全测试。
