@@ -1693,7 +1693,7 @@
 
 ## 追加修订任务 56.172：机器人 OT OpenTelemetry Collector file_storage/bbolt 集成与隔离预生产恢复演练
 
-- 状态：上游规范核验、固定版本 smoke 配置、真实 Collector 发行二进制重启 smoke harness、审计器/单测、5份CSV模板、来源摘要、流程图和术语审查已落盘；CI已接入固定版本组件级验证；首轮验证发现上游SHA-256 sidecar为纯哈希字符串，校验命令已修正，复验结果待登记；隔离预生产演练未执行。
+- 状态：上游规范核验、配置、真实Collector发行二进制SIGKILL/restart smoke、审计器/单测、5份CSV模板、资料摘要、流程图和术语审查已完成；CI软件级集成验证通过；隔离预生产恢复演练仍待目标环境和授权。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及标题/编号/顺序/范围。
 - 上游边界：OpenTelemetry Collector Contrib file_storage当前标记Beta，后端本地bbolt；max_size限制每个DB文件而非卷总容量；fsync每次写入存在性能代价；create_directory不代表持久卷；recreate可能隔离损坏DB后新建空库并丢失旧队列；compaction需评估临时空间/IO。
 - 版本锁定：Contrib v0.166.0（2026-11-24发布；核对日2026-12-08发行页标记Latest）；CI下载官方Linux amd64发行物并核对SHA-256 sidecar，不用浮动latest。
@@ -1705,3 +1705,4 @@
 - 证据分级：CI真实发行二进制SIGKILL smoke只证明同版本/同目录的用户态进程重启行为，不证明断电、内核崩溃、物理磁盘/文件系统故障、卷快照一致性、跨节点HA、真实OT网络或生产RPO/RTO。
 - 隔离预生产待执行：真实目标卷/fsync/快照、ENOSPC/inode/quota、bbolt损坏副本、备份恢复、compaction、长断网/重试上限、事件ID/序列/重复副作用对账与授权审批；所有现场故障注入须独立授权。
 - 严格限制：无实体机器人、真实驱动控制路径、现场网络或生产发布授权；本轮只使用CI临时目录、合成事件与本机sink。
+- CI验证：GitHub Actions run **48086870596**（run #209）整体success；两个作业 test 与 collector-integration-smoke 均success。全仓库42个unittest套件 **439/439** 通过；5份CSV schema审计及smoke报告10项检查全部通过。固定Contrib v0.166.0官方归档SHA-256校验与配置validate成功；8条合成OTLP日志被接收，storage目录生成非空bbolt文件；SIGKILL后同目录重启，sink最终收到8个唯一payload，重复0、缺失0；production_release_authorized=false。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48086870596。证据Artifact ID **16180530777**（robot-ot-file-storage-smoke-evidence）。
