@@ -955,8 +955,8 @@
 
 
 ### 56.163 自动化验证结果
-- GitHub Actions运行 **48006410469** / Job **147273592013**成功，Python 3.12语法编译通过。
-- 25个测试套件累计**305/305**通过；本轮新增合成数据生成器7/7、管道模拟器7/7、PoC审计器9/9，共**23/23**通过。
-- 8份CSV模板及3条合成JSONL事件审计均`ok=true`、`errors=[]`；事件审计无重复告警；PoC审计结果明确`control_write_count=0`、`network_calls=0`。
-- 验证提交：e4e580af03044921dcc22b07756b8c5faf3512b3；运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48006410469。
+- GitHub Actions最终代码验证运行 **48007065922** / Job **147275725853**成功，验证代码提交b52a7d49c9809e478453558336520fa071ea7664；Python 3.12语法编译通过。
+- 25个测试套件累计**308/308**通过；本轮新增合成数据生成器7/7、管道模拟器10/10、PoC审计器9/9，共**26/26**通过。
+- 8份CSV模板和3条合成JSONL事件审计均ok=true、errors=[]；事件审计无重复告警；PoC审计结果明确control_write_count=0、network_calls=0。
+- 最终代码验证运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48007065922。
 - CI只证明离线模拟、Schema核心字段与治理门禁通过，不代表真实协议互操作、生产网络、Broker/数据库持久化、现场负载、伺服实时性或功能安全验证。
