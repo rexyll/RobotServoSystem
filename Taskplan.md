@@ -1628,5 +1628,5 @@
 - 决策：默认至少10周期仅为项目内可配置筛查值；样本不足为INSUFFICIENT_SAMPLE，样本足够仍为REVIEW_REQUIRED，不自动PASS/STABLE；RSS上升不能单独证明内存泄漏。
 - 来源：新增SRC-01-0924～0926（Linux Kernel PSI、cgroup v2、/proc官方文档）；复用pyperf、NIST/SEMATECH、OpenTelemetry Collector和NIST SP 800-82。
 - 交付：专题文档、资源采集/Soak/分析/审计工具及单测、Soak CSV模板、官方来源摘要、资源流转图、术语审查、README和CI更新。
-- 验证：CI运行号、测试套件/用例数、Soak smoke分析状态及模板审计结果待运行完成后补记。
+- 验证：GitHub Actions run **48046112292** / Job **147407601444** success；Python py_compile通过；33个测试套件 **373/373** 通过；Soak smoke最多2轮，实际执行2轮、实际耗时约0.01855秒，pipeline结果passed，工作负载/环境指纹未漂移；分析器输出 **INSUFFICIENT_SAMPLE**、decision=REVIEW_REQUIRED、review_flag_count=0；Soak模板/报告/分析审计通过。CI链接：https://github.com/rexyll/RobotServoSystem/actions/runs/48046112292。
 - 限制：CI短时最多2轮SYNTHETIC smoke不代表小时/天级Soak；无真实Collector/Broker/数据库/协议网络、物理伺服、控制周期、功能安全或生产容量测试。
