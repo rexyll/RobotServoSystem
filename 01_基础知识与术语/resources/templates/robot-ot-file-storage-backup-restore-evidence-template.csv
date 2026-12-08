@@ -1,0 +1,2 @@
+backup_id,source_collector_version,source_config_sha256,source_volume_id,source_storage_path,quiesced,backup_method,backup_started_utc,backup_completed_utc,source_hash,backup_hash,independent_failure_domain,encryption,key_owner,retention_policy,restore_environment,restored_collector_version,restored_config_sha256,restore_completed_utc,integrity_check,event_id_reconciliation,sequence_gap_count,duplicate_delivery_count,approval,evidence_ref
+TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_VERIFIED,NOT_VERIFIED,TBD,TBD,NOT_APPROVED,TBD
