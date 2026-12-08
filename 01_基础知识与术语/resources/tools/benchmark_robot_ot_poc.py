@@ -21,6 +21,7 @@ from pathlib import Path
 
 from generate_robot_ot_synthetic_telemetry import build_records
 from simulate_robot_ot_poc_pipeline import run_pipeline, validate_event
+from robot_ot_resource_observation import collect_resource_snapshot
 
 
 def stable_fingerprint(value):
@@ -161,6 +162,7 @@ def _proc_snapshot():
 
 def _measure_once(records, queue_capacity, outage_start, outage_count):
     noise_before = _proc_snapshot()
+    resources_before = collect_resource_snapshot()
     tracemalloc.start()
     cpu_start = time.process_time_ns()
     wall_start = time.perf_counter_ns()
@@ -170,6 +172,7 @@ def _measure_once(records, queue_capacity, outage_start, outage_count):
     _, peak_bytes = tracemalloc.get_traced_memory()
     tracemalloc.stop()
     noise_after = _proc_snapshot()
+    resources_after = collect_resource_snapshot()
     context_switch_delta = {}
     for field in ("voluntary_context_switches", "involuntary_context_switches"):
         before = noise_before.get(field)
@@ -184,6 +187,11 @@ def _measure_once(records, queue_capacity, outage_start, outage_count):
             "before": noise_before,
             "after": noise_after,
             "context_switch_delta": context_switch_delta,
+        },
+        "resource_observations": {
+            "before": resources_before,
+            "after": resources_after,
+            "sampling_scope": "snapshots outside timed region; best-effort host/process/cgroup observations",
         },
     }
 
@@ -235,6 +243,7 @@ def run_benchmark(profile="smoke", count=None, repetitions=None, warmup=None,
             "sequence_gaps": summary["sequence_gaps"],
             "pipeline_result": summary["result"],
             "system_noise": item["system_noise"],
+            "resource_observations": item["resource_observations"],
         })
     try:
         cpu_affinity_count = len(os.sched_getaffinity(0))
@@ -301,10 +310,16 @@ def run_benchmark(profile="smoke", count=None, repetitions=None, warmup=None,
             "source": "best-effort /proc and os.getloadavg snapshots outside timed region",
             "limitations": "Linux fields may be unavailable; load average is host-wide and not CPU utilization",
         },
+        "resource_observation_schema": "1.0",
+        "resource_observations": {
+            "source": "best-effort read-only /proc, PSI and cgroup v2 snapshots outside timed region",
+            "limitations": "fields may be unavailable or reflect shared host/cgroup scope; null means not observed, not zero",
+        },
         "limitations": ["synthetic local Python process only", "no OT protocol client, network, broker, database or physical device",
             "not a production capacity or real-time performance result", "tracemalloc excludes native allocations and is not RSS",
             "validation latency is not end-to-end delivery latency",
-            "repeat results are environment-dependent; compare only controlled equivalent runs"],
+            "repeat results are environment-dependent; compare only controlled equivalent runs",
+            "RSS, process I/O, PSI and cgroup counters are best-effort observations and may be unavailable or shared"],
     }
 
 
