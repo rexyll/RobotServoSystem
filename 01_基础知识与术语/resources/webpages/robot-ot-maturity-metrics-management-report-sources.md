@@ -2,7 +2,7 @@
 
 获取/核验日期：2026-12-08。仅记录官方元数据和研究摘要；未复制受版权保护的标准全文。
 
-## SRC-01-0900 — NIST SP 800-55 Vol.1
+## 复用SRC-01-0886 — NIST SP 800-55 Vol.1
 - 标题：Measurement Guide for Information Security: Volume 1 — Identifying and Selecting Measures
 - 发布者：NIST；正式发布：2024-12-04；Final。
 - 官方目录：https://csrc.nist.gov/pubs/sp/800/55/v1/final
@@ -11,7 +11,7 @@
 - 核验：NIST官方出版物目录（E1）。网页检索引用：NIST官方页面，2024-12-04。
 - 本地副本：仅本摘要；未保存标准全文。
 
-## SRC-01-0901 — NIST SP 800-55 Vol.2
+## 复用SRC-01-0887 — NIST SP 800-55 Vol.2
 - 标题：Measurement Guide for Information Security: Volume 2 — Developing an Information Security Measurement Program
 - 发布者：NIST；正式发布：2024-12-04；Final。
 - 官方目录：https://csrc.nist.gov/pubs/sp/800/55/v2/final
