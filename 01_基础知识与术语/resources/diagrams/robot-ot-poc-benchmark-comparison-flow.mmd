@@ -1,0 +1,14 @@
+flowchart TD
+    A[Baseline JSON report] --> V[Provenance and schema validation]
+    B[Candidate JSON report] --> V
+    V --> W{Same workload fingerprint?}
+    W -- No --> X[INCOMPARABLE]
+    W -- Yes --> E{Same environment fingerprint?}
+    E -- No --> X
+    E -- Yes --> M[Compute descriptive metric deltas]
+    M --> R[Report code revisions and report SHA-256]
+    R --> H[REVIEW_REQUIRED]
+    H --> S[Human review against approved SLO / gate]
+    S --> D[Record decision, reviewer and evidence]
+    style X fill:#fdd,stroke:#b00,color:#300
+    style H fill:#ffd,stroke:#990,color:#330
