@@ -94,6 +94,19 @@ class BenchmarkStabilityTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "environment fingerprint mismatch"):
                 analyze_reports(paths)
 
+    def test_code_revision_change_requires_a_separate_history_group(self):
+        report_a = run_benchmark(profile="ci_smoke", count=12, repetitions=2, warmup=0, seed=168)
+        report_b = copy.deepcopy(report_a)
+        report_b["execution"]["code_revision"] = "different-revision"
+        with tempfile.TemporaryDirectory() as directory:
+            paths = []
+            for index, report in enumerate((report_a, report_b)):
+                path = Path(directory) / ("report-" + str(index) + ".json")
+                path.write_text(json.dumps(report), encoding="utf-8")
+                paths.append(path)
+            with self.assertRaisesRegex(ValueError, "code revision mismatch"):
+                analyze_reports(paths)
+
     def test_invalid_production_or_network_report_is_rejected(self):
         report = run_benchmark(profile="ci_smoke", count=12, repetitions=2, warmup=0, seed=168)
         report["production_performance_claim"] = True
