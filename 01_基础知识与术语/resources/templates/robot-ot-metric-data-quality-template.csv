@@ -1,0 +1,2 @@
+quality_assessment_id,collection_run_id,metric_id,observation_window_start_utc,observation_window_end_utc,completeness_percent,minimum_completeness_percent,freshness_age_s,maximum_freshness_age_s,schema_validity_percent,minimum_schema_validity_percent,reconciliation_percent,minimum_reconciliation_percent,timestamp_uncertainty_ms,maximum_timestamp_uncertainty_ms,missing_data_reason,quality_result,reviewer,evidence_reference,status
+QUALITY-TBD,RUN-TBD,METRIC-TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed,TBD,TBD,planned
