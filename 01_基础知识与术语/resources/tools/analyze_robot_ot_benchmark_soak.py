@@ -86,6 +86,7 @@ def _resource_points(cycles):
             "process_read_bytes_delta": _counter_delta(before, after, "process", "io", "read_bytes"),
             "process_write_bytes_delta": _counter_delta(before, after, "process", "io", "write_bytes"),
             "cgroup_cpu_throttled_usec_delta": _counter_delta(before, after, "cgroup_v2", "cpu_stat", "throttled_usec"),
+            "cgroup_cpu_throttled_usec_local_delta": _counter_delta(before, after, "cgroup_v2", "cpu_stat_local", "throttled_usec"),
             "cgroup_memory_oom_delta": _counter_delta(before, after, "cgroup_v2", "memory_events", "oom"),
             "cgroup_memory_oom_kill_delta": _counter_delta(before, after, "cgroup_v2", "memory_events", "oom_kill"),
             "system_psi_cpu_some_avg10": _nested(after, "system_psi", "cpu", "some", "avg10"),
@@ -128,7 +129,8 @@ def analyze_report(report, minimum_cycles=10, max_rss_growth_pct=None,
     metrics = {key: _series_summary(points, key) for key in metric_keys}
     metric_totals = {}
     for key in ("process_read_bytes_delta", "process_write_bytes_delta",
-                "cgroup_cpu_throttled_usec_delta", "cgroup_memory_oom_delta",
+                "cgroup_cpu_throttled_usec_delta", "cgroup_cpu_throttled_usec_local_delta",
+                "cgroup_memory_oom_delta",
                 "cgroup_memory_oom_kill_delta"):
         values = [point.get(key) for point in points if _finite(point.get(key))]
         metric_totals[key] = {
