@@ -77,7 +77,7 @@ class NodeMountEvidenceTests(unittest.TestCase):
         for sub in ("ns", "root/var/lib/otelcol", "root/var/lib/otel"):
             (base / sub).mkdir(parents=True, exist_ok=True)
         (base / "stat").write_text(proc_stat(pid))
-        (base / "status").write_text("Name:\\tcollector\nUid:\\t1000\\t1001\\t1001\\t1001\nGid:\\t2000\\t2001\\t2001\\t2001\n")
+        (base / "status").write_text("Name: collector\nUid: 1000 1001 1001 1001\nGid: 2000 2001 2001 2001\n")
         (base / "cgroup").write_text(f"0::/kubepods.slice/cri-containerd-{self.container_id}.scope\n")
         (base / "ns" / "pid").symlink_to("pid:[10]" if host else "pid:[30]")
         (base / "ns" / "mnt").symlink_to("mnt:[20]" if host else "mnt:[40]")
