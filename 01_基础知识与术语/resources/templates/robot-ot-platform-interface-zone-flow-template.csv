@@ -1,0 +1,2 @@
+flow_id,source_zone,source_component,destination_zone,destination_component,initiator,direction,protocol,port_or_service,data_classification,purpose,auth_method,encryption,allowed_source_scope,allowed_destination_scope,read_only,one_way_or_outbound_only,rate_limit_reference,safety_realtime_assessment,firewall_rule_reference,approval_reference,expiry_utc,status,notes
+FLOW-TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,yes,TBD,TBD,not_assessed,TBD,TBD,TBD,planned,Placeholder_only_prefer_OT_initiated_allowlisted_outbound_to_DMZ
