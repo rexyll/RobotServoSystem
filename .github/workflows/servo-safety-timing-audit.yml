@@ -258,6 +258,19 @@ on:
       - "01_基础知识与术语/resources/webpages/robot-ot-production-recovery-sources.md"
       - "01_基础知识与术语/resources/diagrams/robot-ot-production-readiness-flow.mmd"
       - "01_基础知识与术语/resources/term-audits/2026-12-08-robot-ot-production-recovery-review.md"
+      - "01_基础知识与术语/01.01_补充研究_56.172_机器人OT_OpenTelemetry_Collector_file_storage_bbolt集成与隔离预生产恢复演练.md"
+      - "01_基础知识与术语/resources/collector/robot-ot-file-storage-smoke.yaml"
+      - "01_基础知识与术语/resources/tools/run_otelcol_filestorage_restart_smoke.py"
+      - "01_基础知识与术语/resources/tools/audit_robot_ot_filestorage_integration.py"
+      - "01_基础知识与术语/resources/tools/test_audit_robot_ot_filestorage_integration.py"
+      - "01_基础知识与术语/resources/templates/robot-ot-collector-version-compatibility-template.csv"
+      - "01_基础知识与术语/resources/templates/robot-ot-file-storage-integration-evidence-template.csv"
+      - "01_基础知识与术语/resources/templates/robot-ot-file-storage-recovery-drill-template.csv"
+      - "01_基础知识与术语/resources/templates/robot-ot-file-storage-backup-restore-evidence-template.csv"
+      - "01_基础知识与术语/resources/templates/robot-ot-collector-operations-acceptance-template.csv"
+      - "01_基础知识与术语/resources/webpages/robot-ot-file-storage-integration-sources.md"
+      - "01_基础知识与术语/resources/diagrams/robot-ot-file-storage-recovery-sequence.mmd"
+      - "01_基础知识与术语/resources/term-audits/2026-12-08-robot-ot-filestorage-integration-review.md"
 permissions:
   contents: read
 
@@ -352,5 +365,59 @@ jobs:
           python audit_robot_ot_storage_operations.py --capacity-template ../templates/robot-ot-storage-capacity-model-template.csv --retention-template ../templates/robot-ot-storage-retention-policy-template.csv --evidence-template ../templates/robot-ot-storage-operations-evidence-template.csv --checklist-template ../templates/robot-ot-storage-operations-runbook-checklist-template.csv --alerts ../prometheus/robot-ot-storage-capacity-alerts.example.yaml --report /tmp/robot-ot-storage-operations.json --output /tmp/robot-ot-storage-operations-audit.json
           python -m unittest -v test_robot_ot_production_readiness.py
           python -m unittest -v test_audit_robot_ot_production_readiness.py
+          python -m unittest -v test_audit_robot_ot_filestorage_integration.py
+          python audit_robot_ot_filestorage_integration.py --templates-dir ../templates
           python run_robot_ot_production_readiness.py --output /tmp/robot-ot-production-readiness.json
           python audit_robot_ot_production_readiness.py --gate-template ../templates/robot-ot-production-readiness-gate-matrix-template.csv --drill-template ../templates/robot-ot-recovery-drill-plan-template.csv --handover-template ../templates/robot-ot-operational-handover-acceptance-template.csv --metrics-template ../templates/robot-ot-recovery-objectives-evidence-template.csv --risk-template ../templates/robot-ot-recovery-risk-acceptance-template.csv --report /tmp/robot-ot-production-readiness.json --output /tmp/robot-ot-production-readiness-audit.json
+
+
+  collector-integration-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download pinned Collector Contrib v0.166.0 and verify checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/otelcol
+          cd /tmp/otelcol
+          archive=otelcol-contrib_0.166.0_linux_amd64.tar.gz
+          base=https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.166.0
+          curl --fail --location --retry 3 "$base/$archive" --output "$archive"
+          curl --fail --location --retry 3 "$base/$archive.sha256" --output "$archive.sha256"
+          sha256sum --check "$archive.sha256"
+          tar -xzf "$archive"
+          chmod +x otelcol-contrib
+          ./otelcol-contrib --version
+      - name: Validate config and test SIGKILL/restart of persistent queue
+        working-directory: 01_基础知识与术语/resources/tools
+        run: |
+          python run_otelcol_filestorage_restart_smoke.py \
+            --collector /tmp/otelcol/otelcol-contrib \
+            --config ../collector/robot-ot-file-storage-smoke.yaml \
+            --report /tmp/robot-ot-file-storage-smoke.json \
+            --events 8 \
+            --timeout 45
+      - name: Audit real Collector software-level report and templates
+        working-directory: 01_基础知识与术语/resources/tools
+        run: |
+          python audit_robot_ot_filestorage_integration.py \
+            --templates-dir ../templates \
+            --report /tmp/robot-ot-file-storage-smoke.json \
+            --output /tmp/robot-ot-file-storage-audit.json
+      - name: Upload Collector software-level evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robot-ot-file-storage-smoke-evidence
+          if-no-files-found: warn
+          path: |
+            /tmp/robot-ot-file-storage-smoke.json
+            /tmp/robot-ot-file-storage-smoke.json.collector.log
+            /tmp/robot-ot-file-storage-audit.json
