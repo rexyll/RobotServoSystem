@@ -44,9 +44,12 @@ class MetricsAuditTests(unittest.TestCase):
     def test_exact_agreement_excludes_unknown(self):
         p=self.make("calibration",dict(self.base("calibration"),assessment_id="A1",assessor_a_level="L2",assessor_b_level="L2"))
         with p.open("a",encoding="utf-8",newline="") as f:
-            w=csv.DictWriter(f,fieldnames=REQUIRED["calibration"]);w.writerow(dict(self.base("calibration"),assessment_id="A1",assessor_a_level="unknown",assessor_b_level="unknown"))
+            w=csv.DictWriter(f,fieldnames=REQUIRED["calibration"])
+            w.writerow(dict(self.base("calibration"),assessment_id="A1",assessor_a_level="unknown",assessor_b_level="unknown"))
+            w.writerow(dict(self.base("calibration"),assessment_id="A1",assessor_a_level="L1",assessor_b_level="unknown"))
         stat=audit_calibration(p)["agreement"]["A1"]
         self.assertEqual(stat["assessable_samples"],1);self.assertEqual(stat["exact_agreement_percent"],100.0)
+        self.assertEqual(stat["both_unknown_pairs"],1);self.assertEqual(stat["one_unknown_pairs"],1)
     def test_shared_benchmark_requires_comparability_and_consent(self):
         r=self.base("benchmark");r.update(status="published",sample_size="4",anonymization_status="no",consent="no")
         errors=audit_benchmark(self.make("benchmark",r))["errors"]
