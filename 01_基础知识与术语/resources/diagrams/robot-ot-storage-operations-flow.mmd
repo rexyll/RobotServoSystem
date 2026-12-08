@@ -1,0 +1,22 @@
+flowchart TD
+    A[Approved workload and retention inputs] --> B[Capacity plan: retained data + outage backlog]
+    B --> C[WAL, backup, maintenance and OS reserves]
+    C --> D[Volume size and headroom target]
+    E[Filesystem bytes/inodes + DB/WAL + queue metrics] --> F[Pressure state evaluation]
+    F --> G{Storage pressure}
+    G -->|Normal| H[Accept bounded events]
+    G -->|Warning| I[Throttle/sample bulk telemetry]
+    G -->|Critical| J[Pause optional export / reject noncritical]
+    G -->|Emergency| K[Reject noncritical; priority reserve and escalation]
+    L[Retention policy] --> M[Archive/verify first]
+    M --> N[Delete expired ACKed records only]
+    N --> O[Checkpoint / off-peak compaction]
+    P[Queue backlog + ingress/service rates] --> Q{Recovery service > continuing ingress?}
+    Q -->|Yes| R[Estimate drain time and monitor convergence]
+    Q -->|No| S[Infeasible: reduce ingress or approved capacity increase]
+    H --> T[Evidence + alert manager + runbook]
+    I --> T
+    J --> T
+    K --> T
+    R --> T
+    S --> T
