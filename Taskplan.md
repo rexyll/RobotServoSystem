@@ -1548,3 +1548,6 @@
 - 交付：专题研究、官方资料摘要、参考架构图、术语审查、ADR说明、七份CSV模板、离线审计器和单元测试。
 - 来源：新增SRC-01-0903～0909（OpenTelemetry Collector、Agent-to-Gateway、OASIS MQTT 5.0、OPC UA Part 2、Kafka 4.4 Security、OpenSearch Security Analytics、InfluxDB 3 Core Retention/Downsampler）；复用SRC-01-0883（NIST SP 800-82 Rev.3）、SRC-01-0901/0902（持续监测和OT资产指南）、56.153日志来源。
 - 边界：未选定/采购具体产品，未接入真实机器人数据或凭据，未部署VM/容器/Broker/数据库，未进行吞吐/HA/断网/恢复/渗透/伺服实时性/功能安全验证；模板行全部为占位。
+
+- 自动化验证：GitHub Actions运行 **47999465563** / Job **147250769824**成功（提交39fe23cd9f5b4693d2c2c1614601772ff80d4539）。Python 3.12语法编译通过；22个测试套件累计**282/282**通过，本轮平台审计测试**13/13**通过；七份新模板审计全部ok=true、errors=[]。容量公式单测覆盖日数据量、含实测存储放大/副本/利用率的存储需求、离线缓存和峰值带宽。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/47999465563。
+- CI只验证参考架构模板、容量计算与上线治理门禁；没有选定/采购/部署平台，也没有接入真实机器人OT数据或执行生产吞吐、HA、恢复、网络安全及伺服实时性测试。
