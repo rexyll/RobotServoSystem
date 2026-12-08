@@ -93,6 +93,51 @@ class BenchmarkAuditTests(unittest.TestCase):
         self.assertIn("ROW_2_PASS_DECISION_WITHOUT_APPROVED_THRESHOLD_AUTHORITY",
                       audit_table(self.make_csv("regressions", [row]), "regressions")["errors"])
 
+    def test_header_only_stability_template_is_valid(self):
+        self.assertTrue(audit_table(self.make_csv("stability", []), "stability")["ok"])
+
+    def test_stability_record_requires_fingerprints_and_review_context(self):
+        row = self.base("stability")
+        row.update(
+            status="active", decision="review_required", analysis_status="REVIEW_REQUIRED",
+            analysis_id="AN-1", session_group_id="SESSION-GROUP-1", report_path="report.json",
+            report_sha256="a" * 64, workload_fingerprint="b" * 64,
+            environment_fingerprint="c" * 64,
+            scope="local_process_microbenchmark_stability_analysis",
+            sample_count="20", minimum_samples="10", mean="1.0", median="1.0",
+            potential_outlier_count="1", metric_id="wall_seconds", reviewer="reviewer",
+        )
+        self.assertTrue(audit_table(self.make_csv("stability", [row]), "stability")["ok"])
+
+    def test_insufficient_samples_cannot_be_marked_review_sufficient(self):
+        row = self.base("stability")
+        row.update(
+            status="active", decision="review_required", analysis_status="REVIEW_REQUIRED",
+            analysis_id="AN-1", session_group_id="SESSION-GROUP-1", report_path="report.json",
+            report_sha256="a" * 64, workload_fingerprint="b" * 64,
+            environment_fingerprint="c" * 64,
+            scope="local_process_microbenchmark_stability_analysis",
+            sample_count="3", minimum_samples="10", mean="1.0", median="1.0",
+            potential_outlier_count="0", metric_id="wall_seconds", reviewer="reviewer",
+        )
+        self.assertIn("ROW_2_LOW_SAMPLE_CANNOT_BE_REVIEWED_AS_SUFFICIENT",
+                      audit_table(self.make_csv("stability", [row]), "stability")["errors"])
+
+    def test_stability_pass_requires_approved_authority_and_reviewer(self):
+        row = self.base("stability")
+        row.update(
+            status="active", decision="pass", analysis_status="REVIEW_REQUIRED",
+            analysis_id="AN-1", session_group_id="SESSION-GROUP-1", report_path="report.json",
+            report_sha256="a" * 64, workload_fingerprint="b" * 64,
+            environment_fingerprint="c" * 64,
+            scope="local_process_microbenchmark_stability_analysis",
+            sample_count="20", minimum_samples="10", mean="1.0", median="1.0",
+            potential_outlier_count="0", metric_id="wall_seconds", reviewer="TBD",
+            threshold_authority="TBD",
+        )
+        self.assertIn("ROW_2_STABILITY_PASS_WITHOUT_APPROVED_THRESHOLD_AND_REVIEWER",
+                      audit_table(self.make_csv("stability", [row]), "stability")["errors"])
+
     def test_synthetic_report_passes_with_explicit_limitations(self):
         report = {"classification": "SYNTHETIC", "evidence_class": "synthetic",
             "measurement_scope": "local_process_microbenchmark", "production_performance_claim": False,
