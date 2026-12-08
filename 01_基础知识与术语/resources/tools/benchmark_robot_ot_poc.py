@@ -7,6 +7,7 @@ OPC UA, a broker, a database, a network, or any physical robot equipment.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -19,6 +20,35 @@ from pathlib import Path
 
 from generate_robot_ot_synthetic_telemetry import build_records
 from simulate_robot_ot_poc_pipeline import run_pipeline, validate_event
+
+
+def stable_fingerprint(value):
+    """Return a stable SHA-256 for JSON-compatible benchmark metadata."""
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def build_workload_fingerprint(benchmark_version, profile, scenario, seed,
+                               generation, event_count, average_serialized_event_bytes,
+                               conditions):
+    """Fingerprint the deterministic workload and all controls affecting it."""
+    return stable_fingerprint({
+        "benchmark_version": benchmark_version,
+        "profile": profile,
+        "scenario": scenario,
+        "seed": seed,
+        "generation": generation,
+        "generated_event_count": event_count,
+        "average_serialized_event_bytes": average_serialized_event_bytes,
+        "conditions": conditions,
+    })
+
+
+def build_environment_fingerprint(environment):
+    """Fingerprint the environment fields collected by this benchmark."""
+    return stable_fingerprint(environment)
+
 
 PROFILES = {
     "ci_smoke": {"count": 100, "repetitions": 2, "warmup": 0, "queue_capacity": 200},
@@ -133,19 +163,46 @@ def run_benchmark(profile="smoke", count=None, repetitions=None, warmup=None,
     received_eps = [len(records) / value if value > 0 else 0.0 for value in wall_seconds]
     accepted_eps = [item["summary"]["accepted"] / seconds if seconds > 0 else 0.0 for item, seconds in zip(runs, wall_seconds)]
     first = runs[0]["summary"]
+    try:
+        cpu_affinity_count = len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        cpu_affinity_count = None
+    environment = {
+        "python_version": sys.version.split()[0],
+        "python_implementation": platform.python_implementation(),
+        "platform": platform.platform(),
+        "kernel_release": platform.release(),
+        "machine": platform.machine(),
+        "processor": platform.processor() or None,
+        "logical_cpu_count": os.cpu_count(),
+        "cpu_affinity_count": cpu_affinity_count,
+    }
+    execution = {
+        "code_revision": os.environ.get("GITHUB_SHA") or os.environ.get("GIT_COMMIT") or "unknown",
+        "ci_run_id": os.environ.get("GITHUB_RUN_ID") or "unknown",
+    }
+    conditions = {
+        "repetitions": repetitions, "warmup_iterations": warmup,
+        "queue_capacity_events": queue_capacity, "outage_start_index": outage_start,
+        "outage_count": outage_count, "timer": "time.perf_counter_ns",
+        "memory_measurement": "tracemalloc Python allocations only; not process RSS or native allocations",
+        "latency_scope": "single-event validate_event call; not end-to-end pipeline latency",
+    }
+    average_event_bytes = statistics.mean(encoded_sizes) if encoded_sizes else 0
+    workload_fingerprint = build_workload_fingerprint(
+        "1.1", profile, scenario, seed, generation, len(records), average_event_bytes, conditions)
+    environment_fingerprint = build_environment_fingerprint(environment)
     return {
-        "benchmark_version": "1.0", "classification": "SYNTHETIC", "evidence_class": "synthetic",
+        "benchmark_version": "1.1", "classification": "SYNTHETIC", "evidence_class": "synthetic",
         "measurement_scope": "local_process_microbenchmark", "production_performance_claim": False,
         "network_calls": 0, "control_write_count": 0, "profile": profile, "scenario": scenario, "seed": seed,
         "generation": generation, "generated_event_count": len(records),
-        "average_serialized_event_bytes": statistics.mean(encoded_sizes) if encoded_sizes else 0,
-        "environment": {"python_version": sys.version.split()[0], "platform": platform.platform(),
-                        "machine": platform.machine(), "logical_cpu_count": os.cpu_count()},
-        "conditions": {"repetitions": repetitions, "warmup_iterations": warmup,
-                       "queue_capacity_events": queue_capacity, "outage_start_index": outage_start,
-                       "outage_count": outage_count, "timer": "time.perf_counter_ns",
-                       "memory_measurement": "tracemalloc Python allocations only; not process RSS or native allocations",
-                       "latency_scope": "single-event validate_event call; not end-to-end pipeline latency"},
+        "average_serialized_event_bytes": average_event_bytes,
+        "environment": environment,
+        "execution": execution,
+        "conditions": conditions,
+        "workload_fingerprint": workload_fingerprint,
+        "environment_fingerprint": environment_fingerprint,
         "pipeline": {
             "wall_seconds_mean": statistics.mean(wall_seconds) if wall_seconds else 0.0,
             "wall_seconds_p50": percentile(wall_seconds, 0.50),
