@@ -1,0 +1,1 @@
+run_id,task_id,scenario,timestamp_utc,data_origin,evidence_class,database_scope,sqlite_version,journal_mode,synchronous,max_page_count,page_count,wal_bytes,checkpoint_busy,checkpoint_log_frames,checkpointed_frames,integrity_check,backup_sha256,restore_result,host_disk_fill_attempted,network_calls,control_write_count,reviewer,notes
