@@ -1303,3 +1303,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0922复用 — NIST/SEMATECH Engineering Statistics Handbook Chapter 2.** 复用测量过程重复性、再现性、稳定性表征方法；该方法不定义本项目Soak轮数或性能通过阈值。
 - **SRC-01-0915～0917复用 — OpenTelemetry Collector Performance/Scaling/Resiliency.** 复用真实Collector后续性能/队列/持久化测试的设计参考；当前Soak脚本没有部署或测试Collector。
 - **SRC-01-0883复用 — NIST SP 800-82 Rev.3.** 复用OT性能、可靠性与安全约束；任何现场试验仍需工厂授权和功能安全影响评估。
+
+
+## 本轮新增来源（2026-12-08，56.168持久化队列、进程崩溃恢复与故障注入）
+
+- **SRC-01-0927 — SQLite Write-Ahead Logging (WAL).** https://www.sqlite.org/wal.html。SQLite官方在线文档；获取日期2026-12-08。说明WAL提交记录、checkpoint、单writer及wal-index的同机共享内存限制；WAL数据库不能放在网络文件系统供多主机共享。用于本地队列恢复原型，不是分布式Broker。摘要：resources/webpages/robot-ot-durable-queue-recovery-sources.md。核验E1（SQLite官方文档）。
+- **SRC-01-0928 — SQLite PRAGMA synchronous.** https://www.sqlite.org/pragma.html#pragma_synchronous。SQLite官方在线文档；获取日期2026-12-08。说明WAL下FULL每次commit同步WAL、NORMAL较少同步及系统崩溃/断电时最后事务的耐久性差异。配置值不证明目标硬件真实履行fsync或掉电保护；本专题未做断电/存储设备故障试验。摘要同上。核验E1（SQLite官方文档）。
+- **SRC-01-0929 — OpenTelemetry Collector Resiliency.** https://opentelemetry.io/docs/collector/resiliency/。OpenTelemetry官方在线文档；获取日期2026-12-08。说明内存队列在Collector进程崩溃时丢失、persistent sending queue/file_storage、重试与队列溢出/磁盘失败等数据丢失条件。用于未来真实Collector集成测试设计；本项目未部署Collector。摘要同上。核验E1（官方项目文档）。
+- **SRC-01-0930 — OpenTelemetry Collector File Storage Extension.** https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/storage/filestorage/README.md。上游contrib/main在线文档；获取日期2026-12-08；页面标示Beta。说明基于bbolt的本地文件存储扩展、sending_queue.storage关联、目录权限及磁盘管理。部署时需核对目标发行版和版本；不等同于本项目SQLite实现。摘要同上。核验E1（上游官方仓库文档）。
+- **SRC-01-0917复用 — OpenTelemetry Collector Resiliency（56.163/56.164既有登记）。** 本专题新增使用的92x来源表述与既有91x记录并行；后续维护去重时以本来源登记条目为引用优先，不复制既有来源元数据。
