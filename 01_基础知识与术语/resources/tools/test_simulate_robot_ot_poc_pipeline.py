@@ -45,6 +45,26 @@ class PipelineSimulationTests(unittest.TestCase):
         self.assertIn("SECRET_FIELD_PROHIBITED", errors)
         self.assertIn("CONTROL_COMMAND_FIELD_PROHIBITED", errors)
 
+    def test_drop_scenario_reports_sequence_gaps(self):
+        rows, _ = build_records(11, "drop", seed=4)
+        _, summary = run_pipeline(rows)
+        self.assertEqual(summary["sequence_gaps"], 2)
+        self.assertEqual(summary["result"], "partial")
+
+    def test_partial_quality_is_quarantined_from_accepted_fanout(self):
+        rows, _ = build_records(3, "normal", seed=4)
+        rows[0]["quality_status"] = "partial"
+        accepted, summary = run_pipeline(rows)
+        self.assertEqual(summary["partial"], 1)
+        self.assertEqual(len(accepted), 2)
+        self.assertEqual(len(summary["partial_event_ids"]), 1)
+        self.assertEqual(summary["fanout_deliveries"], 6)
+
+    def test_naive_timestamp_without_timezone_is_rejected(self):
+        rows, _ = build_records(1, "normal", seed=4)
+        rows[0]["occurred_at"] = "2026-12-08T00:00:00.000"
+        self.assertIn("INVALID_OCCURRED_AT", validate_event(rows[0]))
+
     def test_out_of_order_is_counted(self):
         rows, _ = build_records(10, "out_of_order", seed=4)
         _, summary = run_pipeline(rows)
