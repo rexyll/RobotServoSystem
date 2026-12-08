@@ -1,0 +1,2 @@
+test_id,deployment_id,test_category,scope,preconditions,procedure_reference,expected_result,actual_result,test_result,evidence_reference,owner,witness,approval_reference,defect_or_exception_id,retest_reference,run_date_utc,critical_gate,status,notes
+TEST-TBD,DEPLOY-TBD,TBD,TBD,TBD,TBD,TBD,TBD,not_run,TBD,TBD,TBD,TBD,TBD,TBD,TBD,yes,planned,Placeholder_only_no_acceptance_test_run
