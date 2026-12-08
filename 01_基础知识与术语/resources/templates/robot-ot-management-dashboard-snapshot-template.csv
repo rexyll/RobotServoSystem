@@ -1,0 +1,2 @@
+snapshot_id,report_period,scope_id,dimension_id,maturity_level,confidence,evidence_coverage_numerator,evidence_coverage_denominator,evidence_coverage_percent,unknown_items,open_findings,overdue_findings,approved_exceptions,critical_gap,hard_stop,evidence_ids,decision_required,executive_decision,owner,trend_note,limitations,status
+DASH-001,TBD,TBD,TBD,unknown,unknown,TBD,TBD,TBD,TBD,TBD,TBD,TBD,no,no,TBD,TBD,TBD,TBD,TBD,TBD,planned
