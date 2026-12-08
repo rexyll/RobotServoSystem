@@ -1083,3 +1083,13 @@
 - 安全边界：只使用一次性临时数据库，未填充宿主机磁盘；网络调用/控制写入均为0。max_page_count不是实际文件系统ENOSPC；损坏只注入副本文件头；本地备份不代表异地灾备或RPO/RTO达标。
 - 本CI只验证SYNTHETIC本地SQLite软件行为，不代表真实Collector/bbolt、磁盘/文件系统、掉电、HA、网络、机器人伺服或功能安全测试。
 - 最终CI：run **48058314322** / Job **147449502160** success；37个测试套件 **398/398** 通过；新增两组测试7/7、5/5通过，11项演示断言及模板审计均通过。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48058314322。
+
+
+## 56.170 机器人OT持久化队列容量规划与运维控制
+
+- 专题：01.01_补充研究_56.170_机器人OT持久化队列容量规划数据保留磁盘告警背压降级与运维验收闭环.md。
+- 来源摘要：resources/webpages/robot-ot-storage-operations-sources.md；新增SRC-01-0936～0943，复用SQLite WAL与OTel resiliency/file_storage资料。
+- 工具：resources/tools/robot_ot_storage_operations.py、run_robot_ot_storage_operations.py、audit_robot_ot_storage_operations.py；测试：test_robot_ot_storage_operations.py、test_audit_robot_ot_storage_operations.py。
+- 新增Prometheus告警示例：resources/prometheus/robot-ot-storage-capacity-alerts.example.yaml；5份CSV容量、保留、运维证据、Runbook、阈值模板。
+- 模型覆盖容量公式、文件系统bytes/inodes、queue/WAL/backup指标、保留/归档、压力状态、非阻塞采样与拒收、priority reserve耗尽升级、队列恢复排空和Prometheus告警规则。
+- 安全边界：所有逻辑为SYNTHETIC；无实际statvfs/volume读写、文件清理/VACUUM/轮转、Prometheus/Collector/网络部署或控制写入；priority reserve仅为逻辑预算，不能当作物理独立空间或功能安全保证。
