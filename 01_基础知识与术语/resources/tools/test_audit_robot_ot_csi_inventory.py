@@ -232,11 +232,12 @@ class CSIInventoryTests(unittest.TestCase):
     def test_export_manifest_has_hash_and_stat_metadata(self):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root) / "pvc.json"
-            raw = json.dumps({"kind": "PersistentVolumeClaimList", "items": []})
+            raw = json.dumps({"kind": "PersistentVolumeClaimList", "metadata": {"resourceVersion": "rv-124"}, "items": []})
             path.write_text(raw, encoding="utf-8")
             _, info = _load_items(path, "PersistentVolumeClaim", required=True)
             self.assertEqual(info["sha256"], hashlib.sha256(raw.encode("utf-8")).hexdigest())
             self.assertEqual(info["size_bytes"], len(raw.encode("utf-8")))
+            self.assertEqual(info["resource_version"], "rv-124")
             self.assertTrue(info["modified_at_utc"].endswith("+00:00"))
 
 

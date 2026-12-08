@@ -126,8 +126,11 @@ def _load_items(path: Path, expected_kind: str, *, required: bool) -> tuple[list
         stat_result = path.stat()
     except OSError as exc:
         raise ValueError(f"cannot fingerprint JSON export {path}: {exc}") from exc
+    list_metadata = raw.get("metadata") if isinstance(raw, dict) else {}
+    list_metadata = list_metadata if isinstance(list_metadata, dict) else {}
     return valid, {
         "state": "PROVIDED", "path": str(path), "kind": observed_kind, "count": len(valid),
+        "resource_version": list_metadata.get("resourceVersion"),
         "sha256": hashlib.sha256(raw_bytes).hexdigest(),
         "size_bytes": len(raw_bytes),
         "modified_at_utc": dt.datetime.fromtimestamp(stat_result.st_mtime, dt.timezone.utc).isoformat(),
