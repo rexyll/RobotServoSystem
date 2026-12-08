@@ -1568,3 +1568,17 @@
 - 来源：新增SRC-01-0910（OTLP Specification 1.12.0）、0911（OpenTelemetry Events Semantic Conventions，页面为Development）、0912（JSON Schema 2020-12）、0913（OPC UA Part 4 v1.05.07）、0914（NIST SP 800-115，2008通用安全测试指南）；复用SRC-01-0905（MQTT 5.0）和SRC-01-0883（NIST SP 800-82 Rev.3）。
 - 自动化验证：GitHub Actions运行 **48007065922** / Job **147275725853**成功（验证提交b52a7d49c9809e478453558336520fa071ea7664）。Python 3.12编译通过；25个测试套件累计**308/308**通过，本轮新增合成生成器/管道模拟/PoC审计三组测试分别**7/7、10/10、9/9**，共**26/26**通过；8份新模板审计及3条JSONL合成样本审计均ok=true、errors=[]，审计报告control_write_count=0、network_calls=0。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48007065922。
 - 限制：CI通过仅代表脚本/契约/合成样本离线检查；不证明设备连接、真实协议栈互操作、TLS证书/身份服务、Broker队列、数据库持久化/恢复、真实吞吐、现场实时性、功能安全或生产安全结论。
+
+## 追加修订任务 56.164：机器人OT监测平台PoC负载模型、性能基准、时延/吞吐/资源测量与容量验收体系
+
+- 状态：已建立本地合成微基准、容量估算函数、性能证据审计器和8份测量模板；仅CI runner上的SYNTHETIC进程内测试，不是目标平台/现场性能数据。
+- 归属：01.01追加研究；不改变V1.0原始23个一级章节、269个二级任务及原始标题/编号/顺序/范围。
+- 指标拆分：offered/received/accepted EPS；partial/rejected/duplicate/loss；管道批处理墙钟时间；单事件函数校验延迟；CPU时间；Python tracemalloc分配峰值；队列容量/溢出/积压/排空时间。分母、单位和测点必须明示。
+- 负载档位：ci_smoke、smoke、baseline、typical、burst、saturation、long_soak；固定种子/事件数/负载结构/暖机/重复次数。CI仅执行ci_smoke。
+- 统计：重复运行均值、p50/p95/最大值；单事件校验p50/p95/p99使用nearest-rank并记录样本量。有限样本分位数不能代替长期SLO置信界。
+- 内存口径：工具使用Python tracemalloc，不代表进程RSS/容器内存或native分配；函数校验耗时不是端到端延迟。
+- 容量：原始日数据、保留存储、离线缓存、峰值带宽、断网积压和服务率恢复排空时间公式；storage_factor、protocol_overhead、service_eps等需目标环境实测。
+- 安全门禁：结果SYNTHETIC/synthetic，脚本network_calls=0、control_write_count=0；性能阈值必须有需求/供应商/设计/批准SLO来源；控制链/安全功能测试必须另行批准。
+- 交付：专题、来源摘要、测量数据流图、术语审查、8份CSV模板、微基准脚本、容量函数、审计器、两组单测和CI。
+- 来源：新增SRC-01-0915～0919（OpenTelemetry Collector Performance/Scaling/Resiliency、Prometheus Histograms、OpenTelemetry API Performance Benchmark）；复用SRC-01-0883（NIST SP 800-82 Rev.3）及SRC-01-0910（OTLP规范）。
+- 限制：没有部署真实Collector/Broker/数据库，没有网络或真实协议流量，没有运行物理设备、伺服周期、实时性、HA、WAL/重启恢复、生产容量或功能安全测试。

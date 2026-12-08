@@ -1,0 +1,12 @@
+flowchart LR
+  A["Workload model: assets, EPS, payload, burst"] --> B["Synthetic source: fixed seed, synthetic labels"]
+  B --> C["Local process microbenchmark: replay same immutable batch"]
+  C --> D["Pipeline simulator: validate, deduplicate, queue, fan-out"]
+  C --> E["Measure: wall time, CPU time, tracemalloc"]
+  D --> F["Data quality: accepted / partial / rejected / duplicate / loss"]
+  E --> G["Benchmark report: scope + environment + repetitions"]
+  F --> G
+  H["Measured target inputs: EPS, payload, storage, replicas"] --> I["Capacity model: storage / cache / bandwidth / drain"]
+  G --> J["Evidence review + acceptance gates"]
+  I --> J
+  J --> K["Separate target lab test: not run by this repository"]

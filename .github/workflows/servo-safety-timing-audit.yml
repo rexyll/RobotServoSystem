@@ -175,7 +175,7 @@ on:
       - "01_基础知识与术语/resources/tools/audit_robot_ot_poc.py"
       - "01_基础知识与术语/resources/tools/test_generate_robot_ot_synthetic_telemetry.py"
       - "01_基础知识与术语/resources/tools/test_simulate_robot_ot_poc_pipeline.py"
-      - "01_基础知识与术语/resources/tools/test_audit_robot_ot_poc.py"
+      - "01_基础知识与术语/resources/tools/test_audit_robot_ot_poc.py benchmark_robot_ot_poc.py audit_robot_ot_benchmark.py test_benchmark_robot_ot_poc.py test_audit_robot_ot_benchmark.py"
       - "01_基础知识与术语/resources/schemas/robot-ot-canonical-event-v1.schema.json"
       - "01_基础知识与术语/resources/datasets/robot-ot-poc-synthetic-fixture.jsonl"
       - "01_基础知识与术语/resources/templates/robot-ot-poc-environment-register-template.csv"

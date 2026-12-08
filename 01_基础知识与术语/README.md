@@ -960,3 +960,15 @@
 - 8份CSV模板和3条合成JSONL事件审计均ok=true、errors=[]；事件审计无重复告警；PoC审计结果明确control_write_count=0、network_calls=0。
 - 最终代码验证运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48007065922。
 - CI只证明离线模拟、Schema核心字段与治理门禁通过，不代表真实协议互操作、生产网络、Broker/数据库持久化、现场负载、伺服实时性或功能安全验证。
+
+## 56.164 机器人OT监测平台PoC负载、性能与容量验收
+
+- 专题：01.01_补充研究_56.164_机器人OT监测平台PoC负载模型性能基准时延吞吐资源测量与容量验收体系.md。
+- 来源摘要：resources/webpages/robot-ot-poc-performance-benchmark-sources.md；新增SRC-01-0915～0919，复用SRC-01-0883和SRC-01-0910。
+- 工具：resources/tools/benchmark_robot_ot_poc.py、test_benchmark_robot_ot_poc.py、audit_robot_ot_benchmark.py、test_audit_robot_ot_benchmark.py。
+- 图与术语审查：resources/diagrams/robot-ot-poc-performance-measurement.mmd、resources/term-audits/2026-12-08-robot-ot-poc-performance-benchmark-review.md。
+- 八份CSV模板：robot-ot-poc-workload-profile-template.csv、robot-ot-poc-benchmark-run-template.csv、robot-ot-poc-performance-metric-definition-template.csv、robot-ot-poc-resource-observation-template.csv、robot-ot-poc-capacity-model-input-template.csv、robot-ot-poc-performance-acceptance-gate-template.csv、robot-ot-poc-benchmark-evidence-manifest-template.csv、robot-ot-poc-performance-regression-template.csv。
+- 口径：offered/received/accepted EPS分别报告；管道批处理墙钟时间、函数级校验延迟、CPU时间和tracemalloc内存分开；队列溢出、拒绝、重复、缺口不能隐去。
+- 容量公式：日数据GB、保留存储、断网缓存、峰值带宽、断网积压和恢复排空时间；存储放大、协议开销、服务率、利用率等必须由目标环境实测/批准。
+- 档位：ci_smoke/smoke/baseline/typical/burst/saturation/long_soak；CI仅跑ci_smoke。所有结果均SYNTHETIC/synthetic，不是平台产品或现场性能证据。
+- 限制：无真实OTLP/MQTT/OPC UA通信、无Collector/Broker/数据库部署、无真实RSS/磁盘持久缓存/HA/重启恢复/现场吞吐、伺服实时性或功能安全测试。

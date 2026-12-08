@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Synthetic-only local microbenchmark for the robot OT PoC pipeline.
+
+It measures the in-process Python simulator. It does not benchmark OTLP, MQTT,
+OPC UA, a broker, a database, a network, or any physical robot equipment.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import platform
+import statistics
+import sys
+import time
+import tracemalloc
+from pathlib import Path
+
+from generate_robot_ot_synthetic_telemetry import build_records
+from simulate_robot_ot_poc_pipeline import run_pipeline, validate_event
+
+PROFILES = {
+    "ci_smoke": {"count": 100, "repetitions": 2, "warmup": 0, "queue_capacity": 200},
+    "smoke": {"count": 1000, "repetitions": 3, "warmup": 1, "queue_capacity": 1500},
+    "baseline": {"count": 10000, "repetitions": 5, "warmup": 1, "queue_capacity": 12000},
+    "typical": {"count": 50000, "repetitions": 5, "warmup": 1, "queue_capacity": 60000},
+    "burst": {"count": 20000, "repetitions": 3, "warmup": 1, "queue_capacity": 25000},
+    "saturation": {"count": 20000, "repetitions": 3, "warmup": 1, "queue_capacity": 2000},
+    "long_soak": {"count": 100000, "repetitions": 3, "warmup": 1, "queue_capacity": 120000},
+}
+
+
+def percentile(values, fraction):
+    if not values:
+        return None
+    if not 0 <= fraction <= 1:
+        raise ValueError("fraction must be between 0 and 1")
+    ordered = sorted(values)
+    index = max(0, math.ceil(fraction * len(ordered)) - 1)
+    return ordered[index]
+
+
+def _finite_number(name, value, minimum=None, strictly_positive=False):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ValueError(name + " must be a finite number")
+    if strictly_positive and value <= 0:
+        raise ValueError(name + " must be > 0")
+    if minimum is not None and value < minimum:
+        raise ValueError(name + " must be >= " + str(minimum))
+
+
+def calculate_capacity(avg_eps, peak_eps, payload_bytes, retention_days,
+                       storage_factor, replicas, disk_utilization,
+                       offline_hours, cache_headroom, protocol_overhead,
+                       service_eps=None):
+    """Return transparent decimal-GB sizing estimates; inputs must be measured/approved."""
+    _finite_number("avg_eps", avg_eps, minimum=0)
+    _finite_number("peak_eps", peak_eps, minimum=0)
+    _finite_number("payload_bytes", payload_bytes, strictly_positive=True)
+    _finite_number("retention_days", retention_days, minimum=0)
+    _finite_number("storage_factor", storage_factor, strictly_positive=True)
+    _finite_number("replicas", replicas, minimum=1)
+    _finite_number("disk_utilization", disk_utilization, strictly_positive=True)
+    _finite_number("offline_hours", offline_hours, minimum=0)
+    _finite_number("cache_headroom", cache_headroom, minimum=1)
+    _finite_number("protocol_overhead", protocol_overhead, minimum=1)
+    if disk_utilization > 1:
+        raise ValueError("disk_utilization must be <= 1")
+    raw_daily_gb = avg_eps * payload_bytes * 86400 / 1_000_000_000
+    retained_storage_gb = raw_daily_gb * retention_days * storage_factor * replicas / disk_utilization
+    outage_buffer_gb = avg_eps * payload_bytes * offline_hours * 3600 * cache_headroom / 1_000_000_000
+    peak_bandwidth_mbps = peak_eps * payload_bytes * 8 * protocol_overhead / 1_000_000
+    backlog_events = avg_eps * offline_hours * 3600
+    recovery_feasible = None
+    queue_drain_seconds = None
+    if service_eps is not None:
+        _finite_number("service_eps", service_eps, minimum=0)
+        spare_eps = service_eps - avg_eps
+        recovery_feasible = spare_eps > 0
+        if recovery_feasible:
+            queue_drain_seconds = backlog_events / spare_eps
+    return {
+        "units": {"storage": "decimal_GB", "bandwidth": "Mbit_per_second", "queue": "events", "time": "seconds"},
+        "raw_daily_gb": raw_daily_gb,
+        "retained_storage_gb": retained_storage_gb,
+        "outage_buffer_gb": outage_buffer_gb,
+        "peak_bandwidth_mbps": peak_bandwidth_mbps,
+        "offline_backlog_events": backlog_events,
+        "queue_drain_seconds_after_recovery": queue_drain_seconds,
+        "recovery_feasible_at_measured_service_rate": recovery_feasible,
+        "assumption": "amplification, replicas, utilization, overhead and service-rate inputs require target-environment evidence",
+    }
+
+
+def _measure_once(records, queue_capacity, outage_start, outage_count):
+    tracemalloc.start()
+    cpu_start = time.process_time_ns()
+    wall_start = time.perf_counter_ns()
+    _, summary = run_pipeline(records, queue_capacity, outage_start, outage_count)
+    wall_ns = time.perf_counter_ns() - wall_start
+    cpu_ns = time.process_time_ns() - cpu_start
+    _, peak_bytes = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    return {"wall_ns": wall_ns, "cpu_ns": cpu_ns, "tracemalloc_peak_bytes": peak_bytes, "summary": summary}
+
+
+def run_benchmark(profile="smoke", count=None, repetitions=None, warmup=None,
+                  scenario="normal", seed=164, queue_capacity=None,
+                  outage_start=-1, outage_count=0):
+    if profile not in PROFILES:
+        raise ValueError("unsupported profile: " + profile)
+    defaults = PROFILES[profile]
+    count = defaults["count"] if count is None else count
+    repetitions = defaults["repetitions"] if repetitions is None else repetitions
+    warmup = defaults["warmup"] if warmup is None else warmup
+    queue_capacity = defaults["queue_capacity"] if queue_capacity is None else queue_capacity
+    if count < 0 or repetitions < 1 or warmup < 0 or queue_capacity < 0:
+        raise ValueError("count/queue_capacity/warmup must be >= 0 and repetitions >= 1")
+    if outage_start < -1 or outage_count < 0:
+        raise ValueError("invalid outage window")
+    records, generation = build_records(count, scenario, seed)
+    encoded_sizes = [len(json.dumps(row, separators=(",", ":"), ensure_ascii=False).encode("utf-8")) for row in records]
+    validation_latencies = []
+    for event in records:
+        start = time.perf_counter_ns()
+        validate_event(event)
+        validation_latencies.append(time.perf_counter_ns() - start)
+    warmup_results = [_measure_once(records, queue_capacity, outage_start, outage_count) for _ in range(warmup)]
+    runs = [_measure_once(records, queue_capacity, outage_start, outage_count) for _ in range(repetitions)]
+    wall_seconds = [item["wall_ns"] / 1_000_000_000 for item in runs]
+    cpu_seconds = [item["cpu_ns"] / 1_000_000_000 for item in runs]
+    received_eps = [len(records) / value if value > 0 else 0.0 for value in wall_seconds]
+    accepted_eps = [item["summary"]["accepted"] / seconds if seconds > 0 else 0.0 for item, seconds in zip(runs, wall_seconds)]
+    first = runs[0]["summary"]
+    return {
+        "benchmark_version": "1.0", "classification": "SYNTHETIC", "evidence_class": "synthetic",
+        "measurement_scope": "local_process_microbenchmark", "production_performance_claim": False,
+        "network_calls": 0, "control_write_count": 0, "profile": profile, "scenario": scenario, "seed": seed,
+        "generation": generation, "generated_event_count": len(records),
+        "average_serialized_event_bytes": statistics.mean(encoded_sizes) if encoded_sizes else 0,
+        "environment": {"python_version": sys.version.split()[0], "platform": platform.platform(),
+                        "machine": platform.machine(), "logical_cpu_count": os.cpu_count()},
+        "conditions": {"repetitions": repetitions, "warmup_iterations": warmup,
+                       "queue_capacity_events": queue_capacity, "outage_start_index": outage_start,
+                       "outage_count": outage_count, "timer": "time.perf_counter_ns",
+                       "memory_measurement": "tracemalloc Python allocations only; not process RSS or native allocations",
+                       "latency_scope": "single-event validate_event call; not end-to-end pipeline latency"},
+        "pipeline": {
+            "wall_seconds_mean": statistics.mean(wall_seconds) if wall_seconds else 0.0,
+            "wall_seconds_p50": percentile(wall_seconds, 0.50),
+            "wall_seconds_p95": percentile(wall_seconds, 0.95),
+            "wall_seconds_max": max(wall_seconds) if wall_seconds else 0.0,
+            "received_events_per_second_mean": statistics.mean(received_eps) if received_eps else 0.0,
+            "accepted_events_per_second_mean": statistics.mean(accepted_eps) if accepted_eps else 0.0,
+            "cpu_seconds_mean": statistics.mean(cpu_seconds) if cpu_seconds else 0.0,
+            "python_tracemalloc_peak_bytes_max": max(item["tracemalloc_peak_bytes"] for item in runs),
+            "accepted": first["accepted"], "partial": first["partial"], "rejected": first["rejected"],
+            "duplicates": first["duplicates"], "dropped_queue_full": first["dropped_queue_full"],
+            "sequence_gaps": first["sequence_gaps"], "fanout_deliveries": first["fanout_deliveries"],
+            "result": first["result"]},
+        "single_event_validation_latency_ns": {"p50": percentile(validation_latencies, 0.50),
+            "p95": percentile(validation_latencies, 0.95), "p99": percentile(validation_latencies, 0.99),
+            "sample_count": len(validation_latencies)},
+        "warmup_summary": [item["summary"] for item in warmup_results],
+        "run_summaries": [item["summary"] for item in runs],
+        "limitations": ["synthetic local Python process only", "no OT protocol client, network, broker, database or physical device",
+            "not a production capacity or real-time performance result", "tracemalloc excludes native allocations and is not RSS",
+            "validation latency is not end-to-end delivery latency",
+            "repeat results are environment-dependent; compare only controlled equivalent runs"],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", choices=sorted(PROFILES), default="smoke")
+    parser.add_argument("--count", type=int)
+    parser.add_argument("--repetitions", type=int)
+    parser.add_argument("--warmup", type=int)
+    parser.add_argument("--scenario", choices=("normal", "duplicate", "out_of_order", "clock_skew", "drop", "corrupt_schema"), default="normal")
+    parser.add_argument("--seed", type=int, default=164)
+    parser.add_argument("--queue-capacity", type=int)
+    parser.add_argument("--outage-start", type=int, default=-1)
+    parser.add_argument("--outage-count", type=int, default=0)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    report = run_benchmark(args.profile, args.count, args.repetitions, args.warmup, args.scenario,
+                           args.seed, args.queue_capacity, args.outage_start, args.outage_count)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps({"output": str(args.output), "generated_event_count": report["generated_event_count"],
+        "received_events_per_second_mean": report["pipeline"]["received_events_per_second_mean"],
+        "classification": report["classification"], "result": report["pipeline"]["result"]},
+        ensure_ascii=False, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

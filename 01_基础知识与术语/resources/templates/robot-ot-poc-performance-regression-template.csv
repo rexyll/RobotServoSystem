@@ -1,0 +1,1 @@
+comparison_id,baseline_run_id,candidate_run_id,same_workload,same_environment,changed_variables,metric_id,baseline_value,candidate_value,difference_percent,decision,reviewer,status

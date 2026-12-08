@@ -1269,3 +1269,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0914 — NIST SP 800-115, Technical Guide to Information Security Testing and Assessment.** https://csrc.nist.gov/pubs/sp/800/115/final。2008-09 Final；用于测试范围、授权对象、排除项、测试计划和结果处置治理。该通用旧版指南不是OT/功能安全规范，不能代替NIST SP 800-82、工厂授权与独立安全审查。摘要同上。核验E1。
 - **SRC-01-0905复用 — OASIS MQTT Version 5.0。** QoS、会话状态、消息/会话过期；单条链路QoS不等于业务端到端恰好一次。
 - **SRC-01-0883复用 — NIST SP 800-82 Rev.3。** OT性能、可靠性、安全与风险约束。
+
+- **SRC-01-0915 — OpenTelemetry Collector Performance.** https://opentelemetry.io/docs/collector/performance/。建立已知负载基线，测量CPU、内存、吞吐、数据交付和队列利用率；记录软件发行版、配置、资源、信号/负载、测试时长、预热和出口目的端；比较配置时应控制变量。不能用低CPU/内存但丢失更多数据的结果宣称优化。摘要：resources/webpages/robot-ot-poc-performance-benchmark-sources.md。核验E1（官方文档）。
+- **SRC-01-0916 — OpenTelemetry Collector Scaling.** https://opentelemetry.io/docs/collector/scaling/。按信号类型、负载峰谷和瓶颈决定扩展；监测队列大小/容量、后端延迟和发送失败；增加Collector worker不能解决后端或网络瓶颈，可能增加下游压力。页面示例阈值不是机器人OT通用验收门槛。摘要同上。核验E1。
+- **SRC-01-0917 — OpenTelemetry Collector Resiliency.** https://opentelemetry.io/docs/collector/resiliency/。说明发送队列、重试退避、队列容量和可选持久化存储对端点不可用时的行为；内存队列不能证明进程重启恢复，队列满/重试超时可能导致丢弃。56.163进程内模拟未实现WAL和真实重启恢复。摘要同上。核验E1。
+- **SRC-01-0918 — Prometheus Histograms and Summaries.** https://prometheus.io/docs/practices/histograms/。直方图可汇总桶观察并用于跨实例分位数估计；Summary预计算分位数通常不能简单平均；桶边界/分辨率影响分位估计误差。本项目nearest-rank仅用于有限离线样本统计，不能当作Prometheus直方图或时间窗SLI。摘要同上。核验E1。
+- **SRC-01-0919 — OpenTelemetry Performance Benchmark of API.** https://opentelemetry.io/docs/specs/otel/performance-benchmark/。定义吞吐、CPU、内存基准的输入特征和重复测量建议，属于OTel API instrumentation基准而不是机器人OT平台SLO。本项目只借鉴固定样本、重复测量和环境记录方法，不声称复现其基准。摘要同上。核验E1。
