@@ -1094,3 +1094,14 @@
 - 模型覆盖容量公式、文件系统bytes/inodes、queue/WAL/backup指标、保留/归档、压力状态、非阻塞采样与拒收、priority reserve耗尽升级、队列恢复排空和Prometheus告警规则。
 - 安全边界：所有逻辑为SYNTHETIC；无实际statvfs/volume读写、文件清理/VACUUM/轮转、Prometheus/Collector/网络部署或控制写入；priority reserve仅为逻辑预算，不能当作物理独立空间或功能安全保证。
 - 最终CI：run **48064280065** / Job **147470087029** success；39个测试套件 **415/415** 通过；本专题新增单测12/12、审计单测5/5通过，13项审计检查与4份CSV模板schema通过。Prometheus规则样例仅做文本检查，未运行promtool。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48064280065。
+
+
+## 56.171 机器人OT持久化队列生产准入与恢复演练
+
+- 专题：01.01_补充研究_56.171_机器人OT持久化队列生产准入RPO_RTO恢复演练与运维交付验收.md。
+- 来源摘要：resources/webpages/robot-ot-production-recovery-sources.md；新增SRC-01-0944～0948，复用SRC-01-0929。
+- 工具：resources/tools/robot_ot_production_readiness.py、run_robot_ot_production_readiness.py、audit_robot_ot_production_readiness.py；两组时间计算/门禁/审计测试。
+- 6份模板：生产准入门禁矩阵、恢复演练计划、RPO/RTO证据、运维交接、风险接受、发布决策。
+- 核心口径：RPO/RTO/backlog drain分别计量；恢复证据分别报告丢失事件、序号缺口、重复投递、重复下游副作用。时间戳需时区和可靠时钟证据。
+- 生产门禁：16项required gates；缺项或关键项失败为NO_GO；critical不得豁免；non-critical waiver需要risk owner/approver/expiry；脚本永不签发生产发布授权。
+- 边界：本轮所有数据与证据均为SYNTHETIC；没有真实生产OT/机器人恢复演练，不代表任何生产RPO/RTO达标。
