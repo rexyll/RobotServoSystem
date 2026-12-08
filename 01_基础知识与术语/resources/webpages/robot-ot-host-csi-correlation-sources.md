@@ -21,3 +21,9 @@
 - SRC-01-0957：Linux内核文档 /proc/PID/mountinfo；复用其当前进程mount namespace边界。
 - SRC-01-0958：Kubernetes Persistent Volumes and Claims；复用PVC/PV绑定语义。
 - SRC-01-0960：Kubernetes CSIDriver/CSINode API；复用driver/node注册信息边界。
+
+
+## 56.179 复核补充
+- Kubernetes Volumes文档对 mount propagation 提醒：该低层功能在不同volume类型上的工作一致性有限，文档建议仅对 hostPath 或 memory-backed emptyDir 使用。56.179只核对API export记录值，不证明CSI卷类型或当前runtime的传播实际行为。
+- URL：https://kubernetes.io/docs/concepts/storage/volumes/
+- 核验日期：2026-12-09；E1（Kubernetes官方文档）。

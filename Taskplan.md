@@ -1831,3 +1831,9 @@
 
 - CI #231（run 48115010485）已暴露新接口初始迭代的两项问题：缺少re导入，以及mapping CSV字段清单漏列container_mount_read_only。已补齐，并将CSV观察时间也纳入host/CSI/node三份报告的最大时间偏差计算；Collector smoke job在#231已成功。
 - 56.179 新增验证用例覆盖readOnly和CSI mountPropagation不一致；待后续CI完整复验后记录最终测试总数与Artifact。
+
+
+- 最终 GitHub Actions CI #232（run **48115335134**）overall success；test 与 collector-integration-smoke 两个 job 均成功；**48 个测试模块合计 570/570** 通过，四层关联测试 **40/40**、CSI离线盘点 **17/17**、节点procfs采集 **31/31**，ResourceWarning=0；Python编译与56.179 JSON Schema语法检查通过。
+- Collector Contrib **v0.166.0** 官方发行归档 SHA-256 校验通过；SIGKILL/restart 与 SIGTERM停机backup/restore两条软件级smoke分别 accepted=8、delivered=8、unique=8、duplicates=0、missing=0，errors=[]。Artifact **16190814476**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48115335134。
+- 迭代记录：CI #231（run 48115010485）发现缺少re导入及mapping字段漏列container_mount_read_only；#232已修复并完整复验；同时将CSV观察时点纳入host/CSI/node三份报告的统一时间窗。
+- 以上为 GitHub-hosted runner 上的合成 JSON/CSV/procfs fixture 与 Collector 软件级验证；没有真实Kubernetes API、CRI、CSI RPC、节点mount namespace或目标存储/OT现场验证。

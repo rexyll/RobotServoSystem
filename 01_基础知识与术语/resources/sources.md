@@ -1400,3 +1400,7 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - 复用SRC-01-0963 Kubernetes Volumes/volumeMount/mountPropagation，特别注意mount propagation属于低层功能，文档对适用卷类型有明确限制；本接口只核对API声明值，不证明运行时传播行为。https://kubernetes.io/docs/concepts/storage/volumes/ 。来源摘要在56.177/56.178 resources/webpages。
 - 复用SRC-01-0965 proc_pid_root(5)与SRC-01-0966 proc_pid_stat(5)：/proc/PID/root呈现目标进程filesystem view；stat字段22为starttime ticks。https://man7.org/linux/man-pages/man5/proc_pid_root.5.html；https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html 。
 - 复用SRC-01-0967 Kubernetes CRI接口边界。https://kubernetes.io/docs/concepts/containers/cri/ 。本专题不直接访问CRI。
+
+
+## 56.179来源使用说明（2026-12-09）
+- 本专题复用SRC-01-0963/0965/0966/0967，不重复编号。Kubernetes官方文档特别提醒mount propagation是低层功能，在不同volume types上不能一致工作，建议仅对hostPath或memory-backed emptyDir使用。56.179只核对API导出中的mountPropagation字段，不将字段值视为运行时传播语义的实测证明。来源：https://kubernetes.io/docs/concepts/storage/volumes/ 。核验E1。

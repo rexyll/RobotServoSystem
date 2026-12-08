@@ -1217,3 +1217,9 @@
 
 - CI #231（run 48115010485）已暴露新接口初始迭代的两项问题：缺少re导入，以及mapping CSV字段清单漏列container_mount_read_only。已补齐，并将CSV观察时间也纳入host/CSI/node三份报告的最大时间偏差计算；Collector smoke job在#231已成功。
 - 56.179 新增验证用例覆盖readOnly和CSI mountPropagation不一致；待后续CI完整复验后记录最终测试总数与Artifact。
+
+
+### 56.179 自动化验证结果
+- GitHub Actions #232（run 48115335134）整体成功；48个测试模块 **570/570**，56.179四层关联器40/40、56.176 CSI盘点17/17、56.178节点采集31/31，ResourceWarning=0。
+- Collector Contrib v0.166.0 SHA-256校验通过；两条软件级smoke各8/8唯一送达、0重复、0丢失；Artifact **16190814476**。
+- #231中发现的re导入、CSV readOnly列缺失及三报告时间窗遗漏已修复并由#232复验。无真实Node/CRI/CSI或OT现场验证。
