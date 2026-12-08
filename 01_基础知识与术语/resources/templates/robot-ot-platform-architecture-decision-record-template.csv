@@ -1,0 +1,2 @@
+adr_id,title,decision_date,site_scope,decision_status,drivers,option_considered,selected_option,decision_rationale,consequences,security_implications,availability_implications,safety_realtime_implications,data_governance_implications,capacity_basis,validation_plan,approver,review_due,status,notes
+ADR-TBD,TBD,TBD,TBD,proposed,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,planned,Placeholder_only_no_platform_selected
