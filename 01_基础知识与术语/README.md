@@ -1093,3 +1093,4 @@
 - 新增Prometheus告警示例：resources/prometheus/robot-ot-storage-capacity-alerts.example.yaml；5份CSV容量、保留、运维证据、Runbook、阈值模板。
 - 模型覆盖容量公式、文件系统bytes/inodes、queue/WAL/backup指标、保留/归档、压力状态、非阻塞采样与拒收、priority reserve耗尽升级、队列恢复排空和Prometheus告警规则。
 - 安全边界：所有逻辑为SYNTHETIC；无实际statvfs/volume读写、文件清理/VACUUM/轮转、Prometheus/Collector/网络部署或控制写入；priority reserve仅为逻辑预算，不能当作物理独立空间或功能安全保证。
+- 最终CI：run **48064280065** / Job **147470087029** success；39个测试套件 **415/415** 通过；本专题新增单测12/12、审计单测5/5通过，13项审计检查与4份CSV模板schema通过。Prometheus规则样例仅做文本检查，未运行promtool。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48064280065。
