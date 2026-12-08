@@ -1381,3 +1381,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0961 — Kubernetes Volume Snapshots and Volume Snapshot Classes.** https://kubernetes.io/docs/concepts/storage/volume-snapshots/；https://kubernetes.io/docs/concepts/storage/volume-snapshot-classes/。访问日期2026-12-09。用于VolumeSnapshot/Content/Reference/Source、readyToUse、VolumeSnapshotClass driver/deletionPolicy/parameters；readyToUse非应用一致性证明，Delete/Retain非独立不可变备份证明。摘要同上。核验E1（Kubernetes官方文档）。
 - **SRC-01-0962 — Kubernetes CSI external-snapshotter and Volume Group Snapshot.** https://kubernetes-csi.github.io/docs/external-snapshotter.html；https://kubernetes-csi.github.io/docs/group-snapshot-restore-feature.html；https://github.com/kubernetes-csi/external-snapshotter。访问日期2026-12-09。用于snapshot-controller/sidecar与CSI snapshot/group-snapshot RPC关系，要求目标版本、CRD、sidecar和driver实现逐项核对。摘要同上。核验E1（Kubernetes CSI官方项目文档）。
 - **SRC-01-0954/0956/0957复用**：分别复用CSI快照背景、Linux主机statvfs/mountinfo关联，不重复登记。
+
+
+## 本轮新增来源（2026-12-09，56.177 Linux主机与Kubernetes CSI跨层关联）
+- **SRC-01-0963 — Kubernetes Volumes / Pod volumeMount / mount propagation.** https://kubernetes.io/docs/concepts/storage/volumes/。访问日期2026-12-09。用于确认Pod volumes与容器volumeMounts结构、mountPath为容器内路径、mountPropagation影响容器与主机之间挂载可见性；不允许由mountPath直接推导宿主机路径。摘要：resources/webpages/robot-ot-host-csi-correlation-sources.md。核验E1（Kubernetes官方文档）。
+- **SRC-01-0964 — Linux mount_namespaces(7) and proc_pid_mountinfo(5).** https://man7.org/linux/man-pages/man7/mount_namespaces.7.html；https://man7.org/linux/man-pages/man5/proc_pid_mountinfo.5.html。访问日期2026-12-09。用于确认mount namespace为每个进程提供隔离的mount view，/proc/PID/mountinfo对应该PID所在namespace，包含mount ID/parent、major:minor、root、mount point等信息。摘要同上。核验E1（Linux man-pages）。
+- **SRC-01-0957/0958/0960复用**：复用Linux mountinfo、Kubernetes PV/PVC与CSINode注册语义，不重复登记。

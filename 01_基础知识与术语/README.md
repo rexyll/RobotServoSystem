@@ -1176,3 +1176,11 @@
 - 最终代码CI run **48105403757**（#224）整体success；46个测试套件 **499/499** 通过；本专题 **17/17**，ResourceWarning=0。
 - 两条既有Collector软件级smoke各自8/8送达、0重复、0缺失；Artifact **16187188474**。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48105403757。
 - CI使用fixture JSON与合成对象；没有真实Kubernetes API、CSI RPC、volume/snapshot或OT网络验证。
+
+
+## 56.177 Linux主机与Kubernetes CSI跨层证据关联审计
+- tools/audit_robot_ot_host_csi_correlation.py、tools/test_audit_robot_ot_host_csi_correlation.py：离线关联56.175主机报告、56.176 CSI报告与显式CSV映射。
+- schemas/robot-ot-host-csi-correlation-report-v1.schema.json：跨层关联报告结构。
+- templates/robot-ot-host-csi-mount-mapping-template.csv：PVC/PV、Pod/节点/容器挂载与主机目标卷之间的人工证据映射。
+- webpages/robot-ot-host-csi-correlation-sources.md、diagrams/robot-ot-host-csi-correlation-flow.mmd、term-audits/2026-12-09-robot-ot-host-csi-correlation-review.md。
+- 严禁将容器volumeMount.mountPath等同宿主机路径；必须提供独立节点身份、CRI/CSI/host mount mapping证据引用。工具不验证引用内容，不给出生产准入判定。

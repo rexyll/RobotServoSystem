@@ -180,3 +180,11 @@
 - webpages/robot-ot-csi-inventory-sources.md、diagrams/robot-ot-csi-inventory-flow.mmd、term-audits/2026-12-09-robot-ot-csi-inventory-review.md。
 - 必需导出PVC/PV/StorageClass/CSIDriver/CSINode；可选导出Pod、Snapshot/Content/Class、GroupSnapshot、CRD。
 - 报告脱敏backend handles/参数值/CSI nodeID/Pod字段；真实原始导出应由运维保存在受限目录，禁止提交到Git。
+
+
+## 2026-12-09 Linux主机与Kubernetes CSI跨层证据关联审计（56.177）
+- tools/audit_robot_ot_host_csi_correlation.py、tools/test_audit_robot_ot_host_csi_correlation.py：离线关联两个既有层级报告，不连接集群/CRI/CSI。
+- schemas/robot-ot-host-csi-correlation-report-v1.schema.json：输出报告Schema。
+- templates/robot-ot-host-csi-mount-mapping-template.csv：需由授权操作人员填写并附节点身份与挂载映射证据引用。
+- webpages/robot-ot-host-csi-correlation-sources.md、diagrams/robot-ot-host-csi-correlation-flow.mmd、term-audits/2026-12-09-robot-ot-host-csi-correlation-review.md。
+- 不可将container mountPath当作node/host path；本地引用不等于内容核实，匹配状态不等于存储准入。

@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Robot OT host and Kubernetes CSI cross-layer correlation report v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "task_id",
+    "generated_at_utc",
+    "evidence_class",
+    "decision",
+    "production_release_authorized",
+    "source_reports",
+    "correlation_policy",
+    "summary",
+    "correlations",
+    "findings",
+    "limitations",
+    "scope"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "task_id": {
+      "const": "56.177"
+    },
+    "generated_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidence_class": {
+      "const": "OFFLINE_CROSS_LAYER_CORRELATION"
+    },
+    "decision": {
+      "const": "CORRELATION_ONLY_NO_READINESS_VERDICT"
+    },
+    "production_release_authorized": {
+      "const": false
+    },
+    "source_reports": {
+      "type": "object"
+    },
+    "correlation_policy": {
+      "type": "object",
+      "required": [
+        "max_evidence_skew_hours",
+        "report_time_skew_hours",
+        "report_time_within_window",
+        "container_mount_path_is_host_path",
+        "node_identity_evidence_content_verified",
+        "host_mount_mapping_evidence_content_verified",
+        "evidence_references_are_not_independent_validation"
+      ],
+      "properties": {
+        "max_evidence_skew_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "report_time_skew_hours": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "report_time_within_window": {
+          "type": "boolean"
+        },
+        "container_mount_path_is_host_path": {
+          "const": false
+        },
+        "node_identity_evidence_content_verified": {
+          "const": false
+        },
+        "host_mount_mapping_evidence_content_verified": {
+          "const": false
+        },
+        "evidence_references_are_not_independent_validation": {
+          "const": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "mapping_count",
+        "matched_recorded_evidence_count",
+        "incomplete_or_mismatched_count",
+        "finding_count"
+      ],
+      "properties": {
+        "mapping_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matched_recorded_evidence_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "incomplete_or_mismatched_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "finding_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "correlations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "mapping_id",
+          "status",
+          "checks",
+          "check_count",
+          "passed_check_count",
+          "finding_codes",
+          "evidence_reference_content_verified",
+          "container_mount_path_is_host_path"
+        ],
+        "properties": {
+          "mapping_id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "MATCHED_RECORDED_EVIDENCE",
+              "INCOMPLETE_OR_MISMATCHED"
+            ]
+          },
+          "checks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "check_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passed_check_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "finding_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence_reference_content_verified": {
+            "const": false
+          },
+          "container_mount_path_is_host_path": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "mapping_id",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "INFO",
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "mapping_id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "network_calls",
+        "kubernetes_api_calls",
+        "kubectl_executed",
+        "cri_calls",
+        "mount_namespace_entries",
+        "csi_rpc_calls",
+        "host_configuration_changed",
+        "cluster_mutations",
+        "input_files_modified"
+      ],
+      "properties": {
+        "network_calls": {
+          "const": 0
+        },
+        "kubernetes_api_calls": {
+          "const": 0
+        },
+        "kubectl_executed": {
+          "const": false
+        },
+        "cri_calls": {
+          "const": 0
+        },
+        "mount_namespace_entries": {
+          "const": 0
+        },
+        "csi_rpc_calls": {
+          "const": 0
+        },
+        "host_configuration_changed": {
+          "const": false
+        },
+        "cluster_mutations": {
+          "const": 0
+        },
+        "input_files_modified": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "input_files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "file_name",
+          "sha256",
+          "size_bytes",
+          "modified_at_utc"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

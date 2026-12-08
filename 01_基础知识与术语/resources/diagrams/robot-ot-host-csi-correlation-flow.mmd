@@ -1,0 +1,14 @@
+flowchart TD
+  A["56.176 Kubernetes offline JSON"] --> B["PVC to PV to CSI driver"]
+  B --> C["Pod PVC volume and nodeName"]
+  C --> D["Container volumeMount mountPath"]
+  D --> E{"Explicit node-side mapping evidence?"}
+  F["56.175 Linux host inventory"] --> G["host profile / target path / device / mount / filesystem"]
+  E --> H["Mapping CSV: node identity + CRI/CSI/mount evidence refs"]
+  G --> I["56.177 offline correlation"]
+  H --> I
+  I --> J{"All identifiers and timestamps consistent?"}
+  J -->|Yes| K["MATCHED_RECORDED_EVIDENCE"]
+  J -->|No| L["INCOMPLETE_OR_MISMATCHED"]
+  K --> M["No readiness or production-release verdict"]
+  L --> M

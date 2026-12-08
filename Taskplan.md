@@ -1774,3 +1774,18 @@
 - 限制：适配器只解析本地离线JSON，不运行kubectl、不访问Kubernetes API/CSI RPC、不读取Secret、不修改集群；分次kubectl get不是原子快照，按文件记录resourceVersion/hash/size/mtime用于追溯。原始导出可能包含敏感基础设施标识，必须由运维置于受限目录且不得提交Git。
 - 最终代码CI：run **48105403757**（#224）整体success；46 suites **499/499**，本专题 **17/17**，ResourceWarning=0；Collector两条software smoke各8/8送达、0重复、0缺失；Artifact **16187188474**。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48105403757。
 - 决策：工具固定输出INVENTORY_ONLY_NO_READINESS_VERDICT，production_release_authorized=false；真实CSI能力、快照一致性、目标卷恢复和隔离预生产仍需目标环境及正式授权。
+
+
+## 追加修订任务 56.177：Linux主机与Kubernetes CSI跨层证据关联审计
+
+- 状态：离线跨层关联器、23项单测、输出JSON Schema、显式映射CSV、来源摘要、流程图、术语审查和CI接入已完成；真实节点映射证据尚未采集。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
+- 输入：56.175 Linux只读host inventory、56.176 Kubernetes CSI inventory、人工填写的host/CSI mapping CSV。工具记录各输入SHA-256、size、mtime。
+- 关联：cluster/namespace/PVC/PV、PV CSI driver、Pod/node/container/volume/mountPath、CSINode driver registration；关联56.175 host profile、目标realpath、device major:minor、mount point与filesystem type。
+- 关键约束：Pod volumeMount.mountPath是container内路径，不等于host/node路径；不允许用字符串相等、前缀或拼接推导。需独立采集节点身份对应证据，以及CRI runtime、CSI node stage/publish或节点mount namespace映射证据并填写引用。
+- 证据处理：工具校验引用字段是否存在、方法枚举是否受支持、报告/映射时点是否在配置时间窗内；不打开或验证引用内容、签名或采集真实性。报告只保留文件名和hash元数据，不复制完整本地输入路径。
+- 关联规则：PVC namespace/name必须唯一；PV绑定名、CSI driver、Pod namespace/node、container volumeMount的name/path须唯一匹配；同一节点CSINode须列出driver；host profile/path/device/mount/filesystem与56.175报告一致。
+- 来源：新增SRC-01-0963 Kubernetes Volumes/volumeMount/mountPropagation、SRC-01-0964 Linux mount_namespaces与proc_pid_mountinfo；复用SRC-01-0957/0958/0960。
+- 交付：resources/tools/audit_robot_ot_host_csi_correlation.py及test；resources/schemas/robot-ot-host-csi-correlation-report-v1.schema.json；resources/templates/robot-ot-host-csi-mount-mapping-template.csv；专题、来源摘要、流程图、术语审查与CI接入。
+- 限制：工具只读取本地文件；无kubectl/Kubernetes API、CRI、namespace进入、CSI RPC、主机/集群修改或OT连接。匹配状态只说明字段一致、引用登记完成和时间窗满足，不证明真实挂载映射、持久性、fsync、quota、应用一致性、恢复成功或生产就绪。
+- 决策：固定CORRELATION_ONLY_NO_READINESS_VERDICT，production_release_authorized=false。真实目标节点身份、kubelet/CRI/CSI映射及Collector进程mount namespace必须由授权人员现场采集与审核。
