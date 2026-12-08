@@ -1312,3 +1312,14 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0929 — OpenTelemetry Collector Resiliency.** https://opentelemetry.io/docs/collector/resiliency/。OpenTelemetry官方在线文档；获取日期2026-12-08。说明内存队列在Collector进程崩溃时丢失、persistent sending queue/file_storage、重试与队列溢出/磁盘失败等数据丢失条件。用于未来真实Collector集成测试设计；本项目未部署Collector。摘要同上。核验E1（官方项目文档）。
 - **SRC-01-0930 — OpenTelemetry Collector File Storage Extension.** https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/storage/filestorage/README.md。上游contrib/main在线文档；获取日期2026-12-08；页面标示Beta。说明基于bbolt的本地文件存储扩展、sending_queue.storage关联、目录权限及磁盘管理。部署时需核对目标发行版和版本；不等同于本项目SQLite实现。摘要同上。核验E1（上游官方仓库文档）。
 - **SRC-01-0917复用 — OpenTelemetry Collector Resiliency（56.163/56.164既有登记）。** 本专题新增使用的92x来源表述与既有91x记录并行；后续维护去重时以本来源登记条目为引用优先，不复制既有来源元数据。
+
+
+## 本轮新增来源（2026-12-08，56.169持久化队列存储容量、WAL checkpoint与备份恢复）
+
+- **SRC-01-0931 — SQLite WAL Checkpoint API and PRAGMA.** API：https://www.sqlite.org/c3ref/wal_checkpoint_v2.html；PRAGMA：https://www.sqlite.org/pragma.html#pragma_wal_checkpoint。SQLite官方文档；获取日期2026-12-08。用于核对PASSIVE/FULL/RESTART/TRUNCATE的阻塞/推进行为及busy、log、checkpointed返回字段。摘要：resources/webpages/robot-ot-storage-resilience-sources.md。核验E1（SQLite官方文档）。
+- **SRC-01-0932 — SQLite Limits and max_page_count.** https://www.sqlite.org/limits.html#max_page_count；PRAGMA：https://www.sqlite.org/pragma.html#pragma_max_page_count。SQLite官方文档；获取日期2026-12-08。用于在临时数据库内限制最大页数并触发SQLITE_FULL；该方法不是文件系统ENOSPC/inode/quota故障试验。摘要同上。核验E1（SQLite官方文档）。
+- **SRC-01-0933 — SQLite PRAGMA integrity_check / quick_check.** https://www.sqlite.org/pragma.html#pragma_integrity_check。SQLite官方文档；获取日期2026-12-08。用于区分完整一致性检查、quick_check以及foreign_key_check的覆盖范围；完整性检查不替代应用层事件/业务语义核对。摘要同上。核验E1（SQLite官方文档）。
+- **SRC-01-0934 — SQLite Online Backup API.** https://www.sqlite.org/backup.html。SQLite官方文档；获取日期2026-12-08。用于在线数据库副本创建、独立备份检查和恢复流程参考；本专题只验证本机副本，不证明异地/不可变灾备。摘要同上。核验E1（SQLite官方文档）。
+- **SRC-01-0935 — Python sqlite3 module / Connection.backup.** https://docs.python.org/3/library/sqlite3.html。Python官方文档；获取日期2026-12-08。用于确认Connection.backup(target)接口及其并发访问使用说明；部署时仍需核对目标Python/SQLite运行时版本。摘要同上。核验E1（Python官方文档）。
+- **SRC-01-0927复用 — SQLite Write-Ahead Logging.** 复用既有WAL同机约束、单writer及checkpoint背景，不重复登记。
+- **SRC-01-0929/0930复用 — OpenTelemetry Collector Resiliency/File Storage Extension.** 仅作为真实Collector持久化sending queue后续专项验证参考；不将本地SQLite模型等同Collector bbolt实现。
