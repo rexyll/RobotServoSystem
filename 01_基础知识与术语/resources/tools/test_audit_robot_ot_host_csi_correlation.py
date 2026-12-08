@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
+import hashlib
 import json
 import tempfile
 import unittest
@@ -12,6 +13,7 @@ from audit_robot_ot_host_csi_correlation import (
     correlate_reports,
     read_mapping_csv,
     validate_input_reports,
+    validate_node_report,
     write_report,
 )
 
@@ -55,17 +57,113 @@ def csi_fixture():
             "csi": {"driver": "storage.example.csi"},
             "pod_mounts": [{
                 "pod_name": "otel-collector-0",
+                "pod_uid": "pod-uid-001",
                 "namespace": "monitoring",
                 "node_name": "worker-a",
                 "volume_mounts": [{
                     "container_name": "collector",
                     "volume_name": "data",
                     "mount_path": "/var/lib/otel",
+                    "mount_propagation": "None",
                     "read_only": False,
                 }],
             }],
         }],
     }
+
+
+def node_fixture():
+    return {
+        "schema_version": "1.0",
+        "task_id": "56.178",
+        "collected_at_utc": iso(),
+        "evidence_class": "READ_ONLY_NODE_AND_PROCESS_MOUNT_OBSERVATION",
+        "decision": "NODE_VIEW_CAPTURE_ONLY_NO_READINESS_VERDICT",
+        "production_release_authorized": False,
+        "node_identity": {
+            "kubernetes_node_name_asserted_by_operator": "worker-a",
+            "pod_uid_asserted_by_operator": "pod-uid-001",
+            "pod_namespace": "monitoring",
+            "pod_name": "otel-collector-0",
+            "container_name": "collector",
+            "machine_id_sha256": hashlib.sha256(b"machine-id").hexdigest(),
+            "node_identity_evidence_ref": "evidence://node/identity-1",
+            "proc1_identity_evidence_ref": "evidence://node/proc1-1",
+            "operator_assertion_verified_by_tool": False,
+        },
+        "container_identity": {
+            "process_pid": 321,
+            "process_starttime_ticks_before": 12345,
+            "process_starttime_ticks_after": 12345,
+            "process_identity_stable_during_observation": True,
+            "container_id_sha256": hashlib.sha256(("a" * 64).encode()).hexdigest(),
+            "cgroup_container_id_observation": {"state": "MATCHED"},
+            "pod_uid": "pod-uid-001",
+            "volume_name": "data",
+            "container_mount_path": "/var/lib/otel",
+            "container_mount_propagation": "None",
+            "container_mount_read_only": False,
+            "effective_uid": 1000,
+            "effective_gid": 1000,
+            "cri_process_evidence_ref": "evidence://cri/PID-lookup-1",
+            "process_to_pod_mapping_verified_by_tool": False,
+        },
+        "namespace_context": {
+            "target_process_mount_namespace_id_sha256": hashlib.sha256(b"mnt:[40]").hexdigest(),
+            "namespace_switch_or_setns_performed": False,
+        },
+        "node_host_view": {
+            "baseline_pid": 1,
+            "target": {
+                "path_in_process_root": "/var/lib/otelcol",
+                "process_mount_namespace_id_sha256": hashlib.sha256(b"mnt:[20]").hexdigest(),
+                "path_stat": {
+                    "device_major_minor": "8:17",
+                    "device_matches_mountinfo": True,
+                },
+                "selected_mount": {
+                    "mount_id": "2",
+                    "mount_point": "/var/lib",
+                    "filesystem_type": "ext4",
+                    "device_major_minor": "8:17",
+                },
+            },
+        },
+        "container_process_view": {
+            "target_pid": 321,
+            "target": {
+                "path_in_process_root": "/var/lib/otel",
+                "process_mount_namespace_id_sha256": hashlib.sha256(b"mnt:[40]").hexdigest(),
+                "path_stat": {
+                    "device_major_minor": "8:18",
+                    "device_matches_mountinfo": True,
+                },
+                "selected_mount": {
+                    "mount_id": "3",
+                    "mount_point": "/var/lib",
+                    "filesystem_type": "ext4",
+                    "device_major_minor": "8:18",
+                },
+            },
+        },
+        "mapping": {
+            "proc1_host_baseline_identity_evidence_ref": "evidence://node/proc1-1",
+            "container_mount_to_host_path_mapping_evidence_ref": "evidence://node/mount-map-1",
+            "evidence_reference_contents_verified": False,
+            "container_mount_path_assumed_equal_to_host_path": False,
+        },
+        "scope": {
+            "network_calls": 0,
+            "cri_socket_calls": 0,
+            "namespace_switch_or_setns_calls": 0,
+            "mount_or_umount_calls": 0,
+        },
+    }
+
+
+def node_report_digest(report):
+    payload = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def mapping_fixture(**changes):
@@ -76,10 +174,27 @@ def mapping_fixture(**changes):
         "pvc_name": "otel-data",
         "pv_name": "pv-otel-01",
         "pod_name": "otel-collector-0",
+        "pod_uid": "pod-uid-001",
         "node_name": "worker-a",
         "container_name": "collector",
         "volume_name": "data",
         "container_mount_path": "/var/lib/otel",
+        "mount_propagation": "None",
+        "container_mount_read_only": "false",
+        "container_id_sha256": hashlib.sha256(("a" * 64).encode()).hexdigest(),
+        "process_pid": "321",
+        "process_starttime_ticks": "12345",
+        "process_mount_namespace_id_sha256": hashlib.sha256(b"mnt:[40]").hexdigest(),
+        "container_mount_id": "3",
+        "container_device_major_minor": "8:18",
+        "node_host_mount_namespace_id_sha256": hashlib.sha256(b"mnt:[20]").hexdigest(),
+        "host_mount_id": "2",
+        "node_machine_id_sha256": hashlib.sha256(b"machine-id").hexdigest(),
+        "node_observation_report_sha256": "",
+        "node_capture_identity_evidence_ref": "evidence://node/identity-1",
+        "node_proc1_identity_evidence_ref": "evidence://node/proc1-1",
+        "node_cri_process_evidence_ref": "evidence://cri/PID-lookup-1",
+        "node_mount_mapping_evidence_ref": "evidence://node/mount-map-1",
         "host_profile_id": "host-profile-01",
         "host_node_identity": "worker-a",
         "host_target_path": "/var/lib/otelcol",
@@ -99,11 +214,21 @@ def mapping_fixture(**changes):
 
 
 class HostCsiCorrelationTests(unittest.TestCase):
-    def evaluate(self, row=None, host=None, csi=None, mappings=None, **kwargs):
+    def evaluate(self, row=None, host=None, csi=None, node=None, mappings=None, **kwargs):
+        actual_node = node or node_fixture()
+        actual_row = dict(row or mapping_fixture())
+        actual_row["node_observation_report_sha256"] = node_report_digest(actual_node)
+        actual_mappings = mappings if mappings is not None else [actual_row]
+        if mappings is not None:
+            actual_mappings = [dict(item) for item in mappings]
+            for item in actual_mappings:
+                item["node_observation_report_sha256"] = node_report_digest(actual_node)
         return correlate_reports(
             host or host_fixture(),
             csi or csi_fixture(),
-            mappings if mappings is not None else [row or mapping_fixture()],
+            actual_node,
+            actual_mappings,
+            node_report_sha256=node_report_digest(actual_node),
             **kwargs,
         )
 
@@ -118,6 +243,57 @@ class HostCsiCorrelationTests(unittest.TestCase):
         report = self.evaluate(row=row)
         self.assertEqual(report["correlations"][0]["status"], "MATCHED_RECORDED_EVIDENCE")
         self.assertFalse(report["correlations"][0]["container_mount_path_is_host_path"])
+
+    def test_node_report_required_contract_is_enforced(self):
+        bad = node_fixture()
+        bad["task_id"] = "other"
+        with self.assertRaises(ValueError):
+            validate_node_report(bad)
+
+    def test_node_pod_uid_mismatch_is_rejected(self):
+        report = self.evaluate(row=mapping_fixture(pod_uid="stale-pod"))
+        self.assertIn("NODE_POD_UID_MISMATCH", report["correlations"][0]["finding_codes"])
+
+    def test_node_container_id_hash_mismatch_is_rejected(self):
+        report = self.evaluate(row=mapping_fixture(container_id_sha256="0" * 64))
+        self.assertIn("NODE_CONTAINER_ID_HASH_MISMATCH", report["correlations"][0]["finding_codes"])
+
+    def test_node_pid_starttime_mismatch_is_rejected(self):
+        report = self.evaluate(row=mapping_fixture(process_starttime_ticks="999"))
+        self.assertIn("NODE_PROCESS_STARTTIME_MISMATCH", report["correlations"][0]["finding_codes"])
+
+    def test_unstable_node_process_identity_is_rejected(self):
+        node = node_fixture()
+        node["container_identity"]["process_identity_stable_during_observation"] = False
+        report = self.evaluate(node=node)
+        self.assertIn("NODE_PROCESS_IDENTITY_UNSTABLE", report["correlations"][0]["finding_codes"])
+
+    def test_node_mount_id_mismatch_is_rejected(self):
+        report = self.evaluate(row=mapping_fixture(container_mount_id="99"))
+        self.assertIn("NODE_CONTAINER_MOUNT_ID_MISMATCH", report["correlations"][0]["finding_codes"])
+
+    def test_node_host_mount_device_mismatch_is_rejected(self):
+        report = self.evaluate(row=mapping_fixture(host_device_major_minor="8:99"))
+        self.assertIn("HOST_DEVICE_MISMATCH", report["correlations"][0]["finding_codes"])
+        self.assertIn("NODE_HOST_DEVICE_MISMATCH", report["correlations"][0]["finding_codes"])
+
+    def test_cgroup_container_id_not_observed_prevents_match(self):
+        node = node_fixture()
+        node["container_identity"]["cgroup_container_id_observation"]["state"] = "NOT_OBSERVED"
+        report = self.evaluate(node=node)
+        self.assertIn("CGROUP_CONTAINER_ID_NOT_OBSERVED", report["correlations"][0]["finding_codes"])
+        self.assertEqual(report["summary"]["matched_recorded_evidence_count"], 0)
+
+    def test_node_capture_reference_mismatch_is_rejected(self):
+        report = self.evaluate(row=mapping_fixture(node_mount_mapping_evidence_ref="evidence://wrong"))
+        self.assertIn("NODE_MOUNT_MAPPING_REF_MISMATCH", report["correlations"][0]["finding_codes"])
+
+    def test_four_layer_time_window_includes_node_capture(self):
+        node = node_fixture()
+        node["collected_at_utc"] = iso(80)
+        report = self.evaluate(node=node, max_evidence_skew_hours=24)
+        self.assertFalse(report["correlation_policy"]["report_time_within_window"])
+        self.assertIn("REPORT_TIME_SKEW_EXCEEDED", [item["code"] for item in report["findings"]])
 
     def test_cluster_mismatch_is_rejected(self):
         report = self.evaluate(row=mapping_fixture(cluster_id="wrong"))

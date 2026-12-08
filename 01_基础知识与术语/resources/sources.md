@@ -1394,3 +1394,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0966 — Linux proc_pid_stat(5).** https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html。访问日期 2026-12-09。用于 /proc/PID/stat 字段 22 starttime ticks，采集前后比对以发现 PID reuse/进程生命周期变化；不构成身份认证。摘要同上。核验 E1（Linux man-pages）。
 - **SRC-01-0967 — Kubernetes Container Runtime Interface (CRI).** https://kubernetes.io/docs/concepts/containers/cri/。访问日期 2026-12-09。用于解释 kubelet 与容器 runtime 之间的 CRI 插件接口；采集器不调用 CRI，现场需提供 runtime PID/container 映射证据。摘要同上。核验 E1（Kubernetes 官方文档）。
 - **SRC-01-0963/0964 复用**：复用 Kubernetes volumeMount/mountPropagation 与 Linux mount namespace/mountinfo 语义，不重复登记。
+
+
+## 56.179复用来源与接口核验（2026-12-09）
+- 复用SRC-01-0963 Kubernetes Volumes/volumeMount/mountPropagation，特别注意mount propagation属于低层功能，文档对适用卷类型有明确限制；本接口只核对API声明值，不证明运行时传播行为。https://kubernetes.io/docs/concepts/storage/volumes/ 。来源摘要在56.177/56.178 resources/webpages。
+- 复用SRC-01-0965 proc_pid_root(5)与SRC-01-0966 proc_pid_stat(5)：/proc/PID/root呈现目标进程filesystem view；stat字段22为starttime ticks。https://man7.org/linux/man-pages/man5/proc_pid_root.5.html；https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html 。
+- 复用SRC-01-0967 Kubernetes CRI接口边界。https://kubernetes.io/docs/concepts/containers/cri/ 。本专题不直接访问CRI。

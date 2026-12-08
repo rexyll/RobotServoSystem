@@ -19,12 +19,17 @@ from typing import Any
 
 REQUIRED_MAPPING_FIELDS = (
     "mapping_id", "cluster_id", "namespace", "pvc_name", "pv_name",
-    "pod_name", "node_name", "container_name", "volume_name",
-    "container_mount_path", "host_profile_id", "host_node_identity",
+    "pod_name", "pod_uid", "node_name", "container_name", "volume_name",
+    "container_mount_path", "mount_propagation", "host_profile_id", "host_node_identity",
     "host_target_path", "host_device_major_minor", "host_mount_point",
     "host_filesystem_type", "csi_driver", "node_identity_method",
-    "node_identity_evidence_ref", "mount_mapping_method",
-    "mount_mapping_evidence_ref", "observed_at_utc", "reviewed_by",
+    "node_identity_evidence_ref", "mount_mapping_method", "mount_mapping_evidence_ref",
+    "container_id_sha256", "process_pid", "process_starttime_ticks",
+    "process_mount_namespace_id_sha256", "container_mount_id", "container_device_major_minor",
+    "node_host_mount_namespace_id_sha256", "host_mount_id", "node_machine_id_sha256",
+    "node_observation_report_sha256", "node_capture_identity_evidence_ref",
+    "node_proc1_identity_evidence_ref", "node_cri_process_evidence_ref",
+    "node_mount_mapping_evidence_ref", "observed_at_utc", "reviewed_by",
 )
 NODE_IDENTITY_METHODS = {
     "MACHINE_ID_HASH_MATCH",
@@ -91,15 +96,148 @@ def validate_input_reports(host: dict[str, Any], csi: dict[str, Any]) -> None:
         raise ValueError("CSI report pvcs/csi_nodes must be arrays")
 
 
+def validate_node_report(node: dict[str, Any]) -> None:
+    if node.get("task_id") != "56.178":
+        raise ValueError("node report must be a 56.178 capture report")
+    if node.get("evidence_class") != "READ_ONLY_NODE_AND_PROCESS_MOUNT_OBSERVATION":
+        raise ValueError("node report evidence_class is not the expected read-only observation")
+    if node.get("decision") != "NODE_VIEW_CAPTURE_ONLY_NO_READINESS_VERDICT":
+        raise ValueError("node report decision is not the expected capture-only value")
+    if node.get("production_release_authorized") is not False:
+        raise ValueError("node report must keep production_release_authorized=false")
+    for label, value in (
+        ("collected_at_utc", node.get("collected_at_utc")),
+        ("node_identity", node.get("node_identity")),
+        ("container_identity", node.get("container_identity")),
+        ("namespace_context", node.get("namespace_context")),
+        ("node_host_view", node.get("node_host_view")),
+        ("container_process_view", node.get("container_process_view")),
+        ("mapping", node.get("mapping")),
+        ("scope", node.get("scope")),
+    ):
+        if value is None:
+            raise ValueError(f"node report is missing {label}")
+    for section in ("node_identity", "container_identity", "namespace_context",
+                    "node_host_view", "container_process_view", "mapping", "scope"):
+        if not isinstance(node.get(section), dict):
+            raise ValueError(f"node report {section} must be an object")
+    if node["node_host_view"].get("baseline_pid") != 1:
+        raise ValueError("node report host baseline must refer to PID 1")
+    if node["container_identity"].get("process_to_pod_mapping_verified_by_tool") is not False:
+        raise ValueError("node report must not claim the tool verified process-to-Pod identity")
+    if node["mapping"].get("evidence_reference_contents_verified") is not False:
+        raise ValueError("node report must not claim evidence reference contents were verified")
+    if node["mapping"].get("container_mount_path_assumed_equal_to_host_path") is not False:
+        raise ValueError("node report must not equate container and host paths")
+    for section in ("node_host_view", "container_process_view"):
+        target = node[section].get("target")
+        if not isinstance(target, dict) or not isinstance(target.get("path_stat"), dict) or not isinstance(target.get("selected_mount"), dict):
+            raise ValueError(f"node report {section}.target is incomplete")
+    if node["scope"].get("network_calls") != 0 or node["scope"].get("cri_socket_calls") != 0:
+        raise ValueError("node report scope must declare zero network and CRI socket calls")
+    if node["scope"].get("namespace_switch_or_setns_calls") != 0 or node["scope"].get("mount_or_umount_calls") != 0:
+        raise ValueError("node report scope must declare zero namespace switch and mount calls")
+
+
+def _csv_bool(value: Any) -> bool | None:
+    text = str(value or "").strip().lower()
+    if text == "true":
+        return True
+    if text == "false":
+        return False
+    return None
+
+
+def _node_observation_checks(
+    row: dict[str, str],
+    node: dict[str, Any],
+    node_report_sha256: str,
+    findings: list[dict[str, str]],
+    mapping_id: str,
+) -> dict[str, bool]:
+    checks: dict[str, bool] = {}
+    identity = node["node_identity"]
+    container = node["container_identity"]
+    namespace = node["namespace_context"]
+    host_view = node["node_host_view"]["target"]
+    container_view = node["container_process_view"]["target"]
+    host_stat = host_view["path_stat"]
+    container_stat = container_view["path_stat"]
+    host_mount = host_view["selected_mount"]
+    container_mount = container_view["selected_mount"]
+    node_mapping = node["mapping"]
+
+    pairs = (
+        ("pod_uid_matches_node_capture", row.get("pod_uid"), identity.get("pod_uid_asserted_by_operator"), "NODE_POD_UID_MISMATCH"),
+        ("node_name_matches_node_capture", row.get("node_name"), identity.get("kubernetes_node_name_asserted_by_operator"), "NODE_NAME_MISMATCH"),
+        ("pod_namespace_matches_node_capture", row.get("namespace"), identity.get("pod_namespace"), "NODE_POD_NAMESPACE_MISMATCH"),
+        ("pod_name_matches_node_capture", row.get("pod_name"), identity.get("pod_name"), "NODE_POD_NAME_MISMATCH"),
+        ("container_name_matches_node_capture", row.get("container_name"), identity.get("container_name"), "NODE_CONTAINER_NAME_MISMATCH"),
+        ("pod_uid_matches_container_capture", row.get("pod_uid"), container.get("pod_uid"), "CONTAINER_POD_UID_MISMATCH"),
+        ("volume_name_matches_node_capture", row.get("volume_name"), container.get("volume_name"), "NODE_VOLUME_NAME_MISMATCH"),
+        ("container_mount_path_matches_node_capture", row.get("container_mount_path"), container.get("container_mount_path"), "NODE_CONTAINER_PATH_MISMATCH"),
+        ("mount_propagation_matches_node_capture", row.get("mount_propagation"), container.get("container_mount_propagation"), "NODE_MOUNT_PROPAGATION_MISMATCH"),
+        ("container_id_sha256_matches_node_capture", row.get("container_id_sha256"), container.get("container_id_sha256"), "NODE_CONTAINER_ID_HASH_MISMATCH"),
+        ("process_pid_matches_node_capture", row.get("process_pid"), str(container.get("process_pid")), "NODE_PROCESS_PID_MISMATCH"),
+        ("process_starttime_matches_node_capture", row.get("process_starttime_ticks"), str(container.get("process_starttime_ticks_after")), "NODE_PROCESS_STARTTIME_MISMATCH"),
+        ("process_mnt_namespace_matches_node_capture", row.get("process_mount_namespace_id_sha256"), namespace.get("target_process_mount_namespace_id_sha256"), "NODE_PROCESS_MNT_NAMESPACE_MISMATCH"),
+        ("container_mount_id_matches_node_capture", row.get("container_mount_id"), str(container_mount.get("mount_id")), "NODE_CONTAINER_MOUNT_ID_MISMATCH"),
+        ("container_device_matches_node_capture", row.get("container_device_major_minor"), container_stat.get("device_major_minor"), "NODE_CONTAINER_DEVICE_MISMATCH"),
+        ("host_target_path_matches_node_capture", row.get("host_target_path"), host_view.get("path_in_process_root"), "NODE_HOST_TARGET_PATH_MISMATCH"),
+        ("node_host_mnt_namespace_matches_capture", row.get("node_host_mount_namespace_id_sha256"), host_view.get("process_mount_namespace_id_sha256"), "NODE_HOST_MNT_NAMESPACE_MISMATCH"),
+        ("host_mount_id_matches_node_capture", row.get("host_mount_id"), str(host_mount.get("mount_id")), "NODE_HOST_MOUNT_ID_MISMATCH"),
+        ("host_device_matches_node_capture", row.get("host_device_major_minor"), host_stat.get("device_major_minor"), "NODE_HOST_DEVICE_MISMATCH"),
+        ("host_mount_point_matches_node_capture", row.get("host_mount_point"), host_mount.get("mount_point"), "NODE_HOST_MOUNT_POINT_MISMATCH"),
+        ("host_filesystem_matches_node_capture", row.get("host_filesystem_type"), host_mount.get("filesystem_type"), "NODE_HOST_FILESYSTEM_MISMATCH"),
+        ("node_machine_id_hash_matches", row.get("node_machine_id_sha256"), identity.get("machine_id_sha256"), "NODE_MACHINE_ID_HASH_MISMATCH"),
+        ("node_capture_identity_evidence_ref_matches", row.get("node_capture_identity_evidence_ref"), identity.get("node_identity_evidence_ref"), "NODE_CAPTURE_IDENTITY_REF_MISMATCH"),
+        ("node_proc1_evidence_ref_matches", row.get("node_proc1_identity_evidence_ref"), node_mapping.get("proc1_host_baseline_identity_evidence_ref"), "NODE_PROC1_REF_MISMATCH"),
+        ("node_cri_process_evidence_ref_matches", row.get("node_cri_process_evidence_ref"), container.get("cri_process_evidence_ref"), "NODE_CRI_PROCESS_REF_MISMATCH"),
+        ("node_mount_mapping_evidence_ref_matches", row.get("node_mount_mapping_evidence_ref"), node_mapping.get("container_mount_to_host_path_mapping_evidence_ref"), "NODE_MOUNT_MAPPING_REF_MISMATCH"),
+        ("node_report_sha256_matches", row.get("node_observation_report_sha256"), node_report_sha256, "NODE_REPORT_SHA256_MISMATCH"),
+    )
+    for check, expected, actual, code in pairs:
+        _match(checks, check, expected, actual, findings, mapping_id, code)
+
+    stable = container.get("process_identity_stable_during_observation") is True
+    ticks_stable = container.get("process_starttime_ticks_before") == container.get("process_starttime_ticks_after")
+    checks["process_identity_stable_during_observation"] = stable and ticks_stable
+    if not checks["process_identity_stable_during_observation"]:
+        findings.append(_finding("NODE_PROCESS_IDENTITY_UNSTABLE", "HIGH", mapping_id,
+                                 "Target process starttime changed during the node capture"))
+    checks["node_target_device_matches_mountinfo"] = host_stat.get("device_matches_mountinfo") is True
+    if not checks["node_target_device_matches_mountinfo"]:
+        findings.append(_finding("NODE_TARGET_DEVICE_MOUNTINFO_MISMATCH", "HIGH", mapping_id,
+                                 "Node host target stat device does not match its selected mountinfo device"))
+    checks["container_target_device_matches_mountinfo"] = container_stat.get("device_matches_mountinfo") is True
+    if not checks["container_target_device_matches_mountinfo"]:
+        findings.append(_finding("CONTAINER_TARGET_DEVICE_MOUNTINFO_MISMATCH", "HIGH", mapping_id,
+                                 "Container target stat device does not match its selected mountinfo device"))
+    cgroup_state = (container.get("cgroup_container_id_observation") or {}).get("state")
+    checks["cgroup_container_id_matched"] = cgroup_state == "MATCHED"
+    if cgroup_state == "NOT_OBSERVED":
+        findings.append(_finding("CGROUP_CONTAINER_ID_NOT_OBSERVED", "MEDIUM", mapping_id,
+                                 "Runtime container ID was not observable in this cgroup layout"))
+    elif cgroup_state != "MATCHED":
+        findings.append(_finding("CGROUP_CONTAINER_ID_NOT_MATCHED", "HIGH", mapping_id,
+                                 "Observed cgroup container ID does not match the operator-supplied runtime ID hash"))
+    return checks
+
+
 def correlate_reports(
     host: dict[str, Any],
     csi: dict[str, Any],
+    node: dict[str, Any],
     mappings: list[dict[str, str]],
     *,
+    node_report_sha256: str,
     max_evidence_skew_hours: float = 24.0,
 ) -> dict[str, Any]:
     """Correlate explicit mappings without inferring host paths from container paths."""
     validate_input_reports(host, csi)
+    validate_node_report(node)
+    if not re.fullmatch(r"[0-9a-f]{64}", str(node_report_sha256)):
+        raise ValueError("node_report_sha256 must be a lowercase SHA-256 hex digest")
     if max_evidence_skew_hours <= 0:
         raise ValueError("max_evidence_skew_hours must be positive")
 
@@ -107,20 +245,22 @@ def correlate_reports(
     results: list[dict[str, Any]] = []
     host_time = _parse_time(host.get("collected_at_utc"))
     csi_time = _parse_time(csi.get("collected_at_utc"))
+    node_time = _parse_time(node.get("collected_at_utc"))
     report_time_skew = None
     report_time_ok = False
-    if host_time and csi_time:
-        report_time_skew = abs((host_time - csi_time).total_seconds()) / 3600.0
+    if host_time and csi_time and node_time:
+        times = (host_time, csi_time, node_time)
+        report_time_skew = (max(times) - min(times)).total_seconds() / 3600.0
         report_time_ok = report_time_skew <= max_evidence_skew_hours
         if not report_time_ok:
             findings.append(_finding(
                 "REPORT_TIME_SKEW_EXCEEDED", "MEDIUM", "*",
-                "56.175 host and 56.176 CSI inventory timestamps exceed the configured correlation window",
+                "56.175 host, 56.176 CSI, and 56.178 node reports exceed the configured correlation window",
             ))
     else:
         findings.append(_finding(
             "REPORT_TIMESTAMP_UNPARSEABLE", "MEDIUM", "*",
-            "Host or CSI collected_at_utc is missing, timezone-naive, or invalid",
+            "Host, CSI, or node collected_at_utc is missing, timezone-naive, or invalid",
         ))
 
     ids: dict[str, int] = {}
@@ -198,6 +338,7 @@ def correlate_reports(
             pod for pod in pod_mounts
             if isinstance(pod, dict)
             and pod.get("pod_name") == row.get("pod_name")
+            and pod.get("pod_uid") == row.get("pod_uid")
             and pod.get("namespace") == row.get("namespace")
             and pod.get("node_name") == row.get("node_name")
         ]
@@ -216,13 +357,24 @@ def correlate_reports(
             and mount.get("container_name") == row.get("container_name")
             and mount.get("volume_name") == row.get("volume_name")
             and mount.get("mount_path") == row.get("container_mount_path")
+            and mount.get("mount_propagation") == row.get("mount_propagation")
         ]
         checks["container_mount_matches_csi_export"] = len(mount_candidates) == 1
         if len(mount_candidates) != 1:
             row_findings.append(_finding(
                 "CONTAINER_MOUNT_NOT_FOUND_OR_AMBIGUOUS", "HIGH", mid,
-                "Container/volume/mountPath must match exactly one CSI inventory volume_mount record",
+                "Container/volume/mountPath/mountPropagation must match exactly one CSI inventory volume_mount record",
             ))
+        if len(mount_candidates) == 1:
+            _match(checks, "container_read_only_matches_csi_export",
+                   str(_csv_bool(row.get("container_mount_read_only"))).lower(),
+                   str(bool(mount_candidates[0].get("read_only"))).lower(),
+                   row_findings, mid, "CONTAINER_READ_ONLY_MISMATCH")
+        else:
+            checks["container_read_only_matches_csi_export"] = False
+
+        node_checks = _node_observation_checks(row, node, node_report_sha256, row_findings, mid)
+        checks.update(node_checks)
 
         registered = row.get("csi_driver") in node_driver_map.get(str(row.get("node_name") or ""), set())
         checks["csi_driver_registered_on_node"] = bool(registered)
@@ -277,6 +429,7 @@ def correlate_reports(
         passed = all(checks.values()) and report_time_ok
         results.append({
             "mapping_id": mid,
+            "node_report_sha256": node_report_sha256,
             "status": "MATCHED_RECORDED_EVIDENCE" if passed else "INCOMPLETE_OR_MISMATCHED",
             "checks": checks,
             "check_count": len(checks),
@@ -290,9 +443,9 @@ def correlate_reports(
     matched = sum(1 for row in results if row["status"] == "MATCHED_RECORDED_EVIDENCE")
     return {
         "schema_version": "1.0",
-        "task_id": "56.177",
+        "task_id": "56.179",
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
-        "evidence_class": "OFFLINE_CROSS_LAYER_CORRELATION",
+        "evidence_class": "OFFLINE_FOUR_LAYER_CROSS_LAYER_CORRELATION",
         "decision": "CORRELATION_ONLY_NO_READINESS_VERDICT",
         "production_release_authorized": False,
         "source_reports": {
@@ -303,10 +456,16 @@ def correlate_reports(
             "csi_task_id": "56.176",
             "cluster_id": csi.get("cluster_id"),
             "csi_collected_at_utc": csi.get("collected_at_utc"),
+            "node_task_id": "56.178",
+            "node_collected_at_utc": node.get("collected_at_utc"),
+            "node_name": node.get("node_identity", {}).get("kubernetes_node_name_asserted_by_operator"),
+            "node_report_sha256": node_report_sha256,
         },
         "correlation_policy": {
             "max_evidence_skew_hours": max_evidence_skew_hours,
             "report_time_skew_hours": report_time_skew,
+            "four_layer_time_window_applied": True,
+            "node_report_required": True,
             "report_time_within_window": report_time_ok,
             "container_mount_path_is_host_path": False,
             "node_identity_evidence_content_verified": False,
@@ -322,7 +481,9 @@ def correlate_reports(
         "correlations": results,
         "findings": findings,
         "limitations": [
-            "The tool reads local JSON reports and a CSV mapping only; it performs no network calls, kubectl/API access, CRI inspection, namespace entry, CSI RPC, or host/cluster mutation.",
+            "The tool reads local 56.175 host, 56.176 CSI, 56.178 node JSON reports and a CSV mapping only; it performs no network calls, kubectl/API access, CRI inspection, namespace entry, CSI RPC, or host/cluster mutation.",
+            "The node report is a procfs observation with operator-asserted Pod/Node/runtime identity; the tool validates field consistency, not the authenticity of referenced CRI or node evidence.",
+            "A cgroup container ID NOT_OBSERVED state prevents a full MATCHED_RECORDED_EVIDENCE result; runtime-specific cgroup layouts may require separate evidence review.",
             "Kubernetes volumeMount.mountPath is a path inside the container filesystem. It is not equated to a node/host mount path.",
             "A mapping row is an operator-supplied assertion backed by evidence references; this tool does not open, authenticate, or independently verify referenced evidence.",
             "The 56.175 report observes the mount namespace of the process that ran that inventory. It may not be the host namespace or the Collector container namespace.",
@@ -403,6 +564,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host-report", required=True, type=Path)
     parser.add_argument("--csi-report", required=True, type=Path)
+    parser.add_argument("--node-report", required=True, type=Path)
     parser.add_argument("--mapping", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--max-evidence-skew-hours", type=float, default=24.0)
@@ -410,14 +572,18 @@ def main() -> int:
     try:
         host = _load_json(args.host_report, "host")
         csi = _load_json(args.csi_report, "CSI")
+        node = _load_json(args.node_report, "node")
         mappings = read_mapping_csv(args.mapping)
+        node_fingerprint = _file_fingerprint(args.node_report)
         report = correlate_reports(
-            host, csi, mappings,
+            host, csi, node, mappings,
+            node_report_sha256=node_fingerprint["sha256"],
             max_evidence_skew_hours=args.max_evidence_skew_hours,
         )
         report["input_files"] = {
             "host_report": _file_fingerprint(args.host_report),
             "csi_report": _file_fingerprint(args.csi_report),
+            "node_report": node_fingerprint,
             "mapping_csv": _file_fingerprint(args.mapping),
         }
         write_report(report, args.output)

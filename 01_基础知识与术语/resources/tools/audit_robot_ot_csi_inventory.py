@@ -186,9 +186,11 @@ def _pod_mounts(pods: list[dict[str, Any]], namespace: str, claim_name: str) -> 
                             "mount_path": mount.get("mountPath"),
                             "read_only": bool(mount.get("readOnly", False)),
                             "sub_path_present": bool(mount.get("subPath") or mount.get("subPathExpr")),
+                            "mount_propagation": mount.get("mountPropagation") or "None",
                         })
         matches.append({
             "pod_name": _name(pod),
+            "pod_uid": _metadata(pod).get("uid"),
             "namespace": namespace,
             "node_name": spec.get("nodeName"),
             "phase": _status(pod).get("phase"),

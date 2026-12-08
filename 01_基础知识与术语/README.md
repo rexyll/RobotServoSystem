@@ -1204,3 +1204,12 @@
 - CI #229（run 48112816093）整体成功；48 个测试模块 558/558 通过，本专题 31/31，ResourceWarning=0。
 - Collector Contrib v0.166.0 SHA-256 校验通过；SIGKILL/restart 与 SIGTERM 停机备份/restore 两条软件 smoke 均 8/8 唯一送达、0 重复、0 丢失；Artifact 16191945871。
 - #228 的 procfs UID/GID fixture 分隔符问题已修复并由 #229 复验。无真实节点/CRI/CSI现场访问。
+
+
+## 56.179 Linux节点采集结果与跨层关联统一证据接口
+- 工具仍使用 tools/audit_robot_ot_host_csi_correlation.py，现要求56.175 host report、56.176 CSI report、56.178 node report与扩展mapping CSV四层输入。
+- CSI离线适配器新增Pod UID及volumeMount.mountPropagation字段；mapping模板新增Pod/进程/namespace/mount ID/device/机器hash及node report SHA-256。
+- 新增JSON Schema：resources/schemas/robot-ot-host-csi-node-correlation-report-v1.schema.json。
+- 专题：01.01_补充研究_56.179_Linux节点采集结果与跨层关联统一证据接口.md。
+- 不匹配/缺失节点采集报告、Pod UID、container ID hash、PID starttime、namespace、mount/device、证据引用或报告digest时，不得判定为MATCHED_RECORDED_EVIDENCE。
+- 不授予生产准入，不验证证据引用内容或真实runtime/CSI行为。

@@ -13,6 +13,8 @@ def obj(kind, name, namespace=None, spec=None, status=None):
     meta = {"name": name}
     if namespace:
         meta["namespace"] = namespace
+    if kind == "Pod":
+        meta["uid"] = f"uid-{name}"
     result = {"apiVersion": "v1", "kind": kind, "metadata": meta}
     if spec is not None:
         result["spec"] = spec
@@ -110,6 +112,8 @@ class CSIInventoryTests(unittest.TestCase):
         self.assertEqual(record["csi"]["driver"], "storage.example.csi")
         self.assertEqual(record["storage_class"]["reclaim_policy"], "Retain")
         self.assertEqual(record["pod_mounts"][0]["volume_mounts"][0]["mount_path"], "/var/lib/otelcol")
+        self.assertEqual(record["pod_mounts"][0]["pod_uid"], "uid-collector-0")
+        self.assertEqual(record["pod_mounts"][0]["volume_mounts"][0]["mount_propagation"], "None")
         self.assertIn("worker-a", record["scheduled_nodes"])
 
     def test_claimref_mapping_when_volume_name_is_empty(self):

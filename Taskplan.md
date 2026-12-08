@@ -1815,3 +1815,15 @@
 - Collector Contrib **v0.166.0** 官方发行归档 SHA-256 校验通过；SIGKILL/restart 与 SIGTERM 停机 backup/restore 两条软件级 smoke 各自 accepted=8、delivered=8、unique=8、duplicates=0、missing=0，errors=[]。Artifact **16191945871**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48112816093。
 - 迭代记录：run #228 暴露新测试 fixture 将 procfs UID/GID 字段写成字面量反斜线-t；已改为标准空白分隔记录并由 #229 完整复验通过。采集器解析逻辑未因此改变。
 - 以上为 GitHub-hosted runner 上的合成 procfs fixture 和 Collector 软件级验证；没有真实节点 PID/CRI/Kubernetes API/CSI RPC 或目标存储/OT 现场采集。
+
+
+## 追加修订任务 56.179：Linux节点采集结果与跨层关联统一证据接口
+
+- 状态：56.177关联器扩展为56.175/56.176/56.178四层强制输入；CSI导出补充Pod UID及mountPropagation；CSV新增节点报告digest、进程/namespace/mount/device/hash字段；Schema、测试、专题和CI已接入。
+- 归属：01.01追加研究，保持V1.0原始23个一级章节和269个二级任务不变。
+- 56.178 node report契约：验证task_id/evidence_class/decision、false production authorization、scope只读限制、PID1与容器target双视图结构、mapping references未宣称内容已验证。
+- 四层关联：56.175 host target path/device/mount/filesystem；56.176 cluster/PVC/PV/CSI driver/CSINode/Pod UID/volumeMount mountPath/propagation/readOnly；56.178 node asserted identity、Pod UID、container ID SHA-256、PID/starttime、namespace digest、container/host mount ID/device、node machine-id hash、CRI/Node/PID1/mount mapping refs；CSV保留review记录及报告digest。
+- 时间窗口：host/CSI/node三个报告必须全部有timezone-aware collected_at_utc，三者最大时间跨度和CSV observed_at均受max_evidence_skew_hours约束。
+- 完整MATCHED只代表四层字段与digest自洽、证据引用字段匹配；不验证引用内容、PID/Node/Pod真实性、PID1 host身份、CRI/CSI行为、storage durability或production readiness。
+- 来源复用SRC-01-0963/0965/0966/0967；不重复归档已登记资料。
+- 决策固定CORRELATION_ONLY_NO_READINESS_VERDICT，production_release_authorized=false。

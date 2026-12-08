@@ -205,3 +205,10 @@
 ### 56.178 CI验证
 - GitHub Actions #229（run 48112816093）通过：48 modules / 558 tests，节点采集专题 31 tests；ResourceWarning=0。
 - Collector 两条 software smoke 各 8/8，0 duplicate、0 missing；Artifact 16191945871。CI 使用合成 procfs fixture，非目标节点现场验证。
+
+
+## 2026-12-09 四层统一关联证据接口（56.179）
+- tools/audit_robot_ot_host_csi_correlation.py：现在要求56.175 host report、56.176 CSI report、56.178 node capture report和人工mapping CSV。
+- templates/robot-ot-host-csi-mount-mapping-template.csv：增加Pod UID/mountPropagation/readOnly、container hash、PID/starttime/namespace、两侧mount ID/device、machine-id hash、node report digest和引用字段。
+- schemas/robot-ot-host-csi-node-correlation-report-v1.schema.json：56.179四层关联报告结构。
+- CSI offline inventory新增Pod UID与mountPropagation输出；不连接集群。
