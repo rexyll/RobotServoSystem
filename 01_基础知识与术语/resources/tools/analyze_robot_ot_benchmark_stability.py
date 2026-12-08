@@ -225,6 +225,22 @@ def analyze_reports(report_paths, minimum_samples=10, minimum_sessions=5,
             raise ValueError("workload fingerprint mismatch across reports")
         if report["environment_fingerprint"] != baseline["environment_fingerprint"]:
             raise ValueError("environment fingerprint mismatch across reports")
+        if report.get("execution", {}).get("code_revision", "unknown") != baseline.get("execution", {}).get("code_revision", "unknown"):
+            raise ValueError("code revision mismatch across reports; analyze each revision separately")
+
+    session_times = [item["started"] for item in sessions]
+    session_intervals_hours = [
+        (later - earlier).total_seconds() / 3600.0
+        for earlier, later in zip(session_times, session_times[1:])
+    ]
+    history_coverage = {
+        "first_session_started_at_utc": session_times[0].isoformat(),
+        "last_session_started_at_utc": session_times[-1].isoformat(),
+        "span_hours": (session_times[-1] - session_times[0]).total_seconds() / 3600.0,
+        "intervals_hours": session_intervals_hours,
+        "median_interval_hours": statistics.median(session_intervals_hours) if session_intervals_hours else None,
+        "code_revision": baseline.get("execution", {}).get("code_revision", "unknown"),
+    }
 
     session_results = []
     for item in sessions:
@@ -271,6 +287,7 @@ def analyze_reports(report_paths, minimum_samples=10, minimum_sessions=5,
         "session_count": len(session_results),
         "minimum_sessions_for_longitudinal_screening": minimum_sessions,
         "minimum_repetitions_per_session_for_screening": minimum_samples,
+        "history_coverage": history_coverage,
         "analysis_status": "INSUFFICIENT_SAMPLE" if insufficient else "REVIEW_REQUIRED",
         "decision_policy": "descriptive_only_no_automatic_stability_or_performance_pass",
         "across_session_median_trends": across_sessions,
