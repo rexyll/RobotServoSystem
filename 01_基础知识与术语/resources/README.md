@@ -155,3 +155,12 @@
 - algorithms/simulate_adaptive_smo_residual_stream.py：随机种子127的合成残差流和检测指标复现脚本。
 - diagrams/adaptive-smo-residual-threshold-diagnostic.mmd：增益调节与故障残差诊断流程图源。
 - term-additions/RBS-TERM-1330-1335.md：六条术语补充。
+
+
+## 2026-12-08 Collector file_storage 隔离预生产卷与快照准入（56.174）
+- tools/audit_robot_ot_filestorage_staging_readiness.py、tools/test_audit_robot_ot_filestorage_staging_readiness.py：只读模板/策略审计与单元测试，不操作目标存储。
+- templates/robot-ot-filestorage-staging-volume-profile-template.csv：目标卷、文件系统、挂载、fsync、容量/quota与权限盘点。
+- templates/robot-ot-filestorage-snapshot-test-plan-template.csv：12项目标环境快照/恢复准入用例；初始均为NOT_EXECUTED。
+- templates/robot-ot-filestorage-failure-domain-template.csv：位置、存储账户、身份/删除管理域和不可变备份证据。
+- templates/robot-ot-filestorage-restore-evidence-template.csv：快照类别、恢复卷、bbolt、事件对账、RPO/RTO与审批证据。
+- webpages/robot-ot-filestorage-staging-readiness-sources.md、diagrams/robot-ot-filestorage-staging-readiness.mmd、term-audits/2026-12-08-robot-ot-filestorage-staging-readiness-review.md。

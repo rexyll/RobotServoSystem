@@ -1355,3 +1355,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0951 — OpenTelemetry Collector Resiliency.** https://opentelemetry.io/docs/collector/resiliency/。访问日期2026-12-08。用于持久化队列适用边界、队列满、存储故障、重试超时、下游不可达造成的数据丢失风险与监控指标。摘要同上。核验E1（OpenTelemetry官方文档）。
 - **SRC-01-0952 — OpenTelemetry Collector Contrib v0.166.0 Release.** https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/v0.166.0。发布日期2026-11-24；访问日期2026-12-08（页面Latest）。用于固定CI二进制发行版本和官方SHA-256校验；本仓库CI目标为Linux amd64，不代表目标生产环境平台已验证。摘要同上。核验E1（官方发行页）。
 - **SRC-01-0946复用 — NIST SP 800-82 Rev.3.** 复用OT性能、可靠性、安全和现场恢复限制；不重复登记。
+
+
+## 本轮新增来源（2026-12-08，56.174 Collector file_storage 隔离预生产卷与快照准入）
+
+- **SRC-01-0953 — NIST SP 1339, OT Backup Quick Start Guide.** https://csrc.nist.gov/pubs/sp/1339/final。2026-06-17发布；访问日期2026-12-08。用于将OT备份、变更管理、定期备份、恢复测试及演练复核纳入准入流程。摘要：resources/webpages/robot-ot-filestorage-staging-readiness-sources.md。核验E1（NIST官方出版）。
+- **SRC-01-0954 — Kubernetes CSI external-snapshotter / Volume Group Snapshot.** https://github.com/kubernetes-csi/external-snapshotter；多卷一致性设计背景：https://kubernetes.io/blog/2023/05/08/kubernetes-1-27-volume-group-snapshot-alpha/。访问日期2026-12-08。用于区分VolumeSnapshot与VolumeGroupSnapshot控制面、CSI driver/provider能力和多卷同一时点/应用quiesce语义；具体状态必须按目标版本核对。摘要同上。核验E1（Kubernetes/CSI官方项目资料）。
+- **SRC-01-0955 — etcd-io/bbolt Database Backups.** https://github.com/etcd-io/bbolt。访问日期2026-12-08。文档描述只读事务Tx.WriteTo()导出一致性数据库视图；此API资料不代表Collector File Storage Extension暴露通用在线备份接口。摘要同上。核验E1（bbolt上游仓库）。
+- **SRC-01-0946复用 — NIST SP 800-82 Rev.3.** 复用OT可靠性、性能、安全和恢复/投运限制，不重复登记。
+- **SRC-01-0949复用 — OpenTelemetry Collector Contrib File Storage Extension.** 复用本地bbolt目录、权限、fsync和版本边界，不重复登记。

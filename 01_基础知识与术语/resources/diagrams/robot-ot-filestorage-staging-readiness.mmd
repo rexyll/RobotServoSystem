@@ -1,0 +1,19 @@
+flowchart TD
+    A[Inventory target environment] --> B[Pin Collector OS kernel CSI driver and backend]
+    B --> C[Map storage path to PV volume filesystem and mount]
+    C --> D[Review fsync capacity quota permissions]
+    D --> E{Snapshot semantics evidenced?}
+    E -->|No| X[Keep consistency class UNKNOWN]
+    E -->|Crash-consistent| F[Plan isolated restore and DB recovery check]
+    E -->|Application-consistent| G[Prove quiesce method and full snapshot window]
+    G --> H{Multiple volumes?}
+    H -->|Yes| I[Group snapshot or quiesce every volume]
+    H -->|No| F
+    I --> F
+    F --> J[Restore to distinct target volume]
+    J --> K[Open bbolt with pinned Collector]
+    K --> L[Reconcile event IDs gaps duplicates and queue drain]
+    L --> M[Assess site account identity delete plane and immutability]
+    M --> N[Measure approved RPO RTO and obtain owner sign-off]
+    N --> O[Staging acceptance review]
+    O --> P[Production release remains separately authorized]

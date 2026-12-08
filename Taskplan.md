@@ -1719,3 +1719,19 @@
 - 来源：复用SRC-01-0949（File Storage）、SRC-01-0945（NIST 800-53备份/备用地点控制）、SRC-01-0948（CISA备份/恢复测试）、SRC-01-0946（NIST OT约束）、SRC-01-0952（固定Collector发行版）；不新增重复来源。
 - CI结果：源 Collector SIGTERM 正常退出（exit 0）后才创建备份；source/backup/restore 三目录manifest在恢复启动前一致；恢复副本成功启动并重新导出8条合成事件，重复0、缺失0；源目录和备份目录恢复后保持不变。审计errors=[]，independent_failure_domain=false，production_release_authorized=false。Artifact **16184881516**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48097321137。
 - 后续：仍须在隔离预生产环境验证实际目标卷、文件系统/快照一致性、权限、独立故障域、加密/密钥、容量/inode/quota、备份保留、compaction和经批准的恢复演练；未经责任人授权不得向真实OT/机器人控制路径注入故障。
+
+
+## 追加修订任务 56.174：机器人OT Collector file_storage隔离预生产卷与快照准入矩阵
+
+- 状态：已完成目标环境准入框架、4份证据/计划CSV模板、只读审计器及单测；CI仅验证模板模式、12项用例完整性和策略拒绝规则。真实目标卷、CSI快照、bbolt恢复和隔离预生产演练尚未执行。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务的标题、编号、顺序和范围。
+- 环境盘点：OS/内核、Collector/file_storage版本、CSI driver/controller/provider、StorageClass、PV/PVC/CSI volume ID、volume/access mode、文件系统/版本/mount options、UID/GID/mode、容量/可用bytes/inodes/quota、fsync与各层flush语义证据。
+- 一致性分级：严格区分CRASH_CONSISTENT和APPLICATION_CONSISTENT；后者必须有应用quiesce方法、证据和覆盖全部相关卷快照的时间窗口。Snapshot ready-to-use不单独构成应用一致性证据。
+- 多卷场景：核对CSI/存储供应商是否支持VolumeGroupSnapshot及其实际语义；否则必须证明quiesce窗口覆盖所有顺序快照。跨卷时点无法证明时一致性保持UNKNOWN。
+- 恢复验收：恢复到不同的隔离目标卷；固定Collector版本重新打开bbolt；核对事件数、不可恢复丢失、sequence gaps、duplicate deliveries、duplicate side effects、队列排空及批准的RPO/RTO。
+- 故障域审查：盘点源/备份位置、storage account、identity domain、delete-admin domain、不可变保留与恢复凭据。不同目录/PVC名本身不等于独立故障域。审计维度是项目筛查准则，并非外部认证标准。
+- 来源：新增SRC-01-0953（NIST SP 1339 OT Backup Quick Start Guide）、SRC-01-0954（Kubernetes CSI Snapshot/Group Snapshot）、SRC-01-0955（bbolt一致性备份API）；复用SRC-01-0946、0949。
+- 交付：resources/tools/audit_robot_ot_filestorage_staging_readiness.py、test_audit_robot_ot_filestorage_staging_readiness.py；volume profile、snapshot test plan、failure-domain assessment、restore evidence四份CSV；专题、来源摘要、流程图和术语审查。
+- 测试原则：CI使用DESIGN_ONLY空白环境模板/合成审计记录；不访问Kubernetes/CSI/云存储、不创建/删除卷或快照、不进行文件系统写入、不连接OT网络。计划模板的12项用例全部保持NOT_EXECUTED。
+- 门禁：SYNTHETIC/TABLETOP证据不能通过隔离预生产验收；PASS必须来自ISOLATED_STAGING、CONTROLLED_LAB或经正式授权的生产演练，并包含独立目标卷、bbolt reopen、事件对账、queue drain、证据/审阅/审批。工具永不授予production release authority。
+- 未完成事项：真实文件系统/fsync/快照语义、目标卷恢复、供应商支持矩阵、故障域隔离、RPO/RTO、运行手册演练和业务/OT/安全签核均须目标环境执行。

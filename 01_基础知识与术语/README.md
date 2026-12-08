@@ -1130,3 +1130,12 @@
 - 边界：源/备份/恢复目录位于同一CI主机临时目录，独立故障域=false；只证明停机目录复制副本可由同版Collector恢复，不证明在线快照、断电耐久性、物理磁盘/文件系统故障、异地备份、HA或生产RPO/RTO。
 - 来源复用SRC-01-0949、0945、0948、0946和0952，不重复登记。
 - CI验证：run **48097321137**（#213）整体success；43个unittest套件 **449/449** 通过；真实Contrib v0.166.0停机备份/恢复 smoke 成功，SIGTERM exit 0、源/备份/恢复manifest一致、8/8唯一payload送达、0重复/0缺失，源及备份副本保持不变。Artifact **16184881516**；独立故障域及生产发布授权均为false。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48097321137。
+
+
+## 56.174 机器人 OT Collector file_storage 隔离预生产卷与快照准入矩阵
+- 专题：01.01_补充研究_56.174_机器人OT_Collector_file_storage隔离预生产卷与快照准入矩阵.md。
+- 工具与测试：resources/tools/audit_robot_ot_filestorage_staging_readiness.py、test_audit_robot_ot_filestorage_staging_readiness.py。
+- 四份CSV：robot-ot-filestorage-staging-volume-profile-template.csv、robot-ot-filestorage-snapshot-test-plan-template.csv、robot-ot-filestorage-failure-domain-template.csv、robot-ot-filestorage-restore-evidence-template.csv。
+- 设计重点：目标卷/PV/PVC/CSI volume映射、OS/内核/文件系统/mount options/fsync/容量/inode/quota/权限盘点；crash-consistent与application-consistent分类；quiesce窗口与多卷组快照；恢复到独立卷后验证bbolt、事件ID、序列缺口、重复投递/副作用和队列排空；故障域身份/删除管理/不可变备份审查。
+- 来源：新增SRC-01-0953～0955（NIST SP 1339 OT备份指南、Kubernetes CSI Snapshot/Group Snapshot、bbolt一致性备份API）；复用SRC-01-0946、0949。
+- 边界：CI仅做模板与策略审计，输出DESIGN_ONLY/PREPARATION_ONLY；不访问真实存储、Kubernetes/CSI API、Collector或OT网络，不创建快照、不修改卷、不授权生产。
