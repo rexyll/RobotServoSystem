@@ -1,0 +1,4 @@
+component_id,distribution,collector_version,release_date,component_stability,component_present,os_arch,config_schema_valid,config_sha256,binary_sha256,sbom_review,owner,review_date,decision,evidence_ref
+file_storage,contrib,TBD,TBD,beta,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_REVIEWED,TBD
+exporter/otlphttp,contrib,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_REVIEWED,TBD
+receiver/otlp,contrib,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_REVIEWED,TBD
