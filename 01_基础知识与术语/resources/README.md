@@ -200,3 +200,8 @@
 - templates/robot-ot-node-mount-capture-evidence-template.csv：采集 ID、Pod UID、PID/starttime、namespace hash、mount/device 和证据引用台账。
 - webpages/robot-ot-node-mount-capture-sources.md、diagrams/robot-ot-node-mount-capture-flow.mmd、term-audits/2026-12-09-robot-ot-node-mount-capture-review.md。
 - 只输出 hash 和必要挂载元数据；真实报告存放受限证据库，禁止提交 Git。
+
+
+### 56.178 CI验证
+- GitHub Actions #229（run 48112816093）通过：48 modules / 558 tests，节点采集专题 31 tests；ResourceWarning=0。
+- Collector 两条 software smoke 各 8/8，0 duplicate、0 missing；Artifact 16191945871。CI 使用合成 procfs fixture，非目标节点现场验证。

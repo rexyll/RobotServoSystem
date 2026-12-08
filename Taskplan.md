@@ -1809,3 +1809,9 @@
 - 交付：resources/tools/capture_robot_ot_node_mount_evidence.py、test_capture_robot_ot_node_mount_evidence.py；resources/schemas/robot-ot-node-mount-observation-v1.schema.json；resources/templates/robot-ot-node-mount-capture-evidence-template.csv；专题/来源摘要/流程图/术语审查与 CI 接入。
 - 限制：CI 只运行合成 procfs fixture；真实 PID/Pod/Node 映射、PID1 host 身份、mount namespace 视图、CRI PID 来源及 CSI 挂载关联必须由目标节点授权人员现场采集和复核。
 - 决策固定 NODE_VIEW_CAPTURE_ONLY_NO_READINESS_VERDICT，production_release_authorized=false；本工具不授予存储/生产准入。
+
+
+- 最终 GitHub Actions CI run **48112816093**（#229）overall success；test 与 collector-integration-smoke 两个 job 均成功；**48 个测试模块合计 558/558** 通过，本专题 **31/31**，ResourceWarning=0；Python compile 与 JSON Schema 语法检查通过。
+- Collector Contrib **v0.166.0** 官方发行归档 SHA-256 校验通过；SIGKILL/restart 与 SIGTERM 停机 backup/restore 两条软件级 smoke 各自 accepted=8、delivered=8、unique=8、duplicates=0、missing=0，errors=[]。Artifact **16191945871**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48112816093。
+- 迭代记录：run #228 暴露新测试 fixture 将 procfs UID/GID 字段写成字面量反斜线-t；已改为标准空白分隔记录并由 #229 完整复验通过。采集器解析逻辑未因此改变。
+- 以上为 GitHub-hosted runner 上的合成 procfs fixture 和 Collector 软件级验证；没有真实节点 PID/CRI/Kubernetes API/CSI RPC 或目标存储/OT 现场采集。

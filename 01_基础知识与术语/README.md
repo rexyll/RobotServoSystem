@@ -1198,3 +1198,9 @@
 - templates/robot-ot-node-mount-capture-evidence-template.csv：采集记录、进程身份、节点身份与证据引用登记。
 - webpages/robot-ot-node-mount-capture-sources.md、diagrams/robot-ot-node-mount-capture-flow.mmd、term-audits/2026-12-09-robot-ot-node-mount-capture-review.md。
 - 必须由授权运维提供 CRI PID 与 Pod UID 证据、PID1 host 身份、host/container mount 映射证据；采集器不连接 CRI socket、不执行 kubectl/crictl、不进入 namespace。
+
+
+### 56.178 自动化验证结果
+- CI #229（run 48112816093）整体成功；48 个测试模块 558/558 通过，本专题 31/31，ResourceWarning=0。
+- Collector Contrib v0.166.0 SHA-256 校验通过；SIGKILL/restart 与 SIGTERM 停机备份/restore 两条软件 smoke 均 8/8 唯一送达、0 重复、0 丢失；Artifact 16191945871。
+- #228 的 procfs UID/GID fixture 分隔符问题已修复并由 #229 复验。无真实节点/CRI/CSI现场访问。
