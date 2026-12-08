@@ -1260,3 +1260,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0908 — OpenSearch Security Analytics.** https://docs.opensearch.org/latest/security-analytics/。日志分析、检测规则和告警能力说明，作为SIEM候选能力参考；具体版本/权限/索引/规模仍需PoC验证。核验E1（官方文档）。
 - **SRC-01-0909 — InfluxDB 3 Core Retention and Downsampler.** https://docs.influxdata.com/influxdb3/core/reference/internals/data-retention/；https://docs.influxdata.com/influxdb3/core/plugins/library/official/downsampler/。官方文档描述Retention与时间窗口降采样；查询不可见与物理删除不是同一概念，应单独验证归档/备份/销毁。核验E1（InfluxData官方文档）。
 - **SRC-01-0883、0901、0902及SRC-01-0873～0879复用。** NIST SP 800-82 Rev.3、NIST SP 800-137A、CISA等OT资产清单指南及56.153日志/检测/时间来源，复用既有编号。
+
+## 本轮新增来源（2026-12-08，56.163机器人OT监测PoC与集成验证）
+- **SRC-01-0910 — OpenTelemetry Protocol Specification 1.12.0.** https://opentelemetry.io/docs/specs/otlp/。核对日期2026-12-08；Trace/Metric/Log状态Stable，Profiles为Development。OTLP单个Client/Server节点对的确认不构成多跳端到端交付保证；需由平台补充持久化、幂等、去重和重放。摘要：resources/webpages/robot-ot-poc-validation-sources.md。核验E1。
+- **SRC-01-0911 — OpenTelemetry Semantic Conventions for Events.** https://opentelemetry.io/docs/specs/semconv/general/events/。导航显示Semantic Conventions 1.45.0；Events页面状态Development。参考稳定事件名、Timestamp与ObservedTimestamp分离以及结构化属性原则；本项目事件Schema不是OTel标准封套。摘要同上。核验E1。
+- **SRC-01-0912 — JSON Schema Specification.** https://json-schema.org/specification。当前规范Draft 2020-12。用于声明事件JSON结构；业务语义、授权、时序完整性和幂等仍需单独校验。摘要同上；本地Schema：resources/schemas/robot-ot-canonical-event-v1.schema.json。核验E1。
+- **SRC-01-0913 — OPC Unified Architecture Part 4: Services.** https://reference.opcfoundation.org/specs/OPC-10000-4/full。官方页面版本导航v1.05.07。Read和MonitoredItems/Subscriptions可用于只读采集契约；仍需Node白名单、证书、用户/服务授权和负载评估。摘要同上。核验E1。
+- **SRC-01-0914 — NIST SP 800-115, Technical Guide to Information Security Testing and Assessment.** https://csrc.nist.gov/pubs/sp/800/115/final。2008-09 Final；用于测试范围、授权对象、排除项、测试计划和结果处置治理。该通用旧版指南不是OT/功能安全规范，不能代替NIST SP 800-82、工厂授权与独立安全审查。摘要同上。核验E1。
+- **SRC-01-0905复用 — OASIS MQTT Version 5.0。** QoS、会话状态、消息/会话过期；单条链路QoS不等于业务端到端恰好一次。
+- **SRC-01-0883复用 — NIST SP 800-82 Rev.3。** OT性能、可靠性、安全与风险约束。
