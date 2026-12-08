@@ -1,0 +1,2 @@
+selection_id,capability_domain,requirement_id,criterion_name,weight_percent,priority_class,option_id,option_name,score_0_to_5,must_pass,pass_status,evidence_reference,operational_cost_estimate,licensing_or_support_model,version_pin,assessor,status,notes
+SEL-TBD,TBD,TBD,TBD,TBD,TBD,OPT-TBD,TBD,TBD,TBD,not_assessed,TBD,TBD,TBD,TBD,TBD,planned,Placeholder_only_not_a_purchase_decision
