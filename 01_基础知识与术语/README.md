@@ -921,3 +921,14 @@
 - 六份新模板审计全部`ok=true`、`errors=[]`；均为待填规划示例，不代表真实监测运行。
 - 首轮运行 **47980817502** 暴露趋势模板缺少action_reference列，以及部分测试断言与审计函数结果结构不一致；补齐schema/template并修正断言后复跑通过，未降低安全门禁。
 - CI仅证明离线模板和审计逻辑通过，不代表已部署采集器、SIEM/NDR/Agent或已获得生产数据；没有执行网络扫描、伺服性能测试、故障注入或功能安全验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/47980942203。
+
+
+## 56.162 机器人OT持续监测平台架构选型、数据管道与部署
+- 专题：01.01_补充研究_56.162_机器人OT持续监测平台架构选型数据管道系统集成与部署实施方案.md。
+- 来源摘要：resources/webpages/robot-ot-platform-architecture-selection-sources.md；新增SRC-01-0903（OpenTelemetry Collector Architecture）、0904（Agent-to-Gateway）、0905（OASIS MQTT 5.0）、0906（OPC UA Part 2 Security Model）、0907（Apache Kafka 4.4 Security）、0908（OpenSearch Security Analytics）、0909（InfluxDB 3 Core Retention/Downsampling）；复用SRC-01-0883、0901/0902。
+- 七份模板：robot-ot-platform-component-selection-matrix-template.csv、robot-ot-platform-interface-zone-flow-template.csv、robot-ot-platform-integration-endpoint-template.csv、robot-ot-platform-capacity-sizing-template.csv、robot-ot-platform-deployment-readiness-template.csv、robot-ot-platform-integration-acceptance-test-template.csv、robot-ot-platform-architecture-decision-record-template.csv。
+- ADR说明：resources/templates/robot-ot-platform-architecture-decision-record-template-notes.md；架构图：resources/diagrams/robot-ot-platform-reference-architecture.mmd；术语审查：resources/term-audits/2026-12-08-robot-ot-platform-architecture-review.md。
+- 离线审计器/测试：resources/tools/audit_robot_ot_platform.py、test_audit_robot_ot_platform.py。
+- 选型采用三种模式：轻量直连、DMZ消息缓冲、多站点事件流；是否引入Kafka/Kubernetes等由工作负载、跨区约束和团队运维能力决定。
+- 容量公式显式使用EPS、有效载荷、实测存储放大因子、副本、保留、磁盘利用率、离线时间和缓存余量；上线门禁覆盖网络/身份/证书/备份恢复/去重重放/时钟/容量/漏洞/安全实时性/回退。
+- 边界：未确定具体厂商产品/版本，未采购/部署/接入真实数据或生产网络，也未执行性能/HA/恢复/安全/伺服现场测试。
