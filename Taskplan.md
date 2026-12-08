@@ -1598,3 +1598,19 @@
 - 验证：GitHub Actions运行 **48018929623** / Job **147314840786** 成功；Python语法编译步骤成功；28个测试套件 **336/336** 通过；比较器生成8项指标比较且comparable=true、decision=REVIEW_REQUIRED；既有OT PoC与基准模板审计全部ok=true、errors=[]。
 - CI链接：https://github.com/rexyll/RobotServoSystem/actions/runs/48018929623。
 - 限制：仅验证CI runner上的本地Python合成微基准，不证明真实OT协议互操作、Collector/Broker/数据库、网络吞吐/时延、持久化恢复/HA、物理设备、生产容量、伺服实时性、功能安全或生产SLO。
+
+
+## 追加修订任务 56.166：机器人OT监测PoC基准噪声、重复性、运行稳定性与长期统计分析
+
+- 状态：已完成基准报告v1.2、逐次测量记录、Linux调度噪声快照、重复性/长期趋势分析器、CSV审计模板和CI集成；最终CI运行 **48030984501** 成功，29个测试套件 **352/352** 通过。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及其原始标题/编号/顺序/范围。
+- 报告v1.2：每次测量保留wall_seconds、cpu_seconds、tracemalloc_peak_bytes、received/accepted EPS、accepted/partial/rejected/duplicate/queue-drop/sequence-gap计数和pipeline结果；新增带时区started_at_utc。
+- 噪声观察：尽力采集Linux load average、runnable_threads、进程voluntary/nonvoluntary context-switch delta；快照在计时窗口外。字段不可用时为null；load average不是CPU利用率。
+- 统计：均值/中位数/样本标准差/CV/MAD/归一化MAD/稳健CV/nearest-rank分位数/极差/线性趋势；modified-z-score筛查潜在异常值，MAD=0时单独处理。任何异常值均保留，不自动删除。
+- 长期历史：分开计算会话内重复性与跨会话中位数趋势；必须匹配benchmark version、workload fingerprint、environment fingerprint和code revision。代码revision变化时拒绝混入同一历史组。
+- 样本门槛：默认每会话10次重复、跨日期5个会话，均是可配置的项目内筛查默认值，不是行业标准或统计保证。样本不足为INSUFFICIENT_SAMPLE；样本足够仍为REVIEW_REQUIRED，工具不自动判定PASS/STABLE。
+- 可选CV/趋势限制仅作为用户/组织批准的筛查参数；不做显著性、置信区间或生产SLO推断。
+- 交付：56.166专题文档、稳定性分析工具和12项测试、基准1.2逐次测量/噪声字段、CSV稳定性证据模板、扩展审计器和测试、NIST/pyperf/Google Benchmark来源摘要、流程图和术语审查；更新章节README、sources登记和CI。
+- 自动化验证：GitHub Actions运行 **48030984501** / Job **147355607733** 成功；Python编译步骤成功；29个测试套件 **352/352** 通过。双报告比较输出comparable=true/REVIEW_REQUIRED；稳定性分析输出INSUFFICIENT_SAMPLE，session_count=2；稳定性与既有性能模板审计均ok=true、errors=[]。
+- CI链接：https://github.com/rexyll/RobotServoSystem/actions/runs/48030984501。
+- 限制：CI仅执行两次短时ci_smoke合成报告，明确不构成长稳试验；没有真实Collector/Broker/数据库、网络、WAL/HA、容器RSS、物理设备、温度/频率/NUMA/宿主机噪声控制、伺服实时性或功能安全测量。
