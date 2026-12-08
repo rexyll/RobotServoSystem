@@ -886,3 +886,14 @@
 - GitHub Actions运行47865572173 / Job 146790855896成功；Python 3.12编译通过；19个测试套件累计242/242通过，本轮新增8/8。
 - 四份新模板审计ok=true、errors=[]；三条SIM案例明确为虚构数据。首轮访谈证据字段schema缺失已修复并复跑成功。
 - CI只验证离线审计工具/模板，不代表现场评估或功能安全验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/47865572173。
+
+
+## 56.160 机器人OT成熟度指标量化、评分校准与管理层报告
+- 专题：01.01_补充研究_56.160_机器人OT成熟度量化评分校准跨项目对标与管理层报告.md。
+- 来源摘要：resources/webpages/robot-ot-maturity-metrics-management-report-sources.md；复用SRC-01-0886/0887（NIST SP 800-55 Vol.1/2）、SRC-01-0894/0898（NIST CSF Profiles/Tiers）、SRC-01-0883（NIST SP 800-82 Rev.3）；新增SRC-01-0900（NIST SP 800-53A Rev.5）。
+- 五份模板：robot-ot-maturity-metric-definition-template.csv、robot-ot-maturity-metric-observation-template.csv、robot-ot-rating-calibration-sample-template.csv、robot-ot-cross-project-benchmark-profile-template.csv、robot-ot-management-dashboard-snapshot-template.csv。
+- 流程图：resources/diagrams/robot-ot-maturity-metrics-calibration-reporting-flow.mmd；术语审查：resources/term-audits/2026-12-08-robot-ot-maturity-metrics-review.md。
+- 离线审计器/测试：resources/tools/audit_robot_ot_maturity_metrics.py、test_audit_robot_ot_maturity_metrics.py。
+- 评价分为成熟度、证据置信度/覆盖、风险/关键缺口三层；unknown不等于0或L0，分母为0时为N/A，硬门槛不可由平均分抵消。
+- 指标保留完整分子/分母/范围/窗口/来源/排除规则；校准保留独立评分与裁决；跨项目共享需可比性审查、匿名化和授权；仪表盘报告unknown与关键缺口。
+- 未开展真实组织指标采集、项目对标、生产伺服性能测量或合规审计；样例均为TBD/not_assessed/planned。
