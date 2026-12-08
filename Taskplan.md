@@ -1662,7 +1662,7 @@
 
 ## 追加修订任务 56.170：机器人OT持久化队列容量规划、数据保留、磁盘告警、背压降级与运维验收闭环
 
-- 状态：容量/保留/压力/排空模型、审计器、两组测试、Prometheus规则样例、5份CSV模板、专题、来源摘要、流程图与术语审查已提交；等待CI最终验证。
+- 状态：已完成容量/保留/压力/排空模型、审计器、两组测试、Prometheus规则样例、5份CSV模板、专题、来源摘要、流程图与术语审查；最终CI run 48064280065成功，39个测试套件415/415通过。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务及其标题/编号/顺序/范围。
 - 容量模型：average/peak EPS、平均事件字节、存储放大、保留天数、最长中断、积压余量、WAL、备份暂存、VACUUM/维护临时空间、OS余量和目标卷利用率；保守地将保留数据和outage backlog相加，若存在重叠必须以事件生命周期证据校正。
 - 文件系统/队列指标：可用bytes、inode、quota/volume、DB/WAL/backup大小、queue bytes/容量、oldest pending age、ingress/egress EPS、enqueue失败、checkpoint pending帧、最近备份和恢复演练状态；关键指标缺失输出OBSERVABILITY_DEGRADED而非0。
@@ -1672,4 +1672,6 @@
 - 告警：示例覆盖磁盘字节/inode、队列用量、enqueue失败、写错误、WAL checkpoint backlog、最老事件年龄、备份过期和排空不可行；阈值/for时间是项目占位值，PromQL需映射真实Exporter并用promtool核验。
 - 交付：robot_ot_storage_operations.py、run_robot_ot_storage_operations.py、audit_robot_ot_storage_operations.py、两组测试、Prometheus YAML示例、容量/保留/运维证据/Runbook/阈值CSV模板、专题/来源摘要/流程图/术语审查。
 - 来源：新增SRC-01-0936～0943（SQLite VACUUM/auto_vacuum、Python statvfs、OTel Internal Telemetry/Scaling/Exporter Helper Queue、Prometheus Alerting/Recording Rules）；复用SRC-01-0927、0929、0930。
+- CI验证：GitHub Actions run **48064280065** / Job **147470087029** success；Python编译步骤通过；39个测试套件 **415/415** 通过；本专题容量/策略测试 **12/12**、审计测试 **5/5** 通过。策略报告/审计器全部检查通过，errors=[]，四份CSV模板schema通过。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48064280065。
+- Prometheus样例仅做规则名称文本审计，未运行promtool/Prometheus；真实部署前必须按目标版本执行promtool check rules并校验指标映射和告警路由。
 - 限制：仅SYNTHETIC数值/内存对象策略模拟；未读取实际statvfs、未清理文件、未执行SQLite VACUUM、未运行Prometheus/Alertmanager/OTel、未做真实磁盘/volume/quota/网络/机器人/伺服/功能安全测试。
