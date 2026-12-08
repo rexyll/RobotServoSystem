@@ -1,0 +1,1 @@
+run_id,run_timestamp_utc,database_path,journal_mode,synchronous,fault_id,injection_point,process_exit_code,recovery_action,expected_delivery_semantics,observed_queue_state,delivery_attempts,sink_receipt_count,report_path,report_sha256,data_origin,evidence_class,measurement_scope,reviewer,decision,status
