@@ -1571,7 +1571,8 @@
 
 ## 追加修订任务 56.164：机器人OT监测平台PoC负载模型、性能基准、时延/吞吐/资源测量与容量验收体系
 
-- 状态：已建立本地合成微基准、容量估算函数、性能证据审计器和8份测量模板；仅CI runner上的SYNTHETIC进程内测试，不是目标平台/现场性能数据。
+- 状态：已建立本地合成微基准、容量估算函数、性能证据审计器和8份测量模板；最终CI运行48013293184成功，27个测试套件325/325通过，8份模板和合成基准报告全部ok=true；仅CI runner上的SYNTHETIC进程内测试，不是目标平台/现场性能数据。
+- 验证提交：b85a5f95eb8af99615c8db59ee8d6d982ba44326；工作流：ce5115f629d4e26a086374326fb79a96698219ca。
 - 归属：01.01追加研究；不改变V1.0原始23个一级章节、269个二级任务及原始标题/编号/顺序/范围。
 - 指标拆分：offered/received/accepted EPS；partial/rejected/duplicate/loss；管道批处理墙钟时间；单事件函数校验延迟；CPU时间；Python tracemalloc分配峰值；队列容量/溢出/积压/排空时间。分母、单位和测点必须明示。
 - 负载档位：ci_smoke、smoke、baseline、typical、burst、saturation、long_soak；固定种子/事件数/负载结构/暖机/重复次数。CI仅执行ci_smoke。

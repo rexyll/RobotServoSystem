@@ -972,3 +972,11 @@
 - 容量公式：日数据GB、保留存储、断网缓存、峰值带宽、断网积压和恢复排空时间；存储放大、协议开销、服务率、利用率等必须由目标环境实测/批准。
 - 档位：ci_smoke/smoke/baseline/typical/burst/saturation/long_soak；CI仅跑ci_smoke。所有结果均SYNTHETIC/synthetic，不是平台产品或现场性能证据。
 - 限制：无真实OTLP/MQTT/OPC UA通信、无Collector/Broker/数据库部署、无真实RSS/磁盘持久缓存/HA/重启恢复/现场吞吐、伺服实时性或功能安全测试。
+
+### 56.164 自动化验证结果
+- 最终GitHub Actions运行 **48013293184** / Job **147296176711**成功；验证代码提交 **b85a5f95eb8af99615c8db59ee8d6d982ba44326**；Python 3.12全部脚本编译通过。
+- 全流水线 **27个测试套件、325/325测试通过**；本轮微基准/容量单测7/7，性能证据审计单测10/10。
+- 八份性能/负载/容量CSV模板审计均为ok=true、errors=[]；CI自动生成100条合成输入的本机微基准JSON报告，报告审计ok=true。
+- 审计报告声明classification=SYNTHETIC、evidence_class=synthetic、measurement_scope=local_process_microbenchmark、production_performance_claim=false、network_calls=0、control_write_count=0。
+- 容量恢复排空时间测试的预期值由错误的14,400秒修正为正确的28,800秒（积压量1,440,000事件/(服务率150EPS−持续输入100EPS)）；没有修改容量公式。
+- CI只验证本机合成数据和Python进程内模拟，不代表Collector/Broker/数据库真实吞吐、网络/协议时延、进程RSS、持久化队列、WAL、跨进程恢复、HA、现场伺服实时性或功能安全验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48013293184。
