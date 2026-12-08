@@ -17,7 +17,7 @@ SCHEMAS = {
     "capacity": ["model_id", "average_eps", "peak_eps", "payload_bytes", "retention_days", "storage_factor_measured", "replicas", "disk_utilization_target", "offline_hours", "cache_headroom", "protocol_overhead_measured", "service_eps_measured", "result_reference", "data_origin", "evidence_class", "status"],
     "gates": ["gate_id", "metric_id", "comparison", "threshold_value", "threshold_unit", "threshold_authority", "scope", "failure_action", "safety_review_reference", "owner", "status"],
     "evidence": ["evidence_id", "run_id", "artifact_path", "integrity_sha256", "environment_reference", "configuration_reference", "measurement_method", "limitations", "reviewer", "data_origin", "evidence_class", "decision", "status"],
-    "regressions": ["comparison_id", "baseline_run_id", "candidate_run_id", "same_workload", "same_environment", "changed_variables", "metric_id", "baseline_value", "candidate_value", "difference_percent", "decision", "reviewer", "status"],
+    "regressions": ["comparison_id", "baseline_run_id", "candidate_run_id", "same_workload", "same_environment", "changed_variables", "metric_id", "baseline_value", "candidate_value", "difference_percent", "decision", "reviewer", "status", "baseline_report_sha256", "candidate_report_sha256", "workload_fingerprint", "environment_fingerprint", "comparison_method", "threshold_authority"],
 }
 ACTIVE = {"active", "approved", "executed", "passed", "accepted"}
 PLACEHOLDERS = {"", "TBD", "planned", "not_run", "not_assessed", "unknown", "N/A", "n/a"}
@@ -111,11 +111,19 @@ def audit_table(path, kind):
             if any(_v(row, field) in PLACEHOLDERS for field in ("artifact_path", "environment_reference", "configuration_reference", "measurement_method", "limitations", "reviewer")):
                 errors.append(f"ROW_{line}_ACCEPTED_EVIDENCE_CONTEXT_INCOMPLETE")
         elif kind == "regressions" and status in ACTIVE:
+            decision = _v(row, "decision").lower()
             if _v(row, "same_workload").lower() != "yes" or _v(row, "same_environment").lower() != "yes":
-                if _v(row, "decision").lower() in {"pass", "accepted", "regression_free"}:
+                if decision in {"pass", "accepted", "regression_free"}:
                     errors.append(f"ROW_{line}_NONCOMPARABLE_RUNS_CANNOT_PASS_REGRESSION_GATE")
             if any(_v(row, field) in PLACEHOLDERS for field in ("baseline_run_id", "candidate_run_id", "metric_id", "changed_variables", "reviewer")):
                 errors.append(f"ROW_{line}_REGRESSION_REVIEW_CONTEXT_INCOMPLETE")
+            for field in ("baseline_report_sha256", "candidate_report_sha256", "workload_fingerprint", "environment_fingerprint"):
+                if not re.fullmatch(r"[0-9a-fA-F]{64}", _v(row, field)):
+                    errors.append(f"ROW_{line}_INVALID_{field.upper()}")
+            if _v(row, "comparison_method") != "descriptive_relative_delta_no_significance_test":
+                errors.append(f"ROW_{line}_UNSUPPORTED_COMPARISON_METHOD")
+            if decision in {"pass", "accepted", "regression_free"} and _v(row, "threshold_authority") in PLACEHOLDERS:
+                errors.append(f"ROW_{line}_PASS_DECISION_WITHOUT_APPROVED_THRESHOLD_AUTHORITY")
     return {"kind": kind, "file": str(path), "rows": len(rows), "ok": not errors, "errors": errors}
 
 
