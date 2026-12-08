@@ -70,12 +70,28 @@ class BenchmarkAuditTests(unittest.TestCase):
         self.assertIn("ROW_2_NONCOMPARABLE_RUNS_CANNOT_PASS_REGRESSION_GATE",
                       audit_table(self.make_csv("regressions", [row]), "regressions")["errors"])
 
-    def test_accepted_regression_requires_context(self):
+    def test_review_required_regression_requires_fingerprint_context(self):
         row = self.base("regressions")
-        row.update(status="active", decision="accepted", same_workload="yes", same_environment="yes",
+        digest = "a" * 64
+        row.update(status="active", decision="review_required", same_workload="yes", same_environment="yes",
                    baseline_run_id="RUN-1", candidate_run_id="RUN-2", metric_id="latency",
-                   changed_variables="batch size", reviewer="reviewer")
+                   changed_variables="code revision", reviewer="reviewer",
+                   baseline_report_sha256=digest, candidate_report_sha256="b" * 64,
+                   workload_fingerprint="c" * 64, environment_fingerprint="d" * 64,
+                   comparison_method="descriptive_relative_delta_no_significance_test")
         self.assertTrue(audit_table(self.make_csv("regressions", [row]), "regressions")["ok"])
+
+    def test_pass_regression_requires_approved_threshold_authority(self):
+        row = self.base("regressions")
+        row.update(status="active", decision="pass", same_workload="yes", same_environment="yes",
+                   baseline_run_id="RUN-1", candidate_run_id="RUN-2", metric_id="latency",
+                   changed_variables="code revision", reviewer="reviewer",
+                   baseline_report_sha256="a" * 64, candidate_report_sha256="b" * 64,
+                   workload_fingerprint="c" * 64, environment_fingerprint="d" * 64,
+                   comparison_method="descriptive_relative_delta_no_significance_test",
+                   threshold_authority="TBD")
+        self.assertIn("ROW_2_PASS_DECISION_WITHOUT_APPROVED_THRESHOLD_AUTHORITY",
+                      audit_table(self.make_csv("regressions", [row]), "regressions")["errors"])
 
     def test_synthetic_report_passes_with_explicit_limitations(self):
         report = {"classification": "SYNTHETIC", "evidence_class": "synthetic",
