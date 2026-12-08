@@ -980,3 +980,18 @@
 - 审计报告声明classification=SYNTHETIC、evidence_class=synthetic、measurement_scope=local_process_microbenchmark、production_performance_claim=false、network_calls=0、control_write_count=0。
 - 容量恢复排空时间测试的预期值由错误的14,400秒修正为正确的28,800秒（积压量1,440,000事件/(服务率150EPS−持续输入100EPS)）；没有修改容量公式。
 - CI只验证本机合成数据和Python进程内模拟，不代表Collector/Broker/数据库真实吞吐、网络/协议时延、进程RSS、持久化队列、WAL、跨进程恢复、HA、现场伺服实时性或功能安全验证。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48013293184。
+
+
+## 56.165 机器人OT监测PoC基准可复现性、环境指纹与性能回归比较
+
+- 专题：01.01_补充研究_56.165_机器人OT监测PoC基准可复现性环境指纹与性能回归比较.md。
+- 来源摘要：resources/webpages/robot-ot-poc-benchmark-reproducibility-sources.md；新增SRC-01-0920～0921，复用56.164的OpenTelemetry/Prometheus方法来源。
+- 工具：resources/tools/compare_robot_ot_benchmarks.py；测试：resources/tools/test_compare_robot_ot_benchmarks.py。
+- 基准增强：benchmark_robot_ot_poc.py现记录工作负载SHA-256指纹、环境SHA-256指纹、执行代码revision/CI运行ID；环境清单包含Python实现/版本、OS平台/内核、机器/处理器、逻辑CPU和进程CPU affinity。
+- 比较器：校验SYNTHETIC来源、local_process_microbenchmark作用域、无网络/控制写入、重复数/样本量和指纹；比较批次墙钟、received/accepted EPS、CPU、tracemalloc和单事件校验p50/p95/p99。
+- 可比性：基准版本、工作负载与环境指纹一致才执行描述性对比；代码revision允许不同并披露。对比结果仅REVIEW_REQUIRED；指纹不一致则INCOMPARABLE。
+- 决策门禁：相对变化不是统计显著性；不计算t检验/置信区间，不定义行业通用SLO。只有批准阈值来源和人工责任审查后才可作验收决定；审计器禁止无阈值来源的pass/accepted。
+- 新增模板：resources/templates/robot-ot-poc-benchmark-comparison-template.csv；56.164回归模板增加报告哈希/指纹/比较方法/阈值来源字段。
+- 图与术语审查：resources/diagrams/robot-ot-poc-benchmark-comparison-flow.mmd；resources/term-audits/2026-12-08-robot-ot-poc-benchmark-comparability-review.md。
+- CI：同一runner、相同seed/profile生成两份基准报告并运行比较器；编译和新增单测纳入servo-safety-timing-audit.yml。
+- 边界：只比较本机Python合成微基准；环境指纹仅覆盖已采集字段，不证明物理环境完全等价；未执行真实OT协议、网络、Broker/数据库、真实硬件、伺服实时性、生产SLO或功能安全验证。
