@@ -1371,3 +1371,13 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0956 — Python 3.12 os.statvfs.** https://docs.python.org/3.12/library/os.html#os.statvfs。访问日期2026-12-08。用于文件系统块/文件项容量、free与unprivileged-available两组数值、mount flags；statvfs本身不提供quota/CSI/provider或应用一致性。摘要：resources/webpages/robot-ot-storage-readonly-inventory-sources.md。核验E1（Python官方文档）。
 - **SRC-01-0957 — Linux /proc/self/mountinfo.** https://www.kernel.org/doc/html/latest/filesystems/proc.html#proc-pid-mountinfo。访问日期2026-12-08。用于解析mount ID、parent、major:minor、root、mountpoint、mount options、optional fields、filesystem type、source和super options；数据属于当前进程mount namespace。摘要同上。核验E1（Linux Kernel官方文档）。
 - **SRC-01-0953/0954/0949复用 — NIST OT Backup、Kubernetes CSI Snapshot、OpenTelemetry Collector File Storage.** 复用既有现场备份/存储平台/Collector持久队列边界，不重复登记。
+
+
+## 本轮新增来源（2026-12-09，56.176 Kubernetes CSI持久卷与VolumeSnapshot离线盘点）
+
+- **SRC-01-0958 — Kubernetes Persistent Volumes and Claims.** https://kubernetes.io/docs/concepts/storage/persistent-volumes/。访问日期2026-12-09。用于PVC/PV绑定、volumeMode、accessModes和CSI卷语义；特别注意accessModes不能简单视为挂载后的只读/写保护证明。摘要：resources/webpages/robot-ot-csi-inventory-sources.md。核验E1（Kubernetes官方文档）。
+- **SRC-01-0959 — Kubernetes Storage Classes.** https://kubernetes.io/docs/concepts/storage/storage-classes/。访问日期2026-12-09。用于provisioner、parameters、reclaimPolicy、volumeBindingMode、mountOptions、volume expansion等字段和默认语义。摘要同上。核验E1（Kubernetes官方文档）。
+- **SRC-01-0960 — Kubernetes CSIDriver and CSINode API.** https://kubernetes.io/docs/reference/kubernetes-api/storage/csi-driver-v1/；https://kubernetes.io/docs/reference/kubernetes-api/storage/csi-node-v1/。访问日期2026-12-09。用于集群driver行为字段与node driver注册关系；不作为全部CSI RPC能力的证明。摘要同上。核验E1（Kubernetes官方API参考）。
+- **SRC-01-0961 — Kubernetes Volume Snapshots and Volume Snapshot Classes.** https://kubernetes.io/docs/concepts/storage/volume-snapshots/；https://kubernetes.io/docs/concepts/storage/volume-snapshot-classes/。访问日期2026-12-09。用于VolumeSnapshot/Content/Reference/Source、readyToUse、VolumeSnapshotClass driver/deletionPolicy/parameters；readyToUse非应用一致性证明，Delete/Retain非独立不可变备份证明。摘要同上。核验E1（Kubernetes官方文档）。
+- **SRC-01-0962 — Kubernetes CSI external-snapshotter and Volume Group Snapshot.** https://kubernetes-csi.github.io/docs/external-snapshotter.html；https://kubernetes-csi.github.io/docs/group-snapshot-restore-feature.html；https://github.com/kubernetes-csi/external-snapshotter。访问日期2026-12-09。用于snapshot-controller/sidecar与CSI snapshot/group-snapshot RPC关系，要求目标版本、CRD、sidecar和driver实现逐项核对。摘要同上。核验E1（Kubernetes CSI官方项目文档）。
+- **SRC-01-0954/0956/0957复用**：分别复用CSI快照背景、Linux主机statvfs/mountinfo关联，不重复登记。

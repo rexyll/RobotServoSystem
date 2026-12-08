@@ -1,0 +1,12 @@
+flowchart TD
+    A[Operator performs read-only kubectl get exports] --> B[Store JSON exports in protected local evidence directory]
+    B --> C[Offline parser validates resource kinds and hashes each input]
+    C --> D[Map PVC to PV by volumeName or claimRef]
+    D --> E[Join PV StorageClass and CSI Driver]
+    E --> F[Join Pod PVC references to volumeMount and CSINode registration]
+    F --> G[Map VolumeSnapshot to Content and SnapshotClass]
+    G --> H[Inspect CRDs and snapshotter image versions]
+    H --> I[Redact handles parameter values node IDs and pod fields]
+    I --> J[Emit inventory plus findings and provenance manifest]
+    J --> K[Operator correlates with 56.175 host observation]
+    K --> L[56.174 staging readiness review remains separate]

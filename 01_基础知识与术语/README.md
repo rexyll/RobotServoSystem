@@ -1161,3 +1161,18 @@
 - 最终CI run **48102456801**（#221）整体success；45个测试套件 **482/482** 通过；本专题 **11/11**，ResourceWarning=0。
 - 同设备报告目录被拒绝；不同设备报告目录通过O_EXCL新建测试。Collector软件级两条smoke链路均8/8 unique delivery、duplicates=0、missing=0；Artifact **16185962436**。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48102456801。
 - 仅为CI临时环境/合成mountinfo的软件级测试；没有实际目标主机盘点、真实卷/CSI/快照/fsync或OT生产验证。
+
+
+## 56.176 Kubernetes CSI持久卷与VolumeSnapshot离线只读盘点
+- 专题：01.01_补充研究_56.176_Kubernetes_CSI持久卷与VolumeSnapshot离线只读盘点适配器.md。
+- 工具：resources/tools/audit_robot_ot_csi_inventory.py；测试：resources/tools/test_audit_robot_ot_csi_inventory.py（17项）。
+- JSON Schema：resources/schemas/robot-ot-csi-inventory-report-v1.schema.json；证据模板：resources/templates/robot-ot-csi-inventory-evidence-template.csv。
+- 输入：PVC/PV/StorageClass/CSIDriver/CSINode为必需离线JSON；Pod、VolumeSnapshot/Content/Class、GroupSnapshot对象与CRD为可选。
+- 关联：PVC/PV claimRef、StorageClass provisioner、CSI driver与CSINode注册、Pod mountPath、VolumeSnapshot/Content/Class。
+- 脱敏：backend handles SHA256、class参数值省略、敏感参数键名脱敏、CSINode nodeID与Pod env/command/私有registry路径不导出；不读取Secret。
+- 边界：不运行kubectl、不连接Kubernetes/CSI、不修改集群；readyToUse非application consistency，CRD/CSIDriver非完整driver RPC能力证明；输出INVENTORY_ONLY_NO_READINESS_VERDICT。
+
+### 56.176 自动化验证结果
+- 最终代码CI run **48105403757**（#224）整体success；46个测试套件 **499/499** 通过；本专题 **17/17**，ResourceWarning=0。
+- 两条既有Collector软件级smoke各自8/8送达、0重复、0缺失；Artifact **16187188474**。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48105403757。
+- CI使用fixture JSON与合成对象；没有真实Kubernetes API、CSI RPC、volume/snapshot或OT网络验证。

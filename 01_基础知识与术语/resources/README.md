@@ -171,3 +171,12 @@
 - schemas/robot-ot-readonly-storage-host-inventory-v1.schema.json：主机侧只读盘点JSON结构。
 - webpages/robot-ot-storage-readonly-inventory-sources.md、diagrams/robot-ot-storage-readonly-inventory-flow.mmd、term-audits/2026-12-08-robot-ot-storage-readonly-inventory-review.md。
 - 报告必须输出到目标目录之外的不同st_dev设备；目标主机需在真实Collector service identity上下文运行。quota、CSI/provider、fsync/snapshot语义不能由本机探针确认。
+
+
+## 2026-12-09 Kubernetes CSI持久卷与VolumeSnapshot离线盘点（56.176）
+- tools/audit_robot_ot_csi_inventory.py、tools/test_audit_robot_ot_csi_inventory.py：只读解析kubectl预导出的JSON；无集群访问。
+- schemas/robot-ot-csi-inventory-report-v1.schema.json：报告结构。
+- templates/robot-ot-csi-inventory-evidence-template.csv：把集群对象映射和人工审核结果登记入册。
+- webpages/robot-ot-csi-inventory-sources.md、diagrams/robot-ot-csi-inventory-flow.mmd、term-audits/2026-12-09-robot-ot-csi-inventory-review.md。
+- 必需导出PVC/PV/StorageClass/CSIDriver/CSINode；可选导出Pod、Snapshot/Content/Class、GroupSnapshot、CRD。
+- 报告脱敏backend handles/参数值/CSI nodeID/Pod字段；真实原始导出应由运维保存在受限目录，禁止提交到Git。

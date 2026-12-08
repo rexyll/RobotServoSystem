@@ -1758,3 +1758,19 @@
 - 限制：CI单测使用本机临时目录、fixture mountinfo和不同st_dev（/dev/shm）测试，不代表目标现场主机/存储/Collector权限已盘点；statvfs不是quota证据，os.access不是实际写入证明，也不证明fsync/断电耐久或快照恢复。
 - 最终CI：run **48102456801**（#221）overall success；45 suites **482/482**，本专题 **11/11**，ResourceWarning=0；两个job成功。固定Collector v0.166.0发行版校验、SIGKILL/restart与SIGTERM停机备份/restore software smokes均通过，分别8/8唯一送达、0重复、0缺失。Artifact **16185962436**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48102456801。
 - 工程修正：run #219暴露既有SQLite/WAL恢复demo 50ms lease受子进程启动时序影响；将demo租约调为5s，仍用future timestamp确定性制造过期，#220通过。随后报告输出约束增加不同st_dev验证，#221最终通过。
+
+
+## 追加修订任务 56.176：Kubernetes CSI持久卷与VolumeSnapshot离线只读盘点适配器
+
+- 状态：离线JSON适配器、17项单测、报告JSON Schema、证据CSV模板、来源摘要、流程图、术语审查和CI接入已完成；真实集群导出/盘点尚未执行。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
+- 必需输入：kubectl get只读导出的PVC、PV、StorageClass、CSIDriver、CSINode JSON；可选输入Pod、VolumeSnapshot、VolumeSnapshotContent、VolumeSnapshotClass、VolumeGroupSnapshot相关对象及CRD列表。
+- 核心映射：PVC.volumeName或PV.claimRef -> PV -> StorageClass.provisioner/reclaimPolicy/mountOptions/volumeBindingMode -> PV CSI driver -> CSIDriver/CSINode注册 -> Pod nodeName/volumeMount path。
+- 快照映射：VolumeSnapshot -> VolumeSnapshotContent -> VolumeSnapshotClass；记录readyToUse、deletionPolicy、sourceVolumeMode和backend handle SHA-256，不将readyToUse当作应用一致性证明。
+- 版本/能力：记录snapshot CRD served/storage versions、snapshot-controller/csi-snapshotter/provisioner/attacher/resizer镜像basename与tag；CRD/sidecar/CSIDriver对象都不能单独证明CSI group snapshot RPC能力，驱动厂商版本证据仍需人工补足。
+- 脱敏：报告不包含Secret对象、Pod env/command、annotation/label、私有registry路径；volumeHandle/snapshotHandle只保留SHA-256；StorageClass/VolumeSnapshotClass参数值省略，敏感参数键名脱敏，CSINode nodeID不输出。
+- 来源：新增SRC-01-0958 Kubernetes Persistent Volumes/PVC、0959 StorageClass、0960 CSIDriver/CSINode API、0961 VolumeSnapshot/VolumeSnapshotClass、0962 CSI external-snapshotter/Volume Group Snapshot。
+- 交付：resources/tools/audit_robot_ot_csi_inventory.py、test_audit_robot_ot_csi_inventory.py、resources/schemas/robot-ot-csi-inventory-report-v1.schema.json、resources/templates/robot-ot-csi-inventory-evidence-template.csv、专题/来源摘要/流程图/术语审查。
+- 限制：适配器只解析本地离线JSON，不运行kubectl、不访问Kubernetes API/CSI RPC、不读取Secret、不修改集群；分次kubectl get不是原子快照，按文件记录resourceVersion/hash/size/mtime用于追溯。原始导出可能包含敏感基础设施标识，必须由运维置于受限目录且不得提交Git。
+- 最终代码CI：run **48105403757**（#224）整体success；46 suites **499/499**，本专题 **17/17**，ResourceWarning=0；Collector两条software smoke各8/8送达、0重复、0缺失；Artifact **16187188474**。CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48105403757。
+- 决策：工具固定输出INVENTORY_ONLY_NO_READINESS_VERDICT，production_release_authorized=false；真实CSI能力、快照一致性、目标卷恢复和隔离预生产仍需目标环境及正式授权。
