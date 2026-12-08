@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    participant G as Synthetic OTLP Generator
+    participant C1 as Source Collector
+    participant S as Local file_storage
+    participant B as Quiesced Backup Copy
+    participant R as Restored Copy
+    participant C2 as Restore Collector
+    participant K as Test Sink
+
+    G->>C1: Submit unique synthetic log events
+    C1->>S: Persist exporter queue items (fsync)
+    C1->>K: Export attempt
+    K--xC1: Sink unavailable / retry
+    Note over C1,S: Wait until non-empty storage file exists
+    G-->>C1: Stop intake
+    C1->>C1: SIGTERM and exit 0
+    Note over S: Source is quiesced before copying
+    S->>B: Copy directory and compare SHA-256 manifest
+    B->>R: Copy backup to distinct restore directory
+    Note over B,R: Manifest equality before restore startup
+    R->>C2: Start pinned Collector against restored path
+    C2->>R: Open persisted queue
+    K-->>C2: Sink becomes available
+    C2->>K: Replay queued requests
+    K-->>C2: HTTP 200
+    Note over S,B: Verify source and backup copies stayed unchanged
+    Note over G,K: Reconcile accepted, delivered, unique, duplicate and missing counts

@@ -1119,3 +1119,13 @@
 - 隔离预生产及生产验收仍待执行：真实卷、fsync/快照、ENOSPC/inode/quota、损坏副本、独立备份恢复、compaction、长断网、目标RPO/RTO、OT/功能安全审批。
 - 本轮没有实体机器人、现场OT网络或生产控制路径接入；所有CI输入为SYNTHETIC。
 - CI验证：run **48086870596** success；42个测试套件439/439通过；真实Contrib v0.166.0软件级SIGKILL/restart smoke 8/8 unique delivery、0重复、0缺失；模板和报告审计通过。隔离预生产仍未执行。运行：https://github.com/rexyll/RobotServoSystem/actions/runs/48086870596。
+
+
+## 56.173 机器人 OT Collector file_storage 停机备份与独立目录恢复验证
+
+- 专题：01.01_补充研究_56.173_机器人OT_Collector_file_storage停机备份与独立目录恢复验证.md。
+- 执行器：resources/tools/run_otelcol_filestorage_backup_restore_smoke.py；复用56.172固定Collector配置和Contrib v0.166.0真实发行二进制。
+- 关键流程：向sink离线的Collector提交8条SYNTHETIC日志；SIGTERM并确认exit 0；停机后复制源bbolt目录；逐文件比较源/备份/恢复副本SHA-256；启动仅使用恢复副本的Collector；打开测试sink并核对8条唯一导出请求。
+- 审计：resources/tools/audit_robot_ot_filestorage_backup_restore.py、test_audit_robot_ot_filestorage_backup_restore.py；模板robot-ot-file-storage-backup-restore-software-smoke-template.csv。
+- 边界：源/备份/恢复目录位于同一CI主机临时目录，独立故障域=false；只证明停机目录复制副本可由同版Collector恢复，不证明在线快照、断电耐久性、物理磁盘/文件系统故障、异地备份、HA或生产RPO/RTO。
+- 来源复用SRC-01-0949、0945、0948、0946和0952，不重复登记。
