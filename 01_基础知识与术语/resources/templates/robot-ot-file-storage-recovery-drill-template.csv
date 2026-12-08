@@ -1,0 +1,9 @@
+scenario_id,scenario,environment,authorization_id,preconditions,fault_method,expected_behavior,observed_behavior,storage_integrity,accepted_count,delivered_count,missing_count,duplicate_deliveries,duplicate_side_effects,rpo_seconds,rto_seconds,backlog_drain_seconds,stop_trigger,rollback_action,approval,evidence_ref
+I01,normal baseline,ISOLATED_STAGING,TBD,TBD,none,TBD,NOT_EXECUTED,NOT_VERIFIED,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_APPROVED,TBD
+I02,downstream outage,ISOLATED_STAGING,TBD,TBD,test_sink_unavailable,TBD,NOT_EXECUTED,NOT_VERIFIED,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_APPROVED,TBD
+I03,collector restart,ISOLATED_STAGING,TBD,TBD,planned_restart,TBD,NOT_EXECUTED,NOT_VERIFIED,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_APPROVED,TBD
+I04,process kill,OFFLINE_LAB,TBD,TBD,SIGKILL,TBD,NOT_EXECUTED,NOT_VERIFIED,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_APPROVED,TBD
+I05,storage full,OFFLINE_LAB,TBD,TBD,test_volume_capacity_limit,TBD,NOT_EXECUTED,NOT_VERIFIED,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_APPROVED,TBD
+I06,filesystem ENOSPC,OFFLINE_LAB,TBD,TBD,isolated_test_volume_only,TBD,NOT_EXECUTED,NOT_VERIFIED,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_APPROVED,TBD
+I07,backup restore,ISOLATED_STAGING,TBD,TBD,quiesced_snapshot_or_verified_snapshot,TBD,NOT_EXECUTED,NOT_VERIFIED,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_APPROVED,TBD
+I08,DB corruption,OFFLINE_LAB,TBD,TBD,disposable_copy_only,TBD,NOT_EXECUTED,NOT_VERIFIED,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,NOT_APPROVED,TBD
