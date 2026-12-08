@@ -1,0 +1,2 @@
+anomaly_id,metric_id,source_id,detected_utc,severity,observed_value,baseline_reference,threshold_value,threshold_source,affected_assets,risk_statement,safety_realtime_impact,source_time_quality,evidence_preservation_reference,triage_owner,incident_reference,response_mode,functional_safety_approval_reference,change_approval_reference,rollback_plan_reference,due_utc,disposition,status
+ANOMALY-TBD,METRIC-TBD,SRC-TBD,TBD,not_assessed,TBD,TBD,TBD,TBD,TBD,TBD,not_assessed,unknown,TBD,TBD,TBD,notify_only,TBD,TBD,TBD,TBD,TBD,planned
