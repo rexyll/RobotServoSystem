@@ -1338,3 +1338,10 @@
 
 - 分类词表扩展：新增RBS-SERVO-FAILURE v1.0.0，覆盖功能失效模式、机理、原因和影响四个维度；原症状分类独立保留。
 - Failure Item已增加分类scheme/version/code引用字段，便于将症状、失效模式、原因、机理分别关联到FRACAS事件；字段可空，等待证据确认。
+
+ 
+## 56.198 FMEA/FMECA与伺服失效分类体系关联
+- [关联规范](./resources/specifications/servo-fmea-taxonomy-link-v1.md)
+- [关联CSV模板](./resources/templates/servo-fmea-taxonomy-link-v1.csv)
+- [IEC 60812来源摘要](./resources/webpages/servo-fmea-taxonomy-link-sources-2026.md)
+- 建立外部FMEA/FMECA分析项与版本化taxonomy节点的独立关联层；CSV保持空模板，等待权威分析项ID、版本和适用范围。FMEA/FMECA不等同FRACAS实际事件记录，告警码不直接推断根因。
