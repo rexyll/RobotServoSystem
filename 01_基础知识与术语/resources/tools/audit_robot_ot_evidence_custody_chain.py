@@ -289,18 +289,22 @@ def validate_ledger(ledger, require_complete=False):
         d = a.get("details",{})
         if not isinstance(d,dict): add("TIMESTAMP_DETAILS","timestamp details must be object"); continue
         if kind == "RFC3161":
-            for f in ("tsa_certificate_sha256","policy_oid","nonce_present","nonce_verified","signature_verified","certificate_path_verified","revocation_checked"):
+            for f in ("tsa_certificate_sha256","policy_oid","nonce_present","signature_verified","certificate_path_verified","revocation_checked"):
                 if f not in d: add("RFC3161_FIELD","RFC3161 missing " + f)
-            for f in ("nonce_verified","signature_verified","certificate_path_verified","revocation_checked"):
+            if not isinstance(d.get("nonce_present"), bool):
+                add("RFC3161_NONCE_FLAG","RFC3161 nonce_present must be boolean")
+            elif d.get("nonce_present") is True and d.get("nonce_verified") is not True:
+                add("RFC3161_CHECK","RFC3161 nonce was requested but not verified")
+            for f in ("signature_verified","certificate_path_verified","revocation_checked"):
                 if d.get(f) is not True: add("RFC3161_CHECK","RFC3161 check not asserted true: " + f)
             if not is_sha(d.get("tsa_certificate_sha256")): add("RFC3161_CERT","TSA certificate SHA-256 required")
         if kind in ("REKOR_V1","REKOR_V2"):
-            for f in ("log_id","log_index","inclusion_proof_sha256","checkpoint_sha256","checkpoint_signature_verified","consistency_verified","witness_id","witness_proof_sha256"):
+            for f in ("log_id","log_index","inclusion_proof_sha256","checkpoint_sha256","checkpoint_signature_verified","consistency_verified","consistency_proof_sha256","witness_id","witness_proof_sha256"):
                 if f not in d: add("REKOR_FIELD","Rekor missing " + f)
             if not isinstance(d.get("log_index"),int) or d.get("log_index",-1)<0: add("REKOR_INDEX","Rekor log_index must be non-negative integer")
             for f in ("checkpoint_signature_verified","consistency_verified"):
                 if d.get(f) is not True: add("REKOR_CHECK","Rekor check not asserted true: " + f)
-            for f in ("inclusion_proof_sha256","checkpoint_sha256","witness_proof_sha256"):
+            for f in ("inclusion_proof_sha256","checkpoint_sha256","consistency_proof_sha256","witness_proof_sha256"):
                 if not is_sha(d.get(f)): add("REKOR_DIGEST","Rekor requires SHA-256 " + f)
             if kind == "REKOR_V1": add("REKOR_V1_CLOCK","Rekor v1 integratedTime is not an independent TSA timestamp; retain separate RFC 3161 proof","warning")
 

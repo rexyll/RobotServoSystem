@@ -90,11 +90,25 @@ class CustodyChainTests(unittest.TestCase):
     def test_rfc3161_claim_requires_nonce_and_certificate_checks(self):
         x=draft(); x["timestamp_assertions"][0]["details"]["nonce_verified"]=False
         self.assertIn("RFC3161_CHECK",{e["code"] for e in validate_ledger(seal_ledger(x))["errors"]})
+    def test_rfc3161_nonce_is_optional_when_request_did_not_include_it(self):
+        x=draft(); d=x["timestamp_assertions"][0]["details"]
+        d["nonce_present"]=False
+        d.pop("nonce_verified")
+        errors=validate_ledger(seal_ledger(x))["errors"]
+        self.assertNotIn("RFC3161_CHECK",{e["code"] for e in errors})
+    def test_rekor_requires_consistency_proof_digest(self):
+        x=draft(); a=x["timestamp_assertions"][0]
+        a.update({"kind":"REKOR_V1","details":{"log_id":"log-1","log_index":2,
+          "inclusion_proof_sha256":sha("proof"),"checkpoint_sha256":sha("checkpoint"),
+          "checkpoint_signature_verified":True,"consistency_verified":True,
+          "witness_id":"witness","witness_proof_sha256":sha("witness-proof")}})
+        self.assertIn("REKOR_FIELD",{e["code"] for e in validate_ledger(seal_ledger(x))["errors"]})
     def test_rekor_v1_integrated_time_is_not_tsa_time(self):
         x=draft(); a=x["timestamp_assertions"][0]
         a.update({"kind":"REKOR_V1","details":{"log_id":"log-1","log_index":2,
           "inclusion_proof_sha256":sha("proof"),"checkpoint_sha256":sha("checkpoint"),
           "checkpoint_signature_verified":True,"consistency_verified":True,
+          "consistency_proof_sha256":sha("consistency-proof"),
           "witness_id":"witness","witness_proof_sha256":sha("witness-proof")}})
         self.assertIn("REKOR_V1_CLOCK",{w["code"] for w in validate_ledger(seal_ledger(x))["warnings"]})
     def test_key_cannot_be_activated_without_creation(self):
