@@ -266,3 +266,9 @@
 - 更新`datasets/robot-servo-terminology.csv`：19项定义/备注/来源/关联，移除分类误填abbreviation，14项补齐来源；所有RBS关系目标有效。
 - 全局source_id空缺由34降至20，其中1项为历史映射、19项活动词条仍待复核。本轮未执行真实设备/总线/HIL/功能安全测试。
 - 对应研究游标：56.184；01.01仍进行中，01.02尚未开始。
+
+
+## 2026-12-09 编码器、回零与机械参考点术语资料（56.185）
+- `webpages/servo-homing-encoder-reference-sources.md`：HEIDENHAIN单圈/多圈绝对编码器、Rockwell active/passive homing、Beckhoff CiA 402 Home Offset、NumPy周期展开与Siemens homing mark/reference cam资料摘要（SRC-01-0985～0989）。
+- `term-audits/2026-12-09-homing-encoder-reference-semantic-review.md`：7项活动术语及Joint Zero Offset重复映射、来源角色、E0证据等级与全局静态审查。
+- 对应研究游标：56.185。无实机回零/编码器断电保持/多圈展开/重复性测试。
