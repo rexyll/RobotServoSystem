@@ -328,6 +328,33 @@
         },
         "disposition": {
           "type": "string"
+        },
+        "symptom_scheme_id": {
+          "type": "string"
+        },
+        "symptom_scheme_version": {
+          "type": "string"
+        },
+        "symptom_code": {
+          "type": "string"
+        },
+        "failure_mode_scheme_id": {
+          "type": "string"
+        },
+        "failure_mode_scheme_version": {
+          "type": "string"
+        },
+        "failure_cause_scheme_id": {
+          "type": "string"
+        },
+        "failure_cause_scheme_version": {
+          "type": "string"
+        },
+        "failure_mechanism_scheme_id": {
+          "type": "string"
+        },
+        "failure_mechanism_scheme_version": {
+          "type": "string"
         }
       }
     },
