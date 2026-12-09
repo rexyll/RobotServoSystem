@@ -11,7 +11,7 @@ This specification connects the generic reference object hierarchy RBS-SERVO-OBJ
 3. **Exact product model** — the manufacturer's exact model designation, including suffixes and hardware/voltage variants where applicable.
 4. **Orderable configuration** — exact order code/catalog number and its option/configuration scope. Do not normalize away suffixes or treat a family name as an order code.
 5. **BOM / parts-list item** — manufacturer or controlled engineering BOM identity, revision, item identifier, part number and part revision. A product manual or family catalogue is not automatically a BOM.
-6. **Installed asset instance** — project/CMDB asset ID, serial number, installation location and lifecycle. FRACAS component_id remains an instance identifier; it is not a generic object code, order code or part number.
+6. **Installed asset instance** — project/CMDB asset ID, serial number, installation location and lifecycle. The CSV uses separate asset_id, serial_number and configuration_id fields; an asset-instantiates-product relation requires both asset_id and an exact order_code. FRACAS component_id remains an instance identifier; it is not a generic object code, order code or part number.
 
 One product may realize multiple generic object types; one generic object type may occur in many product families/models. BOM items can be many-to-many with object types where a part is integrated, shared or physically spans boundaries. Preserve explicit relationship records rather than flattening these relationships.
 
