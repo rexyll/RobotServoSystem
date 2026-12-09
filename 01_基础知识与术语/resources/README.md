@@ -298,3 +298,9 @@
 - `term-audits/2026-12-09-functional-safety-stop-collision-resolution.md`：人工复核STO、SS1、SS2、SOS、SLS五组术语，新增6条功能安全历史ID映射及来源迁移，并补登记此前遗漏的1181→1189。
 - 更新`datasets/robot-servo-terminology.csv`与`datasets/terminology-id-mapping.csv`：1,411条/14列、术语表58条历史映射状态、独立映射台账58条；活动词条来源和关联静态检查通过。
 - 对应专题文档：`../01.01_补充研究_56.189_功能安全停止子功能术语碰撞与历史ID治理.md`。未新增来源ID；未运行新CI或真实安全功能/HIL验证。
+
+## 2026-12-09 状态监测术语及电机振动诊断标准边界（56.190）
+- `webpages/condition-monitoring-standard-scope-2026.md`：ISO 13372、ISO 17359、ISO 13373-1/-9、ISO 13374及ISO 13379-1官方版次和范围摘要；新增SRC-01-1002（ISO 13373-9:2026）。
+- `term-audits/2026-12-09-condition-monitoring-term-collision-review.md`：审查0168/0417同义关系、来源迁移、入向/出向关联和相邻诊断/维护概念边界。
+- 更新`datasets/robot-servo-terminology.csv`与`datasets/terminology-id-mapping.csv`：0417→0168，当前术语表1,411条/14列、历史映射59条；活动词条来源与关联静态检查通过。
+- 对应专题文档：`../01.01_补充研究_56.190_状态监测术语统一与电机振动诊断标准边界.md`。未执行目标设备监测或诊断测试。
