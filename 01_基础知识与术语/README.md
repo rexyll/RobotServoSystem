@@ -1368,3 +1368,7 @@
 - [跨厂商语义关系CSV](./resources/templates/servo-cross-vendor-semantic-relations-v1.csv)
 - [专题报告](./01.01_补充研究_56.201_机器人伺服失效分类层次化建模与跨厂商语义映射.md)
 - 资产对象父子树与失效taxonomy父子关系分离；Siemens V90 F31110与Mitsubishi MR-J5 AL.020仅登记低置信度候选关系，未认定为等价告警。
+
+## 56.203 产品型号、订货号与BOM关联模型
+
+新增通用资产对象类型与厂商产品系列、精确型号、订货配置、BOM/部件项及安装资产实例的分层关联规范和模板。初始样本仅包含Delta ASDA-A3、Siemens SINAMICS V90两条系列级候选引用；精确订货号、BOM项与现场资产身份均未确认。详见《01.01_补充研究_56.203_伺服资产对象与产品型号BOM关联模型.md》。
