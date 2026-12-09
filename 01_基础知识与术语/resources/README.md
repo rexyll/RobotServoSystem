@@ -272,3 +272,10 @@
 - `webpages/servo-homing-encoder-reference-sources.md`：HEIDENHAIN单圈/多圈绝对编码器、Rockwell active/passive homing、Beckhoff CiA 402 Home Offset、NumPy周期展开与Siemens homing mark/reference cam资料摘要（SRC-01-0985～0990）。
 - `term-audits/2026-12-09-homing-encoder-reference-semantic-review.md`：7项活动术语及Joint Zero Offset重复映射、来源角色、E0证据等级与全局静态审查。
 - 对应研究游标：56.185。无实机回零/编码器断电保持/多圈展开/重复性测试。
+
+
+## 2026-12-09 校准参数估计与标定验证术语（56.186）
+- webpages/robot-calibration-parameter-estimation-sources.md：0991～0997，覆盖构型观测性、SciPy残差/WLS/鲁棒loss、Ceres协方差、LTI状态可观测性、NIST full-pose、数据泄漏与kinematic base frame。
+- term-audits/2026-12-09-calibration-parameter-estimation-semantic-review.md：0929、0888及1191～1205审查。
+- diagrams/robot-calibration-parameter-estimation-workflow.mmd：Calibration Configuration、Identifiability、Residual、WLS、Covariance及Independent Validation流程。
+- 更新datasets/robot-servo-terminology.csv及terminology-id-mapping.csv；1191保留ID并历史映射至0929。
