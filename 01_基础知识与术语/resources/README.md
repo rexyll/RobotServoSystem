@@ -401,3 +401,11 @@
 - schemas/servo-product-parameter-evidence-v1.schema.json、specifications/servo-product-parameter-evidence-v1.md：参数身份层级、数值/文本、单位、工况、文档修订、PDF页码和证据约束。
 - webpages/servo-product-parameter-evidence-sources.md：SRC-01-1023 Delta官方A3手册和SRC-01-1024 Siemens V90 PN操作说明来源摘要。
 - tools/validate_servo_fracas_v1.py：新增参数记录CSV、Schema、来源ID、身份层级和值类型校验；同时检查产品对象/BOM关系表中的精确订货号候选关系。
+
+
+## 2026-12-09 电机—驱动器官方配套关系与兼容性矩阵（56.205）
+- `templates/servo-motor-drive-compatibility-v1.csv`：4条官方配套证据记录（Delta 3条条件型号模式；Siemens 1条官方明确配套模式）。
+- `schemas/servo-motor-drive-compatibility-v1.schema.json`、`specifications/servo-motor-drive-compatibility-v1.md`：身份层级、配套类别、选件占位符、证据和状态规则。
+- `webpages/servo-motor-drive-compatibility-sources.md`：复用SRC-01-1023与SRC-01-1024，记录官方手册页码和适用范围。
+- `tools/validate_servo_fracas_v1.py`：增加兼容矩阵唯一ID、来源、厂商/产品系列、数值、占位符和候选状态校验。
+- 不将Delta驱动器后缀或Siemens电机□选件展开为猜测SKU；所有记录保持proposed，静态校验不代表实机兼容或采购批准。
