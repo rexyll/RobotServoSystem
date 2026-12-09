@@ -243,3 +243,5 @@
 - templates/robot-ot-evidence-custody-ledger-template.json及四份CSV：账本、事件、密钥生命周期、TSA/Rekor证明、WORM对象版本与核验记录。
 - webpages/robot-ot-evidence-custody-chain-sources.md、diagrams/robot-ot-evidence-custody-chain-flow.mmd、term-audits/2026-12-09-robot-ot-evidence-custody-chain-review.md。
 - 对应研究游标：56.182。
+
+- 56.182最终CI #249（48220698283）通过；原有23项专项覆盖加2项外部proof闭锁测试，合计25/25。
