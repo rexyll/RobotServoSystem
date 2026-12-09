@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rexyll/RobotServoSystem/blob/main/01_%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8E%E6%9C%AF%E8%AF%AD/resources/schemas/servo-asset-object-hierarchy-v1.schema.json",
+  "title": "Robot Servo Asset Object Hierarchy v1",
+  "description": "Reference object hierarchy for servo assemblies. It is not an asset inventory or failure taxonomy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "model_id",
+    "model_version",
+    "object_code",
+    "parent_code",
+    "object_level",
+    "object_type",
+    "preferred_label",
+    "definition",
+    "applicable_object",
+    "source_ids",
+    "status",
+    "notes"
+  ],
+  "properties": {
+    "model_id": {
+      "const": "RBS-SERVO-OBJECT"
+    },
+    "model_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "object_code": {
+      "type": "string",
+      "pattern": "^OBJ\\.[A-Z0-9_.]+$"
+    },
+    "parent_code": {
+      "type": "string"
+    },
+    "object_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+    },
+    "object_type": {
+      "enum": [
+        "system",
+        "subsystem",
+        "component",
+        "subcomponent"
+      ]
+    },
+    "preferred_label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "definition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "applicable_object": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_ids": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "deprecated",
+        "retired"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
