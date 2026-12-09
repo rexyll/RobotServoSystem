@@ -54,3 +54,17 @@ MTTR/MRT/MART/MTTRes/MDT must carry their applicable source profile, term ID, po
 ## 10. Validation and evidence limits
 
 The accompanying fixture is entirely synthetic and uses SYN-prefixed identifiers. It is not field data and cannot support real failure-rate, MTBF, MTTR or availability estimates. The Python validator performs lightweight structural, CSV-header, ID/link and timestamp-order checks; it is not a full JSON Schema Draft 2020-12 validator.
+
+
+## 11. Component object classification reference (56.202)
+
+The operational `component_id` remains the installed asset/CMMS instance identifier. A separate optional object reference classifies its generic type:
+
+- JSON event: `asset.component_object = {model_id, model_version, object_code}`.
+- Event Register CSV and Failure Item CSV: `component_object_model_id`, `component_object_model_version`, `component_object_code`.
+- The three fields are all-or-none. When populated, the exact triple must resolve to an object in the named model/version. Blank is permitted for legacy or not-yet-classified records.
+- Event-level reference describes the primary affected component snapshot; each Failure Item may carry its own reference because one event can involve multiple failed, suspected, affected, replaced or tested items.
+- The object reference is descriptive classification only. It does not establish root cause, failed state, replaceability, vendor equivalence or safety suitability.
+- Synthetic examples use SYN-prefixed instance IDs and are not field evidence. Existing records are not automatically backfilled.
+
+The CSV headers and JSON Schema are updated additively while keeping schema version 1.0.0 and preserving existing fields. Consumers should tolerate the new optional columns and retain blank values where classification is unknown.
