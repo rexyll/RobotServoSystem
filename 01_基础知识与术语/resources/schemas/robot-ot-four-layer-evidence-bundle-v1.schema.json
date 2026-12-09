@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Robot OT four-layer evidence bundle manifest v1",
+  "type": "object",
+  "required": [
+    "schema_version", "task_id", "bundle_id", "case_id", "generated_at_utc",
+    "evidence_class", "decision", "production_release_authorized",
+    "required_reports", "required_mapping_input", "integrity", "artifacts",
+    "scope", "limitations"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "task_id": { "const": "56.180" },
+    "bundle_id": { "type": "string", "minLength": 1 },
+    "case_id": { "type": "string", "minLength": 1 },
+    "generated_at_utc": { "type": "string", "format": "date-time" },
+    "evidence_class": { "const": "OFFLINE_FOUR_LAYER_EVIDENCE_PACKAGE" },
+    "decision": { "const": "PACKAGE_INTEGRITY_ONLY_NO_AUTHENTICITY_OR_READINESS_VERDICT" },
+    "production_release_authorized": { "const": false },
+    "required_reports": {
+      "type": "object",
+      "required": ["host_report", "csi_report", "node_report", "correlation_report"],
+      "properties": {
+        "host_report": { "$ref": "#/$defs/requiredHostReport" },
+        "csi_report": { "$ref": "#/$defs/requiredCsiReport" },
+        "node_report": { "$ref": "#/$defs/requiredNodeReport" },
+        "correlation_report": { "$ref": "#/$defs/requiredCorrelationReport" }
+      },
+      "additionalProperties": false
+    },
+    "required_mapping_input": {
+      "type": "object",
+      "required": ["task_id", "bundle_path", "sha256"],
+      "properties": {
+        "task_id": { "const": "56.179 input mapping CSV" },
+        "bundle_path": { "const": "evidence/mapping-input.csv" },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      },
+      "additionalProperties": false
+    },
+    "integrity": {
+      "type": "object",
+      "required": [
+        "algorithm", "manifest_digest_file", "manifest_digest_scope",
+        "artifact_digest_scope", "signature_status", "signature_verified",
+        "external_trust_anchor_required"
+      ],
+      "properties": {
+        "algorithm": { "const": "SHA-256" },
+        "manifest_digest_file": { "const": "manifest.sha256" },
+        "manifest_digest_scope": { "const": "exact manifest.json byte stream" },
+        "artifact_digest_scope": { "const": "exact byte stream of each listed artifact" },
+        "signature_status": { "const": "UNSIGNED" },
+        "signature_verified": { "const": false },
+        "external_trust_anchor_required": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 6,
+      "items": { "$ref": "#/$defs/artifact" }
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "network_calls", "kubernetes_api_calls", "cri_calls", "csi_rpc_calls",
+        "host_configuration_changed", "cluster_mutations", "source_files_modified",
+        "source_files_deleted", "signature_created"
+      ],
+      "properties": {
+        "network_calls": { "const": 0 },
+        "kubernetes_api_calls": { "const": 0 },
+        "cri_calls": { "const": 0 },
+        "csi_rpc_calls": { "const": 0 },
+        "host_configuration_changed": { "const": false },
+        "cluster_mutations": { "const": 0 },
+        "source_files_modified": { "const": false },
+        "source_files_deleted": { "const": false },
+        "signature_created": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "requiredBase": {
+      "type": "object",
+      "required": ["task_id", "evidence_class", "bundle_path", "sha256"],
+      "properties": {
+        "task_id": { "type": "string" },
+        "evidence_class": { "type": "string" },
+        "bundle_path": { "type": "string" },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      },
+      "additionalProperties": false
+    },
+    "requiredHostReport": {
+      "allOf": [
+        { "$ref": "#/$defs/requiredBase" },
+        { "properties": {
+          "task_id": { "const": "56.175" },
+          "evidence_class": { "const": "READ_ONLY_HOST_OBSERVATION" },
+          "bundle_path": { "const": "reports/host-inventory.json" }
+        } }
+      ]
+    },
+    "requiredCsiReport": {
+      "allOf": [
+        { "$ref": "#/$defs/requiredBase" },
+        { "properties": {
+          "task_id": { "const": "56.176" },
+          "evidence_class": { "const": "OFFLINE_READ_ONLY_INVENTORY" },
+          "bundle_path": { "const": "reports/csi-inventory.json" }
+        } }
+      ]
+    },
+    "requiredNodeReport": {
+      "allOf": [
+        { "$ref": "#/$defs/requiredBase" },
+        { "properties": {
+          "task_id": { "const": "56.178" },
+          "evidence_class": { "const": "READ_ONLY_NODE_AND_PROCESS_MOUNT_OBSERVATION" },
+          "bundle_path": { "const": "reports/node-mount-observation.json" }
+        } }
+      ]
+    },
+    "requiredCorrelationReport": {
+      "allOf": [
+        { "$ref": "#/$defs/requiredBase" },
+        { "properties": {
+          "task_id": { "const": "56.179" },
+          "evidence_class": { "const": "OFFLINE_FOUR_LAYER_CROSS_LAYER_CORRELATION" },
+          "bundle_path": { "const": "reports/four-layer-correlation.json" }
+        } }
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "required": [
+        "evidence_id", "role", "bundle_path", "source_basename",
+        "source_size_bytes", "source_mtime_ns", "size_bytes", "sha256",
+        "media_type", "classification", "source_kind"
+      ],
+      "properties": {
+        "evidence_id": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "minLength": 1 },
+        "bundle_path": { "type": "string", "minLength": 1 },
+        "source_basename": { "type": "string", "minLength": 1 },
+        "source_size_bytes": { "type": "integer", "minimum": 0 },
+        "source_mtime_ns": { "type": ["integer", "null"], "minimum": 0 },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "media_type": { "type": "string", "minLength": 1 },
+        "classification": { "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"] },
+        "source_kind": { "enum": ["USER_SUPPLIED_FILE", "GENERATED_BY_BUNDLE_TOOL"] },
+        "collected_at_utc": { "type": "string", "format": "date-time" },
+        "owner": { "type": "string" },
+        "reviewer": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

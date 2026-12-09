@@ -1,0 +1,17 @@
+flowchart TD
+  A[56.175 Linux host report] --> E[Offline bundle builder]
+  B[56.176 Kubernetes CSI report] --> E
+  C[56.178 Node procfs report] --> E
+  D[56.179 Four-layer correlation report] --> E
+  M[56.179 source mapping CSV] --> E
+  X[Approved attachment index] --> E
+  E --> V{Validate report IDs, decisions, source fingerprints and paths}
+  V -->|Reject| R[Stop and remove partial output]
+  V -->|Pass| P[Copy approved files and calculate SHA-256]
+  P --> J[manifest.json plus manifest.sha256]
+  J --> Q[Offline verifier]
+  Q --> T{Manifest and inventory match?}
+  T -->|No| F[Integrity failure]
+  T -->|Yes| S[Integrity verified against manifest]
+  S --> H[External signature or immutable anchor required for authenticity]
+  H --> N[Manual sender / recipient transfer log]
