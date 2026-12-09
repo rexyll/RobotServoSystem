@@ -1404,3 +1404,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 ## 56.179来源使用说明（2026-12-09）
 - 本专题复用SRC-01-0963/0965/0966/0967，不重复编号。Kubernetes官方文档特别提醒mount propagation是低层功能，在不同volume types上不能一致工作，建议仅对hostPath或memory-backed emptyDir使用。56.179只核对API导出中的mountPropagation字段，不将字段值视为运行时传播语义的实测证明。来源：https://kubernetes.io/docs/concepts/storage/volumes/ 。核验E1。
+
+
+## 本轮新增来源（2026-12-09，56.180 四层证据包与真实性边界）
+
+- **SRC-01-0968 — DSSE Protocol and JSON Envelope v1.0.2.** https://github.com/dsse-lf/dsse/blob/master/protocol.md；https://github.com/dsse-lf/dsse/blob/master/envelope.md。文档版本日期2024-05-10；访问日期2026-12-09。用于区分文件摘要与数字签名：DSSE签名覆盖payload type及serialized body，keyid本身不被认证；验证仍需要独立可信公钥和payload type策略。摘要：resources/webpages/robot-ot-evidence-bundle-sources.md。核验E1（上游规范）。
+- **SRC-01-0969 — in-toto Attestation Framework Specification v1.2.** https://github.com/in-toto/attestation/blob/main/spec/README.md；https://github.com/in-toto/attestation/blob/main/spec/v1/bundle.md；https://github.com/in-toto/attestation/releases/tag/v1.2.0。访问日期2026-12-09。用于说明Predicate/Statement/Envelope/Bundle层次，以及Bundle整体本身不被认证、可能存在删除/重放/注入风险。56.180自定义文件目录包不是in-toto Bundle或attestation。摘要同上。核验E1（上游规范）。

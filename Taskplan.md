@@ -1837,3 +1837,15 @@
 - Collector Contrib **v0.166.0** 官方发行归档 SHA-256 校验通过；SIGKILL/restart 与 SIGTERM停机backup/restore两条软件级smoke分别 accepted=8、delivered=8、unique=8、duplicates=0、missing=0，errors=[]。Artifact **16190814476**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48115335134。
 - 迭代记录：CI #231（run 48115010485）发现缺少re导入及mapping字段漏列container_mount_read_only；#232已修复并完整复验；同时将CSV观察时点纳入host/CSI/node三份报告的统一时间窗。
 - 以上为 GitHub-hosted runner 上的合成 JSON/CSV/procfs fixture 与 Collector 软件级验证；没有真实Kubernetes API、CRI、CSI RPC、节点mount namespace或目标存储/OT现场验证。
+
+
+## 追加修订任务 56.180：四层证据包封装、文件完整性校验与交接追溯
+
+- 状态：工具、单元测试、manifest JSON Schema、附件索引模板、交接记录模板、流程图、来源摘要、术语审查和专题文档已落盘；本地16项测试通过，仓库CI待复核。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
+- 必需输入：56.175 Linux host inventory、56.176 Kubernetes CSI inventory、56.178 node mount observation、56.179 four-layer correlation报告，以及生成56.179时使用的原始mapping CSV。可选附件必须通过附件索引显式登记。
+- 关联校验：校核报告task_id/schema_version/evidence_class/decision；核对56.179 source_reports与input_files中的报告时间、任务ID及SHA-256；打包复制后对包内副本再次执行关联校验。
+- 文件约束：普通文件、拒绝最终路径符号链接/路径穿越/重复路径和ID；单文件默认上限1 GiB、总文件默认上限5 GiB；输出目录必须不存在，不覆盖、不修改、不删除源文件；manifest与artifact采用精确字节流SHA-256。
+- 交付：resources/tools/robot_ot_evidence_bundle.py及test_robot_ot_evidence_bundle.py；resources/schemas/robot-ot-four-layer-evidence-bundle-v1.schema.json；resources/templates/robot-ot-evidence-bundle-attachment-index-template.csv与robot-ot-evidence-bundle-transfer-log-template.csv；resources/diagrams/robot-ot-evidence-bundle-flow.mmd；resources/webpages/robot-ot-evidence-bundle-sources.md；resources/term-audits/2026-12-09-robot-ot-evidence-bundle-review.md；本专题文档。
+- 信任边界：manifest.sha256与manifest.json同置，不构成独立信任锚；不生成/验证数字签名，不提供可信时间戳、密钥身份或不可变存储。成功仅表示文件字节与manifest一致，不证明采集者身份、证据真实性、存储持久性、恢复成功、功能安全或生产就绪。
+- 决策固定PACKAGE_INTEGRITY_ONLY_NO_AUTHENTICITY_OR_READINESS_VERDICT，production_release_authorized=false。
