@@ -2178,3 +2178,15 @@
 - CI head SHA **1dc50c0ae4aa8823ee3a023fc621abba4b439e14**；校验输出：**3 product/object/BOM links；17 product parameter evidence rows**。
 - 两轮失败迭代已修复：类别型文本参数允许unit为空；所有参数行仍必须有来源页码/章节；最终CI在修复后的CSV和validator上通过。
 - 结构与追溯验证不等于实物铭牌、订货可供、兼容性、BOM或安全适用性验证。
+
+
+## 修订任务 56.205：电机—驱动器官方配套关系与兼容性矩阵（2026-12-09）
+
+- 状态：数据模型、官方配套证据摘录、Schema和静态校验已落盘；领域审核与实机配置核验未完成。
+- 新增 `servo-motor-drive-compatibility-v1.csv`（4条）：Delta ASDA-A3 220 V的ECM-A3L-C/ECM-A3H-C/ECM-B3M-C 200 W模式3条；Siemens V90 PN 200 V与SIMOTICS S-1FL6 0.2 kW型号模式1条。
+- 新增JSON Schema、兼容性规范、官方来源摘要和56.205专题报告；复用SRC-01-1023（Delta A3手册§1.3.1，印刷页1-11/1-12）与SRC-01-1024（Siemens V90 PN手册§2.2，印刷页30），未重复登记来源。
+- 明确manufacturer_confirmed_pairing、conditional_pairing、optional_configuration、inferred_candidate四类关系；型号pattern、完整订货号、抱闸/反馈/轴/连接器选项分字段保存。
+- Delta驱动器后缀未从配套表明确，三条均为conditional_pairing且不填order_code；Siemens电机型号的□选件保留原样，驱动器精确订货号为6SL3210-5FB10-2UF0。
+- 扩展validator：检查唯一ID、Schema闭合契约、来源登记、厂商与产品系列一致性、数值字段、完整订货号不得含占位符、官方配套证据和候选约束。
+- 专题报告：`01_基础知识与术语/01.01_补充研究_56.205_电机与驱动器官方配套关系及兼容性矩阵.md`。
+- 限制：所有记录保持proposed；未验证具体电机订货号、抱闸/编码器/线缆/机械选件、固件、惯量/负载、温升、网络互操作和安全功能；CI仅验证结构和来源追溯。
