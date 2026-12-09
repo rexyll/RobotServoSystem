@@ -279,3 +279,10 @@
 - term-audits/2026-12-09-calibration-parameter-estimation-semantic-review.md：0929、0888及1191～1205审查。
 - diagrams/robot-calibration-parameter-estimation-workflow.mmd：Calibration Configuration、Identifiability、Residual、WLS、Covariance及Independent Validation流程。
 - 更新datasets/robot-servo-terminology.csv及terminology-id-mapping.csv；1191保留ID并历史映射至0929。
+
+
+## 2026-12-09 伺服安全停止子功能与机器停止类别（56.187）
+- webpages/servo-functional-safety-stop-terminology-sources.md：IEC 61800-5-2 Edition 2.1修订摘要、IEC 60204-1 Edition 6.1、ISO 13850生命周期状态、ETG FSoE黑通道及SEW-EURODRIVE SS1/SS2/SOS/SLS产品示例。
+- term-audits/2026-12-09-functional-safety-stop-terms-semantic-review.md：1398～1407定义/缩写/别名/关联审查。
+- diagrams/servo-functional-safety-stop-functions.mmd：STO、SS1-t/r、SS2-t/r、SOS、SLS以及Stop Category/急停复位关系。
+- 更新datasets/robot-servo-terminology.csv；没有增加或重编号term_id。
