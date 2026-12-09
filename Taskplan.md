@@ -2058,7 +2058,7 @@
 
 ## 追加修订任务 56.196：机器人伺服FRACAS与可靠性/维护事件数据模型
 
-- 状态：完成FRACAS术语去重、六实体数据模型、JSON Schema、六张CSV空模板、合成fixture、标准库校验器、来源归档、导航与静态结构检查（2026-12-09）；未运行新的GitHub Actions CI。
+- 状态：FRACAS术语去重、六实体数据模型、JSON Schema、六张CSV空模板、合成fixture、标准库校验器、来源归档与导航文件已补齐（2026-12-09）。本轮从main回读全部交付物，并以独立静态检查核对Schema JSON语法/根约束、SYNTHETIC fixture标识、六张CSV表头和关联ID前缀，检查通过；Python校验器文件尚未在Python运行环境执行，未运行新的GitHub Actions CI。
 - 归属：01.01追加研究，交叉应用于第20章故障诊断/维护/可靠性和第23章知识库数据模型；不修改V1.0原始23个一级章节及269个二级任务结构。
 - 术语治理：0195保留FRACAS唯一活动首选；0364映射为历史ID，六条入向关联迁移；历史映射台账63→64条。新增SRC-01-1010（MIL-HDBK-2155，DLA状态Active）。
 - 数据实体：Failure Event、Failure Item、Exposure Measurement、Maintenance Activity、Corrective Action、Evidence。CMMS/EAM工单和资产主数据通过稳定ID引用，不复制外部主数据系统。
@@ -2066,3 +2066,16 @@
 - 数据边界：保留旧53列扁平模板作为兼容入口；occurred/detected/shutdown/verified/available/production released/FRACAS closed分别定义；活动工时与设备down时长分离，重叠活动按区间并集统计；56.195中的MTTR/MRT/MART/MTTRes口径按标准profile记录。
 - 静态检查：六类模板列与Schema定义一致；fixture主外键可解析、全部示例记录有SYN前缀和synthetic标识；事件时间顺序已核对。未接入真实CMMS、PLC、驱动器或机器人控制器。
 - 验证限制：无真实故障/维修事件数据；未计算MTBF、ROCOF、MTTR、MART、MTTRes、MDT或真实可用性；未执行HIL/实机验证或新的CI。01.01继续进行中，01.02未开始。
+
+
+## 追加修订任务 56.197：机器人伺服失效分类体系与厂商故障代码映射规范
+
+- 状态：进行中（2026-12-09）。
+- 归属：01.01追加研究；交叉引用第04章电机、第06章驱动器、第07章反馈传感器、第08章机械传动和第20章故障诊断/维护；不改变V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
+- 目标：建立症状、厂商告警/故障码、功能失效模式、失效机理、失效原因、局部/系统/任务影响和处置结论的正交分类体系；避免将告警码直接当成根因。
+- 已创建：resources/specifications/servo-failure-taxonomy-v1.md；resources/templates/servo-failure-taxonomy-v1.csv；resources/templates/servo-vendor-alarm-mapping-v1.csv；resources/webpages/servo-failure-taxonomy-sources-2026.md。
+- 首批厂商范围：Delta ASDA-A3、Yaskawa Sigma-7、Mitsubishi MR-J5、Siemens SINAMICS V90；必须保留型号、硬件/固件、手册修订和原始代码上下文。首批来源仅核对官方手册/目录元数据，不代表完整故障码库。
+- 分类关系：exact_semantic_match、broader_than、narrower_than、candidate_match、not_mappable、superseded_by；证据等级区分manual-verified、engineering-reviewed和field-correlated。手册解释核验不等于真实根因已确认。
+- 安全边界：告警复位策略和电机停止方式仅作为手册字段记录，不构成复位/使能/运动操作指令；STO/SS1等安全功能必须依据对应安全手册和系统设计独立评估。
+- 待完成：定义第一批稳定taxonomy codes；登记四家厂商有明确适用范围的代表性代码；建立与56.196 Failure Item、FMEA/FMECA的关系；增加重复代码、悬空分类ID和无来源映射检查。
+- 验证限制：未对真实伺服驱动器注入故障、未执行复位/运动操作、未做现场相关性验证；不据此估计失效率或可靠性指标。
