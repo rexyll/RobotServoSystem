@@ -2145,3 +2145,13 @@
 - 01.01继续进行中，01.02未开始。
 
 - 最终CI：GitHub Actions run [48335179663](https://github.com/rexyll/RobotServoSystem/actions/runs/48335179663) 在最终资源提交`94c2b370c8c3fb56f807c62edf9744733bf7674a`上完成，workflow结论success；`validate` job中的“Validate FRACAS, taxonomy and FMEA cross-references”步骤success。最终main HEAD为`94c2b370c8c3fb56f807c62edf9744733bf7674a`。
+
+## 修订任务 56.203：伺服资产对象模型与厂商产品型号、BOM及部件编码的关联模型（2026-12-09）
+
+- 状态：已完成（数据模型与结构校验层）；厂商精确订货号、官方BOM和现场资产映射仍待证据。
+- 新增产品对象关联CSV、JSON Schema、规范和来源摘要；扩展FRACAS validator。
+- 严格分离通用对象类型、产品系列、精确型号、订货号/配置、BOM/部件项、资产ID/序列号。
+- 当前2条系列级候选记录（Delta ASDA-A3、Siemens SINAMICS V90），均为proposed/low；没有编造BOM、SKU或部件号。
+- 复用来源SRC-01-0636、SRC-01-1014；结构校验不等于制造商BOM核验或产品采购/维修准入。
+- 专题报告：01_基础知识与术语/01.01_补充研究_56.203_伺服资产对象与产品型号BOM关联模型.md。
+- 下一任务建议：56.204 精确型号、订货号、硬件/固件版本与产品参数数据的证据关联。
