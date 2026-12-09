@@ -352,3 +352,6 @@
 - templates/servo-vendor-alarm-mapping-v1.csv：厂商原始告警码、型号/固件/手册版本、停止方式、映射关系和证据等级模板。
 - webpages/servo-failure-taxonomy-sources-2026.md：Delta ASDA-A3、Yaskawa Sigma-7、Mitsubishi MR-J5、Siemens SINAMICS V90官方资料摘要。只登记链接和摘要，不复制受版权保护手册。
 - 进行中：尚未完成首批taxonomy叶节点和四家厂商的代表性代码映射，未开展现场相关性验证。
+
+- 首批词表4条，首批厂商告警映射5条；Delta AL08A、Yaskawa A.100、Mitsubishi AL.020、Siemens F7801/F31110。Yaskawa记录限定特定FT/EX tracking手册型号，Siemens F31110仅候选映射。
+- 静态检查确认CSV列数、唯一ID及来源ID登记；未开展现场故障相关性验证。
