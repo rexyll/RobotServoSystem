@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Partial, assumption-explicit servo/load calculation kernel (not a product selector)."""
+"""Assumption-explicit servo/load calculator; results are not a product-selection verdict."""
 from __future__ import annotations
 
 import argparse
@@ -10,11 +10,14 @@ from pathlib import Path
 G_M_S2 = 9.80665
 
 
-def _number(case: dict, key: str, *, minimum: float | None = None,
+def _number(case: dict, key: str, *, default=None, minimum: float | None = None,
             exclusive_minimum: bool = False) -> float:
     if key not in case:
-        raise ValueError(f"missing required input: {key}")
-    value = case[key]
+        if default is None:
+            raise ValueError(f"missing required input: {key}")
+        value = default
+    else:
+        value = case[key]
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{key} must be a JSON number")
     value = float(value)
@@ -29,12 +32,19 @@ def _number(case: dict, key: str, *, minimum: float | None = None,
 
 
 def calculate_case(case: dict) -> dict:
-    """Calculate an inertia-only rest-to-rest trapezoidal profile.
+    """Calculate an inertia profile and, when explicitly supplied, signed load torque.
 
-    load_inertia_motor_side_kg_m2 MUST already be reflected to the motor shaft.
-    The signed profile assumes positive-direction motion: acceleration torque is
-    positive and deceleration torque is negative. Load torque, friction, gravity,
-    thermal behavior, brake sizing, and regen resistor sizing are not inferred.
+    load_inertia_motor_side_kg_m2 is already reflected to the motor shaft.
+    external_load_torque_load_side_nm is a SIGNED actuator torque demand at the
+    load shaft (positive in the chosen positive coordinate). Friction is a
+    non-negative resisting magnitude at the load shaft. For vertical axes the
+    positive coordinate is defined as upward and gravity is added in + direction.
+
+    Directional efficiencies are empirical/mechanical efficiencies for positive
+    and negative travel directions, not inferred from a gearbox datasheet.
+    The load-torque mapping uses motoring: Tm=Tload/(i*eta), regeneration:
+    Tm=Tload*eta/i. Static dwell uses the conservative motoring mapping and is
+    flagged as an approximation. No thermal or safety verdict is produced.
     """
     if not isinstance(case, dict):
         raise ValueError("input must be one JSON object")
@@ -42,9 +52,15 @@ def calculate_case(case: dict) -> dict:
     j_load = _number(case, "load_inertia_motor_side_kg_m2", minimum=0.0)
     j_motor = _number(case, "motor_rotor_inertia_kg_m2", minimum=0.0, exclusive_minimum=True)
     ratio = _number(case, "gear_ratio_motor_to_load", minimum=0.0, exclusive_minimum=True)
-    efficiency = _number(case, "transmission_efficiency", minimum=0.0, exclusive_minimum=True)
-    if efficiency > 1.0:
+    eta_legacy = _number(case, "transmission_efficiency", minimum=0.0, exclusive_minimum=True)
+    if eta_legacy > 1.0:
         raise ValueError("transmission_efficiency must be <= 1")
+    eta_pos = _number(case, "transmission_efficiency_positive_direction",
+                      default=eta_legacy, minimum=0.0, exclusive_minimum=True)
+    eta_neg = _number(case, "transmission_efficiency_negative_direction",
+                      default=eta_legacy, minimum=0.0, exclusive_minimum=True)
+    if eta_pos > 1.0 or eta_neg > 1.0:
+        raise ValueError("directional transmission efficiencies must be <= 1")
 
     t_acc = _number(case, "acceleration_time_s", minimum=0.0, exclusive_minimum=True)
     t_const = _number(case, "constant_speed_time_s", minimum=0.0)
@@ -56,89 +72,119 @@ def calculate_case(case: dict) -> dict:
     if motion_time > t_cycle + 1e-9:
         raise ValueError("motion segment durations exceed cycle_time_s")
 
+    direction = case.get("motion_direction", 1)
+    if isinstance(direction, bool) or direction not in (-1, 1):
+        raise ValueError("motion_direction must be integer +1 or -1")
     vertical = case.get("vertical_axis")
     if not isinstance(vertical, bool):
         raise ValueError("vertical_axis must be a JSON boolean")
 
-    j_total = j_load + j_motor
-    omega = speed_rpm * (2.0 * math.pi / 60.0)
-    alpha_acc = omega / t_acc
-    alpha_dec_abs = omega / t_dec
-    torque_acc = j_total * alpha_acc
-    torque_dec_abs = j_total * alpha_dec_abs
-    peak_inertial = max(torque_acc, torque_dec_abs)
-    gravity_torque = None
-
+    external_load = _number(case, "external_load_torque_load_side_nm", default=0.0, minimum=0.0)
+    # Signed external load torque is permitted; friction magnitude must be >= 0.
+    external_load = _number(case, "external_load_torque_load_side_nm", default=0.0)
+    friction_load = _number(case, "friction_torque_load_side_nm", default=0.0, minimum=0.0)
+    gravity_load = 0.0
     if vertical:
-        mechanism = case.get("mechanism_type")
-        if mechanism != "vertical_ball_screw":
+        if case.get("mechanism_type") != "vertical_ball_screw":
             raise ValueError("vertical_axis requires mechanism_type=vertical_ball_screw")
         mass = _number(case, "load_mass_kg", minimum=0.0, exclusive_minimum=True)
         lead = _number(case, "screw_lead_m", minimum=0.0, exclusive_minimum=True)
-        # Magnitude for lifting only; direction and lowering efficiency are not inferred.
-        gravity_torque = mass * G_M_S2 * lead / (2.0 * math.pi * efficiency * ratio)
+        gravity_load = mass * G_M_S2 * lead / (2.0 * math.pi)
 
-    # Signed inertial profile for a positive-direction, rest-to-rest trapezoid.
+    j_total = j_load + j_motor
+    omega_abs = speed_rpm * (2.0 * math.pi / 60.0)
+    omega_signed = direction * omega_abs
+    alpha_acc = direction * omega_abs / t_acc
+    alpha_dec = -direction * omega_abs / t_dec
+    torque_acc = j_total * alpha_acc
+    torque_dec = j_total * alpha_dec
+    kinetic_energy = 0.5 * j_total * omega_abs * omega_abs
+
     profile = []
     cursor = 0.0
+    rms_integral = 0.0
+    peak_total = 0.0
 
-    def add_segment(name: str, duration: float, torque: float,
-                    speed_start: float, speed_end: float) -> None:
-        nonlocal cursor
+    def add_segment(name: str, duration: float, alpha: float, velocity: float,
+                    static: bool = False) -> None:
+        nonlocal cursor, rms_integral, peak_total
         if duration <= 0.0:
             return
+        eta = eta_pos if direction > 0 else eta_neg
+        # External torque is an actuator demand at the output shaft; gravity
+        # is positive in the upward coordinate; friction opposes actual travel.
+        load_torque = external_load + gravity_load + direction * friction_load
+        if static:
+            flow = "static_hold_approximation"
+            motor_load_torque = load_torque / (ratio * eta)
+        elif load_torque * velocity >= 0.0:
+            flow = "motoring"
+            motor_load_torque = load_torque / (ratio * eta)
+        else:
+            flow = "regenerative"
+            motor_load_torque = load_torque * eta / ratio
+        inertial = j_total * alpha
+        total = inertial + motor_load_torque
+        rms_integral += total * total * duration
+        peak_total = max(peak_total, abs(total))
         profile.append({
             "segment": name,
             "time_start_s": cursor,
             "time_end_s": cursor + duration,
             "duration_s": duration,
-            "inertial_torque_nm": torque,
-            "speed_start_rad_s": speed_start,
-            "speed_end_rad_s": speed_end,
+            "motion_direction": direction,
+            "speed_rad_s": velocity,
+            "acceleration_rad_s2": alpha,
+            "inertial_torque_nm": inertial,
+            "load_torque_load_side_nm": load_torque,
+            "transmission_efficiency_used": eta,
+            "power_flow": flow,
+            "load_torque_motor_side_nm": motor_load_torque,
+            "required_motor_torque_nm": total,
         })
         cursor += duration
 
-    add_segment("acceleration", t_acc, torque_acc, 0.0, omega)
-    add_segment("constant_speed", t_const, 0.0, omega, omega)
-    add_segment("deceleration", t_dec, -torque_dec_abs, omega, 0.0)
-    add_segment("dwell", t_dwell, 0.0, 0.0, 0.0)
+    add_segment("acceleration", t_acc, alpha_acc, omega_signed / 2.0)
+    add_segment("constant_speed", t_const, 0.0, omega_signed)
+    add_segment("deceleration", t_dec, alpha_dec, omega_signed / 2.0)
+    add_segment("dwell", t_dwell, 0.0, 0.0, static=True)
     idle = max(0.0, t_cycle - cursor)
-    add_segment("unallocated_cycle_remainder", idle, 0.0, 0.0, 0.0)
+    add_segment("unallocated_cycle_remainder", idle, 0.0, 0.0, static=True)
 
-    # Inertial-only RMS over the complete cycle. This is not motor thermal RMS.
-    rms_inertial = math.sqrt(
-        (torque_acc * torque_acc * t_acc + torque_dec_abs * torque_dec_abs * t_dec)
-        / t_cycle
-    )
-    kinetic_energy = 0.5 * j_total * omega * omega
-
+    rms_total = math.sqrt(rms_integral / t_cycle)
+    gravity_motor_magnitude = abs(gravity_load) / (ratio * (eta_pos if direction > 0 else eta_neg))
     return {
         "case_id": case.get("case_id", "UNNAMED"),
-        "calculation_scope": "INERTIA_ONLY_SIGNED_TRAPEZOIDAL_PROFILE",
+        "calculation_scope": "SIGNED_INERTIA_AND_LOAD_TORQUE_PROFILE",
         "load_inertia_motor_side_kg_m2": j_load,
         "motor_rotor_inertia_kg_m2": j_motor,
         "total_rotational_inertia_motor_side_kg_m2": j_total,
         "load_to_motor_inertia_ratio": j_load / j_motor,
-        "motor_speed_rad_s": omega,
+        "motor_speed_rad_s": omega_signed,
         "acceleration_rad_s2": alpha_acc,
-        "deceleration_magnitude_rad_s2": alpha_dec_abs,
+        "deceleration_rad_s2": alpha_dec,
         "acceleration_inertial_torque_nm": torque_acc,
-        "deceleration_inertial_torque_magnitude_nm": torque_dec_abs,
-        "peak_inertial_torque_magnitude_nm": peak_inertial,
-        "inertial_cycle_rms_torque_nm": rms_inertial,
-        "inertial_torque_profile": profile,
-        "vertical_lifting_gravity_torque_magnitude_nm": gravity_torque,
-        "non_directional_torque_envelope_nm": peak_inertial + (gravity_torque or 0.0),
+        "deceleration_inertial_torque_nm": torque_dec,
+        "peak_inertial_torque_magnitude_nm": max(abs(torque_acc), abs(torque_dec)),
+        "inertial_cycle_rms_torque_nm": math.sqrt(
+            (torque_acc * torque_acc * t_acc + torque_dec * torque_dec * t_dec) / t_cycle
+        ),
+        "required_motor_torque_profile": profile,
+        "peak_required_motor_torque_magnitude_nm": peak_total,
+        "cycle_rms_required_motor_torque_nm": rms_total,
+        "vertical_gravity_load_torque_load_side_nm": gravity_load if vertical else None,
+        "vertical_gravity_motor_torque_magnitude_nm": gravity_motor_magnitude if vertical else None,
         "rotational_kinetic_energy_at_max_speed_j": kinetic_energy,
         "verdict": "NOT_A_SELECTION_OR_SAFETY_VERDICT",
         "limitations": [
-            "Load inertia input is assumed already reflected to the motor shaft; no second gear-ratio reflection is applied.",
-            "The signed profile assumes positive-direction rest-to-rest motion; reverse-direction signs must be inverted.",
-            "External process torque, friction, screw/gear losses beyond the supplied efficiency, and direction-dependent torque signs are not modeled.",
-            "Vertical gravity torque remains a lifting-magnitude estimate and is not combined into the signed profile; lowering, backdriving, counterbalance, and brake holding are not evaluated.",
-            "inertial_cycle_rms_torque_nm includes only modeled inertial acceleration/deceleration torque; it is not thermal-equivalent motor torque and excludes holding/load torque.",
-            "The scalar torque envelope is not a time-aligned total-load torque peak.",
-            "No torque-speed curve, peak-overload duration curve, motor temperature, drive current, DC-bus, or regenerative resistor sizing is evaluated.",
+            "Load inertia input must already be reflected to the motor shaft; no second ratio reflection is applied.",
+            "External load torque is a signed actuator demand at the load shaft; sign convention and source must be documented by the caller.",
+            "Positive vertical-axis coordinate is upward; downward travel reverses the friction sign but gravity remains negative in the load coordinate.",
+            "Positive/negative travel efficiencies are caller-supplied directional values; they are not inferred from product identity or power-flow tests.",
+            "Motoring/regeneration torque mapping is a simplified steady mechanical efficiency model; gearbox backlash, elastic effects, static friction, speed dependence and transient losses are omitted.",
+            "Dwell and unallocated remainder use a conservative motoring efficiency mapping for static support; static efficiency is not physically characterized by this approximation.",
+            "Cycle RMS is calculated from this modeled torque profile only; it is not a validated motor thermal-equivalent torque.",
+            "No torque-speed curve, peak-overload duration curve, drive current, DC bus, brake holding safety or regenerative resistor sizing is evaluated.",
             "Synthetic inputs and this calculation do not establish manufacturer compatibility, machine safety, or measured performance."
         ]
     }
