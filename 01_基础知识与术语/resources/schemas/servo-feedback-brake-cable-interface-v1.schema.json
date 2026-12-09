@@ -1,0 +1,39 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Servo feedback, brake, cable and firmware interface evidence",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["interface_record_id","manufacturer","drive_family","drive_model_scope","motor_family","motor_model_scope","interface_category","drive_interface","motor_interface","signal_or_function","cable_type","cable_order_pattern","connector_drive_side","connector_motor_side","supply_or_electrical_requirements","configuration_parameters","firmware_dependency","compatibility_relation","source_id","document_revision","pdf_page","section_or_table","confidence","review_status","applicability_scope","notes"],
+  "properties":{
+    "interface_record_id":{"type":"string","pattern":"^IFACE-[0-9]{4,}$"},
+    "manufacturer":{"type":"string","minLength":1},
+    "drive_family":{"type":"string","minLength":1},
+    "drive_model_scope":{"type":"string","minLength":1},
+    "motor_family":{"type":"string","minLength":1},
+    "motor_model_scope":{"type":"string","minLength":1},
+    "interface_category":{"enum":["incremental_encoder","absolute_encoder","encoder_type_and_motor_id","motor_power_cable","holding_brake","firmware_motor_id_support"]},
+    "drive_interface":{"type":"string","minLength":1},
+    "motor_interface":{"type":"string","minLength":1},
+    "signal_or_function":{"type":"string","minLength":1},
+    "cable_type":{"type":"string","minLength":1},
+    "cable_order_pattern":{"type":"string"},
+    "connector_drive_side":{"type":"string","minLength":1},
+    "connector_motor_side":{"type":"string","minLength":1},
+    "supply_or_electrical_requirements":{"type":"string","minLength":1},
+    "configuration_parameters":{"type":"string","minLength":1},
+    "firmware_dependency":{"type":"string","minLength":1},
+    "compatibility_relation":{"enum":["manufacturer_documented_interface","conditional_option","configuration_dependent","firmware_dependent"]},
+    "source_id":{"type":"string","pattern":"^SRC-01-[0-9]{4}$"},
+    "document_revision":{"type":"string","minLength":1},
+    "pdf_page":{"type":"string","minLength":1},
+    "section_or_table":{"type":"string","minLength":1},
+    "confidence":{"enum":["high","medium","low","unassessed"]},
+    "review_status":{"enum":["proposed","reviewed","accepted","rejected","superseded"]},
+    "applicability_scope":{"type":"string","minLength":1},
+    "notes":{"type":"string","minLength":1}
+  },
+  "allOf":[
+    {"if":{"properties":{"compatibility_relation":{"const":"firmware_dependent"}},"required":["compatibility_relation"]},"then":{"properties":{"firmware_dependency":{"minLength":1},"review_status":{"const":"proposed"}}}},
+    {"if":{"properties":{"interface_category":{"const":"firmware_motor_id_support"}},"required":["interface_category"]},"then":{"properties":{"compatibility_relation":{"const":"firmware_dependent"}}}}
+  ]
+}
