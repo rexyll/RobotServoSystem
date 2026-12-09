@@ -16,8 +16,8 @@ VENDOR_MAP = ROOT / "templates/servo-vendor-alarm-mapping-v1.csv"
 FMEA_LINK = ROOT / "templates/servo-fmea-taxonomy-link-v1.csv"
 
 TABLES = {
- "servo-fracas-event-register-v1.csv": ["event_id","revision","status","disposition","asset_id","robot_id","axis_id","component_id","serial_number","manufacturer","model","hardware_revision","firmware_version","configuration_id","occurred_at","occurrence_status","detected_at","reported_at","acknowledged_at","impact_start_at","shutdown_at","verified_at","available_at","production_released_at","closed_at","reported_by_role","symptom_summary","source_system","work_order_id","data_origin","evidence_grade","root_cause_status","closure_summary","created_at","updated_at"],
- "servo-fracas-failure-item-v1.csv": ["failure_item_id","event_id","revision","item_role","component_id","part_number","serial_number","manufacturer","model","hardware_revision","firmware_version","failure_mode_code","failure_mode_label","failure_cause_code","failure_cause_label","failure_mechanism_code","failure_mechanism_label","local_effect","system_effect","severity","detectability","classification_scheme","classification_edition","mapping_status","disposition","notes","symptom_scheme_id","symptom_scheme_version","symptom_code","failure_mode_scheme_id","failure_mode_scheme_version","failure_cause_scheme_id","failure_cause_scheme_version","failure_mechanism_scheme_id","failure_mechanism_scheme_version"],
+ "servo-fracas-event-register-v1.csv": ["event_id","revision","status","disposition","asset_id","robot_id","axis_id","component_id","component_object_model_id","component_object_model_version","component_object_code","serial_number","manufacturer","model","hardware_revision","firmware_version","configuration_id","occurred_at","occurrence_status","detected_at","reported_at","acknowledged_at","impact_start_at","shutdown_at","verified_at","available_at","production_released_at","closed_at","reported_by_role","symptom_summary","source_system","work_order_id","data_origin","evidence_grade","root_cause_status","closure_summary","created_at","updated_at"],
+ "servo-fracas-failure-item-v1.csv": ["failure_item_id","event_id","revision","item_role","component_id","component_object_model_id","component_object_model_version","component_object_code","part_number","serial_number","manufacturer","model","hardware_revision","firmware_version","failure_mode_code","failure_mode_label","failure_cause_code","failure_cause_label","failure_mechanism_code","failure_mechanism_label","local_effect","system_effect","severity","detectability","classification_scheme","classification_edition","mapping_status","disposition","notes","symptom_scheme_id","symptom_scheme_version","symptom_code","failure_mode_scheme_id","failure_mode_scheme_version","failure_cause_scheme_id","failure_cause_scheme_version","failure_mechanism_scheme_id","failure_mechanism_scheme_version"],
  "servo-fracas-exposure-measurement-v1.csv": ["exposure_id","event_id","asset_id","window_start","window_end","exposure_type","value","unit","counter_name","counter_value","counter_reset_status","measurement_method","uncertainty_value","uncertainty_unit","evidence_id","source_system","notes"],
  "servo-fracas-maintenance-activity-v1.csv": ["activity_id","event_id","activity_type","start_at","end_at","equipment_state","counts_toward_equipment_downtime","concurrency_group_id","labor_seconds","work_order_id","performed_by_role","activity_result","notes"],
  "servo-fracas-corrective-action-v1.csv": ["action_id","event_id","action_type","title","description","owner_role","opened_at","due_at","implemented_at","verification_start_at","verification_end_at","verification_method","effectiveness_status","configuration_scope","recurrence_check_window","status","evidence_id","notes"],
@@ -116,7 +116,7 @@ def validate_fmea_links(taxonomy):
         relations.add(relation)
 
 
-def validate_failure_item_taxonomy(taxonomy):
+def validate_failure_item_taxonomy(taxonomy, object_hierarchy):
     _, rows = read_rows(ROOT / "templates/servo-fracas-failure-item-v1.csv")
     groups = [
         ("symptom_scheme_id","symptom_scheme_version","symptom_code","symptom"),
@@ -125,6 +125,7 @@ def validate_failure_item_taxonomy(taxonomy):
         ("failure_mechanism_scheme_id","failure_mechanism_scheme_version","failure_mechanism_code","mechanism"),
     ]
     for row in rows:
+        validate_component_object_reference(row, object_hierarchy, "Failure Item")
         for scheme_field, version_field, code_field, dimension in groups:
             values = [row[scheme_field].strip(), row[version_field].strip(), row[code_field].strip()]
             require(not any(values) or all(values), f"incomplete FRACAS taxonomy reference in {code_field}")
@@ -211,6 +212,44 @@ def validate_cross_vendor_relations(taxonomy, registered_sources):
                     f"accepted relation cannot depend on candidate native mappings: {rid}")
 
 
+def validate_component_object_reference(record, object_hierarchy, record_label):
+    fields = ("component_object_model_id","component_object_model_version","component_object_code")
+    values = [record.get(field, "").strip() for field in fields]
+    require(not any(values) or all(values), f"incomplete component object reference in {record_label}")
+    if all(values):
+        key = tuple(values)
+        require(key in object_hierarchy, f"{record_label} has dangling component object reference: {key}")
+
+
+def validate_event_component_objects(fixture, object_hierarchy):
+    asset = fixture.get("asset", {})
+    component_id = asset.get("component_id", "").strip()
+    require(component_id, "fixture asset component_id must remain an instance identifier")
+    ref = asset.get("component_object")
+    if ref is not None:
+        record = {
+            "component_object_model_id": ref.get("model_id", ""),
+            "component_object_model_version": ref.get("model_version", ""),
+            "component_object_code": ref.get("object_code", "")
+        }
+        validate_component_object_reference(record, object_hierarchy, "FRACAS Event asset")
+    require(ref is not None, "synthetic fixture must demonstrate an asset component_object reference")
+
+
+def validate_failure_item_example(object_hierarchy):
+    path = ROOT / "examples/servo-fracas-failure-item-synthetic-example-v1.csv"
+    header, rows = read_rows(path)
+    require(header == TABLES["servo-fracas-failure-item-v1.csv"], "synthetic Failure Item example header mismatch")
+    require(len(rows) == 1, "synthetic Failure Item example must contain exactly one row")
+    row = rows[0]
+    require(row["failure_item_id"].startswith("SYN-") and row["event_id"].startswith("SYN-"),
+            "Failure Item example identifiers must be synthetic")
+    require(row["component_id"].startswith("SYN-"), "Failure Item component_id must be an instance identifier")
+    validate_component_object_reference(row, object_hierarchy, "synthetic Failure Item example")
+    require(row["component_object_code"] == "OBJ.DRIVE.INVERTER",
+            "synthetic Failure Item example must point to the inverter object type")
+
+
 def main():
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     require(schema.get("$schema", "").endswith("2020-12/schema"), "unexpected schema dialect")
@@ -224,6 +263,9 @@ def main():
         require(header == expected, f"{filename}: header mismatch")
         require(len(header) == len(set(header)), f"{filename}: duplicate header")
     failure_header, _ = read_rows(ROOT / "templates/servo-fracas-failure-item-v1.csv")
+    event_header, _ = read_rows(ROOT / "templates/servo-fracas-event-register-v1.csv")
+    require(schema.get("$defs", {}).get("csv_event_columns", {}).get("const") == event_header,
+            "Event Register CSV header differs from Schema csv_event_columns")
     require(schema.get("$defs", {}).get("csv_failure_item_columns", {}).get("const") == failure_header,
             "Failure Item CSV header differs from Schema csv_failure_item_columns")
     relations = fixture["relations"]
@@ -237,11 +279,13 @@ def main():
     registered = source_ids()
     taxonomy = validate_taxonomy(registered)
     validate_vendor_mapping(taxonomy, registered)
-    validate_object_hierarchy(registered)
+    object_hierarchy = validate_object_hierarchy(registered)
+    validate_event_component_objects(fixture, object_hierarchy)
+    validate_failure_item_taxonomy(taxonomy, object_hierarchy)
+    validate_failure_item_example(object_hierarchy)
     validate_cross_vendor_relations(taxonomy, registered)
     validate_fmea_links(taxonomy)
-    validate_failure_item_taxonomy(taxonomy)
-    print("PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; cross-vendor semantic relations; FMEA links; Failure Item taxonomy references")
+    print("PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; FRACAS Event and Failure Item component-object references; cross-vendor semantic relations; FMEA links; Failure Item taxonomy references")
 
 
 if __name__ == "__main__":
