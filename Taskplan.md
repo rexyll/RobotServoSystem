@@ -2132,3 +2132,14 @@
 - 01.01继续进行中，01.02未开始。
 
 - 最终CI：GitHub Actions run **48333215110**（head `58edda414f93cf9eb6fa2a31a293bc35c29f685b`）整体success，`validate` job及“Validate FRACAS, taxonomy and FMEA cross-references”步骤success。该head已包含本任务全部resources数据/Schema/校验器/规范索引变更；之后的章节README、Taskplan和日报提交不改变校验输入。当前main最终HEAD为`9ddbe111145c978ff20a75c9190de7b977e1ede4`。
+
+
+## 追加修订任务 56.202：FRACAS事件与Failure Item接入伺服资产对象层级
+
+- 状态：数据字段、JSON Schema、CSV模板、合成示例、结构校验及文档更新已落盘，等待CI最终复核。
+- `component_id`继续表示具体安装资产/部件实例ID；新增对象类型引用`component_object_model_id`、`component_object_model_version`、`component_object_code`，三字段全有或全空。
+- JSON事件在`asset.component_object`增加同构对象引用；Event Register和Failure Item CSV同步新增三列。Failure Item允许各自引用不同对象类型，以覆盖一个事件涉及多个部件的情况。
+- 新增合成Failure Item示例，引用`RBS-SERVO-OBJECT 1.0.0 / OBJ.DRIVE.INVERTER`；SYN前缀，不代表真实设备/失效，不推断模式、机理或根因。
+- 校验器检查Event与Failure Item对象引用三元组完整性和对象模型/版本/编码存在性，并核对Schema与CSV表头一致。旧记录不自动回填，空引用合法。
+- 边界：对象类型引用不等于BOM核验、现场部件确认、失效根因、可更换性或安全适用性；未开展实机/HIL。
+- 01.01继续进行中，01.02未开始。
