@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Servo product parameter evidence record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "parameter_record_id",
+    "manufacturer",
+    "product_family",
+    "product_model",
+    "identity_level",
+    "parameter_code",
+    "parameter_label",
+    "unit",
+    "condition",
+    "source_id",
+    "document_title",
+    "document_revision",
+    "pdf_page",
+    "section_or_table",
+    "evidence_type",
+    "confidence",
+    "review_status",
+    "applicability_scope",
+    "notes"
+  ],
+  "properties": {
+    "parameter_record_id": {
+      "type": "string",
+      "pattern": "^PARAM-[0-9]{4,}$"
+    },
+    "manufacturer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "product_family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "product_model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order_code": {
+      "type": "string"
+    },
+    "identity_level": {
+      "enum": [
+        "family_reference",
+        "model_code_candidate",
+        "exact_order_code"
+      ]
+    },
+    "parameter_code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]+$"
+    },
+    "parameter_label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "value_numeric": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "value_text": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "condition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^SRC-01-[0-9]{4}$"
+    },
+    "document_title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "document_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pdf_page": {
+      "type": "string",
+      "minLength": 1
+    },
+    "section_or_table": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_type": {
+      "enum": [
+        "official_product_manual",
+        "official_product_catalogue",
+        "official_datasheet",
+        "official_ordering_guide",
+        "supplier_declaration",
+        "engineering_inference",
+        "user_supplied_record"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "unassessed"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "proposed",
+        "reviewed",
+        "accepted",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "applicability_scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "identity_level": {
+            "const": "model_code_candidate"
+          }
+        },
+        "required": [
+          "identity_level"
+        ]
+      },
+      "then": {
+        "properties": {
+          "order_code": {
+            "const": ""
+          },
+          "review_status": {
+            "const": "proposed"
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "unassessed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "identity_level": {
+            "const": "exact_order_code"
+          }
+        },
+        "required": [
+          "identity_level"
+        ]
+      },
+      "then": {
+        "required": [
+          "order_code"
+        ]
+      }
+    }
+  ]
+}
