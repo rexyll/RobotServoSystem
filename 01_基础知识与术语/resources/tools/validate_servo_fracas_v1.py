@@ -403,3 +403,5 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         sys.exit(1)
+
+# 56.204: categorical text parameters may legitimately have no physical unit.
