@@ -1312,3 +1312,14 @@
 - IEC默认口径：0185 MTTR=Mean Time To Restoration；新增1414 IEC MRT。ISO/TR 12489 / ISO 14224行业profile新增1415 MART、1416 MRT、1417 MTTR、1418 MTTRes；相同缩写按来源体系区分。
 - 修订0182、0185、0186、0325～0328、0330等词条；无历史ID需要合并，terminology-id-mapping.csv保持63条。
 - 术语表1,418条/14列；历史映射63条、活动词条1,355条。未取得目标机器人伺服维修事件数据，未计算实测维修/恢复/可用性指标。
+
+
+## 56.196 机器人伺服FRACAS与可靠性/维护事件数据模型
+- 规范：resources/specifications/servo-fracas-data-model-v1.md
+- JSON Schema：resources/schemas/servo-fracas-event-v1.schema.json
+- 合成示例：resources/examples/servo-fracas-synthetic-example-v1.json（仅SYNTHETIC）
+- Python标准库校验器：resources/tools/validate_servo_fracas_v1.py
+- 六张规范化表：resources/templates/servo-fracas-*-v1.csv（事件、失效项、暴露量、维修活动、纠正措施、证据）
+- 来源摘要：resources/webpages/servo-fracas-data-model-sources-2026.md；FRACAS术语审查：resources/term-audits/2026-12-09-fracas-term-collision-review.md
+- 旧53列servo-reliability-maintenance-event-template.csv保留为兼容入口；不自动转换旧数据。
+- FRACAS首选术语保留0195，0364已映射为历史ID；历史映射台账现为64条。
