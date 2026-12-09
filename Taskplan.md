@@ -2229,3 +2229,5 @@
 - 新增5项unittest与独立合成JSON输入；FRACAS验证workflow增加单元测试及CLI smoke test。
 - 工具不计算方向相关摩擦/工艺力、热等效转矩、转矩—转速/过载曲线、再生电阻或抱闸安全，不输出选型通过/失败结论；转矩包络仅为非方向同步的标量上界。
 - 本增补仅扩展56.207计算与程序验证，不改变V1.0冻结任务基线；01.01继续进行中，01.02未启动。
+
+- 56.207计算内核CI复验：Run 48344264182 success，validate job、FRACAS交叉引用校验、5项calculator unittest及合成CLI smoke test均成功；校验输入SHA 34b4dda4ed83e74324d1d45062a8302867803420。当前main后续提交仅为索引/计划记录更新。
