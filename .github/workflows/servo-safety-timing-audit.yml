@@ -348,9 +348,7 @@ on:
       - "01_基础知识与术语/resources/sources.md"
       - "Taskplan.md"
       - "TaskplanRecords/Taskplan-2026-12-09.md"
-
-permissions:
-  contents: read      - "01_基础知识与术语/resources/tools/robot_ot_evidence_attestation.py"
+      - "01_基础知识与术语/resources/tools/robot_ot_evidence_attestation.py"
       - "01_基础知识与术语/resources/tools/test_robot_ot_evidence_attestation.py"
       - "01_基础知识与术语/resources/schemas/robot-ot-dsse-in-toto-envelope-v1.schema.json"
       - "01_基础知识与术语/resources/schemas/robot-ot-evidence-trust-policy-v1.schema.json"
@@ -363,6 +361,8 @@ permissions:
       - "01_基础知识与术语/resources/term-audits/2026-12-09-robot-ot-evidence-attestation-review.md"
       - "01_基础知识与术语/01.01_补充研究_56.181_四层证据包DSSE签名认证外部信任策略与不可变存储准入.md"
 
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
