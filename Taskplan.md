@@ -1927,7 +1927,7 @@
 - 范围：RBS-TERM-1167、1172、1174、1175、1180、1182、1183；同时审查重复Joint Zero Offset记录RBS-TERM-1181/1189。
 - 核心决策：Mechanical Reference Point、Home Switch、Encoder Index/zero mark、Home Position、Home Offset、Machine Zero和Joint Zero Offset属于不同机械/反馈/坐标层；单圈绝对、多圈绝对和软件位置展开为不同概念；回零重复性不等于ISO 9283机器人位姿重复性。
 - 数据修订：7项活动术语统一采用E0项目工作定义，补充定义/scope/source/related_terms/notes；删除Home Switch错误泛化别名“位置传感器”；1181保留为指向1189的历史映射，1189为唯一活动Joint Zero Offset首选条目，清理分类标签误填入aliases。
-- 新增来源SRC-01-0985～0989：HEIDENHAIN General Catalog 09/2026；Rockwell Studio 5000 v38 Homing attributes；Beckhoff AX2000/2500 CANopen 07/2007手册；NumPy 2.5 unwrap；Siemens S7-1500 homing mark/reference cam。摘要位于`01_基础知识与术语/resources/webpages/servo-homing-encoder-reference-sources.md`。
+- 新增来源SRC-01-0985～0990：HEIDENHAIN General Catalog 09/2026及单圈/多圈编码器技术说明；Rockwell Studio 5000 v38 Homing attributes；Beckhoff AX2000/2500 CANopen 07/2007手册；NumPy 2.5 unwrap；Siemens S7-1500 homing mark/reference cam。摘要位于`01_基础知识与术语/resources/webpages/servo-homing-encoder-reference-sources.md`。
 - 交付：`01.01_补充研究_56.185_编码器回零与机械参考点术语治理.md`；`resources/term-audits/2026-12-09-homing-encoder-reference-semantic-review.md`；更新全局CSV、sources.md、01.01正文、章节README和resources README。
 - 验收：全局1,407条/14列；ID唯一连续；本轮7项活动术语全部有来源且引用可解析；RBS related_terms无悬空；1181/1189唯一活动首选冲突已治理；source_id空缺由20条降至13条（其中1条历史映射、12条活动待审）。
 - 限制：本轮为来源交叉核对和仓库静态验证，未执行CI、编码器/驱动器/实机/HIL/安全测试；厂商资料仅代表各自文档版本/产品，不能跨品牌泛化。HEIDENHAIN 09/2026 PDF文本可读取但截图接口不可访问；Beckhoff AX2000/2500手册较旧，目标设备必须另行核对。
