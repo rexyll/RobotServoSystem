@@ -2208,3 +2208,10 @@
 - Validator检查唯一ID、CSV表头、来源登记、厂商/产品系列、类别/关系枚举、proposed状态、线缆pattern边界、绝对编码器电池上下文、抱闸24 VDC和固件版本不臆测规则。
 - 专题报告：`01_基础知识与术语/01.01_补充研究_56.206_反馈编码器抱闸线缆连接器与固件兼容性矩阵.md`。
 - 限制：未核实真实订货号/序列号、线缆长度/弯曲半径、屏蔽接地、实际编码器协议/信号、抱闸电流/负载、EMC、固件升级兼容或安全功能；所有记录保持proposed。
+
+
+### 56.206 CI验证
+- GitHub Actions FRACAS Run **48341765998**（https://github.com/rexyll/RobotServoSystem/actions/runs/48341765998）整体success；validate job及“Validate FRACAS, taxonomy and FMEA cross-references”步骤成功；CI head SHA **8170a014913954e652ca9187052dc9c71c5ab5a0**。
+- Validator输出：**3 product/object/BOM links；17 product parameter evidence rows；4 motor-drive compatibility pairings；7 feedback/brake/cable interface records**。
+- 迭代修复记录：Run 48341499202暴露Siemens 200 V驱动器范围命名未纳入校验器；Run 48341671262暴露抱闸线缆pattern省略号未在notes明确标记为不完整订货号。两项均已修复，最终Run 48341765998通过。
+- 结构/来源校验不等于实物接线、固件版本支持、抱闸性能、EMC或安全认证验证。
