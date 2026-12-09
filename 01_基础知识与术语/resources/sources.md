@@ -1533,3 +1533,11 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 - **SRC-01-1027 — Siemens AG, SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, A5E37208830-011, edition 08/2023.** 官方PDF：https://support.industry.siemens.com/cs/attachments/109824516/V90_PN_1FL6_op_instr_0823_en-US.pdf。附录A.4（印刷页355～360）说明机构参数与运动模式确定、负载惯量/惯量比、速度和转矩计算流程；列出典型负载惯量公式，并给出滚珠丝杠/联轴器加减速转矩算例；区分峰值、长期运动/保持及有效转矩。用于选型方法与算例参考，不把特定产品建议或参数外推到其他系列。获取日期：2026-12-09。核验等级E1（Siemens官方支持附件）。
 - **SRC-01-1028 — Delta Electronics, ASDA-A3 Series Servo Drive User Manual, English edition 2024-01-24.** 官方PDF：https://filecenter.deltaww.com/Products/download/06/060201/Manual/DELTA_IA-ASD_ASDA-A3_UM_EN_20240124.pdf。再生能量计算章节（印刷页2-31/2-32）给出400 W ECM-A3L-CY0604RS1示例：转子惯量0.15×10⁻⁴ kg·m²、3000 rpm、负载惯量比15、周期0.4 s、电容吸收能量8.42 J，手册算得电阻功率17.1 W并说明该示例内置40 W电阻满足该项计算。仅适用于手册指定产品和条件，不推广为通用制动电阻选型公式。获取日期：2026-12-09。核验等级E1（Delta官方文件中心）。
+
+
+## 本轮新增来源（2026-12-10，56.210 电机周期负载热模型）
+
+- **SRC-01-1029 — IEC 60034-1:2026, Rotating electrical machines — Part 1: Rating and performance.** IEC官方出版记录：https://webstore.iec.ch/en/publication/89961。第15版，发布日期2026-03-13，访问日期2026-12-10；访问时状态Valid。官方范围适用于一般旋转电机；集成变频器的机器按电机部件适用，并需结合IEC 61800系列考虑驱动系统要求。用于标准版次和额定/性能范围核对；未复制标准全文，也不声称本项目工具符合标准试验程序。资源摘要：resources/webpages/servo-motor-thermal-modeling-sources-2026.md。核验等级E1（IEC官方目录）。
+- **SRC-01-1030 — MathWorks, Motor Thermal Circuit.** https://www.mathworks.com/help/simscape/ug/motor-thermal-circuit.html。访问日期2026-12-10。官方Simscape示例使用绕组铜耗、定子铁耗、转子损耗等热源，以及热导、热容、机壳/安装法兰/环境对流路径构成多节点电机热网络。用于说明真实电机热路径与损耗分配复杂性；不将示例模型参数移植到具体电机。核验等级E1（软件厂商官方文档）。
+- **SRC-01-1031 — IET Electric Power Applications, Static sensor assisted rotor temperature estimation of permanent magnet machine for the low-speed servo applications.** DOI：https://doi.org/10.1049/elp2.12296。访问日期2026-12-10。论文讨论低速伺服PMSM集中参数热网络、转子磁体温度估计、参数辨识和实验比较；热参数解析估算依赖几何/材料信息，实际参数仍有不确定性。用于支持热网络建模和实验辨识方法，不移植论文电机参数。核验等级E1（同行评审期刊出版页面/DOI）。
+- **SRC-01-1032 — IEEE Transactions on Power Electronics, Hybrid Thermal Modeling With LPTN-Informed Neural Network for Multinode Temperature Estimation in PMSM.** DOI：https://doi.org/10.1109/TPEL.2024.3409388。2024-06-04出版，访问日期2026-12-10。公开摘要讨论多节点LPTN参数不确定性、参数辨识及实验温度验证。用于提示多节点参数可辨识性与模型验证要求，不作为本项目单节点工具的精度证据。核验等级E1（IEEE出版页面/同行评审期刊元数据）。
