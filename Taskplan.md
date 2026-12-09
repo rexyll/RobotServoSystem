@@ -2172,3 +2172,9 @@
 - Validator增加参数Schema/CSV、来源ID、唯一ID、数值/文本互斥、身份层级及候选/精确订货号规则。
 - 专题报告：`01_基础知识与术语/01.01_补充研究_56.204_精确型号订货号与产品参数证据关联.md`。
 - 下一任务建议：56.205 建立电机—驱动器官方配套关系与兼容性矩阵，明确官方配套、可选配置与候选推断的边界。
+
+### 56.204 CI验证
+- GitHub Actions FRACAS Run **48338855537**（https://github.com/rexyll/RobotServoSystem/actions/runs/48338855537）整体success；validate job及“Validate FRACAS, taxonomy and FMEA cross-references”步骤成功。
+- CI head SHA **1dc50c0ae4aa8823ee3a023fc621abba4b439e14**；校验输出：**3 product/object/BOM links；17 product parameter evidence rows**。
+- 两轮失败迭代已修复：类别型文本参数允许unit为空；所有参数行仍必须有来源页码/章节；最终CI在修复后的CSV和validator上通过。
+- 结构与追溯验证不等于实物铭牌、订货可供、兼容性、BOM或安全适用性验证。
