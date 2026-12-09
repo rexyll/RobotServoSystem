@@ -1,0 +1,19 @@
+flowchart LR
+ F["t0: Failure occurs"] --> D["t1: Failure detected"]
+ D --> P["t2: Repair preparation / waiting ends"]
+ P --> R["t3: Effective active repair ends"]
+ R --> A["t4: Verified and available for operation"]
+ subgraph ISO["ISO/TR 12489 / ISO 14224 profile"]
+  MART["MART = E(active repair interval)"]
+  MRTISO["MRT = E(t4 - t1)"]
+  MTTRES["MTTRes = E(t4 - t0) = MFDT + MRT"]
+ end
+ subgraph IEC["IEC 60050-192 profile"]
+  REPAIR["Repair time = fault localization + fault correction + function check"]
+  MRTIEC["MRT = E(repair time)"]
+  MTTRIEC["MTTR = E(time to restoration)"]
+  EXCLUDE["Repair time excludes technical, administrative and logistic delays"]
+  REPAIR --> MRTIEC
+  REPAIR -.-> EXCLUDE
+ end
+ A --> MDT["MDT: mean down-state duration under declared boundary"]
