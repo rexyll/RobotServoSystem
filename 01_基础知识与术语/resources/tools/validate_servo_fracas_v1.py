@@ -139,6 +139,11 @@ def validate_failure_item_taxonomy(taxonomy, object_hierarchy):
 
 PRODUCT_OBJECT_LINK = ROOT / "templates/servo-product-object-bom-link-v1.csv"
 PRODUCT_OBJECT_SCHEMA = ROOT / "schemas/servo-product-object-bom-link-v1.schema.json"
+PRODUCT_PARAMETER_CSV = ROOT / "templates/servo-product-parameter-evidence-v1.csv"
+PRODUCT_PARAMETER_SCHEMA = ROOT / "schemas/servo-product-parameter-evidence-v1.schema.json"
+PRODUCT_PARAMETER_COLUMNS = ["parameter_record_id","manufacturer","product_family","product_model","order_code","identity_level","parameter_code","parameter_label","value_numeric","value_text","unit","condition","source_id","document_title","document_revision","pdf_page","section_or_table","evidence_type","confidence","review_status","applicability_scope","notes"]
+PRODUCT_PARAMETER_IDENTITIES = {"family_reference","model_code_candidate","exact_order_code"}
+PRODUCT_PARAMETER_EVIDENCE = {"official_product_manual","official_product_catalogue","official_datasheet","official_ordering_guide","supplier_declaration","engineering_inference","user_supplied_record"}
 PRODUCT_LINK_COLUMNS = ["link_id","object_model_id","object_model_version","object_code","manufacturer","product_family","product_model","order_code","bom_id","bom_revision","bom_item_id","part_number","part_revision","asset_id","serial_number","configuration_id","relationship_type","evidence_type","source_id","document_revision","document_date","applicability_scope","confidence","review_status","valid_from","valid_to","applicability_note"]
 PRODUCT_RELATIONS = {"family_scope_reference","model_implements_object","order_code_configures_object","bom_item_realizes_object","asset_instantiates_orderable_product"}
 PRODUCT_EVIDENCE = {"official_product_catalogue","official_product_manual","official_bom","official_parts_list","official_ordering_guide","supplier_declaration","engineering_inference","user_supplied_record"}
@@ -257,6 +262,42 @@ def validate_product_object_bom_links(object_hierarchy, registered_sources):
     return len(rows)
 
 
+
+def validate_product_parameter_evidence(registered_sources):
+    header, rows = read_rows(PRODUCT_PARAMETER_CSV)
+    require(header == PRODUCT_PARAMETER_COLUMNS, "product parameter evidence CSV header mismatch")
+    ids = set()
+    for row in rows:
+        rid = row["parameter_record_id"].strip()
+        require(rid and rid not in ids, f"empty/duplicate product parameter record ID: {rid}")
+        ids.add(rid)
+        require(all(row[k].strip() for k in ("manufacturer","product_family","product_model","parameter_code",
+                "parameter_label","condition","source_id","document_title","document_revision","pdf_page",
+                "section_or_table","applicability_scope","notes")), f"incomplete product parameter evidence row: {rid}")
+        require(row["identity_level"] in PRODUCT_PARAMETER_IDENTITIES, f"invalid product identity level: {rid}")
+        require(row["evidence_type"] in PRODUCT_PARAMETER_EVIDENCE, f"invalid product parameter evidence type: {rid}")
+        require(row["confidence"] in {"high","medium","low","unassessed"}, f"invalid product parameter confidence: {rid}")
+        require(row["review_status"] in FMEA_STATUSES, f"invalid product parameter review status: {rid}")
+        require(row["source_id"] in registered_sources, f"unregistered product parameter source: {rid}")
+        numeric, textual = row["value_numeric"].strip(), row["value_text"].strip()
+        require(bool(numeric) != bool(textual), f"product parameter must contain exactly one numeric or text value: {rid}")
+        if numeric:
+            try:
+                float(numeric)
+            except ValueError as exc:
+                raise ValueError(f"non-numeric parameter value: {rid}") from exc
+        if row["identity_level"] == "model_code_candidate":
+            require(not row["order_code"].strip(), f"candidate model-code row must not claim an order code: {rid}")
+            require(row["review_status"] == "proposed" and row["confidence"] in {"low","unassessed"},
+                    f"candidate model-code row must remain proposed/low confidence: {rid}")
+        if row["identity_level"] == "exact_order_code":
+            require(row["order_code"].strip(), f"exact-order-code parameter row lacks order code: {rid}")
+        if row["review_status"] == "accepted":
+            require(row["identity_level"] == "exact_order_code" and row["confidence"] in {"high","medium"},
+                    f"accepted parameter evidence must be exact-order-code with sufficient confidence: {rid}")
+    return len(rows)
+
+
 def validate_component_object_reference(record, object_hierarchy, record_label):
     fields = ("component_object_model_id","component_object_model_version","component_object_code")
     values = [record.get(field, "").strip() for field in fields]
@@ -307,6 +348,17 @@ def main():
             "product-object schema required fields incomplete")
     require(set(product_schema.get("properties", {}).get("relationship_type", {}).get("enum", [])) == PRODUCT_RELATIONS,
             "product-object schema relationship enum mismatch")
+    parameter_schema = json.loads(PRODUCT_PARAMETER_SCHEMA.read_text(encoding="utf-8"))
+    require(parameter_schema.get("$schema", "").endswith("2020-12/schema"), "unexpected product parameter schema dialect")
+    require(parameter_schema.get("type") == "object" and parameter_schema.get("additionalProperties") is False,
+            "product parameter schema must be a closed object")
+    parameter_required = set(parameter_schema.get("required", []))
+    require({"parameter_record_id","manufacturer","product_family","product_model","identity_level","parameter_code",
+             "parameter_label","condition","source_id","document_title","document_revision","pdf_page",
+             "section_or_table","evidence_type","confidence","review_status","applicability_scope","notes"} <= parameter_required,
+            "product parameter schema required fields incomplete")
+    require(set(parameter_schema.get("properties", {}).get("identity_level", {}).get("enum", [])) == PRODUCT_PARAMETER_IDENTITIES,
+            "product parameter schema identity-level enum mismatch")
     require(schema.get("$schema", "").endswith("2020-12/schema"), "unexpected schema dialect")
     require(schema.get("additionalProperties") is False, "root must reject additional properties")
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -340,8 +392,9 @@ def main():
     validate_failure_item_example(object_hierarchy)
     validate_cross_vendor_relations(taxonomy, registered)
     product_link_count = validate_product_object_bom_links(object_hierarchy, registered)
+    product_parameter_count = validate_product_parameter_evidence(registered)
     validate_fmea_links(taxonomy)
-    print(f"PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; FRACAS Event and Failure Item component-object references; cross-vendor semantic relations; {product_link_count} product/object/BOM links; FMEA links; Failure Item taxonomy references")
+    print(f"PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; FRACAS Event and Failure Item component-object references; cross-vendor semantic relations; {product_link_count} product/object/BOM links; {product_parameter_count} product parameter evidence rows; FMEA links; Failure Item taxonomy references")
 
 
 if __name__ == "__main__":
