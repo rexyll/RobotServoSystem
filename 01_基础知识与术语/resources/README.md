@@ -286,3 +286,10 @@
 - term-audits/2026-12-09-functional-safety-stop-terms-semantic-review.md：1398～1407定义/缩写/别名/关联审查。
 - diagrams/servo-functional-safety-stop-functions.mmd：STO、SS1-t/r、SS2-t/r、SOS、SLS以及Stop Category/急停复位关系。
 - 更新datasets/robot-servo-terminology.csv；没有增加或重编号term_id。
+
+## 2026-12-09 功能安全等级、架构类别与危险失效度量（56.188）
+- `webpages/functional-safety-integrity-levels-and-metrics-sources.md`：IEC 61508-1/-4/-6、ISO 13849-1:2023、IEC 62061:2026版次和Siemens V21模式/指标边界；来源SRC-01-0999～1001及复用来源。
+- `term-audits/2026-12-09-safety-integrity-and-metrics-semantic-review.md`：0197～0205、0194/0351和1408～1411语义、字段、来源与关系审查。
+- `diagrams/functional-safety-integrity-metrics-map.mmd`：PLr/PL/架构类别、MTTFd/DCavg/CCF与PFDavg/PFH模式选择关系图。
+- 更新`datasets/robot-servo-terminology.csv`、`datasets/terminology-id-mapping.csv`及01.01正文；0194映射到0351，增加1408～1411。
+- 未执行CI、SISTEMA/Markov/PFH计算、真实设备/HIL/机器人安全功能验证或认证。
