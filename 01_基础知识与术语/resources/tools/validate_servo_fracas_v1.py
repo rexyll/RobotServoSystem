@@ -398,7 +398,7 @@ def validate_feedback_brake_interfaces(registered_sources):
             require(row["motor_family"] in {"ECM-A3 / ECM-B3","ECM-A3 / ECM-B3"},
                     f"Delta motor family mismatch: {rid}")
         elif row["manufacturer"] == "Siemens":
-            require(row["drive_family"] == "SINAMICS V90 PN" and row["motor_family"] == "SIMOTICS S-1FL6"
+            require(row["drive_family"] in {"SINAMICS V90 PN","SINAMICS V90 PN 200 V"} and row["motor_family"] == "SIMOTICS S-1FL6"
                     and row["source_id"] == "SRC-01-1026",
                     f"Siemens feedback interface family/source mismatch: {rid}")
         else:
