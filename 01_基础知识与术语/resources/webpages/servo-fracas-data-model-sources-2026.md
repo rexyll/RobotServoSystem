@@ -1,0 +1,6 @@
+# FRACAS data model sources — 2026-12-09
+
+- **MIL-HDBK-2155 — Failure Reporting, Analysis and Corrective Action Taken.** DLA ASSIST QuickSearch: https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=207200 . Catalog record lists status Active; document date 2019-07-19; catalog record checked 2026-12-09. Used for FRACAS management-process context. Full standard not copied.
+- **IEC 60300-3-2:2004 — Dependability management — Part 3-2: Application guide — Collection of dependability data from the field.** IEC catalogue: https://webstore.iec.ch/en/publication/1301 . Used for field data collection/feedback context; not a robot-servo-specific mandatory standard.
+- **ISO 14224:2016 — Petroleum, petrochemical and natural gas industries — Collection and exchange of reliability and maintenance data for equipment.** ISO catalogue: https://www.iso.org/standard/64076.html . Its sector scope is oil, gas and petrochemical; referenced only for data structure and quality practices, not as a robot-servo compliance requirement.
+- **IEC 60812:2018 — Failure modes and effects analysis (FMEA and FMECA).** IEC catalogue: https://webstore.iec.ch/en/publication/26359 . Defines generic FMEA/FMECA method for hardware, software, processes and interfaces. This project taxonomy should be tailored to servo assets and should not imply safety certification.
