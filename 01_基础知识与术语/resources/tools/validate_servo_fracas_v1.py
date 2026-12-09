@@ -45,7 +45,7 @@ def read_rows(path):
 
 def source_ids():
     text = SOURCES.read_text(encoding="utf-8")
-    return set(re.findall(r"SRC-01-\\d{4}", text))
+    return set(re.findall(r"SRC-01-\d{4}", text))
 
 
 def validate_taxonomy(registered_sources):
