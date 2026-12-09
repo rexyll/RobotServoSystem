@@ -424,3 +424,10 @@
 - schemas/servo-load-matching-case-v1.schema.json、specifications/servo-load-matching-v1.md：惯量折算、速度/加速度、动态转矩、周期RMS转矩、垂直轴重力转矩、保持制动器和再生能量边界。
 - webpages/servo-load-matching-sources.md：新增SRC-01-1027 Siemens V90/S-1FL6选型附录及SRC-01-1028 Delta ASDA-A3再生能量算例。
 - tools/validate_servo_fracas_v1.py：新增案例Schema契约、CSV表头/唯一ID、数值范围、运动时间、垂直轴输入、来源登记及synthetic保守状态校验。静态校验不代表完整动力学/热分析或实机验证。
+
+
+## 2026-12-09 伺服电机—机械负载匹配计算内核（56.207增补）
+- tools/servo_load_matching_calculator.py：标准库受限计算内核；仅计算电机侧惯量、惯量比、惯性加减速转矩、旋转动能和垂直滚珠丝杠提升方向重力转矩幅值。
+- tools/test_servo_load_matching_calculator.py：5项单元测试；FRACAS CI增加unittest和CLI smoke test。
+- examples/servo-load-matching-synthetic-input-v1.json：独立合成输入；不关联厂商型号或来源参数。
+- 不计算热等效转矩、过载曲线、实际方向相关负载、制动电阻或抱闸安全；不输出选型通过/失败结论。
