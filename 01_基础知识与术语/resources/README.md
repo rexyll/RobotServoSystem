@@ -438,3 +438,12 @@
 - `tools/test_servo_load_matching_calculator.py`：新增2项测试，覆盖加速正转矩/减速负转矩、周期RMS、未分配周期余量显式建模。
 - 专题报告：`../01.01_补充研究_56.208_轨迹同步惯性转矩剖面与周期RMS计算.md`；模型规范已追加56.208公式和边界。
 - 不将惯性RMS称为热等效转矩；垂直重力、摩擦、工艺外力、过载曲线、热模型、再生和抱闸安全均未纳入。
+
+
+## 2026-12-10 方向相关负载转矩与完整轨迹总转矩模型（56.209）
+- `tools/servo_load_matching_calculator.py`：增加`motion_direction`、正/负方向传动效率、带符号负载轴外部需求转矩、摩擦阻力幅值；增加`required_motor_torque_profile`、总需求转矩峰值和周期RMS。
+- `schemas/servo-load-matching-case-v1.schema.json`：增加方向和负载输入可选字段；原CSV案例模板保持原列不变。
+- `examples/servo-load-matching-synthetic-input-v1.json`：补入方向效率和负载字段，仍为合成数据。
+- `tools/test_servo_load_matching_calculator.py`：扩展至12项测试，覆盖正/负行程、motoring/regenerative简化映射、方向效率、摩擦符号、垂直重力符号及非法输入。
+- `specifications/servo-load-matching-v1.md`与56.209专题报告记录公式、约定和限制。
+- 总需求RMS不是热等效转矩；静态效率采用标记的保守近似；没有真实产品效率/实测轴数据、热/制动安全或HIL/实机验证。
