@@ -1,0 +1,735 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rexyll/RobotServoSystem/blob/main/01_%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8E%E6%9C%AF%E8%AF%AD/resources/schemas/servo-fracas-event-v1.schema.json",
+  "title": "Robot Servo FRACAS Event v1",
+  "description": "Canonical event record for robotics servo FRACAS. Child records are maintained in linked CSV/API resources.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "event_id",
+    "revision",
+    "status",
+    "disposition",
+    "asset",
+    "event_time",
+    "restoration_status",
+    "symptom_summary",
+    "data_origin",
+    "evidence_grade",
+    "relations",
+    "closure"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "record_type": {
+      "const": "failure_event"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "reported",
+        "triaged",
+        "under_investigation",
+        "maintenance_in_progress",
+        "restored_pending_verification",
+        "corrective_action_open",
+        "closed",
+        "reopened",
+        "cancelled"
+      ]
+    },
+    "disposition": {
+      "enum": [
+        "confirmed_failure",
+        "intermittent_failure",
+        "no_fault_found",
+        "false_alarm",
+        "duplicate",
+        "non_failure",
+        "undetermined"
+      ]
+    },
+    "reported_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "reported_by_role": {
+      "type": "string"
+    },
+    "asset": {
+      "$ref": "#/$defs/asset"
+    },
+    "event_time": {
+      "$ref": "#/$defs/event_time"
+    },
+    "restoration_status": {
+      "enum": [
+        "not_restored",
+        "temporarily_restored",
+        "restored",
+        "not_applicable"
+      ]
+    },
+    "symptom_summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_origin": {
+      "enum": [
+        "field",
+        "factory",
+        "development",
+        "verification_test",
+        "simulation",
+        "synthetic"
+      ]
+    },
+    "evidence_grade": {
+      "enum": [
+        "E0",
+        "E1",
+        "E2",
+        "E3",
+        "SYNTHETIC"
+      ]
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "work_order_id": {
+      "type": "string"
+    },
+    "relations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "failure_item_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "exposure_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "activity_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "corrective_action_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "closure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "closed"
+      ],
+      "properties": {
+        "closed": {
+          "type": "boolean"
+        },
+        "closed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "closure_summary": {
+          "type": "string"
+        },
+        "effectiveness_verified": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "robot_id": {
+          "type": "string"
+        },
+        "axis_id": {
+          "type": "string"
+        },
+        "component_id": {
+          "type": "string"
+        },
+        "serial_number": {
+          "type": "string"
+        },
+        "manufacturer": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "hardware_revision": {
+          "type": "string"
+        },
+        "firmware_version": {
+          "type": "string"
+        },
+        "configuration_id": {
+          "type": "string"
+        }
+      }
+    },
+    "event_time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurrence_status",
+        "clock_domain",
+        "time_zone_basis",
+        "sync_status"
+      ],
+      "properties": {
+        "occurrence_status": {
+          "enum": [
+            "exact",
+            "estimated",
+            "interval",
+            "unknown"
+          ]
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "occurrence_start_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "occurrence_end_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "detected_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "acknowledged_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "impact_start_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "shutdown_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "verified_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "available_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "production_released_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "clock_domain": {
+          "type": "string"
+        },
+        "time_zone_basis": {
+          "type": "string"
+        },
+        "sync_status": {
+          "enum": [
+            "synchronized",
+            "estimated_offset",
+            "unsynchronized",
+            "unknown"
+          ]
+        },
+        "timestamp_uncertainty_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unknown_reason": {
+          "type": "string"
+        }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "failure_item_id",
+        "event_id",
+        "item_role"
+      ],
+      "properties": {
+        "failure_item_id": {
+          "type": "string"
+        },
+        "event_id": {
+          "type": "string"
+        },
+        "item_role": {
+          "enum": [
+            "failed",
+            "suspected",
+            "affected",
+            "replaced",
+            "tested"
+          ]
+        },
+        "failure_mode_code": {
+          "type": "string"
+        },
+        "failure_cause_code": {
+          "type": "string"
+        },
+        "failure_mechanism_code": {
+          "type": "string"
+        },
+        "local_effect": {
+          "type": "string"
+        },
+        "system_effect": {
+          "type": "string"
+        },
+        "disposition": {
+          "type": "string"
+        }
+      }
+    },
+    "exposure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exposure_id",
+        "event_id",
+        "window_start",
+        "window_end",
+        "exposure_type",
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "exposure_id": {
+          "type": "string"
+        },
+        "event_id": {
+          "type": "string"
+        },
+        "asset_id": {
+          "type": "string"
+        },
+        "window_start": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "window_end": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "exposure_type": {
+          "enum": [
+            "energized_hours",
+            "servo_enabled_hours",
+            "motion_hours",
+            "operating_hours",
+            "cycles",
+            "starts_stops",
+            "power_cycles",
+            "other"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string"
+        },
+        "counter_name": {
+          "type": "string"
+        },
+        "counter_reset_status": {
+          "enum": [
+            "normal",
+            "reset",
+            "rollover",
+            "unknown"
+          ]
+        },
+        "measurement_method": {
+          "type": "string"
+        },
+        "uncertainty_value": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "activity_id",
+        "event_id",
+        "activity_type",
+        "start_at",
+        "end_at",
+        "equipment_state",
+        "counts_toward_equipment_downtime"
+      ],
+      "properties": {
+        "activity_id": {
+          "type": "string"
+        },
+        "event_id": {
+          "type": "string"
+        },
+        "activity_type": {
+          "enum": [
+            "diagnosis",
+            "active_repair",
+            "parts_wait",
+            "logistics_delay",
+            "administrative_wait",
+            "verification",
+            "other"
+          ]
+        },
+        "start_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "end_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "equipment_state": {
+          "type": "string"
+        },
+        "counts_toward_equipment_downtime": {
+          "type": "boolean"
+        },
+        "concurrency_group_id": {
+          "type": "string"
+        },
+        "labor_seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_id",
+        "event_id",
+        "action_type",
+        "status"
+      ],
+      "properties": {
+        "action_id": {
+          "type": "string"
+        },
+        "event_id": {
+          "type": "string"
+        },
+        "action_type": {
+          "enum": [
+            "containment",
+            "corrective",
+            "preventive",
+            "design_change",
+            "process_change",
+            "software_change",
+            "supplier_action"
+          ]
+        },
+        "status": {
+          "enum": [
+            "open",
+            "approved",
+            "implemented",
+            "verification_pending",
+            "effective",
+            "ineffective",
+            "cancelled"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "owner_role": {
+          "type": "string"
+        },
+        "implemented_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "effectiveness_status": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "event_id",
+        "evidence_type",
+        "uri",
+        "acquired_at",
+        "originality"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string"
+        },
+        "event_id": {
+          "type": "string"
+        },
+        "evidence_type": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "media_type": {
+          "type": "string"
+        },
+        "acquired_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "acquired_by_role": {
+          "type": "string"
+        },
+        "originality": {
+          "enum": [
+            "original",
+            "copy",
+            "derived",
+            "synthetic"
+          ]
+        },
+        "chain_of_custody_ref": {
+          "type": "string"
+        },
+        "confidentiality": {
+          "type": "string"
+        }
+      }
+    },
+    "csv_event_columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "event_id",
+        "revision",
+        "status",
+        "disposition",
+        "asset_id",
+        "robot_id",
+        "axis_id",
+        "component_id",
+        "serial_number",
+        "manufacturer",
+        "model",
+        "hardware_revision",
+        "firmware_version",
+        "configuration_id",
+        "occurred_at",
+        "occurrence_status",
+        "detected_at",
+        "reported_at",
+        "acknowledged_at",
+        "impact_start_at",
+        "shutdown_at",
+        "verified_at",
+        "available_at",
+        "production_released_at",
+        "closed_at",
+        "reported_by_role",
+        "symptom_summary",
+        "source_system",
+        "work_order_id",
+        "data_origin",
+        "evidence_grade",
+        "root_cause_status",
+        "closure_summary",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "csv_failure_item_columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "failure_item_id",
+        "event_id",
+        "revision",
+        "item_role",
+        "component_id",
+        "part_number",
+        "serial_number",
+        "manufacturer",
+        "model",
+        "hardware_revision",
+        "firmware_version",
+        "failure_mode_code",
+        "failure_mode_label",
+        "failure_cause_code",
+        "failure_cause_label",
+        "failure_mechanism_code",
+        "failure_mechanism_label",
+        "local_effect",
+        "system_effect",
+        "severity",
+        "detectability",
+        "classification_scheme",
+        "classification_edition",
+        "mapping_status",
+        "disposition",
+        "notes"
+      ]
+    },
+    "csv_exposure_columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "exposure_id",
+        "event_id",
+        "asset_id",
+        "window_start",
+        "window_end",
+        "exposure_type",
+        "value",
+        "unit",
+        "counter_name",
+        "counter_value",
+        "counter_reset_status",
+        "measurement_method",
+        "uncertainty_value",
+        "uncertainty_unit",
+        "evidence_id",
+        "source_system",
+        "notes"
+      ]
+    },
+    "csv_activity_columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "activity_id",
+        "event_id",
+        "activity_type",
+        "start_at",
+        "end_at",
+        "equipment_state",
+        "counts_toward_equipment_downtime",
+        "concurrency_group_id",
+        "labor_seconds",
+        "work_order_id",
+        "performed_by_role",
+        "activity_result",
+        "notes"
+      ]
+    },
+    "csv_action_columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "action_id",
+        "event_id",
+        "action_type",
+        "title",
+        "description",
+        "owner_role",
+        "opened_at",
+        "due_at",
+        "implemented_at",
+        "verification_start_at",
+        "verification_end_at",
+        "verification_method",
+        "effectiveness_status",
+        "configuration_scope",
+        "recurrence_check_window",
+        "status",
+        "evidence_id",
+        "notes"
+      ]
+    },
+    "csv_evidence_columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "const": [
+        "evidence_id",
+        "event_id",
+        "related_record_type",
+        "related_record_id",
+        "evidence_type",
+        "uri",
+        "sha256",
+        "media_type",
+        "acquired_at",
+        "acquired_by_role",
+        "source_system",
+        "acquisition_method",
+        "originality",
+        "chain_of_custody_ref",
+        "confidentiality",
+        "retention_until",
+        "notes"
+      ]
+    }
+  }
+}
