@@ -79,3 +79,8 @@ Official source URLs and scope notes are recorded in `resources/sources.md` and 
 The structural validator and GitHub Actions workflow check taxonomy identity uniqueness by scheme/version/code, allowed dimensions/statuses, source references, vendor mapping target existence and duplicate code scope. This does not prove engineering correctness, diagnostic completeness, product applicability beyond the cited manual scope, physical root cause, failure probability, safety integrity or field correlation.
 
 No target robot/servo hardware, drive, motor, encoder, resolver, cable or field FRACAS event was available for physical inspection or fault injection. No insulation resistance/PI, surge/partial-discharge, demagnetization, DC-link ripple, current-sensor calibration, encoder signal-margin or EMC tests were performed. Do not treat this vocabulary as service instructions or safety validation.
+
+
+## 7. 56.201 — Object hierarchy and cross-vendor relation layer
+
+The asset object tree is maintained separately from failure-taxonomy parents in `servo-asset-object-hierarchy-v1.csv`. It defines a reference containment model from servo assembly to subsystem, component and subcomponent; it is not a product BOM or installed-asset inventory. Cross-vendor pairwise semantics are recorded in `servo-cross-vendor-semantic-relations-v1.csv`. The Siemens V90 F31110 / Mitsubishi MR-J5 AL.020 relation remains candidate-only because the Siemens quick-guide label does not identify the serial interface as the encoder channel. See `servo-asset-hierarchy-and-cross-vendor-mapping-v1.md` for rules and limits.
