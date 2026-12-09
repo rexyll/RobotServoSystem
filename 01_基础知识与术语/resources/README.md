@@ -344,3 +344,11 @@
 - tools/validate_servo_fracas_v1.py：标准库结构、CSV列、主键/关联和时间顺序校验器。
 - templates/servo-fracas-*-v1.csv：六张规范化空表；旧扁平模板保留兼容。
 - webpages/servo-fracas-data-model-sources-2026.md、term-audits/2026-12-09-fracas-term-collision-review.md：来源和术语治理材料。
+
+
+## 2026-12-09 机器人伺服失效分类体系与厂商告警码映射（56.197）
+- specifications/servo-failure-taxonomy-v1.md：建立症状、厂商告警、功能失效模式、机理、原因、影响及处置的正交分类初稿。
+- templates/servo-failure-taxonomy-v1.csv：项目分类词表模板。
+- templates/servo-vendor-alarm-mapping-v1.csv：厂商原始告警码、型号/固件/手册版本、停止方式、映射关系和证据等级模板。
+- webpages/servo-failure-taxonomy-sources-2026.md：Delta ASDA-A3、Yaskawa Sigma-7、Mitsubishi MR-J5、Siemens SINAMICS V90官方资料摘要。只登记链接和摘要，不复制受版权保护手册。
+- 进行中：尚未完成首批taxonomy叶节点和四家厂商的代表性代码映射，未开展现场相关性验证。
