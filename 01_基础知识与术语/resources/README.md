@@ -335,3 +335,12 @@
 - term-audits/2026-12-09-maintenance-time-terminology-review.md：MTTR/MRT/MART/MTTRes/MACMT/MDT的来源限定、事件时间线及重复缩写审查。
 - diagrams/servo-maintenance-time-taxonomy.mmd：维修准备、主动修复、恢复及down-time指标的时间线图源。
 - datasets/robot-servo-terminology.csv：修订0182、0185、0186、0325～0328、0330并新增1414～1418；不改历史映射台账。
+
+
+## 2026-12-09 机器人伺服FRACAS与维修事件数据模型（56.196）
+- specifications/servo-fracas-data-model-v1.md：六实体规范化数据模型、事件生命周期、字段字典、时间口径和兼容规则。
+- schemas/servo-fracas-event-v1.schema.json：Draft 2020-12 JSON Schema。
+- examples/servo-fracas-synthetic-example-v1.json：纯合成事件，示例含并行诊断/物流等待。
+- tools/validate_servo_fracas_v1.py：标准库结构、CSV列、主键/关联和时间顺序校验器。
+- templates/servo-fracas-*-v1.csv：六张规范化空表；旧扁平模板保留兼容。
+- webpages/servo-fracas-data-model-sources-2026.md、term-audits/2026-12-09-fracas-term-collision-review.md：来源和术语治理材料。
