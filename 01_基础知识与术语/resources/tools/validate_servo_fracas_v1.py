@@ -138,6 +138,7 @@ def validate_failure_item_taxonomy(taxonomy, object_hierarchy):
 
 
 PRODUCT_OBJECT_LINK = ROOT / "templates/servo-product-object-bom-link-v1.csv"
+PRODUCT_OBJECT_SCHEMA = ROOT / "schemas/servo-product-object-bom-link-v1.schema.json"
 PRODUCT_LINK_COLUMNS = ["link_id","object_model_id","object_model_version","object_code","manufacturer","product_family","product_model","order_code","bom_id","bom_revision","bom_item_id","part_number","part_revision","asset_id","serial_number","configuration_id","relationship_type","evidence_type","source_id","document_revision","document_date","applicability_scope","confidence","review_status","valid_from","valid_to","applicability_note"]
 PRODUCT_RELATIONS = {"family_scope_reference","model_implements_object","order_code_configures_object","bom_item_realizes_object","asset_instantiates_orderable_product"}
 PRODUCT_EVIDENCE = {"official_product_catalogue","official_product_manual","official_bom","official_parts_list","official_ordering_guide","supplier_declaration","engineering_inference","user_supplied_record"}
@@ -296,6 +297,16 @@ def validate_failure_item_example(object_hierarchy):
 
 def main():
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    product_schema = json.loads(PRODUCT_OBJECT_SCHEMA.read_text(encoding="utf-8"))
+    require(product_schema.get("$schema", "").endswith("2020-12/schema"), "unexpected product-object schema dialect")
+    require(product_schema.get("type") == "object" and product_schema.get("additionalProperties") is False,
+            "product-object schema must be a closed object")
+    product_required = set(product_schema.get("required", []))
+    require({"link_id","object_model_id","object_model_version","object_code","manufacturer","product_family",
+             "relationship_type","evidence_type","source_id","applicability_scope","confidence","review_status"} <= product_required,
+            "product-object schema required fields incomplete")
+    require(set(product_schema.get("properties", {}).get("relationship_type", {}).get("enum", [])) == PRODUCT_RELATIONS,
+            "product-object schema relationship enum mismatch")
     require(schema.get("$schema", "").endswith("2020-12/schema"), "unexpected schema dialect")
     require(schema.get("additionalProperties") is False, "root must reject additional properties")
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
