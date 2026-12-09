@@ -1260,3 +1260,10 @@
 - resources/diagrams/servo-functional-safety-stop-functions.mmd：STO/SS1/SS2/SOS/SLS与机器停止类别关系图。
 - 更新全局术语CSV；本轮不新增、删除或重编号term_id。未执行实机/HIL或安全功能验证。
 - 游标56.187；01.01继续进行中，01.02未开始。
+
+## 56.188 功能安全等级、架构类别与危险失效度量术语治理
+- [专题文档](./01.01_补充研究_56.188_功能安全等级架构与危险失效度量术语治理.md)
+- [语义审查报告](./resources/term-audits/2026-12-09-safety-integrity-and-metrics-semantic-review.md)
+- [标准与产品来源摘要](./resources/webpages/functional-safety-integrity-levels-and-metrics-sources.md)
+- [指标与模式关系图](./resources/diagrams/functional-safety-integrity-metrics-map.mmd)
+- 术语治理覆盖PL/PLr/SIL、PFH/PFHd/PFDavg、DC/DCavg、MTTFd、SRP/CS架构类别、功能安全运行模式及CCF历史映射；未声明目标设备已通过PL/SIL或安全功能验证。
