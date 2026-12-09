@@ -243,3 +243,12 @@
 - templates/robot-ot-evidence-custody-ledger-template.json及四份CSV：账本、事件、密钥生命周期、TSA/Rekor证明、WORM对象版本与核验记录。
 - webpages/robot-ot-evidence-custody-chain-sources.md、diagrams/robot-ot-evidence-custody-chain-flow.mmd、term-audits/2026-12-09-robot-ot-evidence-custody-chain-review.md。
 - 对应研究游标：56.182。
+
+
+## 2026-12-09 证据保管链、可信时间与密钥生命周期（56.182）
+- tools/audit_robot_ot_evidence_custody_chain.py：离线seal/verify，验证事件hash chain、移交签收、签名信封摘要、key lifecycle及时间/WORM证据字段绑定；不调用外部服务。
+- tools/test_audit_robot_ot_evidence_custody_chain.py：20项合成fixture单测。
+- schemas/robot-ot-evidence-custody-ledger-v1.schema.json：custody ledger结构Schema。
+- templates新增ledger JSON及事件、密钥、时间证明、WORM四份CSV模板。
+- webpages/robot-ot-evidence-custody-chain-sources.md：RFC 5816、Sigstore/Rekor及NIST SP 800-57摘要。
+- diagrams/robot-ot-evidence-custody-chain-flow.mmd及term-audits/2026-12-09-robot-ot-evidence-custody-chain-review.md：流程与信任边界审查。

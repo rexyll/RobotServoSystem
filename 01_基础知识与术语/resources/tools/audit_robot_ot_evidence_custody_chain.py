@@ -292,9 +292,9 @@ def validate_ledger(ledger, require_complete=False):
             for f in ("tsa_certificate_sha256","policy_oid","nonce_present","signature_verified","certificate_path_verified","revocation_checked"):
                 if f not in d: add("RFC3161_FIELD","RFC3161 missing " + f)
             if not isinstance(d.get("nonce_present"), bool):
-                add("RFC3161_NONCE_FLAG","RFC3161 nonce_present must be boolean")
+                add("RFC3161_NONCE_FLAG","nonce_present must be boolean")
             elif d.get("nonce_present") is True and d.get("nonce_verified") is not True:
-                add("RFC3161_CHECK","RFC3161 nonce was requested but not verified")
+                add("RFC3161_CHECK","request nonce was present but response nonce was not verified")
             for f in ("signature_verified","certificate_path_verified","revocation_checked"):
                 if d.get(f) is not True: add("RFC3161_CHECK","RFC3161 check not asserted true: " + f)
             if not is_sha(d.get("tsa_certificate_sha256")): add("RFC3161_CERT","TSA certificate SHA-256 required")
@@ -316,24 +316,17 @@ def validate_ledger(ledger, require_complete=False):
             if not isinstance(a.get(f),str) or not a[f]: add("STORAGE_FIELD","storage assertion requires " + f)
         if not is_sha(a.get("object_sha256")): add("STORAGE_DIGEST","object SHA-256 required")
         if a.get("readback_sha256") != a.get("object_sha256"): add("STORAGE_READBACK","readback hash must equal object hash")
-        if provider == "AWS_S3":
-            if parse_time(a.get("retain_until")) is None: add("STORAGE_RETENTION_TIME","AWS S3 retain_until needs timezone")
-            if a.get("retention_mode") not in ("GOVERNANCE","COMPLIANCE"):
-                add("S3_RETENTION_MODE","S3 mode must be GOVERNANCE or COMPLIANCE")
-        if provider == "AZURE_BLOB":
-            mode = a.get("retention_mode")
-            if mode == "TIME_BASED":
-                if parse_time(a.get("retain_until")) is None: add("STORAGE_RETENTION_TIME","Azure time-based retain_until needs timezone")
-            elif mode == "LEGAL_HOLD":
-                if a.get("legal_hold") is not True: add("AZURE_LEGAL_HOLD","Azure LEGAL_HOLD mode requires legal_hold=true")
-            else:
-                add("AZURE_RETENTION_MODE","Azure mode must be TIME_BASED or LEGAL_HOLD")
-            if a.get("scope") == "VERSION" and a.get("versioning_enabled") is not True: add("AZURE_VERSIONING","Azure version-level WORM requires versioning")
+        if parse_time(a.get("retain_until")) is None: add("STORAGE_RETENTION_TIME","retain_until needs timezone")
         for f in ("overwrite_denied","delete_denied","bypass_permissions_reviewed"):
             if a.get(f) is not True: add("STORAGE_NEGATIVE_TEST","storage assertion requires " + f)
         if not is_sha(a.get("audit_log_sha256")) or not is_sha(a.get("verification_report_sha256")):
             add("STORAGE_AUDIT_DIGEST","audit and verification report SHA-256 required")
         if a.get("verification_status") != "VERIFIED_EXTERNALLY": add("STORAGE_NOT_VERIFIED","WORM status not externally verified","warning")
+        if provider == "AWS_S3" and a.get("retention_mode") not in ("GOVERNANCE","COMPLIANCE"):
+            add("S3_RETENTION_MODE","S3 mode must be GOVERNANCE or COMPLIANCE")
+        if provider == "AZURE_BLOB":
+            if a.get("retention_mode") not in ("TIME_BASED","LEGAL_HOLD"): add("AZURE_RETENTION_MODE","Azure mode must be TIME_BASED or LEGAL_HOLD")
+            if a.get("scope") == "VERSION" and a.get("versioning_enabled") is not True: add("AZURE_VERSIONING","Azure version-level WORM requires versioning")
 
     matched_anchor = any(isinstance(a,dict) and a.get("anchored_head_sha256")==previous and
                          a.get("verification_status")=="VERIFIED_EXTERNALLY" and is_sha(a.get("proof_sha256"))
