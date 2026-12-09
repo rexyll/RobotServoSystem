@@ -1242,3 +1242,12 @@
 
 
 - **56.185 编码器、回零与机械参考点术语治理**：交叉审查RBS-TERM-1167、1172、1174、1175、1180、1182、1183；处理1181/1189 Joint Zero Offset重复记录。新增SRC-01-0985～0990；专题文档为`01.01_补充研究_56.185_编码器回零与机械参考点术语治理.md`，审查报告与来源摘要位于resources对应目录。01.01继续进行中，01.02未启动。
+
+
+## 56.186 校准参数估计与标定验证术语（2026-12-09）
+- 01.01_补充研究_56.186_校准参数估计与标定验证术语治理.md：参数辨识、状态可观测性、构型、残差、WLS/鲁棒估计、协方差、TCP/Base/Hand-Eye和独立验证。
+- resources/term-audits/2026-12-09-calibration-parameter-estimation-semantic-review.md：0929、0888及1191～1205语义/数学/来源/ID审查。
+- resources/webpages/robot-calibration-parameter-estimation-sources.md：SRC-01-0991～0997来源摘要。
+- resources/diagrams/robot-calibration-parameter-estimation-workflow.mmd：构型设计至估计、协方差和独立验证。
+- 更新术语CSV及历史映射；1191保留ID并映射至0929。未运行CI或实机标定。
+- 游标56.186；01.01进行中，01.02未开始。
