@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Servo product, order-code, BOM and asset-object association",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "link_id",
+    "object_model_id",
+    "object_model_version",
+    "object_code",
+    "manufacturer",
+    "product_family",
+    "relationship_type",
+    "evidence_type",
+    "source_id",
+    "applicability_scope",
+    "confidence",
+    "review_status"
+  ],
+  "properties": {
+    "link_id": {
+      "type": "string",
+      "pattern": "^PROD-LINK-[0-9]{4,}$"
+    },
+    "object_model_id": {
+      "const": "RBS-SERVO-OBJECT"
+    },
+    "object_model_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "object_code": {
+      "type": "string",
+      "pattern": "^OBJ\\."
+    },
+    "manufacturer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "product_family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "product_model": {
+      "type": "string"
+    },
+    "order_code": {
+      "type": "string"
+    },
+    "bom_id": {
+      "type": "string"
+    },
+    "bom_revision": {
+      "type": "string"
+    },
+    "bom_item_id": {
+      "type": "string"
+    },
+    "part_number": {
+      "type": "string"
+    },
+    "part_revision": {
+      "type": "string"
+    },
+    "relationship_type": {
+      "enum": [
+        "family_scope_reference",
+        "model_implements_object",
+        "order_code_configures_object",
+        "bom_item_realizes_object",
+        "asset_instantiates_orderable_product"
+      ]
+    },
+    "evidence_type": {
+      "enum": [
+        "official_product_catalogue",
+        "official_product_manual",
+        "official_bom",
+        "official_parts_list",
+        "official_ordering_guide",
+        "supplier_declaration",
+        "engineering_inference",
+        "user_supplied_record"
+      ]
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^SRC-01-[0-9]{4}$"
+    },
+    "document_revision": {
+      "type": "string"
+    },
+    "document_date": {
+      "type": "string"
+    },
+    "applicability_scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "unassessed"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "proposed",
+        "reviewed",
+        "accepted",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "valid_from": {
+      "type": "string"
+    },
+    "valid_to": {
+      "type": "string"
+    },
+    "applicability_note": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "relationship_type": {
+            "const": "family_scope_reference"
+          }
+        },
+        "required": [
+          "relationship_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "product_model": {
+            "const": ""
+          },
+          "order_code": {
+            "const": ""
+          },
+          "bom_id": {
+            "const": ""
+          },
+          "bom_revision": {
+            "const": ""
+          },
+          "bom_item_id": {
+            "const": ""
+          },
+          "part_number": {
+            "const": ""
+          },
+          "part_revision": {
+            "const": ""
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "relationship_type": {
+            "const": "bom_item_realizes_object"
+          }
+        },
+        "required": [
+          "relationship_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "bom_id",
+          "bom_revision",
+          "bom_item_id",
+          "part_number"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "review_status": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "review_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "confidence": {
+            "enum": [
+              "high",
+              "medium"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
