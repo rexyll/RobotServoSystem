@@ -36,3 +36,12 @@ IEC 60204-1停止类别0/1/2与ISO 13849-1类别B/1/2/3/4不是同一分类。�
 - SRC-01-0796 ISO 10218-1:2025: https://www.iso.org/standard/73933.html
 - SRC-01-0797 ISO 10218-2:2025: https://www.iso.org/standard/73934.html
 - SRC-01-0798 ISO 13849-1:2023: https://www.iso.org/standard/73481.html
+
+
+## 2026-12-09 56.187 标准状态与驱动停止子功能更新
+
+- IEC 61800-5-2:2016+AMD1:2026 CSV官方目录列Edition 2.1，发布日期2026-10-30。官方修订摘要显示全篇将“safety function”统一更新为“safety sub-function”，并调整监控子功能/输出功能分类。此处只记录公开修订摘要；具体条文仍以受控标准全文为准。
+- IEC 60204-1:2016+AMD1:2021 CSV官方目录列Edition 6.1，发布日期2021-09-15。
+- ISO 13850:2015官方页面仍标记Published/Edition 3，最近review/confirmation日期为2020，当前生命周期阶段90.92 “To be revised”；尚无已发布替代版。
+- 新增SRC-01-0998：SEW-EURODRIVE MOVITRAC advanced官方安全子功能在线文档（Edition 08/2025），提供SS1-t/SS1-r、SS2-t/SS2-r、SOS与SLS产品示例。该产品文档明确时间控制SS1-t/SS2-t阶段不监控实际减速斜坡；其他厂商产品不可据此类推。
+- 56.187将驱动层功能统一称安全相关驱动子功能；FSoE仅作为黑通道原则的协议实例；整机SRS、风险评估、PL/SIL及机械停止性能仍须独立验证。
