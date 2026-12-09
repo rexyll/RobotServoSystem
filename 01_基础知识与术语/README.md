@@ -1384,3 +1384,12 @@
 - [数据规范](./resources/specifications/servo-motor-drive-compatibility-v1.md)及[官方来源摘要](./resources/webpages/servo-motor-drive-compatibility-sources.md)
 - 初始4条：Delta ASDA-A3 200 W三种电机模式与ASD-A3-0221系列条件配套3条；Siemens V90 PN 200 V与S-1FL6 0.2 kW型号模式配套1条。所有记录保持proposed，型号占位符未展开。
 - 未进行实机、负载、编码器、抱闸、线缆、温升、网络或功能安全验证；01.01继续进行中，01.02未开始。
+
+
+## 56.206 反馈编码器、抱闸、线缆连接器与固件兼容性矩阵
+- [专题报告](./01.01_补充研究_56.206_反馈编码器抱闸线缆连接器与固件兼容性矩阵.md)
+- [接口矩阵CSV](./resources/templates/servo-feedback-brake-cable-interface-v1.csv)与[JSON Schema](./resources/schemas/servo-feedback-brake-cable-interface-v1.schema.json)
+- [数据规范](./resources/specifications/servo-feedback-brake-cable-interface-v1.md)及[官方来源摘要](./resources/webpages/servo-feedback-brake-cable-interface-sources.md)
+- 初始7条：Delta A3/B3增量编码器、绝对编码器/电池、抱闸3条；Siemens V90 PN/S-1FL6编码器类型与Motor ID、低惯量动力线、抱闸及固件Motor ID支持4条。所有记录保持proposed。
+- Delta抱闸为24 VDC，需与控制信号电源隔离；Siemens A/M/L编码器类型、线缆族和Motor ID固件依赖均保留产品配置范围。没有给出手册未提供的固件最低版本。
+- 未进行接线、通电、编码器信号、抱闸时序、EMC、固件升级或安全功能实测；01.01继续进行中，01.02未启动。
