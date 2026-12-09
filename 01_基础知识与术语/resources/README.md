@@ -324,3 +324,7 @@
 - 更新`datasets/robot-servo-terminology.csv`与`datasets/terminology-id-mapping.csv`：0418→0170；新增活动词条1412 Condition Indicator。当前1,412条/14列、历史映射62条、映射台账62条、活动词条1,350条。
 - 对应专题文档：`../01.01_补充研究_56.193_健康指标与状态特征指标分层命名差异及历史ID治理.md`。未执行目标CI特征、HI融合、退化或RUL验证。
 
+## 2026-12-09 危险率与可修复系统失效发生率（56.194）
+- `webpages/hazard-rate-vs-failure-intensity-sources-2026.md`：NIST Chapter 8相关条款与IEC 61124:2023、IEC 61703:2016官方目录摘要。
+- `term-audits/2026-12-09-hazard-rate-repairable-failure-intensity-semantic-review.md`：0190/0357归一、0189指标族调整、1413 ROCOF及关联迁移。
+- 更新术语CSV、历史映射台账与sources.md；未进行目标设备可靠性估计、HIL或实机验证。
