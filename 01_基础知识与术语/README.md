@@ -1302,3 +1302,13 @@
 - [语义审查报告](./resources/term-audits/2026-12-09-hazard-rate-repairable-failure-intensity-semantic-review.md)
 - [来源摘要](./resources/webpages/hazard-rate-vs-failure-intensity-sources-2026.md)
 - 0357→0190，新增1413 ROCOF；0189调整为指标族对照项。
+
+
+## 56.195 维修时间、修复时间与恢复时间术语治理
+- [专题文档](./01.01_补充研究_56.195_维修时间修复时间与恢复时间术语边界及跨标准缩写治理.md)
+- [语义审查报告](./resources/term-audits/2026-12-09-maintenance-time-terminology-review.md)
+- [来源摘要](./resources/webpages/mean-repair-restoration-times-sources-2026.md)
+- [时间线图源](./resources/diagrams/servo-maintenance-time-taxonomy.mmd)
+- IEC默认口径：0185 MTTR=Mean Time To Restoration；新增1414 IEC MRT。ISO/TR 12489 / ISO 14224行业profile新增1415 MART、1416 MRT、1417 MTTR、1418 MTTRes；相同缩写按来源体系区分。
+- 修订0182、0185、0186、0325～0328、0330等词条；无历史ID需要合并，terminology-id-mapping.csv保持63条。
+- 术语表1,418条/14列；历史映射63条、活动词条1,355条。未取得目标机器人伺服维修事件数据，未计算实测维修/恢复/可用性指标。
