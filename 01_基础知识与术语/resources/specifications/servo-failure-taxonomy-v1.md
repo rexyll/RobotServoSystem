@@ -67,3 +67,15 @@ Vendor alarm reset permissions and motor stopping descriptions are descriptive d
 3. Review ambiguous alarm-to-taxonomy links with explicit confidence and unresolved status.
 4. Link taxonomy IDs to the FRACAS 56.196 Failure Item schema and FMEA/FMECA records.
 5. Add regression checks for duplicate codes within the same exact product/revision scope, dangling taxonomy references and untraceable mappings.
+
+
+## 10. First controlled symptom nodes and sample mappings
+
+The initial controlled scheme is RBS-SERVO-SYMPTOM v1.0.0. It deliberately starts with observable conditions rather than root-cause codes:
+
+- SYMPTOM.TUNING.COMMAND_REJECTED
+- SYMPTOM.POWER.OVERCURRENT_OR_HEATSINK_TEMP
+- SYMPTOM.FEEDBACK.ENCODER_COMMUNICATION_ERROR
+- SYMPTOM.MOTOR.OVERCURRENT_DETECTED
+
+Initial source-indexed examples are recorded in servo-vendor-alarm-mapping-v1.csv: Delta ASDA-A3 AL08A; Yaskawa Sigma-7S FT/EX tracking variant A.100; Mitsubishi MR-J5 AL.020; Siemens SINAMICS V90 F7801 and F31110. The Yaskawa mapping is explicitly restricted to the named FT/EX model designation. Siemens F31110 is only a candidate relation to feedback communication and must not be treated as an encoder-specific fault. These examples are manual-verified code descriptions only; no field root cause has been confirmed.
