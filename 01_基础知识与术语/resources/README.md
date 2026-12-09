@@ -269,6 +269,6 @@
 
 
 ## 2026-12-09 编码器、回零与机械参考点术语资料（56.185）
-- `webpages/servo-homing-encoder-reference-sources.md`：HEIDENHAIN单圈/多圈绝对编码器、Rockwell active/passive homing、Beckhoff CiA 402 Home Offset、NumPy周期展开与Siemens homing mark/reference cam资料摘要（SRC-01-0985～0989）。
+- `webpages/servo-homing-encoder-reference-sources.md`：HEIDENHAIN单圈/多圈绝对编码器、Rockwell active/passive homing、Beckhoff CiA 402 Home Offset、NumPy周期展开与Siemens homing mark/reference cam资料摘要（SRC-01-0985～0990）。
 - `term-audits/2026-12-09-homing-encoder-reference-semantic-review.md`：7项活动术语及Joint Zero Offset重复映射、来源角色、E0证据等级与全局静态审查。
 - 对应研究游标：56.185。无实机回零/编码器断电保持/多圈展开/重复性测试。
