@@ -26,10 +26,10 @@
 
 - 01.01 正文内部研究游标：56.182「机器人OT证据保管链、可信时间戳及签名密钥生命周期管理集成验证」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1407 条记录、14 列；截至56.141，本轮复用既有术语，不新增ID。
-- 最近资料来源：SRC-01-0976～0978（RFC 5816、Sigstore/Rekor、NIST SP 800-57）；对应官方规范摘要位于resources/webpages/。
+- 最近资料来源：SRC-01-0968～0969；对应官方规范摘要位于resources/webpages/。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
-- 2026-12-09推进56.175～56.182：Linux host、CSI、node mount和四层关联输入已封装为离线证据包，并增加包外DSSE Ed25519签名/外部信任策略、证据保管链和密钥生命周期记录。56.182最终CI #243通过：51组测试625/625，专题23/23；未做真实目标节点、RFC3161 TSA、Rekor、HSM/KMS或云WORM现场验证，软件CI与现场验证不能相互替代。
+- 2026-12-09推进56.175～56.181：Linux host、CSI、node mount和四层关联输入可封装为离线证据包，并可通过包外DSSE Ed25519签名和独立信任策略进行真实性验证；CI #239通过：50组测试602/602，其中签名认证专题16/16。未做真实目标节点、TSA、Sigstore或WORM现场验证。未做真实目标节点或WORM现场验证，软件CI与现场验证不能相互替代。
 
 - 2026-12-06 全局术语治理首轮盘点：首次统计中文首选词碰撞候选82组/178条、英文首选词碰撞候选71组、缺少来源ID 34条；详见 `resources/term-audits/2026-12-06-global-terminology-collision-inventory.md`。随后完成SBOM组治理，3条历史ID映射至0512并保留旧记录；排除历史映射后，当前活动术语中文重复组81、英文重复组70（大小写敏感）。
 
@@ -40,7 +40,7 @@
 - SBOM术语治理已落盘：RBS-TERM-0512为唯一首选条目，0599/0609/0683作为历史ID映射保留；关联迁移和旧来源追溯见 `resources/datasets/terminology-id-mapping.csv` 及 `resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。
 
 - 2026-12-06 分布式时钟、参考时钟及同步过程术语组已完成归一：0148为DC体系主条目，0957为参考时钟主条目，0261为独立同步过程条目；0285/0956映射至0148，1036映射至0957。历史映射台账累计6条。当前活动术语1199条，中文首选词重复组79、英文重复组69（大小写敏感）。专项审查见 `resources/term-audits/2026-12-06-distributed-clocks-collision-semantic-review.md` 和 `resources/term-audits/2026-12-06-reference-clock-and-dc-synchronization-semantic-review.md`。
-- 01.01仍进行中，内部研究游标为56.182；尚未进入01.02。
+- 01.01仍进行中，内部研究游标为56.181；尚未进入01.02。
 
 - 参考时钟资料摘要：`resources/webpages/ethercat-reference-clock-selection-and-dc-sync-process.md`，涵盖Reference Clock选举、DC System Time与UTC/主机时钟边界，以及传播延迟、偏移和漂移补偿过程。
 
@@ -1225,17 +1225,4 @@
 - Collector Contrib v0.166.0 SHA-256校验通过；两条软件级smoke各8/8唯一送达、0重复、0丢失；Artifact **16190814476**。
 - #231中发现的re导入、CSV readOnly列缺失及三报告时间窗遗漏已修复并由#232复验。无真实Node/CRI/CSI或OT现场验证。
 
-- 2026-12-09推进56.182：新增离线证据保管链账本、密钥状态机、RFC 3161/Rekor/WORM外部证据关联；新增23项专题单测，未调用TSA/Rekor/云API，生产发布仍禁止。
-
-
-## 2026-12-09 证据保管链研究进度（56.182）
-
-- 01.01内部研究游标推进至56.182「机器人OT证据保管链、可信时间戳及签名密钥生命周期管理集成验证」。
-- 在56.180/56.181基础上增加离线事件账本、header与逐事件SHA-256链、转移/签收摘要对应、密钥状态机、RFC3161/Rekor证据绑定、S3/Azure WORM对象版本与读回登记。
-- 新增20项合成fixture单测源码；外部TSA/透明日志/云服务与机器人现场均未连接或操作。工具不验证外部token/Merkle proof/身份/云端状态，production_release_authorized=false。
-- 新增来源SRC-01-0976～0978；专题位于01_基础知识与术语下56.182补充研究文档。
-
-
-- 56.182验证记录：GitHub Actions CI #246（run 48219984874）整体成功；两项job均通过，56.182专项20/20。Collector v0.166.0软件级SIGKILL/restart及SIGTERM/backup/restore均8/8送达，0重复、0丢失；无真实TSA/Rekor/WORM或OT现场验证。工作流py_compile清单补充新工具与测试，待后续CI确认。
-
-- 56.182工作流补充提交已由CI #247整体复核通过：新增脚本和测试显式py_compile通过，专题20/20。
+- 2026-12-09推进56.182：新增离线证据保管链账本、密钥状态机、RFC 3161/Rekor/WORM外部证据关联；新增19项专题单测，未调用TSA/Rekor/云API，生产发布仍禁止。
