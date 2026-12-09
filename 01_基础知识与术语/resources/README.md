@@ -304,3 +304,9 @@
 - `term-audits/2026-12-09-condition-monitoring-term-collision-review.md`：审查0168/0417同义关系、来源迁移、入向/出向关联和相邻诊断/维护概念边界。
 - 更新`datasets/robot-servo-terminology.csv`与`datasets/terminology-id-mapping.csv`：0417→0168，当前术语表1,411条/14列、历史映射59条；活动词条来源与关联静态检查通过。
 - 对应专题文档：`../01.01_补充研究_56.190_状态监测术语统一与电机振动诊断标准边界.md`。未执行目标设备监测或诊断测试。
+
+## 2026-12-09 陷波滤波器定义及伺服共振应用（56.191）
+- `webpages/notch-filter-sources-2026.md`：MathWorks R2026b通用notch filter设计属性及Mitsubishi MR-J5机械共振陷波参数/风险范围摘要；新增SRC-01-1003。
+- `term-audits/2026-12-09-notch-filter-term-collision-review.md`：审查0157/0941同义关系、来源角色、产品/通用定义边界及历史ID映射。
+- 更新`datasets/robot-servo-terminology.csv`及`datasets/terminology-id-mapping.csv`：0941→0157；当前术语表1,411条/14列、历史映射状态60条、映射台账60条。
+- 对应专题文档：`../01.01_补充研究_56.191_陷波滤波器定义伺服共振应用与历史ID归一.md`。未执行目标伺服轴FRF、滤波标定或闭环稳定性测试。

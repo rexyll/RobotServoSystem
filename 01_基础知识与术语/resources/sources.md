@@ -1477,3 +1477,7 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 ## 本轮新增来源（2026-12-09，56.190 状态监测术语与电机振动诊断范围复核）
 
 - **SRC-01-1002 — ISO, ISO 13373-9:2026, “Condition monitoring and diagnostics of machines — Vibration condition monitoring — Part 9: Diagnostic techniques for electric motors”.** 官方目录：https://www.iso.org/standard/86668.html。Edition 2，发布日期2026-08-11（官方页面列2026-08，Published）；访问日期：2026-12-09。官方摘要列出适用的鼠笼式异步、绕线转子异步、凸极和直流电机，并说明主要适用于15 kW以上电机；该文件是电机振动诊断方法，不是通用状态监测词汇或所有伺服电机的诊断规范，且使用电压/电流等非振动量识别/分析振动相关故障不在其范围内。仅用于56.190中电机振动诊断子域的范围边界示例；不得将其15 kW阈值、拓扑、方法外推至小功率伺服电机或其他电机技术。核验等级E1（ISO官方目录及摘要）；未复制受版权保护的标准全文。资源摘要：`resources/webpages/condition-monitoring-standard-scope-2026.md`。
+
+## 本轮新增来源（2026-12-09，56.191 陷波滤波器定义与伺服共振应用复核）
+
+- **SRC-01-1003 — MathWorks, “Design Peak and Notch Filters”, MATLAB & Simulink DSP documentation.** https://www.mathworks.com/help/dsp/ug/design-of-peaking-and-notching-filters.html。R2026b文档；访问日期：2026-12-09。文档说明peak/notch滤波器可在指定频率保留或消除特定信号分量，并以目标频率和3-dB带宽或Q factor为设计参数；过滤器阶数影响逼近理想响应的程度。用于陷波滤波器一般定义和设计属性核验，不构成目标伺服控制器的参数推荐。资源摘要：`resources/webpages/notch-filter-sources-2026.md`。核验等级E1（MathWorks官方文档）。
