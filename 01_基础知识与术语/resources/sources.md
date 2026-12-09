@@ -1489,3 +1489,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 ## 本轮新增来源（2026-12-09，56.194）
 
 - **SRC-01-1007 — IEC 61703:2016, Mathematical expressions for reliability, availability, maintainability and maintenance support terms.** https://webstore.iec.ch/en/publication/25646。Edition 2.0，发布日期2016-08-12；访问日期2026-12-09。官方目录说明该标准为IEC 60050-192:2015选定度量提供数学表达式，区分individual item与multi-item system，并提及conditional failure intensity（Vesely failure rate）。仅用于标准范围核对；未将IEC failure intensity与NIST ROCOF或hazard rate等同。资源摘要：`webpages/hazard-rate-vs-failure-intensity-sources-2026.md`。核验等级E1。
+
+ 
+## 本轮新增来源（2026-12-09，56.195 维修/修复/恢复时间术语交叉审查）
+
+- **SRC-01-1008 — ISO, ISO/TR 12489:2013, Petroleum, petrochemical and natural gas industries — Reliability modelling and calculation of safety systems.** 官方标准页：https://www.iso.org/standard/51456.html；官方Online Browsing Platform：https://www.iso.org/obp/ui?_escaped_fragment_=iso%3Astd%3Aiso%3Atr%3A12489%3Aed-1%3Av1%3Aen。Edition 1，发布日期2013-11，访问日期2026-12-09。ISO官方页面列为Published，范围为石油、石化和天然气行业安全系统的可靠性建模与计算。条目3.1.31～3.1.34区分MTTR（该行业语境的mean time to repair）、MTTRes（mean time to restoration）、MRT（mean overall repairing time）和MART（mean active repair time）；报告明确说明该语境下MTTR不能与IEC的MTTR缩写直接等同。仅用于厘清跨标准缩写和数据时间线，不视为机器人伺服专用要求。核验等级E1（ISO官方目录与OBP公开条目摘要）；未复制受版权保护全文。资源摘要：resources/webpages/mean-repair-restoration-times-sources-2026.md。
+- **SRC-01-1009 — IEC, IEC TS 61400-26-4:2024, Wind energy generation systems — Part 26-4: Reliability for wind energy generation systems.** https://webstore.iec.ch/en/publication/27760。Edition 1.0，发布日期2024-08-08，稳定日期2028，访问日期2026-12-09。IEC官方目录说明该技术规范定义可靠性指标术语和信息类别，适用于风电机组/风电场及其组合层级；公开条目将MRT（3.1.9）和MTTR（3.1.13）追溯到IEC 60050-192:2015的192-07-21和192-07-23。仅作为IEC术语在另一工程行业中的交叉印证，风电范围和方法不外推为机器人伺服要求。核验等级E1（IEC官方目录及公开条目摘要）；未复制标准全文。资源摘要：resources/webpages/mean-repair-restoration-times-sources-2026.md。
