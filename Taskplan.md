@@ -2096,3 +2096,12 @@
 - FMECA关键性排序方法由分析计划定义；不统一规定RPN公式/评分尺度。IEC 60812:2018为通用方法，不替代安全应用专用标准，不形成PL/SIL结论。
 - 静态检查：CSV为17列header-only模板；字段命名与规范逐项一致；无合成/虚构分析项、无未核实风险分数。来源SRC-01-1015已登记。尚未运行专用CSV validator或新CI。
 - 验证限制：未取得机器人伺服产品的受控FMEA/FMECA工作簿、分析版本、功能树或批准的风险排序方法；因此没有声称完成具体DFMEA/PFMEA/FMECA或风险排名。01.01继续进行中，01.02未开始。
+
+ 
+## 追加修订任务 56.199：FRACAS、taxonomy与FMEA交叉引用自动校验
+
+- 状态：已完成校验器扩展、专用GitHub Actions工作流及main分支执行验证（2026-12-09）。
+- 校验范围：FRACAS六张CSV结构、Failure Item CSV与JSON Schema列一致；taxonomy scheme/version/code唯一、分类维度/状态合法、父节点可解析、来源已登记；厂商mapping ID唯一、精确型号/硬件/固件/手册版本+原生代码作用域不重复、来源可解析、目标taxonomy存在；FMEA link外部分析身份、taxonomy三元组、维度一致性、状态/角色/证据等级和重复关系；FRACAS Failure Item可选taxonomy三元组完整且维度匹配。
+- 实现：扩展`resources/tools/validate_servo_fracas_v1.py`；新增`.github/workflows/servo-fracas-taxonomy-validation.yml`，在main相关资源变更和PR时执行。
+- 验证：GitHub Actions run 48330834135（head 9091e36cf339f8f107be4c24ccfb52184cf469ec）成功；校验器运行步骤success。之前两次初始运行失败，分别暴露source ID正则转义和Schema CSV列常量读取路径问题，均已修正后通过。
+- 限制：自动化只证明当前数据的结构/引用一致性，不证明厂商手册解释覆盖完整、不确认物理根因、不评价具体FMEA充分性/风险可接受性，也不代替现场故障注入、HIL、实机或安全认证。01.01继续进行中，01.02未开始。
