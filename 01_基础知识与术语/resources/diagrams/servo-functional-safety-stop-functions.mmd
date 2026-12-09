@@ -1,0 +1,21 @@
+flowchart TD
+    A[Safety demand / E-stop / limit violation] --> B[Safety input and logic]
+    B --> C[Safety communication / drive safety endpoint]
+    C --> D{Selected PDS safety sub-function}
+    D -->|STO| E[Prevent torque-producing energy]
+    D -->|SS1-t| F[Time-controlled deceleration]
+    D -->|SS1-r| G[Deceleration ramp monitoring]
+    F --> H[STO]
+    G --> H
+    D -->|SS2-t| I[Time-controlled deceleration]
+    D -->|SS2-r| J[Ramp-monitored deceleration]
+    I --> K[SOS]
+    J --> K
+    D -->|SLS| L[Monitor safe speed limit]
+    L --> M[Configured safe fault reaction]
+    K --> N[Monitor safe standstill position]
+    N -->|deviation| H
+    A --> P[Machine Stop Category selection]
+    P --> Q[Category 0 / 1 / 2]
+    R[E-stop device released] --> S[Intentional manual reset]
+    S --> T[Separate restart / re-enable command]
