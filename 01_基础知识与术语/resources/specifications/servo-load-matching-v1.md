@@ -103,3 +103,33 @@ T_{RMS,inertia}=\sqrt{\frac{T_a^2t_a+T_d^2t_d}{T_{cycle}}}
 当前不把垂直轴重力转矩合并进带符号剖面，因为提升/下降方向、传动反向效率、反驱与负载作用方向尚未由输入完整定义。原有非方向同步标量包络字段保留兼容，但不得当作轨迹总转矩峰值。
 
 新增2项单元测试，分别验证带符号加减速剖面/周期惯性RMS，以及未分配周期余量显式记录为零惯性段。此增补不提供热模型、峰值过载曲线、转矩—转速限制检查、制动电阻或抱闸安全结论；所有输入仍是合成数据，CI通过只证明代码行为。
+
+
+## 12. 方向相关负载转矩与轨迹总转矩（56.209）
+
+56.209增加一个受限的带符号负载模型。输入契约新增可选字段：
+- `motion_direction`：+1/-1，表示本周期行程方向；垂直轴正方向必须定义为向上。
+- `transmission_efficiency_positive_direction`、`transmission_efficiency_negative_direction`：由调用方提供的正/负行程机械效率，均为(0,1]；缺省时回退至原`transmission_efficiency`。这两个值不是由产品型号推断的效率，也不自动等同于正向/反向功率流效率。
+- `external_load_torque_load_side_nm`：负载轴坐标系中带符号的执行器需求转矩；正值沿选定正坐标，负值沿反坐标。数据录入者必须记录来源与符号约定。
+- `friction_torque_load_side_nm`：负载轴侧非负摩擦阻力幅值，计算时按实际行程方向反向作用。
+
+对垂直滚珠丝杠，正坐标定义为向上，重力需求转矩为行程方向相关的带符号量：
+[
+T_{g,load}=d\frac{mgp}{2\pi},\quad d\in\{-1,+1\}
+]
+摩擦项为`d × friction_torque_load_side_nm`。负载轴需求转矩由外部负载、重力和摩擦按符号相加，禁止将其绝对值直接相加。
+
+简化的电机侧映射：
+- 若负载轴需求转矩与速度同向（本模型判为motoring）：`T_motor_load=T_load/(i×η_direction)`。
+- 若负载轴需求转矩与速度反向（本模型判为regenerative）：`T_motor_load=T_load×η_direction/i`。
+- 零速停留段使用保守的`T_load/(i×η_direction)`静态支撑近似，并在输出中标记`static_hold_approximation`。
+
+每段电机需求转矩：
+[
+T_{motor,required}=J_{total}\alpha+T_{motor,load}
+]
+输出`required_motor_torque_profile`逐段包含惯性转矩、负载轴转矩、效率、功率流分类、负载折算电机转矩及总需求转矩；另输出`peak_required_motor_torque_magnitude_nm`和`cycle_rms_required_motor_torque_nm`。峰值/RMS仅对输入的简化模型有效，RMS不是经热模型校正的电机热等效转矩。
+
+重要边界：该映射假定已知的方向效率可代表相应运动方向，未考虑速度/温度/载荷依赖、齿隙、弹性、静摩擦、螺旋副反驱细节、传动各级效率分布或动态能量储存。停留时静态效率并非由运动效率严格定义，故输出明确标注为近似。外部负载转矩是调用方提供的负载轴执行器需求，不应与测得的实际轴转矩混淆。没有完整方向、负载和效率证据时应拒绝给出选型结论。
+
+新增12项单元测试，覆盖正/负方向、motoring/regenerative映射、方向效率选取、摩擦方向、垂直重力符号和输入范围。原56.207/56.208输出字段尽量保留兼容；原`inertial_cycle_rms_torque_nm`仍仅表示惯性分量，新增周期总需求转矩RMS不得称为热等效值。
