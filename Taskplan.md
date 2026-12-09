@@ -2084,3 +2084,15 @@
 - FRACAS集成：Failure Item CSV与JSON Schema新增症状、失效模式、失效原因、失效机理各自的scheme_id/version/code字段；字段可选，未知/未确认项不得猜测。FRACAS Python校验器中的Failure Item预期表头和Schema CSV列常量同步更新。
 - 待完成：进一步细分电机/驱动功率级/编码器/制动器/轴承/减速器/传动/线缆/固件分类叶节点；登记更多精确型号与修订的代码；建立FMEA/FMECA关系记录；增加taxonomy父节点、重复代码、悬空分类ID和无来源映射检查。
 - 验证限制：未对真实伺服驱动器注入故障、未执行复位/运动操作、未做现场相关性验证；不据此估计失效率或可靠性指标。
+
+ 
+## 追加修订任务 56.198：FMEA/FMECA与伺服失效分类体系关联契约
+
+- 状态：已完成数据关联规范、空CSV模板、IEC来源登记和章节导航；未导入或虚构任何产品DFMEA/PFMEA/FMECA数据。
+- 归属：01.01追加研究，交叉应用第04/06/07/08/20/23章；不修改V1.0原始23个一级章节及269个二级任务标题/编号/顺序/范围。
+- 新增：`resources/specifications/servo-fmea-taxonomy-link-v1.md`、`resources/templates/servo-fmea-taxonomy-link-v1.csv`、`resources/webpages/servo-fmea-taxonomy-link-sources-2026.md`；新增SRC-01-1015（IEC 60812:2018）。
+- 数据粒度：每行表达一个外部FMEA/FMECA分析项到一个taxonomy节点的关系；强制保留analysis_id/revision/item_id及scheme_id/version/dimension/code；多原因/多机理采用多行，不逗号拼接。
+- 边界：FMEA/FMECA是潜在失效分析，FRACAS是实际事件调查；两者通过稳定分析项ID和版本关联。厂商告警到taxonomy映射与FMEA到taxonomy映射是两条独立证据路径；不允许由告警码自动推断根因、失效机理或FMEA结论。
+- FMECA关键性排序方法由分析计划定义；不统一规定RPN公式/评分尺度。IEC 60812:2018为通用方法，不替代安全应用专用标准，不形成PL/SIL结论。
+- 静态检查：CSV为17列header-only模板；字段命名与规范逐项一致；无合成/虚构分析项、无未核实风险分数。来源SRC-01-1015已登记。尚未运行专用CSV validator或新CI。
+- 验证限制：未取得机器人伺服产品的受控FMEA/FMECA工作簿、分析版本、功能树或批准的风险排序方法；因此没有声称完成具体DFMEA/PFMEA/FMECA或风险排名。01.01继续进行中，01.02未开始。
