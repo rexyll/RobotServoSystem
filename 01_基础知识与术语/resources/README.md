@@ -257,3 +257,12 @@
 - 数据更新：`datasets/robot-servo-terminology.csv`；规范Prismatic/Sliding joint、Controlled axis别名、M_p/kθ符号、Settling time层级、历史映射别名及全局字段错位。
 - 核心48项所引用33个SRC ID均在sources.md中存在；本专题未新增来源ID。未复审所有标准全文，也未执行实机/台架/HIL测试。
 - 对应研究游标：56.183；01.01仍进行中，01.02未开始。
+
+
+## 2026-12-09 伺服生命周期、分层就绪与受控停机（56.184）
+- `webpages/servo-lifecycle-readiness-and-shutdown-sources.md`：ROS 2 Control硬件组件生命周期、systemd启动/就绪/超时、TI CiA 402示例及ETG.2200从站状态机边界摘要（SRC-01-0979～0984）。
+- `term-audits/2026-12-09-servo-lifecycle-readiness-shutdown-semantic-review.md`：RBS-TERM-1146～1164共19项的语义层级、来源角色、E0证据等级、关系和全局来源缺口审计。
+- `../01.01_补充研究_56.184_机器人伺服生命周期分层就绪与受控停机术语治理.md`：56.184专题研究。
+- 更新`datasets/robot-servo-terminology.csv`：19项定义/备注/来源/关联，移除分类误填abbreviation，14项补齐来源；所有RBS关系目标有效。
+- 全局source_id空缺由34降至20，其中1项为历史映射、19项活动词条仍待复核。本轮未执行真实设备/总线/HIL/功能安全测试。
+- 对应研究游标：56.184；01.01仍进行中，01.02尚未开始。
