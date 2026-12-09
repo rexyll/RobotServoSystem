@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/robot-ot-evidence-custody-ledger-v1.schema.json",
+  "title": "Robot OT evidence custody ledger v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ledger_id",
+    "created_at",
+    "manifest_sha256",
+    "key_lifecycle",
+    "key_lifecycle_sha256",
+    "timestamp_assertions",
+    "timestamp_assertions_sha256",
+    "storage_assertions",
+    "storage_assertions_sha256",
+    "header_sha256",
+    "events",
+    "ledger_head_sha256",
+    "external_anchors"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "ledger_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "key_lifecycle": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/key"
+      }
+    },
+    "key_lifecycle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timestamp_assertions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/timestamp"
+      }
+    },
+    "timestamp_assertions_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "storage_assertions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/storage"
+      }
+    },
+    "storage_assertions_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "header_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "ledger_head_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "external_anchors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/anchor"
+      }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "required": [
+        "event_id",
+        "sequence",
+        "event_type",
+        "occurred_at",
+        "actor_id",
+        "actor_role",
+        "manifest_sha256",
+        "details",
+        "previous_event_sha256",
+        "event_sha256"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "event_type": {
+          "enum": [
+            "COLLECTED",
+            "PACKAGED",
+            "SIGNED",
+            "TIMESTAMPED",
+            "TRANSPARENCY_LOGGED",
+            "TRANSFERRED",
+            "RECEIVED",
+            "VERIFIED",
+            "STORED_IMMUTABLE",
+            "READBACK_VERIFIED",
+            "ACCESSED",
+            "RETENTION_REVIEWED",
+            "RELEASED"
+          ]
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "type": "string"
+        },
+        "actor_role": {
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "details": {
+          "type": "object"
+        },
+        "previous_event_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "event_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "key": {
+      "type": "object",
+      "required": [
+        "key_id",
+        "signer_id",
+        "algorithm",
+        "spki_sha256",
+        "action",
+        "occurred_at",
+        "event_ref"
+      ],
+      "properties": {
+        "key_id": {
+          "type": "string"
+        },
+        "signer_id": {
+          "type": "string"
+        },
+        "algorithm": {
+          "type": "string"
+        },
+        "spki_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "action": {
+          "enum": [
+            "CREATED",
+            "ACTIVATED",
+            "SUSPENDED",
+            "RESUMED",
+            "RETIRED",
+            "REVOKED",
+            "COMPROMISED",
+            "DESTROYED"
+          ]
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "event_ref": {
+          "type": "string"
+        },
+        "successor_key_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "timestamp": {
+      "type": "object",
+      "required": [
+        "assertion_id",
+        "kind",
+        "target_kind",
+        "target_sha256",
+        "asserted_time",
+        "verification_status",
+        "proof_sha256",
+        "verification_report_sha256",
+        "details"
+      ],
+      "properties": {
+        "assertion_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "RFC3161",
+            "REKOR_V1",
+            "REKOR_V2"
+          ]
+        },
+        "target_kind": {
+          "const": "DSSE_ENVELOPE"
+        },
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "asserted_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "verification_status": {
+          "enum": [
+            "VERIFIED_EXTERNALLY",
+            "NOT_VERIFIED",
+            "REJECTED"
+          ]
+        },
+        "proof_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verification_report_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "details": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "storage": {
+      "type": "object",
+      "required": [
+        "assertion_id",
+        "provider",
+        "object_version_id",
+        "object_sha256",
+        "readback_sha256",
+        "retention_mode",
+        "scope",
+        "retain_until",
+        "legal_hold",
+        "overwrite_denied",
+        "delete_denied",
+        "bypass_permissions_reviewed",
+        "audit_log_sha256",
+        "independent_admin_domain",
+        "verification_status",
+        "verification_report_sha256"
+      ],
+      "properties": {
+        "assertion_id": {
+          "type": "string"
+        },
+        "provider": {
+          "enum": [
+            "AWS_S3",
+            "AZURE_BLOB"
+          ]
+        },
+        "object_version_id": {
+          "type": "string"
+        },
+        "object_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "readback_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "retention_mode": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "retain_until": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "legal_hold": {
+          "type": "boolean"
+        },
+        "overwrite_denied": {
+          "type": "boolean"
+        },
+        "delete_denied": {
+          "type": "boolean"
+        },
+        "bypass_permissions_reviewed": {
+          "type": "boolean"
+        },
+        "audit_log_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "independent_admin_domain": {
+          "type": "string"
+        },
+        "verification_status": {
+          "enum": [
+            "VERIFIED_EXTERNALLY",
+            "NOT_VERIFIED",
+            "REJECTED"
+          ]
+        },
+        "verification_report_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "versioning_enabled": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "anchor": {
+      "type": "object",
+      "required": [
+        "anchor_kind",
+        "anchored_head_sha256",
+        "proof_sha256",
+        "verification_status"
+      ],
+      "properties": {
+        "anchor_kind": {
+          "enum": [
+            "DSSE_SIGNED_HEAD",
+            "RFC3161",
+            "REKOR",
+            "WORM"
+          ]
+        },
+        "anchored_head_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "proof_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verification_status": {
+          "enum": [
+            "VERIFIED_EXTERNALLY",
+            "NOT_VERIFIED",
+            "REJECTED"
+          ]
+        },
+        "evidence_ref": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

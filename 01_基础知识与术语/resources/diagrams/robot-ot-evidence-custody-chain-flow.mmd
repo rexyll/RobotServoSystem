@@ -1,0 +1,17 @@
+flowchart TD
+  A[采集原始证据] --> B[封装并固定 manifest SHA-256]
+  B --> C[Ed25519 / DSSE 签名]
+  C --> D{时间证明路径}
+  D -->|RFC 3161| E[TSA token 核验]
+  D -->|Sigstore| F[Rekor inclusion / checkpoint / witness]
+  E --> G[交付与 transfer ID]
+  F --> G
+  G --> H[接收方签收并核验 payload digest]
+  H --> I[外部信任策略复核]
+  I --> J[对象版本 WORM 保管]
+  J --> K[读回 SHA-256 与审计日志]
+  K --> L[访问 / 保留期审查 / 释放]
+  M[密钥生命周期] --> C
+  M --> I
+  N[独立外部锚点] --> O[header/head hash]
+  L --> O

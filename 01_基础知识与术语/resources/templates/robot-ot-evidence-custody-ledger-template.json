@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "ledger_id": "REPLACE-WITH-UNIQUE-LEDGER-ID",
+  "created_at": "2026-12-09T00:00:00Z",
+  "manifest_sha256": "replace-with-64-lowercase-hex-manifest-digest",
+  "key_lifecycle": [],
+  "timestamp_assertions": [],
+  "storage_assertions": [],
+  "events": [],
+  "external_anchors": []
+}

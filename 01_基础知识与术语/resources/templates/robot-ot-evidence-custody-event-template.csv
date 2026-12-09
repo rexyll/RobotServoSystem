@@ -1,0 +1,1 @@
+event_id,sequence,event_type,occurred_at,actor_id,actor_role,manifest_sha256,transfer_id,from_actor,to_actor,payload_sha256,receiver,accepted,key_id,signer_id,envelope_sha256,timestamp_assertion_id,verification_status,trust_policy_sha256,verification_report_sha256,storage_assertion_id,object_version_id,object_sha256,readback_sha256,evidence_ref,evidence_sha256,review_notes

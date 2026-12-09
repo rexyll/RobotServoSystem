@@ -1,0 +1,1 @@
+key_id,signer_id,algorithm,spki_sha256,action,occurred_at,cryptoperiod_start,cryptoperiod_end,purpose,successor_key_id,compromise_detected_at,revocation_effective_at,escrow_or_hsm_ref,approval_ref,event_ref,review_status,reviewer,notes

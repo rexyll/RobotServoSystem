@@ -1421,3 +1421,11 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-0974 — Amazon S3 Object Lock.** https://docs.aws.amazon.com/us_en/AmazonS3/latest/userguide/object-lock.html；https://docs.aws.amazon.com/us_en/AmazonS3/latest/userguide/object-lock-managing.html。访问日期2026-12-09。用于区分Governance mode与Compliance mode、版本ID/保留策略/legal hold和bypass权限；Governance模式可能被具有相应绕过权限的主体解除，Compliance模式保留期内约束更严格。摘要同上。核验E1（AWS官方文档）。
 - **SRC-01-0975 — Azure immutable Blob Storage.** https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview。访问日期2026-12-09。用于time-based retention与legal hold WORM选项以及容器/对象保留策略审查。摘要同上。核验E1（Microsoft官方文档）。
 - **SRC-01-0968/0969复用**：复用DSSE v1.0.2和in-toto Attestation Framework v1.2，不重复登记。
+
+
+## 本轮新增来源（2026-12-09，56.182 证据保管链、可信时间与密钥生命周期）
+
+- **SRC-01-0976 — RFC 5816: ESSCertIDv2 Update for RFC 3161.** https://datatracker.ietf.org/doc/html/rfc5816。2010-04发布；访问日期2026-12-09。用于说明RFC 3161 TSA证书摘要可使用ESSCertIDv2和SHA-1以外的散列算法；时间戳验证仍需绑定message imprint、nonce（如请求提供）、TSA策略、签名和证书状态。摘要：resources/webpages/robot-ot-evidence-custody-chain-sources.md。核验E1（IETF RFC）。
+- **SRC-01-0977 — Sigstore timestamping and Rekor transparency log verification.** https://docs.sigstore.dev/cosign/verifying/timestamps/；https://docs.sigstore.dev/logging/overview/；https://docs.sigstore.dev/logging/cli/；https://docs.sigstore.dev/about/security/。访问日期2026-12-09。用于区分RFC 3161 TSA与Rekor v1/v2时间证明、inclusion proof、signed checkpoint和独立witness监控。Rekor v1 integratedTime来自日志服务内部时钟，不等同独立TSA签名时间。摘要同上。核验E1（Sigstore官方文档）。
+- **SRC-01-0978 — NIST SP 800-57 Part 1 Rev.5, Recommendation for Key Management: General.** https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final。2020-05发布；访问日期2026-12-09。用于密钥预操作、操作、后操作、销毁阶段及单向状态转移、密钥元数据、cryptoperiod和历史密钥保留。项目状态机是工程映射，不声称逐字段符合NIST模型。摘要同上。核验E1（NIST官方出版物）。
+- **复用SRC-01-0968/0969、0971～0975**：复用DSSE/in-toto、RFC 3161、NIST审计控制、Sigstore、AWS S3 Object Lock和Azure Immutable Blob背景，不重复编号。

@@ -1873,3 +1873,16 @@
 - 最终GitHub Actions CI #239（run **48213056639**）overall success；test与collector-integration-smoke两个job均成功；**50组测试602/602**通过，其中本专题**16/16**；Python compile、三个Schema的JSON语法检查及既有模板审计通过。
 - Collector Contrib v0.166.0 Linux amd64发行包SHA-256核验通过；SIGKILL/restart与SIGTERM停机backup/restore两条软件级smoke各自accepted=8、delivered=8、unique=8、duplicates=0、missing=0、errors=[]。Artifact **16242335804**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48213056639。
 - CI仍使用GitHub-hosted runner和合成四层fixture/本机sink；未执行真实身份目录、TSA、Sigstore、HSM、AWS/Azure WORM或机器人/Kubernetes/OT现场验收。签名验证不授予生产发布授权。
+
+
+## 追加修订任务 56.182：机器人OT证据保管链、可信时间戳及签名密钥生命周期管理集成验证
+
+- 状态：离线账本seal/verify工具、事件哈希链、密钥生命周期状态机、RFC 3161/Rekor/WORM外部证据绑定、JSON Schema、四类CSV模板、流程图、来源摘要、术语审查和专题文档已落盘；CI结果以本任务末尾最终记录为准。
+- 归属：01.01基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
+- 工具：audit_robot_ot_evidence_custody_chain.py；seal生成header/section digest和逐事件hash chain，verify检查序号/时间/事件顺序/交接签收/DSSE envelope时间证明绑定/密钥生命周期/对象版本WORM与读回摘要；--require-complete要求采集至读回及独立head anchor。
+- 生命周期：密钥CREATED/ACTIVATED/SUSPENDED/RESUMED/RETIRED/REVOKED/COMPROMISED/DESTROYED；校验状态转换、fingerprint与signer ID稳定性，以及签署时key处于ACTIVE。
+- 时间证明：RFC 3161记录message imprint、nonce、TSA策略OID、证书链和撤销核验字段；Rekor记录log ID/index、inclusion proof、signed checkpoint、consistency proof与witness。Rekor v1 integratedTime不等同独立TSA时间戳。
+- WORM：区分S3 Governance/Compliance及Azure time-based/legal hold、对象版本ID、retention/readback、overwrite/delete拒绝、bypass权限审查、独立管理域和审计日志。
+- 交付：resources/tools/audit_robot_ot_evidence_custody_chain.py及test_audit_robot_ot_evidence_custody_chain.py；schemas/robot-ot-evidence-custody-ledger-v1.schema.json；templates/robot-ot-evidence-custody-ledger-template.json、robot-ot-evidence-custody-event-template.csv、robot-ot-evidence-key-lifecycle-template.csv、robot-ot-evidence-timestamp-proof-template.csv、robot-ot-evidence-worm-verification-template.csv；diagrams/robot-ot-evidence-custody-chain-flow.mmd；webpages/robot-ot-evidence-custody-chain-sources.md；term-audits/2026-12-09-robot-ot-evidence-custody-chain-review.md；本专题文档。
+- 来源新增SRC-01-0976～0978（RFC 5816、Sigstore时间戳/Rekor安全模型、NIST SP 800-57 Part 1 Rev.5）；复用SRC-01-0968/0969和SRC-01-0971～0975。
+- 信任边界：本工具不调用TSA/Rekor、HSM/KMS/身份目录或AWS/Azure API，不验证实际token/Merkle proof/云WORM/法律身份；外部证据字段仅代表已登记外部报告。哈希链需独立锚定，production_release_authorized=false。

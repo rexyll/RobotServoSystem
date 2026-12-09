@@ -235,3 +235,11 @@
 - GitHub Actions #239（run 48213056639）整体success；50组测试602/602通过，签名认证专题16/16；Python compile和三个Schema JSON语法检查通过。
 - Collector两条既有software smoke各8/8唯一送达、0重复、0缺失；Artifact 16242335804。
 - 无真实身份目录、TSA、Sigstore、HSM、云WORM、机器人节点/Kubernetes/CRI/CSI或OT现场集成。
+
+
+## 2026-12-09 证据保管链与生命周期记录（56.182）
+- tools/audit_robot_ot_evidence_custody_chain.py：离线seal/verify账本header和事件哈希链，审查事件排序、传递/签收、DSSE envelope、密钥生命周期、时间证明与WORM读回关联。
+- schemas/robot-ot-evidence-custody-ledger-v1.schema.json：保管链账本结构契约。
+- templates/robot-ot-evidence-custody-ledger-template.json及四份CSV：账本、事件、密钥生命周期、TSA/Rekor证明、WORM对象版本与核验记录。
+- webpages/robot-ot-evidence-custody-chain-sources.md、diagrams/robot-ot-evidence-custody-chain-flow.mmd、term-audits/2026-12-09-robot-ot-evidence-custody-chain-review.md。
+- 对应研究游标：56.182。
