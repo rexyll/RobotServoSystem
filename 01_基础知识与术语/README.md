@@ -1332,3 +1332,6 @@
 - [来源摘要](./resources/webpages/servo-failure-taxonomy-sources-2026.md)
 - 分类维度拆分为症状、厂商告警、功能失效模式、失效机理、失效原因、影响和处置；告警码不得直接视为根因。
 - 首批厂商范围为Delta ASDA-A3、Yaskawa Sigma-7、Mitsubishi MR-J5、Siemens SINAMICS V90；精确适用范围及手册版本仍需逐条录入。
+
+- 首批样例：Delta AL08A、Yaskawa A.100（仅FT/EX tracking手册型号）、Mitsubishi AL.020、Siemens F7801/F31110；代码映射保留手册版本/适用范围，F31110标记为候选关联而非编码器故障定论。
+- 首批静态核对：4个症状分类节点、5条厂商映射；CSV结构与来源登记引用检查通过。尚未完成全系列故障码覆盖和现场根因关联。
