@@ -1323,3 +1323,12 @@
 - 来源摘要：resources/webpages/servo-fracas-data-model-sources-2026.md；FRACAS术语审查：resources/term-audits/2026-12-09-fracas-term-collision-review.md
 - 旧53列servo-reliability-maintenance-event-template.csv保留为兼容入口；不自动转换旧数据。
 - FRACAS首选术语保留0195，0364已映射为历史ID；历史映射台账现为64条。
+
+
+## 56.197 机器人伺服失效分类体系与厂商故障代码映射（进行中）
+- [分类规范初稿](./resources/specifications/servo-failure-taxonomy-v1.md)
+- [分类词表模板](./resources/templates/servo-failure-taxonomy-v1.csv)
+- [厂商告警码映射模板](./resources/templates/servo-vendor-alarm-mapping-v1.csv)
+- [来源摘要](./resources/webpages/servo-failure-taxonomy-sources-2026.md)
+- 分类维度拆分为症状、厂商告警、功能失效模式、失效机理、失效原因、影响和处置；告警码不得直接视为根因。
+- 首批厂商范围为Delta ASDA-A3、Yaskawa Sigma-7、Mitsubishi MR-J5、Siemens SINAMICS V90；精确适用范围及手册版本仍需逐条录入。
