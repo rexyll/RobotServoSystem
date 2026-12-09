@@ -132,6 +132,14 @@ class LoadMatchingCalculatorTests(unittest.TestCase):
         self.assertAlmostEqual(p, 2.0)
         self.assertAlmostEqual(n, -2.0)
 
+    def test_kinetic_friction_is_not_assumed_during_static_dwell(self):
+        case = base_case()
+        case["friction_torque_load_side_nm"] = 3.0
+        result = calculate_case(case)
+        dwell = result["required_motor_torque_profile"][3]
+        self.assertAlmostEqual(dwell["load_torque_load_side_nm"], 0.0)
+        self.assertEqual(dwell["power_flow"], "static_hold_approximation")
+
     def test_vertical_gravity_sign_changes_with_travel_direction(self):
         common = {
             "mechanism_type": "vertical_ball_screw",
