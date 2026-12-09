@@ -1251,3 +1251,12 @@
 - resources/diagrams/robot-calibration-parameter-estimation-workflow.mmd：构型设计至估计、协方差和独立验证。
 - 更新术语CSV及历史映射；1191保留ID并映射至0929。未运行CI或实机标定。
 - 游标56.186；01.01进行中，01.02未开始。
+
+
+## 56.187 机器人伺服功能安全停止子功能与机器停止类别（2026-12-09）
+- 01.01_补充研究_56.187_机器人伺服功能安全停止子功能与机器停止类别术语治理.md：STO、SS1/SS2变体、SOS、SLS、黑通道、急停复位、响应时间与Stop Category边界。
+- resources/term-audits/2026-12-09-functional-safety-stop-terms-semantic-review.md：RBS-TERM-1398～1407语义、字段、来源和时序边界审查。
+- resources/webpages/servo-functional-safety-stop-terminology-sources.md：新增SRC-01-0998产品资料及IEC/ISO/FSoE版次边界。
+- resources/diagrams/servo-functional-safety-stop-functions.mmd：STO/SS1/SS2/SOS/SLS与机器停止类别关系图。
+- 更新全局术语CSV；本轮不新增、删除或重编号term_id。未执行实机/HIL或安全功能验证。
+- 游标56.187；01.01继续进行中，01.02未开始。
