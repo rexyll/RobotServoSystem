@@ -37,7 +37,7 @@ RBS-TERM-1181与RBS-TERM-1189具有相同中文/英文首选词和相同核心�
 
 ## 4. 来源核验和边界
 
-- HEIDENHAIN 09/2026目录（SRC-0985）：可直接支持绝对单圈值/多圈转数区别，并区分增量编码器参考标记。PDF网页文本可读取，但截图工具访问该PDF失败；审查中已记录这一限制。
+- HEIDENHAIN 09/2026目录（SRC-0985）支持绝对单圈值/多圈转数区别；其技术文章（SRC-0990）进一步介绍电池备份、齿轮和Wiegand计圈架构。PDF网页文本可读取，但截图工具访问该PDF失败；审查中已记录这一限制。
 - Rockwell Studio 5000 v38（SRC-0986）：Active/Passive homing、switch/marker序列仅作为CIP实现例。
 - Beckhoff AX2000/2500（SRC-0987）：0x607C解释为application zero与machine zero之间的reference offset；这是特定产品家族的旧手册，不能当作所有驱动器行为。
 - NumPy 2.5（SRC-0988）：period unwrap补量算法；通用算法假设不自动保证伺服数据链具备完整采样。
