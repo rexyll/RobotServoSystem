@@ -371,3 +371,11 @@
 - `tools/validate_servo_fracas_v1.py`：扩展标准库校验器，检查taxonomy主键/父节点/来源、厂商代码映射的精确产品与手册范围重复、悬空taxonomy目标、FMEA关联字段/维度/证据/状态、FRACAS Failure Item可选taxonomy三元组及Schema CSV列一致性。
 - `.github/workflows/servo-fracas-taxonomy-validation.yml`：对resources变更和PR执行校验。
 - GitHub Actions run [48330834135](https://github.com/rexyll/RobotServoSystem/actions/runs/48330834135) 成功；校验为结构/引用一致性，不代表现场根因确认、FMEA充分性、风险可接受性或设备/HIL验收。
+
+ 
+## 2026-12-09 电机、驱动器与反馈系统失效分类细化（56.200）
+- `specifications/servo-failure-taxonomy-motor-drive-feedback-2026.md`：37个新增分类节点、四条Rockwell Kinetix 6000手册级告警映射、证据边界及版本治理说明。
+- `webpages/servo-failure-taxonomy-motor-drive-feedback-sources-2026.md`：归档IEC 60034-18-41/-42、IEC 60034-27-4、IEC 61800-5-1、IEC 61800-5-3、Rockwell Kinetix 6000和Renishaw RESOLUTE官方资料；登记SRC-01-1016至SRC-01-1022。
+- Taxonomy保持完整快照：v1.0.0保留原28节点；v1.1.0为65节点完整快照（复制原28节点并新增37个proposed节点）。新增节点未获领域审核前不可作为已确认根因。
+- 新增Rockwell Kinetix 6000 E07/E20/E09/E10映射，目标固定到症状词表v1.1.0；映射仅证明手册代码含义，不证明现场根因。
+- 本轮没有电机绝缘测试、局部放电/浪涌、功率器件测试、编码器信号裕量/EMC或现场故障注入。
