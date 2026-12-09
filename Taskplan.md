@@ -2195,3 +2195,16 @@
 ### 56.205 CI验证
 - GitHub Actions FRACAS验证 Run **48340783681**（https://github.com/rexyll/RobotServoSystem/actions/runs/48340783681）整体success；validate job及“Validate FRACAS, taxonomy and FMEA cross-references”步骤成功；CI head SHA **3a2520c474653b861ec23d32e7dd563777623ca1**。
 - 校验器已纳入4条motor-drive compatibility records；后续Taskplan/README/日报仅为文档记录提交。结构校验不代表实物兼容、采购或安全批准。
+
+
+## 修订任务 56.206：反馈编码器、抱闸、线缆连接器与固件兼容性矩阵（2026-12-09）
+
+- 状态：官方手册接口证据、CSV/Schema、专题报告和静态校验已落盘；实物型号/线缆订货号/固件支持版本核对与现场验证未完成。
+- 新增 `servo-feedback-brake-cable-interface-v1.csv`，初始7条：Delta ASDA-A3 3条（增量编码器、绝对编码器/电池、抱闸）；Siemens V90 PN/S-1FL6 4条（编码器类型/Motor ID、低惯量动力线、抱闸、固件Motor ID支持）。
+- 新增Draft 2020-12 Schema、接口证据规范、来源摘要及专题报告；新增SRC-01-1025（Delta ASDA-A3 2024-01-24版官方手册）和SRC-01-1026（Siemens V90 PN/S-1FL6 A5E37208830-011，08/2023官方手册）。
+- Delta记录：CN2增量/绝对编码器pinout分开；绝对编码器保留BAT+/BAT-电池上下文；抱闸24 VDC，独立于控制信号电源，DO.BRKR及MBT1/MBT2时序配置；电机型号编码区分编码器、抱闸/键槽/油封和轴/连接器选项。
+- Siemens记录：A=TTL增量2500 ppr、M=单圈绝对21-bit、L=20-bit单圈+12-bit多圈；Motor ID与固件支持相关；线缆型号按惯量/功率/编码器/连接器配置，省略号pattern不视为完整订货号；抱闸24 V DC，p1215/p1216/p1217按电机配置。
+- F52981/F52985仅证明手册列出的Motor ID/固件依赖条件，不推断具体最低固件版本或现场根因；本轮未找到该手册条目内完整firmware-to-Motor-ID矩阵，明确留空待补证。
+- Validator检查唯一ID、CSV表头、来源登记、厂商/产品系列、类别/关系枚举、proposed状态、线缆pattern边界、绝对编码器电池上下文、抱闸24 VDC和固件版本不臆测规则。
+- 专题报告：`01_基础知识与术语/01.01_补充研究_56.206_反馈编码器抱闸线缆连接器与固件兼容性矩阵.md`。
+- 限制：未核实真实订货号/序列号、线缆长度/弯曲半径、屏蔽接地、实际编码器协议/信号、抱闸电流/负载、EMC、固件升级兼容或安全功能；所有记录保持proposed。
