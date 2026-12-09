@@ -73,7 +73,7 @@ def calculate_case(case: dict) -> dict:
         raise ValueError("motion segment durations exceed cycle_time_s")
 
     direction = case.get("motion_direction", 1)
-    if isinstance(direction, bool) or direction not in (-1, 1):
+    if isinstance(direction, bool) or not isinstance(direction, int) or direction not in (-1, 1):
         raise ValueError("motion_direction must be integer +1 or -1")
     vertical = case.get("vertical_axis")
     if not isinstance(vertical, bool):
@@ -164,16 +164,19 @@ def calculate_case(case: dict) -> dict:
         "deceleration_rad_s2": alpha_dec,
         "acceleration_inertial_torque_nm": torque_acc,
         "deceleration_inertial_torque_nm": torque_dec,
+        "deceleration_inertial_torque_magnitude_nm": abs(torque_dec),
         "peak_inertial_torque_magnitude_nm": max(abs(torque_acc), abs(torque_dec)),
         "inertial_cycle_rms_torque_nm": math.sqrt(
             (torque_acc * torque_acc * t_acc + torque_dec * torque_dec * t_dec) / t_cycle
         ),
         "required_motor_torque_profile": profile,
+        "inertial_torque_profile": profile,
         "peak_required_motor_torque_magnitude_nm": peak_total,
         "cycle_rms_required_motor_torque_nm": rms_total,
         "vertical_gravity_load_torque_load_side_nm": gravity_load if vertical else None,
         "vertical_gravity_motor_torque_magnitude_nm": gravity_motor_magnitude if vertical else None,
         "vertical_lifting_gravity_torque_magnitude_nm": gravity_motor_magnitude if vertical and direction > 0 else None,
+        "non_directional_torque_envelope_nm": max(abs(torque_acc), abs(torque_dec)) + (gravity_motor_magnitude if vertical else 0.0),
         "rotational_kinetic_energy_at_max_speed_j": kinetic_energy,
         "verdict": "NOT_A_SELECTION_OR_SAFETY_VERDICT",
         "limitations": [
