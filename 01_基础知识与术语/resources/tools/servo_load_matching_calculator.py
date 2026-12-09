@@ -29,11 +29,12 @@ def _number(case: dict, key: str, *, minimum: float | None = None,
 
 
 def calculate_case(case: dict) -> dict:
-    """Calculate inertia-only acceleration torque and a vertical-axis gravity estimate.
+    """Calculate an inertia-only rest-to-rest trapezoidal profile.
 
     load_inertia_motor_side_kg_m2 MUST already be reflected to the motor shaft.
-    No directional load torque, friction, thermal model, brake sizing, or regen
-    resistor sizing is inferred by this function.
+    The signed profile assumes positive-direction motion: acceleration torque is
+    positive and deceleration torque is negative. Load torque, friction, gravity,
+    thermal behavior, brake sizing, and regen resistor sizing are not inferred.
     """
     if not isinstance(case, dict):
         raise ValueError("input must be one JSON object")
@@ -77,13 +78,43 @@ def calculate_case(case: dict) -> dict:
         # Magnitude for lifting only; direction and lowering efficiency are not inferred.
         gravity_torque = mass * G_M_S2 * lead / (2.0 * math.pi * efficiency * ratio)
 
-    # A scalar envelope only: terms are not phase/direction synchronized.
-    envelope = peak_inertial + (gravity_torque or 0.0)
+    # Signed inertial profile for a positive-direction, rest-to-rest trapezoid.
+    profile = []
+    cursor = 0.0
+
+    def add_segment(name: str, duration: float, torque: float,
+                    speed_start: float, speed_end: float) -> None:
+        nonlocal cursor
+        if duration <= 0.0:
+            return
+        profile.append({
+            "segment": name,
+            "time_start_s": cursor,
+            "time_end_s": cursor + duration,
+            "duration_s": duration,
+            "inertial_torque_nm": torque,
+            "speed_start_rad_s": speed_start,
+            "speed_end_rad_s": speed_end,
+        })
+        cursor += duration
+
+    add_segment("acceleration", t_acc, torque_acc, 0.0, omega)
+    add_segment("constant_speed", t_const, 0.0, omega, omega)
+    add_segment("deceleration", t_dec, -torque_dec_abs, omega, 0.0)
+    add_segment("dwell", t_dwell, 0.0, 0.0, 0.0)
+    idle = max(0.0, t_cycle - cursor)
+    add_segment("unallocated_cycle_remainder", idle, 0.0, 0.0, 0.0)
+
+    # Inertial-only RMS over the complete cycle. This is not motor thermal RMS.
+    rms_inertial = math.sqrt(
+        (torque_acc * torque_acc * t_acc + torque_dec_abs * torque_dec_abs * t_dec)
+        / t_cycle
+    )
     kinetic_energy = 0.5 * j_total * omega * omega
 
     return {
         "case_id": case.get("case_id", "UNNAMED"),
-        "calculation_scope": "PARTIAL_INERTIA_AND_VERTICAL_LIFT_GRAVITY_ESTIMATE",
+        "calculation_scope": "INERTIA_ONLY_SIGNED_TRAPEZOIDAL_PROFILE",
         "load_inertia_motor_side_kg_m2": j_load,
         "motor_rotor_inertia_kg_m2": j_motor,
         "total_rotational_inertia_motor_side_kg_m2": j_total,
@@ -94,16 +125,20 @@ def calculate_case(case: dict) -> dict:
         "acceleration_inertial_torque_nm": torque_acc,
         "deceleration_inertial_torque_magnitude_nm": torque_dec_abs,
         "peak_inertial_torque_magnitude_nm": peak_inertial,
+        "inertial_cycle_rms_torque_nm": rms_inertial,
+        "inertial_torque_profile": profile,
         "vertical_lifting_gravity_torque_magnitude_nm": gravity_torque,
-        "non_directional_torque_envelope_nm": envelope,
+        "non_directional_torque_envelope_nm": peak_inertial + (gravity_torque or 0.0),
         "rotational_kinetic_energy_at_max_speed_j": kinetic_energy,
         "verdict": "NOT_A_SELECTION_OR_SAFETY_VERDICT",
         "limitations": [
             "Load inertia input is assumed already reflected to the motor shaft; no second gear-ratio reflection is applied.",
+            "The signed profile assumes positive-direction rest-to-rest motion; reverse-direction signs must be inverted.",
             "External process torque, friction, screw/gear losses beyond the supplied efficiency, and direction-dependent torque signs are not modeled.",
-            "Vertical gravity torque is a lifting-magnitude estimate; lowering, backdriving, counterbalance, and brake holding are not evaluated.",
-            "Torque envelope is a scalar bound, not a time-aligned trajectory result.",
-            "No torque-speed curve, peak-overload duration curve, thermal RMS, motor temperature, drive current, DC-bus, or regenerative resistor sizing is evaluated.",
+            "Vertical gravity torque remains a lifting-magnitude estimate and is not combined into the signed profile; lowering, backdriving, counterbalance, and brake holding are not evaluated.",
+            "inertial_cycle_rms_torque_nm includes only modeled inertial acceleration/deceleration torque; it is not thermal-equivalent motor torque and excludes holding/load torque.",
+            "The scalar torque envelope is not a time-aligned total-load torque peak.",
+            "No torque-speed curve, peak-overload duration curve, motor temperature, drive current, DC-bus, or regenerative resistor sizing is evaluated.",
             "Synthetic inputs and this calculation do not establish manufacturer compatibility, machine safety, or measured performance."
         ]
     }
