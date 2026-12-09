@@ -145,6 +145,12 @@ MOTOR_DRIVE_COMPATIBILITY = ROOT / "templates/servo-motor-drive-compatibility-v1
 MOTOR_DRIVE_COMPATIBILITY_SCHEMA = ROOT / "schemas/servo-motor-drive-compatibility-v1.schema.json"
 MOTOR_DRIVE_COMPATIBILITY_COLUMNS = ["pairing_id","manufacturer","drive_family","drive_model_pattern","drive_order_code","motor_family","motor_model_pattern","motor_order_code","drive_voltage_variant","motor_rated_power_kw","motor_rated_torque_nm","motor_max_torque_nm","motor_rated_speed_rpm","motor_max_speed_rpm","motor_shaft_height_mm","motor_rated_current_a","feedback_type","brake_option","connector_shaft_configuration","control_network_type","compatibility_type","evidence_type","source_id","document_revision","pdf_page","section_or_table","confidence","review_status","applicability_scope","notes"]
 MOTOR_DRIVE_COMPATIBILITY_TYPES = {"manufacturer_confirmed_pairing","conditional_pairing","optional_configuration","inferred_candidate"}
+
+FEEDBACK_BRAKE_INTERFACE = ROOT / "templates/servo-feedback-brake-cable-interface-v1.csv"
+FEEDBACK_BRAKE_INTERFACE_SCHEMA = ROOT / "schemas/servo-feedback-brake-cable-interface-v1.schema.json"
+FEEDBACK_BRAKE_INTERFACE_COLUMNS = ["interface_record_id","manufacturer","drive_family","drive_model_scope","motor_family","motor_model_scope","interface_category","drive_interface","motor_interface","signal_or_function","cable_type","cable_order_pattern","connector_drive_side","connector_motor_side","supply_or_electrical_requirements","configuration_parameters","firmware_dependency","compatibility_relation","source_id","document_revision","pdf_page","section_or_table","confidence","review_status","applicability_scope","notes"]
+FEEDBACK_INTERFACE_CATEGORIES = {"incremental_encoder","absolute_encoder","encoder_type_and_motor_id","motor_power_cable","holding_brake","firmware_motor_id_support"}
+FEEDBACK_COMPATIBILITY_RELATIONS = {"manufacturer_documented_interface","conditional_option","configuration_dependent","firmware_dependent"}
 PRODUCT_PARAMETER_COLUMNS = ["parameter_record_id","manufacturer","product_family","product_model","order_code","identity_level","parameter_code","parameter_label","value_numeric","value_text","unit","condition","source_id","document_title","document_revision","pdf_page","section_or_table","evidence_type","confidence","review_status","applicability_scope","notes"]
 PRODUCT_PARAMETER_IDENTITIES = {"family_reference","model_code_candidate","exact_order_code"}
 PRODUCT_PARAMETER_EVIDENCE = {"official_product_manual","official_product_catalogue","official_datasheet","official_ordering_guide","supplier_declaration","engineering_inference","user_supplied_record"}
@@ -365,6 +371,60 @@ def validate_motor_drive_compatibility(registered_sources):
     return len(rows)
 
 
+
+def validate_feedback_brake_interfaces(registered_sources):
+    header, rows = read_rows(FEEDBACK_BRAKE_INTERFACE)
+    require(header == FEEDBACK_BRAKE_INTERFACE_COLUMNS, "feedback/brake/cable interface CSV header mismatch")
+    ids = set()
+    for row in rows:
+        rid = row["interface_record_id"].strip()
+        require(rid and rid not in ids, f"empty/duplicate feedback interface ID: {rid}")
+        ids.add(rid)
+        required = ("manufacturer","drive_family","drive_model_scope","motor_family","motor_model_scope",
+                    "interface_category","drive_interface","motor_interface","signal_or_function",
+                    "cable_type","connector_drive_side","connector_motor_side","supply_or_electrical_requirements",
+                    "configuration_parameters","firmware_dependency","compatibility_relation","source_id",
+                    "document_revision","pdf_page","section_or_table","applicability_scope","notes")
+        require(all(row[k].strip() for k in required), f"incomplete feedback/brake/cable evidence: {rid}")
+        require(row["interface_category"] in FEEDBACK_INTERFACE_CATEGORIES, f"invalid interface category: {rid}")
+        require(row["compatibility_relation"] in FEEDBACK_COMPATIBILITY_RELATIONS, f"invalid interface relation: {rid}")
+        require(row["source_id"] in registered_sources, f"unregistered feedback interface source: {rid}")
+        require(row["confidence"] in {"high","medium","low","unassessed"}, f"invalid feedback interface confidence: {rid}")
+        require(row["review_status"] in FMEA_STATUSES, f"invalid feedback interface review status: {rid}")
+        require(row["review_status"] == "proposed", f"initial feedback interface records must remain proposed: {rid}")
+        if row["manufacturer"] == "Delta Electronics":
+            require(row["drive_family"] == "ASDA-A3" and row["source_id"] == "SRC-01-1025",
+                    f"Delta feedback interface family/source mismatch: {rid}")
+            require(row["motor_family"] in {"ECM-A3 / ECM-B3","ECM-A3 / ECM-B3"},
+                    f"Delta motor family mismatch: {rid}")
+        elif row["manufacturer"] == "Siemens":
+            require(row["drive_family"] == "SINAMICS V90 PN" and row["motor_family"] == "SIMOTICS S-1FL6"
+                    and row["source_id"] == "SRC-01-1026",
+                    f"Siemens feedback interface family/source mismatch: {rid}")
+        else:
+            require(False, f"unexpected manufacturer in initial feedback interface set: {rid}")
+        if row["interface_category"] == "firmware_motor_id_support":
+            require(row["compatibility_relation"] == "firmware_dependent",
+                    f"Motor ID support must be firmware-dependent: {rid}")
+            require("not established" in row["firmware_dependency"].lower()
+                    or "not provided" in row["firmware_dependency"].lower()
+                    or "no version" in row["firmware_dependency"].lower(),
+                    f"do not invent a firmware minimum version: {rid}")
+        if row["compatibility_relation"] == "firmware_dependent":
+            require(row["review_status"] == "proposed", f"firmware dependency must remain proposed: {rid}")
+        if "...." in row["cable_order_pattern"]:
+            require("not a complete" in row["notes"].lower() or "incomplete" in row["notes"].lower()
+                    or "not complete" in row["notes"].lower(),
+                    f"incomplete cable order pattern must be explicitly labelled: {rid}")
+        if row["interface_category"] == "absolute_encoder":
+            require("battery" in (row["signal_or_function"] + row["notes"]).lower(),
+                    f"absolute encoder record must retain battery context: {rid}")
+        if row["interface_category"] == "holding_brake":
+            require("24" in row["supply_or_electrical_requirements"],
+                    f"holding brake record must state voltage requirement where sourced: {rid}")
+    return len(rows)
+
+
 def validate_component_object_reference(record, object_hierarchy, record_label):
     fields = ("component_object_model_id","component_object_model_version","component_object_code")
     values = [record.get(field, "").strip() for field in fields]
@@ -417,6 +477,16 @@ def main():
             "product-object schema relationship enum mismatch")
     parameter_schema = json.loads(PRODUCT_PARAMETER_SCHEMA.read_text(encoding="utf-8"))
     compatibility_schema = json.loads(MOTOR_DRIVE_COMPATIBILITY_SCHEMA.read_text(encoding="utf-8"))
+    feedback_interface_schema = json.loads(FEEDBACK_BRAKE_INTERFACE_SCHEMA.read_text(encoding="utf-8"))
+    require(feedback_interface_schema.get("$schema", "").endswith("2020-12/schema"), "unexpected feedback interface schema dialect")
+    require(feedback_interface_schema.get("type") == "object" and feedback_interface_schema.get("additionalProperties") is False,
+            "feedback interface schema must be a closed object")
+    require(set(feedback_interface_schema.get("properties", {}).get("interface_category", {}).get("enum", [])) == FEEDBACK_INTERFACE_CATEGORIES,
+            "feedback interface schema category enum mismatch")
+    require(set(feedback_interface_schema.get("properties", {}).get("compatibility_relation", {}).get("enum", [])) == FEEDBACK_COMPATIBILITY_RELATIONS,
+            "feedback interface schema relation enum mismatch")
+    require(set(feedback_interface_schema.get("required", [])) >= {"interface_record_id","manufacturer","drive_family","motor_family","interface_category","source_id","review_status"},
+            "feedback interface schema required fields incomplete")
     require(compatibility_schema.get("$schema", "").endswith("2020-12/schema"), "unexpected motor-drive compatibility schema dialect")
     require(compatibility_schema.get("type") == "object" and compatibility_schema.get("additionalProperties") is False,
             "motor-drive compatibility schema must be a closed object")
@@ -469,8 +539,9 @@ def main():
     product_link_count = validate_product_object_bom_links(object_hierarchy, registered)
     product_parameter_count = validate_product_parameter_evidence(registered)
     motor_drive_pairing_count = validate_motor_drive_compatibility(registered)
+    feedback_interface_count = validate_feedback_brake_interfaces(registered)
     validate_fmea_links(taxonomy)
-    print(f"PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; FRACAS Event and Failure Item component-object references; cross-vendor semantic relations; {product_link_count} product/object/BOM links; {product_parameter_count} product parameter evidence rows; {motor_drive_pairing_count} motor-drive compatibility pairings; FMEA links; Failure Item taxonomy references")
+    print(f"PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; FRACAS Event and Failure Item component-object references; cross-vendor semantic relations; {product_link_count} product/object/BOM links; {product_parameter_count} product parameter evidence rows; {motor_drive_pairing_count} motor-drive compatibility pairings; {feedback_interface_count} feedback/brake/cable interface records; FMEA links; Failure Item taxonomy references")
 
 
 if __name__ == "__main__":
