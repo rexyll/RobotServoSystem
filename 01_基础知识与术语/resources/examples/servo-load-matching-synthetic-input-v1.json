@@ -3,13 +3,18 @@
   "mechanism_type": "rotary_direct",
   "load_inertia_motor_side_kg_m2": 0.0008,
   "motor_rotor_inertia_kg_m2": 0.00015,
-  "gear_ratio_motor_to_load": 1.0,
+  "gear_ratio_motor_to_load": 1,
   "transmission_efficiency": 0.95,
   "vertical_axis": false,
   "acceleration_time_s": 0.15,
-  "constant_speed_time_s": 0.30,
+  "constant_speed_time_s": 0.3,
   "deceleration_time_s": 0.15,
-  "dwell_time_s": 0.40,
-  "cycle_time_s": 1.0,
-  "max_speed_rpm": 3000.0
+  "dwell_time_s": 0.4,
+  "cycle_time_s": 1,
+  "max_speed_rpm": 3000,
+  "motion_direction": 1,
+  "transmission_efficiency_positive_direction": 0.95,
+  "transmission_efficiency_negative_direction": 0.93,
+  "external_load_torque_load_side_nm": 0,
+  "friction_torque_load_side_nm": 0
 }
