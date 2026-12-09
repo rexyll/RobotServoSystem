@@ -79,3 +79,30 @@ The initial controlled scheme is RBS-SERVO-SYMPTOM v1.0.0. It deliberately start
 - SYMPTOM.MOTOR.OVERCURRENT_DETECTED
 
 Initial source-indexed examples are recorded in servo-vendor-alarm-mapping-v1.csv: Delta ASDA-A3 AL08A; Yaskawa Sigma-7S FT/EX tracking variant A.100; Mitsubishi MR-J5 AL.020; Siemens SINAMICS V90 F7801 and F31110. The Yaskawa mapping is explicitly restricted to the named FT/EX model designation. Siemens F31110 is only a candidate relation to feedback communication and must not be treated as an encoder-specific fault. These examples are manual-verified code descriptions only; no field root cause has been confirmed.
+
+
+## 11. Controlled classification dimensions and initial engineering taxonomy
+
+The taxonomy register now carries an explicit `classification_dimension` field. Four orthogonal dimensions are introduced under RBS-SERVO-FAILURE v1.0.0: `failure_mode`, `mechanism`, `cause` and `effect`. The original RBS-SERVO-SYMPTOM nodes remain in their separate scheme and are not renumbered.
+
+Initial engineering-draft nodes cover:
+- Failure modes: motor no torque, torque deviation, position feedback unavailable, brake fails to release, transmission torque path lost, bearing rotation degraded.
+- Mechanisms: insulation dielectric breakdown, power semiconductor short/open, encoder signal corruption, bearing raceway fatigue, gear tooth wear/fatigue, connector fretting/contact degradation, software state/memory corruption.
+- Causes: design margin/architecture, manufacturing process/defect, installation wiring/alignment, configuration/parameter/firmware, environmental stress, operating overload/duty, maintenance intervention.
+- Effects: component function loss, axis motion unavailable, robot performance degraded, production interrupted.
+
+These are controlled vocabulary candidates, not assertions that any specific event has experienced the mechanism or cause. Each FRACAS Failure Item may link to zero or one current code per dimension in the initial CSV design; if multiple causes or mechanisms are needed, create separate linked classification-assessment records rather than comma-separated codes. The code must always be accompanied by scheme ID and version to preserve interpretation across future revisions.
+
+## 12. FRACAS Failure Item integration
+
+The FRACAS Failure Item schema and CSV template now expose separate scheme/version/code fields for symptom, failure mode, failure cause and failure mechanism. The fields remain optional: unknown or unconfirmed classifications must stay empty and be explained through investigation/disposition, not guessed from the vendor alarm. Effect descriptions remain separate local/system effect text fields. A later schema revision may add an explicit multi-valued classification-assessment relation if event evidence demonstrates the need.
+
+## 13. Classification governance and evidence status
+
+- `proposed`: candidate term awaiting review.
+- `active`: approved for controlled project use.
+- `deprecated`: retained for historical lookup, not for new assignments.
+- `retired`: no longer assignable; identifier remains resolvable.
+- Every assigned code records the taxonomy scheme and version.
+- Vendor mapping verification is scoped to manual meaning and exact applicability; it does not validate physical failure mechanism/cause.
+- Root cause should remain `unknown` or unassigned until supported by documented evidence and engineering review.
