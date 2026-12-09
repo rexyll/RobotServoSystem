@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Servo load matching case v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "scenario",
+    "mechanism_type",
+    "load_inertia_motor_side_kg_m2",
+    "motor_rotor_inertia_kg_m2",
+    "gear_ratio_motor_to_load",
+    "transmission_efficiency",
+    "acceleration_time_s",
+    "constant_speed_time_s",
+    "deceleration_time_s",
+    "dwell_time_s",
+    "cycle_time_s",
+    "max_speed_rpm",
+    "continuous_torque_limit_nm",
+    "peak_torque_limit_nm",
+    "peak_torque_duration_limit_s",
+    "regenerative_absorption_j",
+    "evidence_type",
+    "confidence",
+    "review_status",
+    "assumptions"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "pattern": "^SYN-[A-Z0-9-]+$"
+    },
+    "scenario": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mechanism_type": {
+      "enum": [
+        "rotary_direct",
+        "gear_reducer",
+        "ball_screw",
+        "vertical_ball_screw",
+        "belt",
+        "rack_pinion",
+        "other"
+      ]
+    },
+    "motor_model": {
+      "type": "string"
+    },
+    "load_inertia_motor_side_kg_m2": {
+      "type": "number",
+      "minimum": 0
+    },
+    "motor_rotor_inertia_kg_m2": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "gear_ratio_motor_to_load": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "transmission_efficiency": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "load_mass_kg": {
+      "type": "number",
+      "minimum": 0
+    },
+    "vertical_axis": {
+      "type": "boolean"
+    },
+    "screw_lead_m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "acceleration_time_s": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "constant_speed_time_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "deceleration_time_s": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "dwell_time_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "cycle_time_s": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "max_speed_rpm": {
+      "type": "number",
+      "minimum": 0
+    },
+    "external_force_n": {
+      "type": "number",
+      "minimum": 0
+    },
+    "friction_force_n": {
+      "type": "number",
+      "minimum": 0
+    },
+    "continuous_torque_limit_nm": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "peak_torque_limit_nm": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "peak_torque_duration_limit_s": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "regenerative_absorption_j": {
+      "type": "number",
+      "minimum": 0
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "evidence_type": {
+      "enum": [
+        "manufacturer_documentation",
+        "engineering_calculation",
+        "synthetic_calculation",
+        "measured"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "proposed",
+        "reviewed",
+        "accepted",
+        "rejected"
+      ]
+    },
+    "assumptions": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "vertical_axis": {
+            "const": true
+          }
+        },
+        "required": [
+          "vertical_axis"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mechanism_type": {
+            "enum": [
+              "vertical_ball_screw",
+              "gear_reducer",
+              "other"
+            ]
+          },
+          "screw_lead_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    }
+  ]
+}
