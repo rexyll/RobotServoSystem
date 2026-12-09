@@ -463,6 +463,69 @@ def validate_failure_item_example(object_hierarchy):
             "synthetic Failure Item example must point to the inverter object type")
 
 
+
+LOAD_MATCHING_CSV = ROOT / "templates/servo-load-matching-case-v1.csv"
+LOAD_MATCHING_SCHEMA = ROOT / "schemas/servo-load-matching-case-v1.schema.json"
+LOAD_MATCHING_COLUMNS = ["case_id","scenario","mechanism_type","motor_model","load_inertia_motor_side_kg_m2","motor_rotor_inertia_kg_m2","gear_ratio_motor_to_load","transmission_efficiency","load_mass_kg","vertical_axis","screw_lead_m","acceleration_time_s","constant_speed_time_s","deceleration_time_s","dwell_time_s","cycle_time_s","max_speed_rpm","external_force_n","friction_force_n","continuous_torque_limit_nm","peak_torque_limit_nm","peak_torque_duration_limit_s","regenerative_absorption_j","source_id","evidence_type","confidence","review_status","assumptions"]
+
+def validate_load_matching_cases(registered_sources):
+    schema = json.loads(LOAD_MATCHING_SCHEMA.read_text(encoding="utf-8"))
+    require(schema.get("$schema", "").endswith("2020-12/schema"), "unexpected load matching schema dialect")
+    require(schema.get("type") == "object" and schema.get("additionalProperties") is False,
+            "load matching schema must be a closed object")
+    required = set(schema.get("required", []))
+    require({"case_id","mechanism_type","load_inertia_motor_side_kg_m2","motor_rotor_inertia_kg_m2",
+             "gear_ratio_motor_to_load","transmission_efficiency","cycle_time_s","review_status"} <= required,
+            "load matching schema required fields incomplete")
+    header, rows = read_rows(LOAD_MATCHING_CSV)
+    require(header == LOAD_MATCHING_COLUMNS, "load matching CSV header mismatch")
+    ids = set()
+    numeric_fields = ["load_inertia_motor_side_kg_m2","motor_rotor_inertia_kg_m2","gear_ratio_motor_to_load",
+                      "transmission_efficiency","load_mass_kg","acceleration_time_s","constant_speed_time_s",
+                      "deceleration_time_s","dwell_time_s","cycle_time_s","max_speed_rpm","external_force_n",
+                      "friction_force_n","continuous_torque_limit_nm","peak_torque_limit_nm",
+                      "peak_torque_duration_limit_s","regenerative_absorption_j"]
+    for row in rows:
+        case_id = row["case_id"].strip()
+        require(case_id and case_id not in ids, f"empty/duplicate load matching case ID: {case_id}")
+        ids.add(case_id)
+        require(row["mechanism_type"] in {"rotary_direct","gear_reducer","ball_screw","vertical_ball_screw","belt","rack_pinion","other"},
+                f"invalid load matching mechanism type: {case_id}")
+        values = {}
+        for field in numeric_fields:
+            try:
+                values[field] = float(row[field])
+            except (TypeError, ValueError):
+                raise ValueError(f"invalid numeric field {field}: {case_id}")
+            require(values[field] >= 0, f"negative load matching value {field}: {case_id}")
+        require(values["motor_rotor_inertia_kg_m2"] > 0 and values["gear_ratio_motor_to_load"] > 0,
+                f"motor inertia and ratio must be positive: {case_id}")
+        require(0 < values["transmission_efficiency"] <= 1, f"invalid transmission efficiency: {case_id}")
+        require(values["acceleration_time_s"] > 0 and values["deceleration_time_s"] > 0
+                and values["cycle_time_s"] > 0, f"invalid motion timing: {case_id}")
+        motion_time = sum(values[k] for k in ("acceleration_time_s","constant_speed_time_s","deceleration_time_s","dwell_time_s"))
+        require(motion_time <= values["cycle_time_s"] + 1e-9, f"motion segments exceed cycle time: {case_id}")
+        require(values["peak_torque_limit_nm"] >= values["continuous_torque_limit_nm"],
+                f"peak torque limit below continuous limit: {case_id}")
+        require(row["vertical_axis"].lower() in {"true","false"}, f"invalid vertical_axis boolean: {case_id}")
+        if row["vertical_axis"].lower() == "true":
+            require(row["mechanism_type"] == "vertical_ball_screw" and row["screw_lead_m"].strip(),
+                    f"vertical axis requires vertical_ball_screw and screw lead: {case_id}")
+            require(float(row["screw_lead_m"]) > 0, f"vertical axis screw lead must be positive: {case_id}")
+        if row["source_id"].strip():
+            require(row["source_id"].strip() in registered_sources, f"unregistered load matching source: {case_id}")
+        require(row["evidence_type"] in {"manufacturer_documentation","engineering_calculation","synthetic_calculation","measured"},
+                f"invalid load matching evidence type: {case_id}")
+        require(row["confidence"] in {"low","medium","high"}, f"invalid load matching confidence: {case_id}")
+        require(row["review_status"] in {"proposed","reviewed","accepted","rejected"}, f"invalid load matching status: {case_id}")
+        if row["evidence_type"] == "synthetic_calculation":
+            require(case_id.startswith("SYN-") and row["confidence"] == "low" and row["review_status"] == "proposed",
+                    f"synthetic load matching cases must remain SYN/low/proposed: {case_id}")
+        require(row["assumptions"].strip(), f"load matching assumptions missing: {case_id}")
+    require(len(rows) >= 1, "load matching case dataset must contain at least one case")
+    return len(rows)
+
+
 def main():
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     product_schema = json.loads(PRODUCT_OBJECT_SCHEMA.read_text(encoding="utf-8"))
@@ -540,8 +603,9 @@ def main():
     product_parameter_count = validate_product_parameter_evidence(registered)
     motor_drive_pairing_count = validate_motor_drive_compatibility(registered)
     feedback_interface_count = validate_feedback_brake_interfaces(registered)
+    load_matching_case_count = validate_load_matching_cases(registered)
     validate_fmea_links(taxonomy)
-    print(f"PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; FRACAS Event and Failure Item component-object references; cross-vendor semantic relations; {product_link_count} product/object/BOM links; {product_parameter_count} product parameter evidence rows; {motor_drive_pairing_count} motor-drive compatibility pairings; {feedback_interface_count} feedback/brake/cable interface records; FMEA links; Failure Item taxonomy references")
+    print(f"PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; FRACAS Event and Failure Item component-object references; cross-vendor semantic relations; {product_link_count} product/object/BOM links; {product_parameter_count} product parameter evidence rows; {motor_drive_pairing_count} motor-drive compatibility pairings; {feedback_interface_count} feedback/brake/cable interface records; {load_matching_case_count} servo load matching cases; FMEA links; Failure Item taxonomy references")
 
 
 if __name__ == "__main__":
