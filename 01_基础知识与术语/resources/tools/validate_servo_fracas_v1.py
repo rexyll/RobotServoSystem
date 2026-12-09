@@ -141,6 +141,10 @@ PRODUCT_OBJECT_LINK = ROOT / "templates/servo-product-object-bom-link-v1.csv"
 PRODUCT_OBJECT_SCHEMA = ROOT / "schemas/servo-product-object-bom-link-v1.schema.json"
 PRODUCT_PARAMETER_CSV = ROOT / "templates/servo-product-parameter-evidence-v1.csv"
 PRODUCT_PARAMETER_SCHEMA = ROOT / "schemas/servo-product-parameter-evidence-v1.schema.json"
+MOTOR_DRIVE_COMPATIBILITY = ROOT / "templates/servo-motor-drive-compatibility-v1.csv"
+MOTOR_DRIVE_COMPATIBILITY_SCHEMA = ROOT / "schemas/servo-motor-drive-compatibility-v1.schema.json"
+MOTOR_DRIVE_COMPATIBILITY_COLUMNS = ["pairing_id","manufacturer","drive_family","drive_model_pattern","drive_order_code","motor_family","motor_model_pattern","motor_order_code","drive_voltage_variant","motor_rated_power_kw","motor_rated_torque_nm","motor_max_torque_nm","motor_rated_speed_rpm","motor_max_speed_rpm","motor_shaft_height_mm","motor_rated_current_a","feedback_type","brake_option","connector_shaft_configuration","control_network_type","compatibility_type","evidence_type","source_id","document_revision","pdf_page","section_or_table","confidence","review_status","applicability_scope","notes"]
+MOTOR_DRIVE_COMPATIBILITY_TYPES = {"manufacturer_confirmed_pairing","conditional_pairing","optional_configuration","inferred_candidate"}
 PRODUCT_PARAMETER_COLUMNS = ["parameter_record_id","manufacturer","product_family","product_model","order_code","identity_level","parameter_code","parameter_label","value_numeric","value_text","unit","condition","source_id","document_title","document_revision","pdf_page","section_or_table","evidence_type","confidence","review_status","applicability_scope","notes"]
 PRODUCT_PARAMETER_IDENTITIES = {"family_reference","model_code_candidate","exact_order_code"}
 PRODUCT_PARAMETER_EVIDENCE = {"official_product_manual","official_product_catalogue","official_datasheet","official_ordering_guide","supplier_declaration","engineering_inference","user_supplied_record"}
@@ -298,6 +302,69 @@ def validate_product_parameter_evidence(registered_sources):
     return len(rows)
 
 
+
+def validate_motor_drive_compatibility(registered_sources):
+    header, rows = read_rows(MOTOR_DRIVE_COMPATIBILITY)
+    require(header == MOTOR_DRIVE_COMPATIBILITY_COLUMNS, "motor-drive compatibility CSV header mismatch")
+    ids = set()
+    for row in rows:
+        rid = row["pairing_id"].strip()
+        require(rid and rid not in ids, f"empty/duplicate motor-drive pairing ID: {rid}")
+        ids.add(rid)
+        required = ("manufacturer","drive_family","drive_model_pattern","motor_family","motor_model_pattern",
+                    "drive_voltage_variant","source_id","document_revision","pdf_page","section_or_table",
+                    "applicability_scope","notes")
+        require(all(row[k].strip() for k in required), f"incomplete motor-drive pairing evidence: {rid}")
+        require(row["compatibility_type"] in MOTOR_DRIVE_COMPATIBILITY_TYPES, f"invalid compatibility type: {rid}")
+        require(row["evidence_type"] in PRODUCT_PARAMETER_EVIDENCE, f"invalid motor-drive evidence type: {rid}")
+        require(row["confidence"] in {"high","medium","low","unassessed"}, f"invalid motor-drive confidence: {rid}")
+        require(row["review_status"] in FMEA_STATUSES, f"invalid motor-drive review status: {rid}")
+        require(row["source_id"] in registered_sources, f"unregistered motor-drive source: {rid}")
+        require(row["manufacturer"].strip().lower() in {"delta electronics","siemens"}, f"unexpected manufacturer in initial pairing set: {rid}")
+        require(row["drive_family"].strip() and row["motor_family"].strip(), f"missing product families: {rid}")
+        for field in ("motor_rated_power_kw","motor_rated_torque_nm","motor_max_torque_nm",
+                      "motor_rated_speed_rpm","motor_max_speed_rpm","motor_shaft_height_mm","motor_rated_current_a"):
+            value = row[field].strip()
+            if value:
+                try:
+                    number = float(value)
+                except ValueError as exc:
+                    raise ValueError(f"non-numeric {field} in motor-drive pairing {rid}") from exc
+                require(number > 0, f"non-positive {field} in motor-drive pairing {rid}")
+        if row["drive_order_code"].strip():
+            require(not any(mark in row["drive_order_code"] for mark in ("□","❑","[","]","*")),
+                    f"drive order code contains unresolved placeholder: {rid}")
+        if row["motor_order_code"].strip():
+            require(not any(mark in row["motor_order_code"] for mark in ("□","❑","[","]","*")),
+                    f"motor order code contains unresolved placeholder: {rid}")
+        if row["compatibility_type"] == "inferred_candidate":
+            require(row["review_status"] == "proposed" and row["confidence"] in {"low","unassessed"}
+                    and row["evidence_type"] == "engineering_inference",
+                    f"inferred candidate must remain proposed/low and inference-only: {rid}")
+        if row["compatibility_type"] == "manufacturer_confirmed_pairing":
+            require(row["evidence_type"] in {"official_product_manual","official_product_catalogue","official_datasheet","official_ordering_guide"},
+                    f"manufacturer-confirmed pairing requires official manufacturer evidence: {rid}")
+        if row["review_status"] == "accepted":
+            require(row["compatibility_type"] != "inferred_candidate" and row["confidence"] in {"high","medium"},
+                    f"accepted motor-drive pairing cannot be inference-only/low confidence: {rid}")
+        if row["manufacturer"] == "Delta Electronics":
+            require(row["drive_family"] == "ASDA-A3" and row["motor_family"] in {"ECM-A3L-C","ECM-A3H-C","ECM-B3M-C"},
+                    f"Delta pairing family mismatch: {rid}")
+            require(row["source_id"] == "SRC-01-1023", f"Delta pairing must cite the registered A3 manual: {rid}")
+            require(row["compatibility_type"] == "conditional_pairing" and not row["drive_order_code"].strip()
+                    and not row["motor_order_code"].strip(),
+                    f"Delta unresolved option patterns must not be promoted to exact order codes: {rid}")
+        if row["manufacturer"] == "Siemens":
+            require(row["drive_family"] == "SINAMICS V90 PN 200 V" and row["motor_family"] == "SIMOTICS S-1FL6",
+                    f"Siemens pairing family mismatch: {rid}")
+            require(row["source_id"] == "SRC-01-1024", f"Siemens pairing must cite the registered V90 PN manual: {rid}")
+            require(row["drive_order_code"] == "6SL3210-5FB10-2UF0",
+                    f"Siemens pairing drive order code mismatch: {rid}")
+            require("□" in row["motor_model_pattern"] and not row["motor_order_code"].strip(),
+                    f"Siemens motor option placeholder must remain unresolved: {rid}")
+    return len(rows)
+
+
 def validate_component_object_reference(record, object_hierarchy, record_label):
     fields = ("component_object_model_id","component_object_model_version","component_object_code")
     values = [record.get(field, "").strip() for field in fields]
@@ -349,6 +416,14 @@ def main():
     require(set(product_schema.get("properties", {}).get("relationship_type", {}).get("enum", [])) == PRODUCT_RELATIONS,
             "product-object schema relationship enum mismatch")
     parameter_schema = json.loads(PRODUCT_PARAMETER_SCHEMA.read_text(encoding="utf-8"))
+    compatibility_schema = json.loads(MOTOR_DRIVE_COMPATIBILITY_SCHEMA.read_text(encoding="utf-8"))
+    require(compatibility_schema.get("$schema", "").endswith("2020-12/schema"), "unexpected motor-drive compatibility schema dialect")
+    require(compatibility_schema.get("type") == "object" and compatibility_schema.get("additionalProperties") is False,
+            "motor-drive compatibility schema must be a closed object")
+    require(set(compatibility_schema.get("properties", {}).get("compatibility_type", {}).get("enum", [])) == MOTOR_DRIVE_COMPATIBILITY_TYPES,
+            "motor-drive compatibility schema enum mismatch")
+    require(set(compatibility_schema.get("required", [])) >= {"pairing_id","manufacturer","drive_family","motor_family","compatibility_type","source_id","review_status"},
+            "motor-drive compatibility schema required fields incomplete")
     require(parameter_schema.get("$schema", "").endswith("2020-12/schema"), "unexpected product parameter schema dialect")
     require(parameter_schema.get("type") == "object" and parameter_schema.get("additionalProperties") is False,
             "product parameter schema must be a closed object")
@@ -393,8 +468,9 @@ def main():
     validate_cross_vendor_relations(taxonomy, registered)
     product_link_count = validate_product_object_bom_links(object_hierarchy, registered)
     product_parameter_count = validate_product_parameter_evidence(registered)
+    motor_drive_pairing_count = validate_motor_drive_compatibility(registered)
     validate_fmea_links(taxonomy)
-    print(f"PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; FRACAS Event and Failure Item component-object references; cross-vendor semantic relations; {product_link_count} product/object/BOM links; {product_parameter_count} product parameter evidence rows; FMEA links; Failure Item taxonomy references")
+    print(f"PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; FRACAS Event and Failure Item component-object references; cross-vendor semantic relations; {product_link_count} product/object/BOM links; {product_parameter_count} product parameter evidence rows; {motor_drive_pairing_count} motor-drive compatibility pairings; FMEA links; Failure Item taxonomy references")
 
 
 if __name__ == "__main__":
