@@ -88,7 +88,7 @@ def calculate_case(case: dict) -> dict:
             raise ValueError("vertical_axis requires mechanism_type=vertical_ball_screw")
         mass = _number(case, "load_mass_kg", minimum=0.0, exclusive_minimum=True)
         lead = _number(case, "screw_lead_m", minimum=0.0, exclusive_minimum=True)
-        gravity_load = mass * G_M_S2 * lead / (2.0 * math.pi)
+        gravity_load = direction * mass * G_M_S2 * lead / (2.0 * math.pi)
 
     j_total = j_load + j_motor
     omega_abs = speed_rpm * (2.0 * math.pi / 60.0)
@@ -173,6 +173,7 @@ def calculate_case(case: dict) -> dict:
         "cycle_rms_required_motor_torque_nm": rms_total,
         "vertical_gravity_load_torque_load_side_nm": gravity_load if vertical else None,
         "vertical_gravity_motor_torque_magnitude_nm": gravity_motor_magnitude if vertical else None,
+        "vertical_lifting_gravity_torque_magnitude_nm": gravity_motor_magnitude if vertical and direction > 0 else None,
         "rotational_kinetic_energy_at_max_speed_j": kinetic_energy,
         "verdict": "NOT_A_SELECTION_OR_SAFETY_VERDICT",
         "limitations": [
