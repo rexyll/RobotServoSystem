@@ -1425,15 +1425,7 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 ## 本轮新增来源（2026-12-09，56.182 证据保管链、可信时间与密钥生命周期）
 
-- **SRC-01-0976 — RFC 5816: ESSCertIDv2 Update for RFC 3161.** https://datatracker.ietf.org/doc/html/rfc5816。2010-04发布；访问日期2026-12-09。用于说明RFC 3161 TSA证书摘要可使用ESSCertIDv2和SHA-1以外的散列算法；时间戳验证仍需绑定message imprint、nonce（如请求提供）、TSA策略、签名和证书状态。摘要：resources/webpages/robot-ot-evidence-custody-chain-sources.md。核验E1（IETF RFC）。
-- **SRC-01-0977 — Sigstore timestamping and Rekor transparency log verification.** https://docs.sigstore.dev/cosign/verifying/timestamps/；https://docs.sigstore.dev/logging/overview/；https://docs.sigstore.dev/logging/cli/；https://docs.sigstore.dev/about/security/。访问日期2026-12-09。用于区分RFC 3161 TSA与Rekor v1/v2时间证明、inclusion proof、signed checkpoint和独立witness监控。Rekor v1 integratedTime来自日志服务内部时钟，不等同独立TSA签名时间。摘要同上。核验E1（Sigstore官方文档）。
-- **SRC-01-0978 — NIST SP 800-57 Part 1 Rev.5, Recommendation for Key Management: General.** https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final。2020-05发布；访问日期2026-12-09。用于密钥预操作、操作、后操作、销毁阶段及单向状态转移、密钥元数据、cryptoperiod和历史密钥保留。项目状态机是工程映射，不声称逐字段符合NIST模型。摘要同上。核验E1（NIST官方出版物）。
-- **复用SRC-01-0968/0969、0971～0975**：复用DSSE/in-toto、RFC 3161、NIST审计控制、Sigstore、AWS S3 Object Lock和Azure Immutable Blob背景，不重复编号。
-
-
-## 本轮新增来源（2026-12-09，56.182 证据保管链、可信时间与密钥生命周期）
-
-- **SRC-01-0976 — RFC 5816, ESSCertIDv2 Update for RFC 3161.** https://www.rfc-editor.org/info/rfc5816/。2010-04发布；访问日期2026-12-09。更新RFC 3161，允许ESSCertIDv2使用SHA-1以外算法标识TSA签名证书摘要；验签仍需核对message imprint、token签名、证书路径/状态和请求nonce（若使用）。摘要：resources/webpages/robot-ot-evidence-custody-chain-sources.md。核验E1（IETF RFC）。
-- **SRC-01-0977 — Sigstore timestamp and Rekor transparency log security documentation.** https://docs.sigstore.dev/cosign/verifying/timestamps/；https://docs.sigstore.dev/about/security/；https://github.com/sigstore/architecture-docs/blob/main/rekor-spec.md。访问日期2026-12-09。区分Rekor v1内部integratedTime与独立RFC3161 TSA；透明日志验证保留inclusion proof、签名checkpoint及consistency proof，并由独立witness监控append-only性质。摘要同上。核验E1（Sigstore官方文档/架构规范）。
-- **SRC-01-0978 — NIST SP 800-57 Part 1 Rev.5, Recommendation for Key Management: General.** https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final；https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-57pt1r5.pdf。访问日期2026-12-09。用于密钥预操作、操作、后操作与销毁阶段，以及密钥状态不可回退、密钥元数据和历史审计保留；项目细化的事件名是工程映射，不是NIST原样字段。摘要同上。核验E1（NIST官方出版物）。
-- **SRC-01-0968/0969及0971～0975复用**：复用DSSE/in-toto、RFC3161、NIST审计控制、Sigstore、AWS S3 Object Lock与Azure Immutable Blob资料，不重复建档。
+- **SRC-01-0976 — RFC 5816, ESSCertIDv2 Update for RFC 3161.** https://datatracker.ietf.org/doc/html/rfc5816。2010-04发布；访问日期2026-12-09。更新RFC 3161，允许通过ESSCertIDv2指定TSA签名证书摘要并采用SHA-1以外算法。时间戳验证仍需核对message imprint、TSA策略、token签名、证书路径/状态；nonce为请求可选字段，仅当请求携带时才要求响应匹配。摘要：resources/webpages/robot-ot-evidence-custody-chain-sources.md。核验E1（IETF RFC）。
+- **SRC-01-0977 — Sigstore timestamp and Rekor transparency log verification.** https://docs.sigstore.dev/cosign/verifying/timestamps/；https://docs.sigstore.dev/logging/overview/；https://docs.sigstore.dev/logging/cli/；https://docs.sigstore.dev/about/security/；https://github.com/sigstore/architecture-docs/blob/main/rekor-spec.md。访问日期2026-12-09。用于区分RFC 3161 TSA与Rekor v1/v2证明路径。Rekor验证记录需保留log ID/index、entry inclusion proof、签名checkpoint、consistency proof（原文或SHA-256）和独立witness；Rekor v1 integratedTime来自日志服务内部时钟，不等同独立TSA签名时间。摘要同上。核验E1（Sigstore官方文档/架构规范）。
+- **SRC-01-0978 — NIST SP 800-57 Part 1 Rev.5, Recommendation for Key Management: General.** https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final；https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-57pt1r5.pdf。2020-05发布；访问日期2026-12-09。用于密钥预操作、操作、后操作和销毁阶段、密钥状态/cryptoperiod元数据及历史密钥保留。项目的细粒度状态机是工程映射，不声称逐字段符合NIST模型。摘要同上。核验E1（NIST官方出版物）。
+- **复用SRC-01-0968/0969、0971～0975**：复用DSSE/in-toto、RFC 3161、NIST审计控制、Sigstore、AWS S3 Object Lock和Azure Immutable Blob资料，不重复编号。

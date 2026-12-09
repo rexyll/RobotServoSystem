@@ -245,3 +245,5 @@
 - 对应研究游标：56.182。
 
 - 56.182最终CI #249（48220698283）通过；原有23项专项覆盖加2项外部proof闭锁测试，合计25/25。
+
+- 后续文档一致性提交由GitHub Actions CI #250（run **48220874712**，commit `85d352ef38c171a360154cb850843d46082864d3`）复核：两个job overall success；52次unittest运行累计652次测试执行记录，56.182专项25/25（工作流中重复执行两次，每次25/25）；Collector两条软件级smoke均8/8送达、0重复、0丢失。Artifact **16245508125**（SHA-256 `f36cdf04dcf186aa7db4eb80b5483e534d27cc053278744309c6900513a0ddd6`）；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48220874712。该次提交仅收敛专题最终验收记录，未增加新的现场验证。
