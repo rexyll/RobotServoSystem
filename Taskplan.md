@@ -1969,4 +1969,4 @@
 - 新增来源SRC-01-0999～1001；复用0790、0808、0836、0840；更新术语CSV、历史映射、01.01正文、章节README和resources索引。
 - 交付：`01.01_补充研究_56.188_功能安全等级架构与危险失效度量术语治理.md`；`resources/term-audits/2026-12-09-safety-integrity-and-metrics-semantic-review.md`；`resources/webpages/functional-safety-integrity-levels-and-metrics-sources.md`；`resources/diagrams/functional-safety-integrity-metrics-map.mmd`。
 - 静态验收：1,411条/14列，ID唯一连续；全部source_id可解析；related_terms无悬空；新增来源各登记一次；0194映射存在且无活动词条继续引用0194；仅1165、1181两条既有历史映射仍为空source_id。
-- 验证限制：未运行CI、SISTEMA计算、PL/SIL/PFH或Markov项目计算；未执行真实安全设备故障注入、HIL、机器人实机安全验证、停止时间/距离测量或认证。01.01仍进行中，01.02未开始。
+- 验证限制：GitHub Actions push工作流#286（run 48261312311，head 0fb6f7e5bd8b2d5c63364501770f06523e56ab50）成功；test job的工具编译及unit tests/template audits步骤成功，collector-integration-smoke job的受控Collector软件级检查成功。该工作流不执行本专题PL/SIL/Markov计算、目标安全设备/HIL/实机验证，也不构成功能安全认证。；未执行SISTEMA计算、PL/SIL/PFH或Markov项目计算，未开展真实安全设备故障注入、HIL、机器人实机安全验证、停止时间/距离测量或认证。01.01仍进行中，01.02未开始。
