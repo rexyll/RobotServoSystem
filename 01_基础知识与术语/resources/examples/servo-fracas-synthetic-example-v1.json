@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "failure_event",
+  "event_id": "SYN-EVT-0001",
+  "revision": 1,
+  "status": "restored_pending_verification",
+  "disposition": "confirmed_failure",
+  "reported_at": "2026-12-01T08:40:00Z",
+  "reported_by_role": "test_operator",
+  "asset": {
+    "asset_id": "SYN-ASSET-AXIS-01",
+    "robot_id": "SYN-ROBOT-01",
+    "axis_id": "SYN-AXIS-01",
+    "component_id": "SYN-DRIVE-01",
+    "serial_number": "SYN-SN-0001",
+    "manufacturer": "SYNTHETIC",
+    "model": "SYNTHETIC-SERVO-DRIVE",
+    "hardware_revision": "A",
+    "firmware_version": "0.0.0-SYN",
+    "configuration_id": "SYN-CFG-01"
+  },
+  "event_time": {
+    "occurrence_status": "estimated",
+    "occurred_at": "2026-12-01T08:30:00Z",
+    "detected_at": "2026-12-01T08:35:00Z",
+    "acknowledged_at": "2026-12-01T08:37:00Z",
+    "impact_start_at": "2026-12-01T08:35:00Z",
+    "shutdown_at": "2026-12-01T08:36:00Z",
+    "verified_at": "2026-12-01T10:00:00Z",
+    "available_at": "2026-12-01T10:05:00Z",
+    "clock_domain": "SYNTHETIC-UTC",
+    "time_zone_basis": "UTC",
+    "sync_status": "synchronized",
+    "timestamp_uncertainty_ms": 1000
+  },
+  "restoration_status": "restored",
+  "symptom_summary": "Synthetic intermittent feedback communication alarm during a verification run.",
+  "data_origin": "synthetic",
+  "evidence_grade": "SYNTHETIC",
+  "source_system": "synthetic-fixture",
+  "relations": {
+    "failure_item_ids": [
+      "SYN-ITEM-0001"
+    ],
+    "exposure_ids": [
+      "SYN-EXP-0001",
+      "SYN-EXP-0002"
+    ],
+    "activity_ids": [
+      "SYN-ACT-0001",
+      "SYN-ACT-0002",
+      "SYN-ACT-0003"
+    ],
+    "corrective_action_ids": [
+      "SYN-CA-0001"
+    ],
+    "evidence_ids": [
+      "SYN-EVD-0001",
+      "SYN-EVD-0002"
+    ]
+  },
+  "closure": {
+    "closed": false,
+    "effectiveness_verified": false
+  }
+}
