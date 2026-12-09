@@ -1944,3 +1944,16 @@
 - 交付：56.186专题、审查报告、来源摘要、流程图；更新术语CSV、历史ID映射、sources.md、章节README和resources README。
 - 空source_id剩余RBS-TERM-1165与1181，均属历史映射记录，不为清零而补无关来源；本轮活动核心词条来源已补齐。
 - 未运行CI、数值优化、实体机器人/外部计量/HIL/实机标定或安全验收；完成前不推进01.02。
+
+
+## 追加修订任务 56.187：机器人伺服功能安全停止子功能与机器停止类别术语治理
+
+- 状态：已完成术语语义治理、版次核对、来源登记、专题资料与导航归档及仓库静态检查（2026-12-09）；未运行新的GitHub Actions CI。
+- 归属：01.01「基本概念与定义」追加研究；原V1.0的23个一级章节、269个二级任务标题/编号/顺序/范围保持冻结。
+- 范围：RBS-TERM-1398～1407；包括Fault Injection Observability、STO、SS1、SS2、SOS、SLS、Black-Channel Principle、Emergency Stop Reset、Safety Function Response Time和Stop Category。
+- 版次基线：IEC 61800-5-2:2016+AMD1:2026 CSV Edition 2.1（2026-10-30）；其公开修订摘要将“safety function”统一为“safety sub-function”。IEC 60204-1:2016+AMD1:2021 CSV Edition 6.1。ISO 13850:2015仍为Published但生命周期90.92 “To be revised”，尚不能用未发布草案替代。
+- 核心修订：SS1-t/SS1-r及SS2-t/SS2-r列为实现变体而非同义别名；时间控制不等于减速斜坡监控；SS1转STO、SS2转SOS；SOS不是普通位置保持或机械抱闸；SLS不是普通软件限速；FSoE是采用黑通道原则的协议实例；急停复位不触发机器启动；区分安全功能响应时间与机器机械停止时间；Stop Category与ISO 13849架构类别/PL/SIL分开。
+- 新增SRC-01-0998（SEW-EURODRIVE MOVITRAC advanced Edition 08/2025产品安全子功能资料）；复用SRC-01-0789～0795、0798、0814及0839，不重复登记已有标准来源。
+- 交付：56.187专题、term-audits语义审查、webpages来源摘要、diagrams流程图；更新全局术语CSV、sources.md、既有功能安全来源摘要、Taskplan与章节导航。
+- 验证边界：标准目录仅用于版次/范围/公开修订摘要；SEW/ABB资料仅为产品实现示例。未运行CI，未连接安全驱动器/FSoE/机器人，未做安全功能响应时间实测、HIL、实机安全验证或PL/SIL认证。
+- 后续：继续01.01剩余基础术语及跨批次引用一致性审查；01.02仍未开始。
