@@ -317,3 +317,10 @@
 - 更新`datasets/robot-servo-terminology.csv`与`datasets/terminology-id-mapping.csv`：1308→0169；历史映射状态及台账均为61条，活动词条1,350条，活动精确碰撞候选中文44组/英文58组。未新增SRC ID。
 - 对应专题文档：`../01.01_补充研究_56.192_故障残差定义与电流反馈诊断应用及历史ID归一.md`。未执行目标硬件故障注入、覆盖率/延迟测量、HIL或实机测试。
 
+
+## 2026-12-09 Health Indicator / Condition Indicator 分层（56.193）
+- `webpages/condition-indicator-vs-health-indicator-sources-2026.md`：MathWorks、ADS-79A-HDBK和PHM Society资料的CI/HI概念与术语差异摘要；新来源SRC-01-1004～1006。
+- `term-audits/2026-12-09-health-indicator-condition-indicator-semantic-review.md`：审查0170/0418首选词重复、Condition Indicator别名误归、来源和关系分层。
+- 更新`datasets/robot-servo-terminology.csv`与`datasets/terminology-id-mapping.csv`：0418→0170；新增活动词条1412 Condition Indicator。当前1,412条/14列、历史映射62条、映射台账62条、活动词条1,350条。
+- 对应专题文档：`../01.01_补充研究_56.193_健康指标与状态特征指标分层命名差异及历史ID治理.md`。未执行目标CI特征、HI融合、退化或RUL验证。
+
