@@ -148,7 +148,7 @@ def main():
         require(header == expected, f"{filename}: header mismatch")
         require(len(header) == len(set(header)), f"{filename}: duplicate header")
     failure_header, _ = read_rows(ROOT / "templates/servo-fracas-failure-item-v1.csv")
-    require(schema.get("properties", {}).get("csv_failure_item_columns", {}).get("const") == failure_header,
+    require(schema.get("$defs", {}).get("csv_failure_item_columns", {}).get("const") == failure_header,
             "Failure Item CSV header differs from Schema csv_failure_item_columns")
     relations = fixture["relations"]
     for key in ("failure_item_ids","exposure_ids","activity_ids","corrective_action_ids","evidence_ids"):
