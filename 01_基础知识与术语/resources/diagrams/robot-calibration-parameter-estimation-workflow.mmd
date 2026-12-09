@@ -1,0 +1,16 @@
+flowchart TD
+    A[Robot configuration / joint state] --> C[Calibration Configuration]
+    B[External metrology / 3D or 6D observations] --> C
+    C --> D{Parameters identifiable?}
+    D -->|No| E[Revise excitation, configurations or parameterization]
+    E --> C
+    D -->|Yes| F[Kinematic / TCP / Base / Hand-Eye model]
+    F --> G[Predicted observation and residual]
+    G --> H[WLS / robust nonlinear least squares]
+    H --> I[Parameter estimate and Jacobian analysis]
+    I --> J[Covariance and estimable subspace]
+    J --> K[Independent validation set]
+    K --> L{Workspace and operating conditions acceptable?}
+    L -->|No| M[Extend data or revise model]
+    M --> C
+    L -->|Yes| N[Record error map, scope, dataset hash and versions]
