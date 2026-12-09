@@ -1410,3 +1410,14 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 - **SRC-01-0968 — DSSE Protocol and JSON Envelope v1.0.2.** https://github.com/dsse-lf/dsse/blob/master/protocol.md；https://github.com/dsse-lf/dsse/blob/master/envelope.md。文档版本日期2024-05-10；访问日期2026-12-09。用于区分文件摘要与数字签名：DSSE签名覆盖payload type及serialized body，keyid本身不被认证；验证仍需要独立可信公钥和payload type策略。摘要：resources/webpages/robot-ot-evidence-bundle-sources.md。核验E1（上游规范）。
 - **SRC-01-0969 — in-toto Attestation Framework Specification v1.2.** https://github.com/in-toto/attestation/blob/main/spec/README.md；https://github.com/in-toto/attestation/blob/main/spec/v1/bundle.md；https://github.com/in-toto/attestation/releases/tag/v1.2.0。访问日期2026-12-09。用于说明Predicate/Statement/Envelope/Bundle层次，以及Bundle整体本身不被认证、可能存在删除/重放/注入风险。56.180自定义文件目录包不是in-toto Bundle或attestation。摘要同上。核验E1（上游规范）。
+
+
+## 本轮新增来源（2026-12-09，56.181 签名认证、可信时间与WORM）
+
+- **SRC-01-0970 — OpenSSL pkeyutl (OpenSSL 3.5).** https://docs.openssl.org/3.5/man1/openssl-pkeyutl/。访问日期2026-12-09。用于Ed25519原始单次签名/验签和keygen调用；项目要求OpenSSL 3.x。OpenSSL命令行PEM私钥不代表HSM/PKCS#11密钥托管，也不自动证明FIPS验证状态。摘要：resources/webpages/robot-ot-evidence-attestation-sources.md。核验E1（OpenSSL官方文档）。
+- **SRC-01-0971 — RFC 3161 Time-Stamp Protocol.** https://www.rfc-editor.org/info/rfc3161/。2001发布，后由RFC 5816更新；访问日期2026-12-09。用于区分本地自述issuedAt和TSA对消息摘要/存在时间的签名时间戳。TSA时间戳不单独证明请求方法律身份或证据事实。摘要同上。核验E1（IETF RFC）。
+- **SRC-01-0972 — NIST SP 800-53 Rev.5.1 derived OSCAL catalog.** https://csrc.nist.gov/CSRC/media/Projects/risk-management/800-53%20Downloads/800-53r5/SP_800-53_v5_1-derived-OSCAL.pdf。访问日期2026-12-09。用于AU-9审计信息保护、AU-10不可否认/身份和保管链、AU-11保留；版次注意AU-10(5)已撤销并并入SI-7，不作为当前active AU-10 enhancement引用。摘要同上。核验E1（NIST官方控制目录）。
+- **SRC-01-0973 — Sigstore documentation and Bundle v0.3.2.** https://docs.sigstore.dev/；https://docs.sigstore.dev/about/bundle/。Bundle版本v0.3.2（2025-01-14）；访问日期2026-12-09。用于未来短期身份凭证、OIDC identity claims、Fulcio证书和Rekor透明日志/inclusion proof方案参考。56.181 OpenSSL实现不是Sigstore，不验证Rekor。摘要同上。核验E1（Sigstore官方文档/规范）。
+- **SRC-01-0974 — Amazon S3 Object Lock.** https://docs.aws.amazon.com/us_en/AmazonS3/latest/userguide/object-lock.html；https://docs.aws.amazon.com/us_en/AmazonS3/latest/userguide/object-lock-managing.html。访问日期2026-12-09。用于区分Governance mode与Compliance mode、版本ID/保留策略/legal hold和bypass权限；Governance模式可能被具有相应绕过权限的主体解除，Compliance模式保留期内约束更严格。摘要同上。核验E1（AWS官方文档）。
+- **SRC-01-0975 — Azure immutable Blob Storage.** https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview。访问日期2026-12-09。用于time-based retention与legal hold WORM选项以及容器/对象保留策略审查。摘要同上。核验E1（Microsoft官方文档）。
+- **SRC-01-0968/0969复用**：复用DSSE v1.0.2和in-toto Attestation Framework v1.2，不重复登记。

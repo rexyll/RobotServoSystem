@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "REPLACE_WITH_ORGANIZATION_APPROVED_POLICY_ID",
+  "purpose": "robot-ot-evidence-bundle-authenticity",
+  "minimum_signatures": 1,
+  "required_roles": [],
+  "keys": [
+    {
+      "keyid": "REPLACE_WITH_SHA256_OF_ED25519_SPKI_DER",
+      "signer_id": "REPLACE_WITH_APPROVED_UNIQUE_SIGNER_ID",
+      "roles": ["evidence_owner"],
+      "algorithm": "Ed25519",
+      "public_key_path": "/secure-trust-store/evidence-owner-public.pem",
+      "status": "ACTIVE",
+      "allowed_purposes": ["robot-ot-evidence-bundle-authenticity"]
+    }
+  ],
+  "policy_note": "This file is a template only. Edit under the organization's approval process; store the policy and public keys outside the evidence package; distribute and pin the exact policy SHA-256 through an independent trust channel."
+}

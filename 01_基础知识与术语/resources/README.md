@@ -221,3 +221,11 @@
 ## 56.179 CI验证
 - GitHub Actions #232（run 48115335134）通过：48 modules / 570 tests；56.179 correlation 40、56.176 CSI 17、56.178 node capture 31；ResourceWarning=0。
 - Collector软件级SIGKILL/restart与SIGTERM backup/restore smoke各8/8，0 duplicate、0 missing；Artifact 16190814476。无真实Kubernetes/CRI/CSI/节点现场访问。
+
+
+## 2026-12-09 四层证据包签名认证与WORM准入（56.181）
+- tools/robot_ot_evidence_attestation.py、tools/test_robot_ot_evidence_attestation.py：OpenSSL 3.x Ed25519/DSSE签名、in-toto Statement v1和外部trust policy验签。
+- schemas/robot-ot-dsse-in-toto-envelope-v1.schema.json、robot-ot-evidence-trust-policy-v1.schema.json、robot-ot-evidence-in-toto-statement-v1.schema.json：信封、信任策略和statement结构。
+- templates/robot-ot-evidence-trust-policy-template.json、robot-ot-evidence-signature-verification-register-template.csv、robot-ot-evidence-worm-storage-record-template.csv：独立信任锚、验签记录和WORM配置核验登记。
+- webpages/robot-ot-evidence-attestation-sources.md、diagrams/robot-ot-evidence-attestation-flow.mmd、term-audits/2026-12-09-robot-ot-evidence-attestation-review.md。
+- DSSE信封、trust policy、公钥和私钥均不得放入56.180包。issuedAt不是可信时间戳；未接入TSA、Sigstore、HSM或云WORM API。未创建/修改云资源，无真实OT现场验证。

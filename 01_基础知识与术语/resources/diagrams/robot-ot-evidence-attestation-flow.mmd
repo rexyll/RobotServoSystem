@@ -1,0 +1,19 @@
+flowchart TD
+  A[56.180 evidence bundle] --> B[Re-run integrity verification]
+  B --> C[Hash exact manifest.json bytes]
+  C --> D[Build in-toto Statement v1]
+  D --> E[DSSE PAE with fixed payloadType]
+  K1[Ed25519 private key / signer 1] --> F[OpenSSL 3.x sign]
+  K2[Optional independent signer 2] --> F
+  E --> F
+  F --> G[Detached DSSE envelope outside bundle]
+  G --> H[Recipient rechecks 56.180 file integrity]
+  P[External trust policy] --> I[Check independently pinned policy SHA-256]
+  PK[External trusted public keys] --> I
+  G --> I
+  I --> J{Signatures, identity, roles, threshold and purpose valid?}
+  J -->|No| X[Reject authenticity verification]
+  J -->|Yes| L[Signature verified against external policy]
+  L --> M[Separate TSA or Sigstore proof verification]
+  M --> N[Separate WORM retention and access-control audit]
+  N --> O[No production readiness verdict]

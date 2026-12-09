@@ -1854,3 +1854,17 @@
 - 最终 GitHub Actions CI #235（run **48205900345**）overall success；test 与 collector-integration-smoke 两个 job 均成功；49 组测试执行 **586/586** 通过，其中本专题 **16/16**；Python compile、JSON Schema JSON语法检查及既有模板审计通过。
 - Collector Contrib **v0.166.0** Linux amd64归档SHA-256核验成功；SIGKILL/restart与SIGTERM停机backup/restore两条软件级smoke各自accepted=8、delivered=8、unique=8、duplicates=0、missing=0，errors=[]。Artifact **16238186177**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48205900345。
 - 56.180本地使用 jsonschema 对生成的manifest实例执行Schema校验通过。以上仍为GitHub-hosted runner合成fixture/本机sink软件级验证；未使用真实Kubernetes、CRI/CSI、节点、OT存储或生产证据。不能解释为证据真实性、现场恢复或生产准入通过。
+
+
+## 追加修订任务 56.181：四层证据包 DSSE 签名认证、外部信任策略与不可变存储准入
+
+- 状态：签名/验签工具、16项单元测试、DSSE Envelope/in-toto Statement/Trust Policy三个Schema、信任策略模板、签名验证登记表、WORM准入登记表、流程图、来源摘要、术语审查和专题文档已落盘；GitHub Actions CI待最终复核。
+- 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
+- 方案：56.180 manifest.json精确字节摘要作为in-toto Statement v1 subject；DSSE v1 envelope使用固定payloadType application/vnd.in-toto+json；Ed25519经OpenSSL 3.x签署DSSE PAE；签名信封必须存放在56.180包外。
+- 信任策略：trust policy与公钥独立于证据包保存；接收端必须从独立可信通道获得expected-policy-sha256；keyid只做索引，不单独构成信任。只接受ACTIVE Ed25519密钥，并校验DER SPKI fingerprint、purpose、distinct keyid、distinct signer_id、minimum_signatures和required_roles。
+- 双人审批：若要求双签，须两个不同keyid且两个不同signer_id，并覆盖evidence_owner/independent_reviewer等策略角色；同一身份用两把密钥不满足双人规则。
+- 时间与生命周期：Statement issuedAt只标记签署者自述时间，不是可信时间戳；REVOKED/RETIRED密钥被当前策略拒绝。历史验签需可信时间或透明日志与当时策略证据，当前未实现。
+- WORM：只形成AWS S3 Object Lock/Azure immutable Blob配置与验证登记模板；未连接云账号、未创建或修改云资源。需记录版本ID、保留模式/期限、legal hold、bypass权限、删除/覆盖负向测试、读回hash和审计日志。
+- 交付：resources/tools/robot_ot_evidence_attestation.py及test_robot_ot_evidence_attestation.py；schemas/robot-ot-dsse-in-toto-envelope-v1.schema.json、robot-ot-evidence-trust-policy-v1.schema.json、robot-ot-evidence-in-toto-statement-v1.schema.json；templates/robot-ot-evidence-trust-policy-template.json、robot-ot-evidence-signature-verification-register-template.csv、robot-ot-evidence-worm-storage-record-template.csv；流程图、来源/术语审查和专题。
+- 限制：当前不实现HSM/PKCS#11、OIDC/Fulcio/Rekor、RFC3161 TSA、证书撤销服务、云WORM API、正式身份目录或生产证据验证。有效签名只证明密钥对声明签名，不证明法律身份、底层证据事实或生产就绪。
+- 决策固定AUTHENTICITY_VERIFIED_AGAINST_EXTERNAL_TRUST_POLICY_NO_TRUSTED_TIMESTAMP，production_release_authorized=false。

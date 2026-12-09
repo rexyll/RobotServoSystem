@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Robot OT evidence-bundle in-toto Statement v1",
+  "type": "object",
+  "required": ["_type", "subject", "predicateType", "predicate"],
+  "properties": {
+    "_type": { "const": "https://in-toto.io/Statement/v1" },
+    "subject": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "digest"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "digest": {
+            "type": "object",
+            "required": ["sha256"],
+            "properties": {
+              "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "predicateType": {
+      "const": "https://rexyll.github.io/RobotServoSystem/attestations/robot-ot-evidence-bundle/v1"
+    },
+    "predicate": {
+      "type": "object",
+      "required": [
+        "taskId", "bundleId", "caseId", "manifestPath", "manifestSha256",
+        "artifactCount", "purpose", "issuedAt", "issuedAtTrust",
+        "signatureAlgorithm", "trustModel"
+      ],
+      "properties": {
+        "taskId": { "const": "56.180" },
+        "bundleId": { "type": "string", "minLength": 1 },
+        "caseId": { "type": "string", "minLength": 1 },
+        "manifestPath": { "const": "manifest.json" },
+        "manifestSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "artifactCount": { "type": "integer", "minimum": 1 },
+        "purpose": { "const": "robot-ot-evidence-bundle-authenticity" },
+        "issuedAt": { "type": "string", "format": "date-time" },
+        "issuedAtTrust": { "const": "SELF_ASSERTED_SIGNER_CLOCK_NOT_TRUSTED_TIMESTAMP" },
+        "signatureAlgorithm": { "const": "Ed25519" },
+        "trustModel": { "const": "EXTERNALLY_PINNED_PUBLIC_KEY_POLICY" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

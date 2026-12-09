@@ -24,12 +24,12 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.180「四层证据包封装、文件完整性校验与交接追溯」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
+- 01.01 正文内部研究游标：56.181「四层证据包DSSE签名认证、外部信任策略与不可变存储准入」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前 1407 条记录、14 列；截至56.141，本轮复用既有术语，不新增ID。
 - 最近资料来源：SRC-01-0968～0969；对应官方规范摘要位于resources/webpages/。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。仍需进行定义适用范围/别名/来源质量的深度一致性复核和章节验收。
 - 01.01 仍为进行中；01.02 尚未开始。
-- 2026-12-09推进56.175～56.180：Linux host、CSI、node mount和四层关联输入现可封装为离线证据包；CI #235通过：49组测试586/586，其中bundle专题16/16；示例manifest通过JSON Schema实例校验。仍未做真实目标节点验证，CI与现场验证不能相互替代。
+- 2026-12-09推进56.175～56.181：Linux host、CSI、node mount和四层关联输入可封装为离线证据包，并可通过包外DSSE Ed25519签名和独立信任策略进行真实性验证；56.181 CI待复核。未做真实目标节点或WORM现场验证，软件CI与现场验证不能相互替代。
 
 - 2026-12-06 全局术语治理首轮盘点：首次统计中文首选词碰撞候选82组/178条、英文首选词碰撞候选71组、缺少来源ID 34条；详见 `resources/term-audits/2026-12-06-global-terminology-collision-inventory.md`。随后完成SBOM组治理，3条历史ID映射至0512并保留旧记录；排除历史映射后，当前活动术语中文重复组81、英文重复组70（大小写敏感）。
 
@@ -40,7 +40,7 @@
 - SBOM术语治理已落盘：RBS-TERM-0512为唯一首选条目，0599/0609/0683作为历史ID映射保留；关联迁移和旧来源追溯见 `resources/datasets/terminology-id-mapping.csv` 及 `resources/term-audits/2026-12-06-sbom-collision-semantic-review.md`。
 
 - 2026-12-06 分布式时钟、参考时钟及同步过程术语组已完成归一：0148为DC体系主条目，0957为参考时钟主条目，0261为独立同步过程条目；0285/0956映射至0148，1036映射至0957。历史映射台账累计6条。当前活动术语1199条，中文首选词重复组79、英文重复组69（大小写敏感）。专项审查见 `resources/term-audits/2026-12-06-distributed-clocks-collision-semantic-review.md` 和 `resources/term-audits/2026-12-06-reference-clock-and-dc-synchronization-semantic-review.md`。
-- 01.01仍进行中，内部研究游标仍为56.101；尚未进入01.02。
+- 01.01仍进行中，内部研究游标为56.181；尚未进入01.02。
 
 - 参考时钟资料摘要：`resources/webpages/ethercat-reference-clock-selection-and-dc-sync-process.md`，涵盖Reference Clock选举、DC System Time与UTC/主机时钟边界，以及传播延迟、偏移和漂移补偿过程。
 
