@@ -229,3 +229,9 @@
 - templates/robot-ot-evidence-trust-policy-template.json、robot-ot-evidence-signature-verification-register-template.csv、robot-ot-evidence-worm-storage-record-template.csv：独立信任锚、验签记录和WORM配置核验登记。
 - webpages/robot-ot-evidence-attestation-sources.md、diagrams/robot-ot-evidence-attestation-flow.mmd、term-audits/2026-12-09-robot-ot-evidence-attestation-review.md。
 - DSSE信封、trust policy、公钥和私钥均不得放入56.180包。issuedAt不是可信时间戳；未接入TSA、Sigstore、HSM或云WORM API。未创建/修改云资源，无真实OT现场验证。
+
+
+### 56.181 CI验证
+- GitHub Actions #239（run 48213056639）整体success；50组测试602/602通过，签名认证专题16/16；Python compile和三个Schema JSON语法检查通过。
+- Collector两条既有software smoke各8/8唯一送达、0重复、0缺失；Artifact 16242335804。
+- 无真实身份目录、TSA、Sigstore、HSM、云WORM、机器人节点/Kubernetes/CRI/CSI或OT现场集成。

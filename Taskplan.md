@@ -1858,7 +1858,7 @@
 
 ## 追加修订任务 56.181：四层证据包 DSSE 签名认证、外部信任策略与不可变存储准入
 
-- 状态：签名/验签工具、16项单元测试、DSSE Envelope/in-toto Statement/Trust Policy三个Schema、信任策略模板、签名验证登记表、WORM准入登记表、流程图、来源摘要、术语审查和专题文档已落盘；GitHub Actions CI待最终复核。
+- 状态：签名/验签工具、16项单元测试、DSSE Envelope/in-toto Statement/Trust Policy三个Schema、信任策略模板、签名验证登记表、WORM准入登记表、流程图、来源摘要、术语审查和专题文档已落盘；GitHub Actions CI #239（run 48213056639）overall success，50组测试602/602通过，本专题16/16通过。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
 - 方案：56.180 manifest.json精确字节摘要作为in-toto Statement v1 subject；DSSE v1 envelope使用固定payloadType application/vnd.in-toto+json；Ed25519经OpenSSL 3.x签署DSSE PAE；签名信封必须存放在56.180包外。
 - 信任策略：trust policy与公钥独立于证据包保存；接收端必须从独立可信通道获得expected-policy-sha256；keyid只做索引，不单独构成信任。只接受ACTIVE Ed25519密钥，并校验DER SPKI fingerprint、purpose、distinct keyid、distinct signer_id、minimum_signatures和required_roles。
@@ -1868,3 +1868,8 @@
 - 交付：resources/tools/robot_ot_evidence_attestation.py及test_robot_ot_evidence_attestation.py；schemas/robot-ot-dsse-in-toto-envelope-v1.schema.json、robot-ot-evidence-trust-policy-v1.schema.json、robot-ot-evidence-in-toto-statement-v1.schema.json；templates/robot-ot-evidence-trust-policy-template.json、robot-ot-evidence-signature-verification-register-template.csv、robot-ot-evidence-worm-storage-record-template.csv；流程图、来源/术语审查和专题。
 - 限制：当前不实现HSM/PKCS#11、OIDC/Fulcio/Rekor、RFC3161 TSA、证书撤销服务、云WORM API、正式身份目录或生产证据验证。有效签名只证明密钥对声明签名，不证明法律身份、底层证据事实或生产就绪。
 - 决策固定AUTHENTICITY_VERIFIED_AGAINST_EXTERNAL_TRUST_POLICY_NO_TRUSTED_TIMESTAMP，production_release_authorized=false。
+
+
+- 最终GitHub Actions CI #239（run **48213056639**）overall success；test与collector-integration-smoke两个job均成功；**50组测试602/602**通过，其中本专题**16/16**；Python compile、三个Schema的JSON语法检查及既有模板审计通过。
+- Collector Contrib v0.166.0 Linux amd64发行包SHA-256核验通过；SIGKILL/restart与SIGTERM停机backup/restore两条软件级smoke各自accepted=8、delivered=8、unique=8、duplicates=0、missing=0、errors=[]。Artifact **16242335804**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48213056639。
+- CI仍使用GitHub-hosted runner和合成四层fixture/本机sink；未执行真实身份目录、TSA、Sigstore、HSM、AWS/Azure WORM或机器人/Kubernetes/OT现场验收。签名验证不授予生产发布授权。
