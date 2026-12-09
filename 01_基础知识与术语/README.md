@@ -1393,3 +1393,11 @@
 - 初始7条：Delta A3/B3增量编码器、绝对编码器/电池、抱闸3条；Siemens V90 PN/S-1FL6编码器类型与Motor ID、低惯量动力线、抱闸及固件Motor ID支持4条。所有记录保持proposed。
 - Delta抱闸为24 VDC，需与控制信号电源隔离；Siemens A/M/L编码器类型、线缆族和Motor ID固件依赖均保留产品配置范围。没有给出手册未提供的固件最低版本。
 - 未进行接线、通电、编码器信号、抱闸时序、EMC、固件升级或安全功能实测；01.01继续进行中，01.02未启动。
+
+
+## 56.207 伺服电机与机械负载选型及动态匹配模型
+- 专题报告：01.01_补充研究_56.207_伺服电机与机械负载选型及动态匹配模型.md
+- 规范：resources/specifications/servo-load-matching-v1.md
+- 案例模板/Schema：resources/templates/servo-load-matching-case-v1.csv、resources/schemas/servo-load-matching-case-v1.schema.json
+- 官方来源摘要：resources/webpages/servo-load-matching-sources.md；登记SRC-01-1027（Siemens V90/S-1FL6选型附录）与SRC-01-1028（Delta ASDA-A3再生能量算例）。
+- 3条案例均为合成数据，low/proposed；尚无真实机器人轴的质量分布、完整运动轨迹、传动效率、热边界和抱闸额定数据，不得据此批准选型。
