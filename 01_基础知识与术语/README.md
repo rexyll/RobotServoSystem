@@ -1376,3 +1376,11 @@
 ## 56.204 精确型号、订货号与产品参数证据
 
 新增产品参数证据CSV与Schema，区分型号编码候选和精确订货号参数。Delta ASDA-A3型号编码解释仅作为候选；Siemens V90 PN 200 V的14条参数记录绑定到官方手册列出的精确订货号。所有参数保留来源、文档修订、页码及适用条件。详见《01.01_补充研究_56.204_精确型号订货号与产品参数证据关联.md》。
+
+
+## 56.205 电机与驱动器官方配套关系及兼容性矩阵
+- [专题报告](./01.01_补充研究_56.205_电机与驱动器官方配套关系及兼容性矩阵.md)
+- [配套关系数据](./resources/templates/servo-motor-drive-compatibility-v1.csv)与[JSON Schema](./resources/schemas/servo-motor-drive-compatibility-v1.schema.json)
+- [数据规范](./resources/specifications/servo-motor-drive-compatibility-v1.md)及[官方来源摘要](./resources/webpages/servo-motor-drive-compatibility-sources.md)
+- 初始4条：Delta ASDA-A3 200 W三种电机模式与ASD-A3-0221系列条件配套3条；Siemens V90 PN 200 V与S-1FL6 0.2 kW型号模式配套1条。所有记录保持proposed，型号占位符未展开。
+- 未进行实机、负载、编码器、抱闸、线缆、温升、网络或功能安全验证；01.01继续进行中，01.02未开始。
