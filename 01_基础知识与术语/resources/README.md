@@ -365,3 +365,9 @@
 - `templates/servo-fmea-taxonomy-link-v1.csv`：一行一条关联的空模板；未取得受控FMEA分析源文件前不填造分析ID或风险排序。
 - `webpages/servo-fmea-taxonomy-link-sources-2026.md`：IEC 60812:2018官方出版记录、范围和FMEA/FMECA边界摘要；新增SRC-01-1015。
 - 明确FMEA/FMECA潜在失效分析与FRACAS实际事件记录分离；厂商告警码不得直接推断FMEA失效模式/机理/原因。
+
+ 
+## 2026-12-09 FRACAS / taxonomy / FMEA交叉引用自动校验（56.199）
+- `tools/validate_servo_fracas_v1.py`：扩展标准库校验器，检查taxonomy主键/父节点/来源、厂商代码映射的精确产品与手册范围重复、悬空taxonomy目标、FMEA关联字段/维度/证据/状态、FRACAS Failure Item可选taxonomy三元组及Schema CSV列一致性。
+- `.github/workflows/servo-fracas-taxonomy-validation.yml`：对resources变更和PR执行校验。
+- GitHub Actions run [48330834135](https://github.com/rexyll/RobotServoSystem/actions/runs/48330834135) 成功；校验为结构/引用一致性，不代表现场根因确认、FMEA充分性、风险可接受性或设备/HIL验收。
