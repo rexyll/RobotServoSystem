@@ -45,3 +45,10 @@
 - HEIDENHAIN 09/2026目录的网页文本索引可读取第18页关键段落；本轮web截图接口返回URL不可访问，因此未将其声明为图像页核验完成。
 - Beckhoff 07/2007 PDF已尝试截图并读取第94页；截图显示0x607C、home_offset以及application zero与machine zero关系。产品版本较旧，不能替代目标驱动器手册。
 - 本摘要不是标准全文、产品兼容性清单或设备调试指令。执行真实回零前必须按目标机构/驱动器/编码器型号、限位设计和风险评估验证。
+
+### SRC-01-0990 — HEIDENHAIN：The difference between single-turn and multi-turn encoders（2020-04-27）
+https://www.heidenhain.us/resources-and-news/difference-between-single-turn-and-multi-turn-encoders/
+
+- 用于补充多圈计数结构边界：文章区分电池备份、齿轮计圈和Wiegand传感器方案。
+- 多圈编码器会跨越一个360°周期记录转数，但具体产品的圈数范围、断电期间机械运动是否可跟踪、备用电池状态和恢复策略必须以型号手册为准。
+- 与SRC-01-0985的HEIDENHAIN 09/2026产品目录配合使用；不将此技术文章当作所有厂商的产品规格。
