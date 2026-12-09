@@ -1345,3 +1345,10 @@
 - [关联CSV模板](./resources/templates/servo-fmea-taxonomy-link-v1.csv)
 - [IEC 60812来源摘要](./resources/webpages/servo-fmea-taxonomy-link-sources-2026.md)
 - 建立外部FMEA/FMECA分析项与版本化taxonomy节点的独立关联层；CSV保持空模板，等待权威分析项ID、版本和适用范围。FMEA/FMECA不等同FRACAS实际事件记录，告警码不直接推断根因。
+
+ 
+## 56.199 FRACAS与失效分类交叉引用自动校验
+- [校验器](./resources/tools/validate_servo_fracas_v1.py)
+- [GitHub Actions工作流](../.github/workflows/servo-fracas-taxonomy-validation.yml)
+- 自动检查taxonomy节点/父引用/来源、厂商告警映射适用范围与分类目标、FMEA/FMECA关联、FRACAS Failure Item分类三元组及CSV/Schema一致性。
+- GitHub Actions run 48330834135通过；仅为结构与引用校验，不代表实机、现场根因、FMEA风险或安全功能验证。
