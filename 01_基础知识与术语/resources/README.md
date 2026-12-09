@@ -358,3 +358,10 @@
 
 - taxonomy词表现包含4个症状节点及24个初始工程分类节点（功能失效模式6、机理7、原因7、影响4）；字段增加classification_dimension。
 - FRACAS Failure Item模板和JSON Schema已同步增加taxonomy引用字段；Python校验器表头常量同步更新，尚未执行Python。
+
+ 
+## 2026-12-09 FMEA/FMECA与失效分类词表关联（56.198）
+- `specifications/servo-fmea-taxonomy-link-v1.md`：定义外部FMEA/FMECA分析项与版本化taxonomy节点的关联契约、字段语义、证据等级和校验规则。
+- `templates/servo-fmea-taxonomy-link-v1.csv`：一行一条关联的空模板；未取得受控FMEA分析源文件前不填造分析ID或风险排序。
+- `webpages/servo-fmea-taxonomy-link-sources-2026.md`：IEC 60812:2018官方出版记录、范围和FMEA/FMECA边界摘要；新增SRC-01-1015。
+- 明确FMEA/FMECA潜在失效分析与FRACAS实际事件记录分离；厂商告警码不得直接推断FMEA失效模式/机理/原因。
