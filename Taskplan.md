@@ -2058,8 +2058,11 @@
 
 ## 追加修订任务 56.196：机器人伺服FRACAS与可靠性/维护事件数据模型
 
-- 状态：进行中（2026-12-09）；归属01.01追加研究，交叉应用于第20章故障诊断/维护/可靠性和第23章知识库数据模型；不修改V1.0原始23个一级章节及269个二级任务结构。
-- 目标：将56.195维修时间边界落实为规范化FRACAS数据契约，覆盖失效事件、失效项、暴露量、维修活动片段、纠正措施和证据六类实体。
-- 审查范围：现有53列`servo-reliability-maintenance-event-template.csv`、0195/0364 FRACAS术语重复、0365/0367/0368/0370/0371/0507关联；来源涵盖IEC 60300-3-2、IEC 60812、ISO 14224和MIL-HDBK-2155。
-- 验收：定义主键/外键、时间戳和时钟质量、失效分类、NFF/误报/重复事件、暴露量、维修活动并行区间、纠正措施验证和证据链；提供JSON Schema、六类CSV空模板、SYNTHETIC示例、标准库校验工具及数据字典。
-- 约束：旧扁平模板保留作为兼容入口；不将ISO 14224行业字段/分类码声明为机器人专用规范；不写入真实客户、人员、设备敏感信息或虚构现场故障；设备恢复与FRACAS关闭分开管理。
+- 状态：完成FRACAS术语去重、六实体数据模型、JSON Schema、六张CSV空模板、合成fixture、标准库校验器、来源归档、导航与静态结构检查（2026-12-09）；未运行新的GitHub Actions CI。
+- 归属：01.01追加研究，交叉应用于第20章故障诊断/维护/可靠性和第23章知识库数据模型；不修改V1.0原始23个一级章节及269个二级任务结构。
+- 术语治理：0195保留FRACAS唯一活动首选；0364映射为历史ID，六条入向关联迁移；历史映射台账63→64条。新增SRC-01-1010（MIL-HDBK-2155，DLA状态Active）。
+- 数据实体：Failure Event、Failure Item、Exposure Measurement、Maintenance Activity、Corrective Action、Evidence。CMMS/EAM工单和资产主数据通过稳定ID引用，不复制外部主数据系统。
+- 交付：resources/specifications/servo-fracas-data-model-v1.md；schemas/servo-fracas-event-v1.schema.json；examples/servo-fracas-synthetic-example-v1.json；tools/validate_servo_fracas_v1.py；六张servo-fracas-*-v1.csv；来源摘要和FRACAS术语审查报告。
+- 数据边界：保留旧53列扁平模板作为兼容入口；occurred/detected/shutdown/verified/available/production released/FRACAS closed分别定义；活动工时与设备down时长分离，重叠活动按区间并集统计；56.195中的MTTR/MRT/MART/MTTRes口径按标准profile记录。
+- 静态检查：六类模板列与Schema定义一致；fixture主外键可解析、全部示例记录有SYN前缀和synthetic标识；事件时间顺序已核对。未接入真实CMMS、PLC、驱动器或机器人控制器。
+- 验证限制：无真实故障/维修事件数据；未计算MTBF、ROCOF、MTTR、MART、MTTRes、MDT或真实可用性；未执行HIL/实机验证或新的CI。01.01继续进行中，01.02未开始。
