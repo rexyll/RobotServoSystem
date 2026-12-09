@@ -2130,3 +2130,5 @@
 - 自动校验：对象身份唯一、来源登记、父节点存在、父子层级相邻、循环检测；跨厂商关系端点必须引用已有vendor mapping，归一化目标必须为有效symptom taxonomy节点，来源ID必须登记；accepted关系不得依赖candidate原始映射。
 - 证据边界：参考对象模型不是特定厂商BOM/拆机结构/现场资产清单；语义关系检查不是告警行为等价、停机/复位策略一致或产品互换性验证。未开展实物拆解、BOM核验、现场告警相关性、HIL或安全验证。
 - 01.01继续进行中，01.02未开始。
+
+- 最终CI：GitHub Actions run **48333215110**（head `58edda414f93cf9eb6fa2a31a293bc35c29f685b`）整体success，`validate` job及“Validate FRACAS, taxonomy and FMEA cross-references”步骤success。该head已包含本任务全部resources数据/Schema/校验器/规范索引变更；之后的章节README、Taskplan和日报提交不改变校验输入。当前main最终HEAD为`9ddbe111145c978ff20a75c9190de7b977e1ede4`。
