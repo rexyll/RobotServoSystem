@@ -107,6 +107,19 @@ class CustodyChainTests(unittest.TestCase):
     def test_storage_readback_must_match(self):
         x=draft(); x["storage_assertions"][0]["readback_sha256"]=sha("bad")
         self.assertIn("STORAGE_READBACK",{e["code"] for e in validate_ledger(seal_ledger(x))["errors"]})
+    def test_azure_legal_hold_can_be_indefinite_without_retain_until(self):
+        x=draft(); a=x["storage_assertions"][0]
+        a.update({"provider":"AZURE_BLOB","retention_mode":"LEGAL_HOLD",
+                  "scope":"CONTAINER","legal_hold":True})
+        a.pop("retain_until")
+        errors=validate_ledger(seal_ledger(x))["errors"]
+        self.assertNotIn("STORAGE_RETENTION_TIME",{e["code"] for e in errors})
+        self.assertNotIn("AZURE_LEGAL_HOLD",{e["code"] for e in errors})
+    def test_azure_time_based_retention_requires_retain_until(self):
+        x=draft(); a=x["storage_assertions"][0]
+        a.update({"provider":"AZURE_BLOB","retention_mode":"TIME_BASED","scope":"CONTAINER"})
+        a.pop("retain_until")
+        self.assertIn("STORAGE_RETENTION_TIME",{e["code"] for e in validate_ledger(seal_ledger(x))["errors"]})
     def test_azure_version_worm_requires_versioning(self):
         x=draft(); a=x["storage_assertions"][0]
         a.update({"provider":"AZURE_BLOB","retention_mode":"TIME_BASED","scope":"VERSION","versioning_enabled":False})
