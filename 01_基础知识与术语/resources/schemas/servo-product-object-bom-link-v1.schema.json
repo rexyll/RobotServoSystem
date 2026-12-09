@@ -122,6 +122,15 @@
     },
     "applicability_note": {
       "type": "string"
+    },
+    "asset_id": {
+      "type": "string"
+    },
+    "serial_number": {
+      "type": "string"
+    },
+    "configuration_id": {
+      "type": "string"
     }
   },
   "allOf": [
@@ -202,6 +211,24 @@
             ]
           }
         }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "relationship_type": {
+            "const": "asset_instantiates_orderable_product"
+          }
+        },
+        "required": [
+          "relationship_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "order_code",
+          "asset_id"
+        ]
       }
     }
   ]
