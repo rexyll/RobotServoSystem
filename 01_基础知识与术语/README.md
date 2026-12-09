@@ -1225,9 +1225,11 @@
 - Collector Contrib v0.166.0 SHA-256校验通过；两条软件级smoke各8/8唯一送达、0重复、0丢失；Artifact **16190814476**。
 - #231中发现的re导入、CSV readOnly列缺失及三报告时间窗遗漏已修复并由#232复验。无真实Node/CRI/CSI或OT现场验证。
 
-- 2026-12-09推进56.182：新增离线证据保管链账本、密钥状态机、RFC 3161/Rekor/WORM外部证据关联；新增19项专题单测，未调用TSA/Rekor/云API，生产发布仍禁止。
+- 2026-12-09推进56.182：新增离线证据保管链账本、密钥状态机、RFC 3161/Rekor/WORM外部证据关联；新增25项专题单测，`--require-complete`对未外部验证的时间戳/WORM记录执行阻断，未调用TSA/Rekor/云API，生产发布仍禁止。
 
 
 - 56.182单一任务游标已合并；最终CI #249通过，保管链审计专项25/25，`--require-complete`对未外部验证的时间戳和WORM记录执行阻断。
 
 - 56.182文档一致性提交经CI #250（48220874712）整体复核成功；专题测试25/25，未增加现场验证。
+
+- 56.182来源去重、25项测试数字和章节游标修订由GitHub Actions CI #251（run **48222259459**，commit `e4f98cbf3c3471944522704cc53f567ea02d910e`）整体复核成功；test与collector-integration-smoke两个job成功，52次unittest运行累计652次测试执行记录，56.182专项25/25（重复执行两次）；Collector两条软件级smoke均8/8送达、0重复、0丢失。Artifact **16246825621**（SHA-256 `64f2dec73305737e0dec0de4973644fbe64c2c603394cc261c2147117c3a938d`）；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48222259459。
