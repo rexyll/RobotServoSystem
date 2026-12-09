@@ -1900,3 +1900,16 @@
 - 后续文档一致性提交由GitHub Actions CI #250（run **48220874712**，commit `85d352ef38c171a360154cb850843d46082864d3`）复核：两个job overall success；52次unittest运行累计652次测试执行记录，56.182专项25/25（工作流中重复执行两次，每次25/25）；Collector两条软件级smoke均8/8送达、0重复、0丢失。Artifact **16245508125**（SHA-256 `f36cdf04dcf186aa7db4eb80b5483e534d27cc053278744309c6900513a0ddd6`）；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48220874712。该次提交仅收敛专题最终验收记录，未增加新的现场验证。
 
 - 56.182来源去重、25项测试数字和章节游标修订由GitHub Actions CI #251（run **48222259459**，commit `e4f98cbf3c3471944522704cc53f567ea02d910e`）整体复核成功；test与collector-integration-smoke两个job成功，52次unittest运行累计652次测试执行记录，56.182专项25/25（重复执行两次）；Collector两条软件级smoke均8/8送达、0重复、0丢失。Artifact **16246825621**（SHA-256 `64f2dec73305737e0dec0de4973644fbe64c2c603394cc261c2147117c3a938d`）；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48222259459。
+
+
+## 追加修订任务 56.183：核心术语定义范围、别名与来源质量跨批次深度一致性复核
+
+- 状态：已完成（2026-12-09）；归属01.01“基本概念与定义”，不改变V1.0原始任务编号、标题、顺序或范围。
+- 目标：承接RBS-TERM-0001～0048五批初审与首轮状态审查，深入复核定义适用范围、首选词、英文名、缩写、别名、来源责任和关联关系；与全局术语词库进行精确碰撞检查。
+- 范围：核心48项；对照全局1,407项/14列词库及sources.md。未宣称完成全局1,407项的完整语义去重。
+- 数据修订：规范Prismatic/Sliding joint；从Controlled axis移除易混淆的motion axis；Overshoot采用M_p、Torsional stiffness采用kθ；删除重复别名及重复来源ID；区分控制系统Settling time与电流检测链路建立时间；清除伺服驱动器历史行的错误Servo controller别名；修正全局词库中两个缩写/别名字段错位。
+- 历史映射：保留RBS-TERM-0055→0027及RBS-TERM-0082→0016，不删除或重编号历史ID。
+- 验收检查：全局1,407条ID唯一且连续；核心48项必填字段无缺失；33个不同SRC ID均在sources.md登记；related_terms无悬空引用；修订后核心条目无重复source_id、自重复别名或与全局活动条目的规范化精确名称/别名碰撞。
+- 交付：`01_基础知识与术语/01.01_补充研究_56.183_核心术语定义范围别名与来源质量跨批次深度一致性复核.md`；`01_基础知识与术语/resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`；更新全局CSV及01.01正文表格/边界说明。
+- 来源规则：不新增来源ID。标准官方目录、范围页和合法公开预览只按明示条款/范围引用；论文/教材保留模型假设；厂商资料限于具体产品/应用；SRC-01-0123项目工程定义继续保持E0，不因边界参考来源而升级。
+- 验证边界：本任务采用仓库CSV/来源登记解析进行结构、引用和精确碰撞核查；未新增GitHub Actions工作流或CI运行，不代表外部标准全文重审、产品测试、HIL、实物验证或功能安全认证。01.01仍进行中，01.02仍未开始。
