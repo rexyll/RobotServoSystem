@@ -2119,3 +2119,14 @@
 
  
 - 56.200复核结果：taxonomy数据共93行，v1.0.0=28、v1.1.0=65；v1.1.0各维度为symptom 8、failure_mode 16、mechanism 19、cause 14、effect 8；厂商映射共9条，其中Rockwell Kinetix 6000新增4条。分类节点唯一性和引用关系通过GitHub Actions run 48331679825（head 7f06f24）；后续专题文档/索引变更的相关CI run 48331825818亦success。新增节点仍为proposed。
+
+
+## 追加修订任务 56.201：机器人伺服失效分类的层次化建模与跨厂商语义映射
+
+- 状态：已完成参考对象层级、跨厂商候选语义关系、Schema、校验器和专题文档；所有对象层级记录保持proposed，跨厂商关系保持candidate/proposed。
+- 对象模型：新增RBS-SERVO-OBJECT v1.0.0，定义system/subsystem/component/subcomponent层级；覆盖电机、驱动器、反馈、制动、传动、互连和嵌入式控制域。对象层级独立于failure taxonomy，不复用taxonomy parent_code。
+- 数据文件：`resources/templates/servo-asset-object-hierarchy-v1.csv`（42条记录）、`resources/schemas/servo-asset-object-hierarchy-v1.schema.json`；跨厂商关系文件`resources/templates/servo-cross-vendor-semantic-relations-v1.csv`及Schema。
+- 跨厂商关系：新增Siemens SINAMICS V90 F31110与Mitsubishi MR-J5 AL.020候选关系。F31110只描述serial communications error，现有快速指南不足以确认其为编码器通道，故关系为candidate_match/low/proposed，不提升为exact semantic match；不推断根因。
+- 自动校验：对象身份唯一、来源登记、父节点存在、父子层级相邻、循环检测；跨厂商关系端点必须引用已有vendor mapping，归一化目标必须为有效symptom taxonomy节点，来源ID必须登记；accepted关系不得依赖candidate原始映射。
+- 证据边界：参考对象模型不是特定厂商BOM/拆机结构/现场资产清单；语义关系检查不是告警行为等价、停机/复位策略一致或产品互换性验证。未开展实物拆解、BOM核验、现场告警相关性、HIL或安全验证。
+- 01.01继续进行中，01.02未开始。
