@@ -423,4 +423,4 @@
 - templates/servo-load-matching-case-v1.csv：3条合成案例，覆盖旋转轴、滚珠丝杠轴和垂直滚珠丝杠轴；所有案例为low/proposed，不代表真实型号或实测。
 - schemas/servo-load-matching-case-v1.schema.json、specifications/servo-load-matching-v1.md：惯量折算、速度/加速度、动态转矩、周期RMS转矩、垂直轴重力转矩、保持制动器和再生能量边界。
 - webpages/servo-load-matching-sources.md：新增SRC-01-1027 Siemens V90/S-1FL6选型附录及SRC-01-1028 Delta ASDA-A3再生能量算例。
-- tools/validate_servo_fracas_v1.py：新增案例Schema契约、CSV表头/唯一ID、数值范围、运动时间和、垂直轴输入、来源登记及synthetic保守状态校验。静态校验不代表完整动力学/热分析或实机验证。
+- tools/validate_servo_fracas_v1.py：新增案例Schema契约、CSV表头/唯一ID、数值范围、运动时间、垂直轴输入、来源登记及synthetic保守状态校验。静态校验不代表完整动力学/热分析或实机验证。
