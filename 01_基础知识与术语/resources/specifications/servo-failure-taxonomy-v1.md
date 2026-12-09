@@ -122,3 +122,12 @@ Source basis: SRC-01-1015 (IEC 60812:2018). The standard's generic scope does no
 `resources/tools/validate_servo_fracas_v1.py` now checks the taxonomy register's unique scheme/version/code identities, allowed dimensions and statuses, parent references, and source registration. It checks vendor mapping IDs, exact product/document/code scope uniqueness, source registration and taxonomy targets. It also checks FMEA cross-reference identities, taxonomy dimension compatibility, allowed relationship/evidence values and duplicate relations, plus optional taxonomy triplets in FRACAS Failure Items.
 
 The GitHub Actions workflow `.github/workflows/servo-fracas-taxonomy-validation.yml` runs this standard-library validator on relevant pushes and pull requests. A passing structural check establishes referential and schema consistency only; it does not establish manual correctness beyond cited source review, physical root cause, field correlation, FMEA adequacy, risk acceptability or equipment validation.
+
+ 
+## 16. Additive v1.1.0 snapshot — motor, drive and feedback (56.200)
+
+The initial 28-node v1.0.0 snapshot remains unchanged and resolvable. The additive expansion is published as a complete 65-node v1.1.0 snapshot: the 28 existing nodes are copied unchanged into v1.1.0 and 37 new proposed nodes are added. This avoids silently changing the meaning of the original version and allows mappings to pin the new snapshot explicitly.
+
+The 37 new nodes cover four additional symptoms, ten failure modes, twelve mechanisms, seven causes and four effects. New nodes remain `proposed` until a domain review approves definitions, scope, evidence requirements and assignability. Four Rockwell Kinetix 6000 manual-verified mappings (E07, E20, E09, E10) target symptom nodes in v1.1.0. They are scoped to the cited manual and do not establish event root causes.
+
+Detailed rationale and exclusions: `servo-failure-taxonomy-motor-drive-feedback-2026.md`. Sources: SRC-01-1016 through SRC-01-1022. Structural CI validates versioned identities and references only; it does not approve proposed nodes or certify field applicability.
