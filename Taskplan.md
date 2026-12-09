@@ -2080,5 +2080,7 @@
 - 初始分类词表：RBS-SERVO-SYMPTOM v1.0.0已建立4个症状节点，分别覆盖调谐命令拒绝、功率级过流/散热器温度告警、编码器通信错误和电机过流告警。
 - 首批映射：已录入5条手册级样例：Delta ASDA-A3 AL08A；Yaskawa Sigma-7S FT/EX tracking variant A.100；Mitsubishi MR-J5 AL.020；Siemens SINAMICS V90 F7801、F31110。F31110只标candidate_match，不等同编码器通信故障。
 - 静态检查：taxonomy CSV 4条/14列、vendor mapping 5条/25列；分类码和mapping ID唯一；5条映射均引用已登记SRC-01-1011～1014。以上仅核对文件结构与手册描述，不是现场根因确认。
-- 待完成：扩充电机/驱动功率级/编码器/制动器/轴承/减速器/传动/线缆/固件等稳定分类叶节点；登记更多精确型号与修订的代码；建立与56.196 Failure Item、FMEA/FMECA的关系；增加重复代码、悬空分类ID和无来源映射检查。
+- 已扩充分类词表：新增RBS-SERVO-FAILURE v1.0.0，覆盖6类功能失效模式、7类失效机理、7类失效原因和4类影响；原4个症状节点保留在RBS-SERVO-SYMPTOM，不重编号。词表增加classification_dimension字段。
+- FRACAS集成：Failure Item CSV与JSON Schema新增症状、失效模式、失效原因、失效机理各自的scheme_id/version/code字段；字段可选，未知/未确认项不得猜测。FRACAS Python校验器中的Failure Item预期表头和Schema CSV列常量同步更新。
+- 待完成：进一步细分电机/驱动功率级/编码器/制动器/轴承/减速器/传动/线缆/固件分类叶节点；登记更多精确型号与修订的代码；建立FMEA/FMECA关系记录；增加taxonomy父节点、重复代码、悬空分类ID和无来源映射检查。
 - 验证限制：未对真实伺服驱动器注入故障、未执行复位/运动操作、未做现场相关性验证；不据此估计失效率或可靠性指标。
