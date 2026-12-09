@@ -1,0 +1,1 @@
+activity_id,event_id,activity_type,start_at,end_at,equipment_state,counts_toward_equipment_downtime,concurrency_group_id,labor_seconds,work_order_id,performed_by_role,activity_result,notes
