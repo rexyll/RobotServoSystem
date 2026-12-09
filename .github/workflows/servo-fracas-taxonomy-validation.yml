@@ -27,3 +27,8 @@ jobs:
           python-version: '3.x'
       - name: Validate FRACAS, taxonomy and FMEA cross-references
         run: python "01_基础知识与术语/resources/tools/validate_servo_fracas_v1.py"
+      - name: Test servo load matching calculation kernel
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_load_matching_calculator.py
+      - name: Smoke-test synthetic load matching CLI
+        run: python "01_基础知识与术语/resources/tools/servo_load_matching_calculator.py" "01_基础知识与术语/resources/examples/servo-load-matching-synthetic-input-v1.json" --output /tmp/servo-load-matching-result.json
