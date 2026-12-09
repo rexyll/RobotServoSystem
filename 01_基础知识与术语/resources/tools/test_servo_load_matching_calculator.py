@@ -67,6 +67,30 @@ class LoadMatchingCalculatorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "screw_lead_m"):
             calculate_case(case)
 
+    def test_signed_profile_and_inertial_cycle_rms(self):
+        result = calculate_case(base_case())
+        torque = result["acceleration_inertial_torque_nm"]
+        expected_rms = math.sqrt((torque**2 * 0.15 + torque**2 * 0.15) / 1.0)
+        self.assertAlmostEqual(result["inertial_cycle_rms_torque_nm"], expected_rms)
+        profile = result["inertial_torque_profile"]
+        self.assertEqual(
+            [item["segment"] for item in profile],
+            ["acceleration", "constant_speed", "deceleration", "dwell"],
+        )
+        self.assertAlmostEqual(profile[0]["inertial_torque_nm"], torque)
+        self.assertAlmostEqual(profile[2]["inertial_torque_nm"], -torque)
+        self.assertAlmostEqual(profile[1]["inertial_torque_nm"], 0.0)
+        self.assertAlmostEqual(profile[-1]["time_end_s"], 1.0)
+
+    def test_unallocated_cycle_remainder_is_explicit_zero_inertia_segment(self):
+        case = base_case()
+        case["dwell_time_s"] = 0.2
+        result = calculate_case(case)
+        last = result["inertial_torque_profile"][-1]
+        self.assertEqual(last["segment"], "unallocated_cycle_remainder")
+        self.assertAlmostEqual(last["duration_s"], 0.2)
+        self.assertAlmostEqual(last["inertial_torque_nm"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
