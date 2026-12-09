@@ -431,3 +431,10 @@
 - tools/test_servo_load_matching_calculator.py：5项单元测试；FRACAS CI增加unittest和CLI smoke test。
 - examples/servo-load-matching-synthetic-input-v1.json：独立合成输入；不关联厂商型号或来源参数。
 - 不计算热等效转矩、过载曲线、实际方向相关负载、制动电阻或抱闸安全；不输出选型通过/失败结论。
+
+
+## 2026-12-10 轨迹同步惯性转矩剖面与周期RMS计算（56.208）
+- `tools/servo_load_matching_calculator.py`：增加正向rest-to-rest梯形轨迹分段惯性转矩剖面，逐段输出起止时刻、持续时间、惯性转矩和速度端点；增加完整周期惯性RMS。
+- `tools/test_servo_load_matching_calculator.py`：新增2项测试，覆盖加速正转矩/减速负转矩、周期RMS、未分配周期余量显式建模。
+- 专题报告：`../01.01_补充研究_56.208_轨迹同步惯性转矩剖面与周期RMS计算.md`；模型规范已追加56.208公式和边界。
+- 不将惯性RMS称为热等效转矩；垂直重力、摩擦、工艺外力、过载曲线、热模型、再生和抱闸安全均未纳入。
