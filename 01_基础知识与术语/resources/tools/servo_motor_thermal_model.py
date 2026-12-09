@@ -36,7 +36,7 @@ def _advance_temperature(temp_c: float, duration_s: float, copper_loss_ref_w: fl
     feedback = copper_loss_ref_w * copper_alpha_per_c
     decay_w_per_k = 1.0 / rth - feedback
     if decay_w_per_k <= 0.0:
-        raise ValueError("temperature-dependent copper-loss feedback makes this one-node model non-stable")
+        raise ValueError("temperature-dependent copper-loss feedback makes this one-node model not stable")
     source_w = (copper_loss_ref_w *
                 (1.0 + copper_alpha_per_c * (ambient_c - reference_c)) +
                 other_loss_w)
