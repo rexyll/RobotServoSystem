@@ -24,8 +24,8 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.184「机器人伺服生命周期、分层就绪与受控停机术语治理」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
-- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前1,407条记录、14列，ID唯一连续；56.184保留既有RBS术语ID，本轮未新增术语ID。全局source_id空缺由34条降为20条。
+- 01.01 正文内部研究游标：56.189「功能安全停止子功能术语碰撞与历史ID治理」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
+- 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前1,411条记录、14列，ID唯一连续；56.189未新增术语ID。仅RBS-TERM-1165、1181两个历史映射仍为空source_id，活动词条来源均可解析。
 - 最近资料来源：SRC-01-0979～0984；对应官方文档摘要位于`resources/webpages/servo-lifecycle-readiness-and-shutdown-sources.md`。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。已于56.183完成核心48项定义适用范围/别名/来源质量深度复核；全局语义治理仍在继续，01.01尚未达到章节验收条件。
 - 01.01 仍为进行中；01.02 尚未开始。
@@ -1267,3 +1267,8 @@
 - [标准与产品来源摘要](./resources/webpages/functional-safety-integrity-levels-and-metrics-sources.md)
 - [指标与模式关系图](./resources/diagrams/functional-safety-integrity-metrics-map.mmd)
 - 术语治理覆盖PL/PLr/SIL、PFH/PFHd/PFDavg、DC/DCavg、MTTFd、SRP/CS架构类别、功能安全运行模式及CCF历史映射；未声明目标设备已通过PL/SIL或安全功能验证。
+
+## 56.189 功能安全停止子功能术语碰撞与历史ID治理（2026-12-09）
+- [专题文档](./01.01_补充研究_56.189_功能安全停止子功能术语碰撞与历史ID治理.md)
+- [语义审查报告](./resources/term-audits/2026-12-09-functional-safety-stop-collision-resolution.md)
+- 将0097、1399～1403映射至0206～0210规范主条目；补登记此前遗漏于台账的1181→1189。保留所有旧term_id，不删除或重编号。01.01进行中，01.02未开始。

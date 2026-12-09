@@ -293,3 +293,8 @@
 - `diagrams/functional-safety-integrity-metrics-map.mmd`：PLr/PL/架构类别、MTTFd/DCavg/CCF与PFDavg/PFH模式选择关系图。
 - 更新`datasets/robot-servo-terminology.csv`、`datasets/terminology-id-mapping.csv`及01.01正文；0194映射到0351，增加1408～1411。
 - GitHub Actions #286（run 48261312311）对应的test与collector-integration-smoke jobs均成功；范围为安全审计工具/模板测试及Collector软件级smoke，不代表完成SISTEMA/Markov/PFH计算、PL/SIL论证、真实设备/HIL/机器人安全功能验证或认证。
+
+## 2026-12-09 功能安全停止子功能术语碰撞治理（56.189）
+- `term-audits/2026-12-09-functional-safety-stop-collision-resolution.md`：人工复核STO、SS1、SS2、SOS、SLS五组术语，新增6条功能安全历史ID映射及来源迁移，并补登记此前遗漏的1181→1189。
+- 更新`datasets/robot-servo-terminology.csv`与`datasets/terminology-id-mapping.csv`：1,411条/14列、术语表58条历史映射状态、独立映射台账58条；活动词条来源和关联静态检查通过。
+- 对应专题文档：`../01.01_补充研究_56.189_功能安全停止子功能术语碰撞与历史ID治理.md`。未新增来源ID；未运行新CI或真实安全功能/HIL验证。
