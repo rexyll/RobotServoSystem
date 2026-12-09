@@ -1508,3 +1508,5 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1012 — Yaskawa Sigma-7S SERVOPACK Product Manual, SIEPS80000189.** Yaskawa官方附件：https://www.yaskawa.com/delegate/getAttachment?cmd=documents&documentId=SIEPS80000189&documentName=sieps80000189n_13_0.pdf。告警表区分代码、含义、电机停止方式和是否允许报警复位；适用产品和手册修订必须保留。
 - **SRC-01-1013 — Mitsubishi MR-J5 User's Manual (Troubleshooting), SH-030312ENG.** 官方PDF：https://dl.mitsubishielectric.com/dl/fa/document/manual/servo/sh030312eng/sh030312engn.pdf；官方目录：https://www.mitsubishielectric.com/fa/download/search.page?c1=MR-E&kisyu=%2Fservo&mode=manual。官方目录访问时列出Revision Q、2026-10；停止方法是独立字段，不与告警含义混淆。
 - **SRC-01-1014 — Siemens SINAMICS V90 Getting Started Guide, attachment 109475000.** Siemens官方支持附件：https://support.industry.siemens.com/cs/attachments/109475000/SINAMICS_V90_GSG_en-US_en-US.pdf。快速故障表仅用于索引，详细诊断应回到对应Operating Instructions。
+ 
+- **SRC-01-1015 — IEC 60812:2018, Failure modes and effects analysis (FMEA and FMECA), Edition 3.0.** Official IEC publication record: https://webstore.iec.ch/en/publication/26359。用于说明FMEA/FMECA的规划、执行、记录、维护及适用对象范围；FMECA关键性排序应由分析计划定义，不将某一种RPN公式泛化为统一规范。该标准为通用方法，不替代具体安全应用标准。
