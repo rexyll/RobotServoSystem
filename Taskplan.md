@@ -2215,3 +2215,8 @@
 - Validator输出：**3 product/object/BOM links；17 product parameter evidence rows；4 motor-drive compatibility pairings；7 feedback/brake/cable interface records**。
 - 迭代修复记录：Run 48341499202暴露Siemens 200 V驱动器范围命名未纳入校验器；Run 48341671262暴露抱闸线缆pattern省略号未在notes明确标记为不完整订货号。两项均已修复，最终Run 48341765998通过。
 - 结构/来源校验不等于实物接线、固件版本支持、抱闸性能、EMC或安全认证验证。
+
+
+## 2026-12-09 修订任务追加（不改变V1.0任务基线）
+- 56.207：伺服电机与机械负载选型及动态匹配模型 — 进行中。交付物包括负载匹配规范、案例CSV/Schema、Siemens/Delta官方来源摘要和静态校验器扩展；3条案例均为合成数据。后续仍需真实轴参数、完整轨迹、热/制动器数据和领域审核。
+- 当前内部研究游标56.207；01.01保持进行中，01.02未启动。原始任务编号、标题、顺序、范围和状态基线不变。
