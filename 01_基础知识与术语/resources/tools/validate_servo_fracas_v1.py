@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
-"""Lightweight structural validator for Robot Servo FRACAS v1; stdlib only."""
-import csv, json, sys
+"""Structural validator for Robot Servo FRACAS, taxonomy and FMEA cross-references; stdlib only."""
+import csv
+import json
+import re
+import sys
 from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas/servo-fracas-event-v1.schema.json"
 FIXTURE = ROOT / "examples/servo-fracas-synthetic-example-v1.json"
+SOURCES = ROOT / "sources.md"
+TAXONOMY = ROOT / "templates/servo-failure-taxonomy-v1.csv"
+VENDOR_MAP = ROOT / "templates/servo-vendor-alarm-mapping-v1.csv"
+FMEA_LINK = ROOT / "templates/servo-fmea-taxonomy-link-v1.csv"
+
 TABLES = {
  "servo-fracas-event-register-v1.csv": ["event_id","revision","status","disposition","asset_id","robot_id","axis_id","component_id","serial_number","manufacturer","model","hardware_revision","firmware_version","configuration_id","occurred_at","occurrence_status","detected_at","reported_at","acknowledged_at","impact_start_at","shutdown_at","verified_at","available_at","production_released_at","closed_at","reported_by_role","symptom_summary","source_system","work_order_id","data_origin","evidence_grade","root_cause_status","closure_summary","created_at","updated_at"],
  "servo-fracas-failure-item-v1.csv": ["failure_item_id","event_id","revision","item_role","component_id","part_number","serial_number","manufacturer","model","hardware_revision","firmware_version","failure_mode_code","failure_mode_label","failure_cause_code","failure_cause_label","failure_mechanism_code","failure_mechanism_label","local_effect","system_effect","severity","detectability","classification_scheme","classification_edition","mapping_status","disposition","notes","symptom_scheme_id","symptom_scheme_version","symptom_code","failure_mode_scheme_id","failure_mode_scheme_version","failure_cause_scheme_id","failure_cause_scheme_version","failure_mechanism_scheme_id","failure_mechanism_scheme_version"],
@@ -15,31 +23,152 @@ TABLES = {
  "servo-fracas-corrective-action-v1.csv": ["action_id","event_id","action_type","title","description","owner_role","opened_at","due_at","implemented_at","verification_start_at","verification_end_at","verification_method","effectiveness_status","configuration_scope","recurrence_check_window","status","evidence_id","notes"],
  "servo-fracas-evidence-register-v1.csv": ["evidence_id","event_id","related_record_type","related_record_id","evidence_type","uri","sha256","media_type","acquired_at","acquired_by_role","source_system","acquisition_method","originality","chain_of_custody_ref","confidentiality","retention_until","notes"],
 }
+TAXONOMY_COLUMNS = ["scheme_id","scheme_version","classification_dimension","code","parent_code","level","preferred_label","definition","applicable_object","inclusion_notes","exclusion_notes","status","source_ids","created_on","reviewed_on"]
+VENDOR_COLUMNS = ["mapping_id","manufacturer","product_family","model_scope","hardware_revision_scope","firmware_scope","native_code","native_code_type","vendor_label","vendor_severity","stop_method","reset_policy","document_id","document_revision","document_url","page_or_section","project_scheme_id","project_scheme_version","project_code","mapping_relation","rationale","confidence","review_status","source_id","notes"]
+FMEA_COLUMNS = ["link_id","analysis_id","analysis_revision","analysis_item_id","asset_level","taxonomy_scheme_id","taxonomy_scheme_version","classification_dimension","taxonomy_code","classification_role","relationship_status","evidence_grade","applicability_scope","source_reference","reviewed_by_role","reviewed_at","notes"]
+DIMENSIONS = {"symptom", "failure_mode", "mechanism", "cause", "effect"}
+FMEA_ROLES = {"primary", "contributing", "local_effect", "system_effect", "task_effect", "candidate"}
+FMEA_STATUSES = {"proposed", "reviewed", "accepted", "rejected", "superseded"}
+MAPPING_RELATIONS = {"exact_semantic_match", "broader_than", "narrower_than", "candidate_match", "not_mappable", "superseded_by"}
+
+
 def require(ok, message):
-    if not ok: raise ValueError(message)
+    if not ok:
+        raise ValueError(message)
+
+
+def read_rows(path):
+    with path.open(newline="", encoding="utf-8-sig") as stream:
+        reader = csv.DictReader(stream)
+        return reader.fieldnames or [], list(reader)
+
+
+def source_ids():
+    text = SOURCES.read_text(encoding="utf-8")
+    return set(re.findall(r"SRC-01-\\d{4}", text))
+
+
+def validate_taxonomy(registered_sources):
+    header, rows = read_rows(TAXONOMY)
+    require(header == TAXONOMY_COLUMNS, "taxonomy CSV header mismatch")
+    index = {}
+    for row in rows:
+        key = (row["scheme_id"], row["scheme_version"], row["code"])
+        require(all(key), f"taxonomy row has incomplete identity: {key}")
+        require(key not in index, f"duplicate taxonomy identity: {key}")
+        require(row["classification_dimension"] in DIMENSIONS, f"invalid taxonomy dimension: {key}")
+        require(row["status"] in {"proposed", "active", "deprecated", "retired"}, f"invalid taxonomy status: {key}")
+        for source_id in filter(None, (x.strip() for x in row["source_ids"].split(";"))):
+            require(source_id in registered_sources, f"unregistered taxonomy source {source_id}: {key}")
+        index[key] = row
+    for key, row in index.items():
+        parent = row["parent_code"].strip()
+        if parent:
+            parent_key = (row["scheme_id"], row["scheme_version"], parent)
+            require(parent_key in index, f"dangling taxonomy parent {parent_key}")
+            require(index[parent_key]["classification_dimension"] == row["classification_dimension"],
+                    f"taxonomy parent dimension mismatch: {key}")
+    return index
+
+
+def validate_vendor_mapping(taxonomy, registered_sources):
+    header, rows = read_rows(VENDOR_MAP)
+    require(header == VENDOR_COLUMNS, "vendor mapping CSV header mismatch")
+    ids, exact_scopes = set(), set()
+    for row in rows:
+        mid = row["mapping_id"].strip()
+        require(mid and mid not in ids, f"empty/duplicate vendor mapping ID: {mid}")
+        ids.add(mid)
+        require(row["mapping_relation"] in MAPPING_RELATIONS, f"invalid mapping relation: {mid}")
+        require(row["source_id"] in registered_sources, f"unregistered mapping source: {mid}")
+        key = (row["project_scheme_id"], row["project_scheme_version"], row["project_code"])
+        require(key in taxonomy, f"vendor mapping has dangling taxonomy target: {mid} -> {key}")
+        scope = tuple(row[k] for k in ("manufacturer","product_family","model_scope","hardware_revision_scope",
+                                       "firmware_scope","native_code","document_id","document_revision"))
+        require(all(scope), f"vendor mapping lacks exact code/applicability scope: {mid}")
+        require(scope not in exact_scopes, f"duplicate vendor code in identical product/document scope: {mid}")
+        exact_scopes.add(scope)
+
+
+def validate_fmea_links(taxonomy):
+    header, rows = read_rows(FMEA_LINK)
+    require(header == FMEA_COLUMNS, "FMEA taxonomy link CSV header mismatch")
+    ids, relations = set(), set()
+    for row in rows:
+        link_id = row["link_id"].strip()
+        require(link_id and link_id not in ids, f"empty/duplicate FMEA link ID: {link_id}")
+        ids.add(link_id)
+        required = ("analysis_id","analysis_revision","analysis_item_id","taxonomy_scheme_id",
+                    "taxonomy_scheme_version","classification_dimension","taxonomy_code")
+        require(all(row[k].strip() for k in required), f"incomplete FMEA/taxonomy identity: {link_id}")
+        key = (row["taxonomy_scheme_id"], row["taxonomy_scheme_version"], row["taxonomy_code"])
+        require(key in taxonomy, f"dangling FMEA taxonomy target: {link_id} -> {key}")
+        require(row["classification_dimension"] == taxonomy[key]["classification_dimension"],
+                f"FMEA link dimension mismatch: {link_id}")
+        require(row["classification_role"] in FMEA_ROLES, f"invalid FMEA classification role: {link_id}")
+        require(row["relationship_status"] in FMEA_STATUSES, f"invalid FMEA relationship status: {link_id}")
+        require(row["evidence_grade"] in {"E0","E1","E2","E3","SYNTHETIC"}, f"invalid FMEA evidence grade: {link_id}")
+        if row["relationship_status"] in {"reviewed","accepted"}:
+            require(row["source_reference"].strip(), f"reviewed/accepted FMEA link lacks source reference: {link_id}")
+            require(taxonomy[key]["status"] == "active", f"reviewed/accepted FMEA link targets non-active taxonomy node: {link_id}")
+        relation = (row["analysis_id"],row["analysis_revision"],row["analysis_item_id"],*key,row["classification_role"])
+        require(relation not in relations, f"duplicate FMEA taxonomy relation: {link_id}")
+        relations.add(relation)
+
+
+def validate_failure_item_taxonomy(taxonomy):
+    _, rows = read_rows(ROOT / "templates/servo-fracas-failure-item-v1.csv")
+    groups = [
+        ("symptom_scheme_id","symptom_scheme_version","symptom_code","symptom"),
+        ("failure_mode_scheme_id","failure_mode_scheme_version","failure_mode_code","failure_mode"),
+        ("failure_cause_scheme_id","failure_cause_scheme_version","failure_cause_code","cause"),
+        ("failure_mechanism_scheme_id","failure_mechanism_scheme_version","failure_mechanism_code","mechanism"),
+    ]
+    for row in rows:
+        for scheme_field, version_field, code_field, dimension in groups:
+            values = [row[scheme_field].strip(), row[version_field].strip(), row[code_field].strip()]
+            require(not any(values) or all(values), f"incomplete FRACAS taxonomy reference in {code_field}")
+            if all(values):
+                key = tuple(values)
+                require(key in taxonomy, f"FRACAS Failure Item has dangling taxonomy reference: {key}")
+                require(taxonomy[key]["classification_dimension"] == dimension,
+                        f"FRACAS taxonomy dimension mismatch: {key}")
+
+
 def main():
-    schema=json.loads(SCHEMA.read_text(encoding="utf-8"))
-    require(schema.get("$schema","").endswith("2020-12/schema"), "unexpected schema dialect")
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    require(schema.get("$schema", "").endswith("2020-12/schema"), "unexpected schema dialect")
     require(schema.get("additionalProperties") is False, "root must reject additional properties")
-    fixture=json.loads(FIXTURE.read_text(encoding="utf-8"))
-    require(fixture["record_type"]=="failure_event" and fixture["schema_version"]=="1.0.0", "fixture type/version mismatch")
-    require(fixture["data_origin"]=="synthetic" and fixture["evidence_grade"]=="SYNTHETIC", "fixture must remain synthetic")
+    fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    require(fixture["record_type"] == "failure_event" and fixture["schema_version"] == "1.0.0", "fixture type/version mismatch")
+    require(fixture["data_origin"] == "synthetic" and fixture["evidence_grade"] == "SYNTHETIC", "fixture must remain synthetic")
     require(fixture["event_id"].startswith("SYN-"), "fixture event ID must be synthetic")
     for filename, expected in TABLES.items():
-        with (ROOT/"templates"/filename).open(newline="",encoding="utf-8") as f:
-            actual=next(csv.reader(f))
-        require(actual==expected, f"{filename}: header mismatch")
-        require(len(actual)==len(set(actual)), f"{filename}: duplicate header")
-    relations=fixture["relations"]
+        header, _ = read_rows(ROOT / "templates" / filename)
+        require(header == expected, f"{filename}: header mismatch")
+        require(len(header) == len(set(header)), f"{filename}: duplicate header")
+    failure_header, _ = read_rows(ROOT / "templates/servo-fracas-failure-item-v1.csv")
+    require(schema.get("properties", {}).get("csv_failure_item_columns", {}).get("const") == failure_header,
+            "Failure Item CSV header differs from Schema csv_failure_item_columns")
+    relations = fixture["relations"]
     for key in ("failure_item_ids","exposure_ids","activity_ids","corrective_action_ids","evidence_ids"):
-        require(isinstance(relations.get(key),list), f"missing relation list {key}")
+        require(isinstance(relations.get(key), list), f"missing relation list {key}")
         require(all(x.startswith("SYN-") for x in relations[key]), f"non-synthetic relation in {key}")
-    event_time=fixture["event_time"]
-    stamps=[event_time.get(k) for k in ("detected_at","shutdown_at","verified_at","available_at")]
-    parsed=[datetime.fromisoformat(x.replace("Z","+00:00")) for x in stamps if x]
-    require(parsed==sorted(parsed), "fixture event timestamps are not ordered")
-    print("PASS: schema JSON syntax/root guard; synthetic fixture invariants; six CSV headers; relation IDs; timestamp order")
-if __name__=="__main__":
-    try: main()
+    event_time = fixture["event_time"]
+    stamps = [event_time.get(k) for k in ("detected_at","shutdown_at","verified_at","available_at")]
+    parsed = [datetime.fromisoformat(x.replace("Z","+00:00")) for x in stamps if x]
+    require(parsed == sorted(parsed), "fixture event timestamps are not ordered")
+    registered = source_ids()
+    taxonomy = validate_taxonomy(registered)
+    validate_vendor_mapping(taxonomy, registered)
+    validate_fmea_links(taxonomy)
+    validate_failure_item_taxonomy(taxonomy)
+    print("PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; FMEA links; Failure Item taxonomy references")
+
+
+if __name__ == "__main__":
+    try:
+        main()
     except Exception as exc:
-        print(f"FAIL: {exc}",file=sys.stderr); sys.exit(1)
+        print(f"FAIL: {exc}", file=sys.stderr)
+        sys.exit(1)
