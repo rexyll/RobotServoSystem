@@ -106,3 +106,12 @@ The FRACAS Failure Item schema and CSV template now expose separate scheme/versi
 - Every assigned code records the taxonomy scheme and version.
 - Vendor mapping verification is scoped to manual meaning and exact applicability; it does not validate physical failure mechanism/cause.
 - Root cause should remain `unknown` or unassigned until supported by documented evidence and engineering review.
+
+ 
+## 14. FMEA/FMECA cross-reference contract
+
+The companion `servo-fmea-taxonomy-link-v1.md` and `servo-fmea-taxonomy-link-v1.csv` define the controlled association between external FMEA/FMECA analysis items and taxonomy nodes. The CSV is intentionally header-only until an authoritative analysis source, revision and item identifiers are available.
+
+Each relation pins scheme ID, version, dimension and code. Multiple causes/mechanisms are separate rows; unknowns remain unassigned. Vendor alarm mappings are not copied into FMEA records without an engineering review. FMEA/FMECA is prospective analysis, while FRACAS records actual events; event-to-analysis references must preserve the analysis revision and must not silently mutate it.
+
+Source basis: SRC-01-1015 (IEC 60812:2018). The standard's generic scope does not itself establish a robot-specific safety case, PL/SIL result or universal RPN formula.
