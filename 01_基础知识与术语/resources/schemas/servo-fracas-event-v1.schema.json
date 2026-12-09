@@ -213,6 +213,9 @@
         },
         "configuration_id": {
           "type": "string"
+        },
+        "component_object": {
+          "$ref": "#/$defs/component_object_ref"
         }
       }
     },
@@ -355,6 +358,12 @@
         },
         "failure_mechanism_scheme_version": {
           "type": "string"
+        },
+        "component_id": {
+          "type": "string"
+        },
+        "component_object": {
+          "$ref": "#/$defs/component_object_ref"
         }
       }
     },
@@ -598,6 +607,9 @@
         "robot_id",
         "axis_id",
         "component_id",
+        "component_object_model_id",
+        "component_object_model_version",
+        "component_object_code",
         "serial_number",
         "manufacturer",
         "model",
@@ -633,41 +645,44 @@
         "type": "string"
       },
       "const": [
-        "failure_item_id",
-        "event_id",
-        "revision",
-        "item_role",
-        "component_id",
-        "part_number",
-        "serial_number",
-        "manufacturer",
-        "model",
-        "hardware_revision",
-        "firmware_version",
-        "failure_mode_code",
-        "failure_mode_label",
-        "failure_cause_code",
-        "failure_cause_label",
-        "failure_mechanism_code",
-        "failure_mechanism_label",
-        "local_effect",
-        "system_effect",
-        "severity",
-        "detectability",
-        "classification_scheme",
-        "classification_edition",
-        "mapping_status",
-        "disposition",
-        "notes",
-        "symptom_scheme_id",
-        "symptom_scheme_version",
-        "symptom_code",
-        "failure_mode_scheme_id",
-        "failure_mode_scheme_version",
-        "failure_cause_scheme_id",
-        "failure_cause_scheme_version",
-        "failure_mechanism_scheme_id",
-        "failure_mechanism_scheme_version"
+        "component_object_model_id",
+        "component_object_model_version",
+        "component_object_code",
+        "\"failure_item_id\"",
+        "\"event_id\"",
+        "\"revision\"",
+        "\"item_role\"",
+        "\"component_id\"",
+        "\"part_number\"",
+        "\"serial_number\"",
+        "\"manufacturer\"",
+        "\"model\"",
+        "\"hardware_revision\"",
+        "\"firmware_version\"",
+        "\"failure_mode_code\"",
+        "\"failure_mode_label\"",
+        "\"failure_cause_code\"",
+        "\"failure_cause_label\"",
+        "\"failure_mechanism_code\"",
+        "\"failure_mechanism_label\"",
+        "\"local_effect\"",
+        "\"system_effect\"",
+        "\"severity\"",
+        "\"detectability\"",
+        "\"classification_scheme\"",
+        "\"classification_edition\"",
+        "\"mapping_status\"",
+        "\"disposition\"",
+        "\"notes\"",
+        "\"symptom_scheme_id\"",
+        "\"symptom_scheme_version\"",
+        "\"symptom_code\"",
+        "\"failure_mode_scheme_id\"",
+        "\"failure_mode_scheme_version\"",
+        "\"failure_cause_scheme_id\"",
+        "\"failure_cause_scheme_version\"",
+        "\"failure_mechanism_scheme_id\"",
+        "\"failure_mechanism_scheme_version\""
       ]
     },
     "csv_exposure_columns": {
@@ -766,6 +781,28 @@
         "retention_until",
         "notes"
       ]
+    },
+    "component_object_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "model_version",
+        "object_code"
+      ],
+      "properties": {
+        "model_id": {
+          "const": "RBS-SERVO-OBJECT"
+        },
+        "model_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "object_code": {
+          "type": "string",
+          "pattern": "^OBJ\\.[A-Z0-9_.]+$"
+        }
+      }
     }
   }
 }
