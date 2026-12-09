@@ -1451,3 +1451,16 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **复用SRC-01-0123、0515～0518和0522**：项目受控术语定义承担通用工作定义责任；Rockwell/Siemens/FAULHABER资料用于回零模式及输入实现边界；ISO 9283仅用于说明机器人pose repeatability与本库homing repeatability不是同一测试对象，未作为回零重复性专门规范。
 
 - **SRC-01-0990 — HEIDENHAIN, “The difference between single-turn and multi-turn encoders”.** https://www.heidenhain.us/resources-and-news/difference-between-single-turn-and-multi-turn-encoders/。发布日期：2020-04-27；访问日期：2026-12-09。说明单圈编码器提供360°范围内位置，多圈编码器进一步记录超过360°的转数；介绍电池备份、齿轮计圈和Wiegand传感器等多圈实现思路。仅用于说明多圈架构选项，不能推断特定产品断电期间运动保持或具体圈数范围。摘要：resources/webpages/servo-homing-encoder-reference-sources.md。核验等级E1（HEIDENHAIN官方技术文章）。
+
+
+## 本轮新增来源（2026-12-09，56.186 校准参数估计与标定验证术语）
+
+- **SRC-01-0991 — Jin-Hwan Borm and Chia-Hsiang Meng, “Determination of Optimal Measurement Configurations for Robot Calibration Based on Observability Measure”.** The International Journal of Robotics Research, 10(1), first published 1991-02. DOI: https://doi.org/10.1177/027836499101000106；出版方摘要: https://journals.sagepub.com/doi/10.1177/027836499101000106。访问2026-12-09。用于机器人标定测量构型选择、误差参数观测性及测量/建模噪声影响。仅核对摘要和元数据，不外推未公开算法细节。核验E2。
+- **SRC-01-0992 — SciPy 1.18.0, optimize.least_squares and Optimization tutorial.** https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html；https://docs.scipy.org/doc/scipy/tutorial/optimize.html。访问2026-12-09。用于残差、Jacobian、加权残差、Huber/soft-L1/Cauchy/arctan鲁棒损失和f_scale。API文档不是机器人标定标准。核验E1。
+- **SRC-01-0993 — Ceres Solver, “Covariance Estimation”.** https://ceres-solver.readthedocs.io/latest/nnls_covariance.html。访问2026-12-09。用于局部参数协方差、Jacobian满秩假设、秩亏伪逆、SVD与病态矩阵边界；伪逆不证明不可辨识参数已确定。核验E1。
+- **SRC-01-0994 — University of Washington, X. Chen, ME547 Linear Systems lecture notes (2025).** https://faculty.washington.edu/chx/teaching/me547/UW_ME547_reader_notes_Chen2025-dark.pdf。访问2026-12-09。用于LTI状态空间可观测矩阵O=[C;CA;…;CA^(n−1)]满列秩判据；不将该判据直接推广到任意非线性模型。核验E2。
+- **SRC-01-0995 — Marek Franaszek and Jeremy A. Marvel, “Using Full Pose Measurement for Serial Robot Calibration”.** Applied Sciences, 12(7), 3680, published 2022-04-06. DOI: https://doi.org/10.3390/app12073680；NIST: https://www.nist.gov/publications/using-full-pose-measurement-serial-robot-calibration；全文: https://www.mdpi.com/2076-3417/12/7/3680。访问2026-12-09。用于运动学参数、法兰到TCP变换、Base-to-World注册及3D/6D测量语义，结论受论文模型与实验条件约束。核验E1。
+- **SRC-01-0996 — scikit-learn 1.9.1, “Common pitfalls and recommended practices — Data leakage”.** https://scikit-learn.org/stable/common_pitfalls.html#data-leakage。访问2026-12-09。用于验证/测试数据不得参与预处理拟合、模型选择或调优的一般隔离原则；不是机器人计量标准。核验E1。
+- **SRC-01-0997 — “Finding the Kinematic Base Frame of a Robot by Hand-Eye Calibration Using 3D Position Data”.** IEEE Transactions on Automation Science and Engineering, 14(1), 314–324, 2017. DOI: https://doi.org/10.1109/TASE.2016.2517674；IEEE: https://ieeexplore.ieee.org/document/7387789/。访问2026-12-09。用于说明kinematic base frame可能不同于机械基座，以及通过hand-eye/外部3D数据估计Base-to-World变换；当前核对摘要与元数据。核验E2。
+
+- **复用来源：** SRC-01-0123（项目定义）；0124（VIM测量不确定度）；0519（NIST机器人原位精度/laser tracker）；0521（ROS-Industrial）；0522（ISO 9283性能测试）；0523（ISO/TR 13309设备/计量方法）。0522/0523不是参数估计规范，VIM不确定度定义由0124承担。
