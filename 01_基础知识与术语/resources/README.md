@@ -292,4 +292,4 @@
 - `term-audits/2026-12-09-safety-integrity-and-metrics-semantic-review.md`：0197～0205、0194/0351和1408～1411语义、字段、来源与关系审查。
 - `diagrams/functional-safety-integrity-metrics-map.mmd`：PLr/PL/架构类别、MTTFd/DCavg/CCF与PFDavg/PFH模式选择关系图。
 - 更新`datasets/robot-servo-terminology.csv`、`datasets/terminology-id-mapping.csv`及01.01正文；0194映射到0351，增加1408～1411。
-- 未执行CI、SISTEMA/Markov/PFH计算、真实设备/HIL/机器人安全功能验证或认证。
+- GitHub Actions #286（run 48261312311）对应的test与collector-integration-smoke jobs均成功；范围为安全审计工具/模板测试及Collector软件级smoke，不代表完成SISTEMA/Markov/PFH计算、PL/SIL论证、真实设备/HIL/机器人安全功能验证或认证。
