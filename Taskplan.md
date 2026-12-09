@@ -2160,3 +2160,15 @@
 - GitHub Actions FRACAS验证 Run **48337446779**（https://github.com/rexyll/RobotServoSystem/actions/runs/48337446779）整体success；head SHA **0bf709a5c35f00ea0f981292525a628f34b83a91**；validate job及“Validate FRACAS, taxonomy and FMEA cross-references”步骤均成功。
 - Validator输出明确包含“2 product/object/BOM links”；检查了新增产品对象关联Schema的JSON结构、关系枚举、CSV表头、唯一ID、对象层级目标、来源登记、关系类型与字段约束。
 - CI是GitHub-hosted runner上的结构/追溯校验；不等于厂商BOM、精确订货号、实物配置或现场资产核验。
+
+## 修订任务 56.204：精确型号、订货号、硬件/固件版本与产品参数证据关联（2026-12-09）
+
+- 状态：已完成（参数数据模型、官方文档摘录和结构校验层）；现场铭牌、当前供货状态及具体配置核验仍待完成。
+- 新增 `servo-product-parameter-evidence-v1.csv`（17条）：Delta ASDA-A3型号编码候选3条；Siemens SINAMICS V90 PN 200 V精确订货号 `6SL3210-5FB10-2UF0` 参数14条。
+- 新增参数JSON Schema、规范和来源摘要；来源登记新增SRC-01-1023（Delta A3官方手册，2023-03-23）及SRC-01-1024（Siemens V90 PN官方操作说明，A5E37208830，04/2016）。
+- Delta `ASD-A3-0221-E`仅作为型号编码候选：02=200W、21=220V单/三相、E类型表列EtherCAT/STO/E-CAM；官方手册明确部分编码组合不可订购，必须向经销商确认。该候选不填订货号，保持low/proposed。
+- Siemens `6SL3210-5FB10-2UF0`按官方200V PN订货号列记录14项参数，逐项保留条件、文档修订和页码；不外推至其他电压/变体。
+- `servo-product-object-bom-link-v1.csv`新增精确订货号到通用驱动器对象的候选关联，状态proposed/medium；不构成BOM/备件或采购确认。
+- Validator增加参数Schema/CSV、来源ID、唯一ID、数值/文本互斥、身份层级及候选/精确订货号规则。
+- 专题报告：`01_基础知识与术语/01.01_补充研究_56.204_精确型号订货号与产品参数证据关联.md`。
+- 下一任务建议：56.205 建立电机—驱动器官方配套关系与兼容性矩阵，明确官方配套、可选配置与候选推断的边界。
