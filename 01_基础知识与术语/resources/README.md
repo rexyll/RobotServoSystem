@@ -395,3 +395,9 @@
 - schemas/servo-product-object-bom-link-v1.schema.json、specifications/servo-product-object-bom-link-v1.md：关联字段、关系类型、证据等级和分层约束。
 - webpages/servo-product-object-bom-link-sources.md：复用SRC-01-0636与SRC-01-1014官方来源，明确只能支持系列级上下文。
 - tools/validate_servo_fracas_v1.py：校验关系目标、来源、状态、系列级空字段和BOM项必填字段。
+
+## 2026-12-09 精确型号、订货号与产品参数证据（56.204）
+- templates/servo-product-parameter-evidence-v1.csv：17条参数证据记录，包含Delta ASDA-A3型号代码候选3条、Siemens V90 PN 200 V精确订货号参数14条。
+- schemas/servo-product-parameter-evidence-v1.schema.json、specifications/servo-product-parameter-evidence-v1.md：参数身份层级、数值/文本、单位、工况、文档修订、PDF页码和证据约束。
+- webpages/servo-product-parameter-evidence-sources.md：SRC-01-1023 Delta官方A3手册和SRC-01-1024 Siemens V90 PN操作说明来源摘要。
+- tools/validate_servo_fracas_v1.py：新增参数记录CSV、Schema、来源ID、身份层级和值类型校验；同时检查产品对象/BOM关系表中的精确订货号候选关系。
