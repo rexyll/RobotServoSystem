@@ -417,3 +417,10 @@
 - `webpages/servo-feedback-brake-cable-interface-sources.md`：新增SRC-01-1025（Delta ASDA-A3 2024-01-24版）及SRC-01-1026（Siemens V90 PN/S-1FL6 08/2023版）的官方来源摘要。
 - `tools/validate_servo_fracas_v1.py`：增加接口CSV表头、唯一ID、来源、产品范围、枚举、固件版本不臆测、绝对编码器电池信息及抱闸供电字段校验。
 - 所有记录保持proposed；线缆pattern不等于完整订货号，固件手册条目未给出完整Motor ID兼容版本矩阵。
+
+
+## 2026-12-09 伺服电机与机械负载选型及动态匹配（56.207）
+- templates/servo-load-matching-case-v1.csv：3条合成案例，覆盖旋转轴、滚珠丝杠轴和垂直滚珠丝杠轴；所有案例为low/proposed，不代表真实型号或实测。
+- schemas/servo-load-matching-case-v1.schema.json、specifications/servo-load-matching-v1.md：惯量折算、速度/加速度、动态转矩、周期RMS转矩、垂直轴重力转矩、保持制动器和再生能量边界。
+- webpages/servo-load-matching-sources.md：新增SRC-01-1027 Siemens V90/S-1FL6选型附录及SRC-01-1028 Delta ASDA-A3再生能量算例。
+- tools/validate_servo_fracas_v1.py：新增案例Schema契约、CSV表头/唯一ID、数值范围、运动时间和、垂直轴输入、来源登记及synthetic保守状态校验。静态校验不代表完整动力学/热分析或实机验证。
