@@ -658,7 +658,16 @@
         "classification_edition",
         "mapping_status",
         "disposition",
-        "notes"
+        "notes",
+        "symptom_scheme_id",
+        "symptom_scheme_version",
+        "symptom_code",
+        "failure_mode_scheme_id",
+        "failure_mode_scheme_version",
+        "failure_cause_scheme_id",
+        "failure_cause_scheme_version",
+        "failure_mechanism_scheme_id",
+        "failure_mechanism_scheme_version"
       ]
     },
     "csv_exposure_columns": {
