@@ -1957,3 +1957,16 @@
 - 交付：56.187专题、term-audits语义审查、webpages来源摘要、diagrams流程图；更新全局术语CSV、sources.md、既有功能安全来源摘要、Taskplan与章节导航。
 - 验证边界：标准目录仅用于版次/范围/公开修订摘要；SEW/ABB资料仅为产品实现示例。未运行CI，未连接安全驱动器/FSoE/机器人，未做安全功能响应时间实测、HIL、实机安全验证或PL/SIL认证。
 - 后续：继续01.01剩余基础术语及跨批次引用一致性审查；01.02仍未开始。
+
+## 追加修订任务 56.188：功能安全等级、架构类别与危险失效度量术语治理
+
+- 状态：已完成术语语义治理、官方目录版次核对、来源登记、历史ID映射、专题资料和静态一致性检查（2026-12-09）；未运行新的GitHub Actions CI。
+- 归属：01.01「基本概念与定义」追加研究；不改变V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
+- 范围：审查RBS-TERM-0197～0205、重复CCF条目0194/0351；新增RBS-TERM-1408～1411（MTTFd、SRP/CS架构类别、DCavg、功能安全运行模式）。
+- 核心裁决：区分PL与PLr；PFH为每小时危险失效平均频率（h⁻¹），PFHd为ISO 13849常见符号；PFDavg为低需求模式按需平均概率；通用DC与DCavg分开；MTTFd仅指危险失效；类别B/1/2/3/4与Stop Category 0/1/2分离；低/高需求和连续模式不得与机器人操作模式/CiA 402模式混淆。
+- 来源版次：ISO 13849-1:2023 Edition 4适用高需求/连续模式且不覆盖低需求、不指定具体应用PLr；IEC 62061:2021+AMD1:2024+AMD2:2026 CSV Edition 2.2；IEC 61508-1/-4:2010 Edition 2.0仍作为当前已发布版本基线，2026第三版页面处于PRV/CFDIS而非已发布最终版。
+- CCF映射：0194保留ID和来源，标记历史非首选并映射到0351；CSV唯一活动入向引用0205已迁移到0351；不删除、不重编号。
+- 新增来源SRC-01-0999～1001；复用0790、0808、0836、0840；更新术语CSV、历史映射、01.01正文、章节README和resources索引。
+- 交付：`01.01_补充研究_56.188_功能安全等级架构与危险失效度量术语治理.md`；`resources/term-audits/2026-12-09-safety-integrity-and-metrics-semantic-review.md`；`resources/webpages/functional-safety-integrity-levels-and-metrics-sources.md`；`resources/diagrams/functional-safety-integrity-metrics-map.mmd`。
+- 静态验收：1,411条/14列，ID唯一连续；全部source_id可解析；related_terms无悬空；新增来源各登记一次；0194映射存在且无活动词条继续引用0194；仅1165、1181两条既有历史映射仍为空source_id。
+- 验证限制：未运行CI、SISTEMA计算、PL/SIL/PFH或Markov项目计算；未执行真实安全设备故障注入、HIL、机器人实机安全验证、停止时间/距离测量或认证。01.01仍进行中，01.02未开始。
