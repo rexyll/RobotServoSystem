@@ -137,6 +137,11 @@ def validate_failure_item_taxonomy(taxonomy, object_hierarchy):
 
 
 
+PRODUCT_OBJECT_LINK = ROOT / "templates/servo-product-object-bom-link-v1.csv"
+PRODUCT_LINK_COLUMNS = ["link_id","object_model_id","object_model_version","object_code","manufacturer","product_family","product_model","order_code","bom_id","bom_revision","bom_item_id","part_number","part_revision","asset_id","serial_number","configuration_id","relationship_type","evidence_type","source_id","document_revision","document_date","applicability_scope","confidence","review_status","valid_from","valid_to","applicability_note"]
+PRODUCT_RELATIONS = {"family_scope_reference","model_implements_object","order_code_configures_object","bom_item_realizes_object","asset_instantiates_orderable_product"}
+PRODUCT_EVIDENCE = {"official_product_catalogue","official_product_manual","official_bom","official_parts_list","official_ordering_guide","supplier_declaration","engineering_inference","user_supplied_record"}
+
 OBJECT_HIERARCHY = ROOT / "templates/servo-asset-object-hierarchy-v1.csv"
 CROSS_VENDOR = ROOT / "templates/servo-cross-vendor-semantic-relations-v1.csv"
 OBJECT_COLUMNS = ["model_id","model_version","object_code","parent_code","object_level","object_type","preferred_label","definition","applicable_object","source_ids","status","notes"]
@@ -212,6 +217,45 @@ def validate_cross_vendor_relations(taxonomy, registered_sources):
                     f"accepted relation cannot depend on candidate native mappings: {rid}")
 
 
+
+def validate_product_object_bom_links(object_hierarchy, registered_sources):
+    header, rows = read_rows(PRODUCT_OBJECT_LINK)
+    require(header == PRODUCT_LINK_COLUMNS, "product/object/BOM link CSV header mismatch")
+    ids = set()
+    for row in rows:
+        link_id = row["link_id"].strip()
+        require(link_id and link_id not in ids, f"empty/duplicate product-object link ID: {link_id}")
+        ids.add(link_id)
+        key = (row["object_model_id"], row["object_model_version"], row["object_code"])
+        require(key in object_hierarchy, f"product-object link has dangling object target: {link_id} -> {key}")
+        require(row["manufacturer"].strip() and row["product_family"].strip(), f"missing manufacturer/family: {link_id}")
+        require(row["relationship_type"] in PRODUCT_RELATIONS, f"invalid product-object relationship: {link_id}")
+        require(row["evidence_type"] in PRODUCT_EVIDENCE, f"invalid product-object evidence type: {link_id}")
+        require(row["confidence"] in {"high","medium","low","unassessed"}, f"invalid product-object confidence: {link_id}")
+        require(row["review_status"] in FMEA_STATUSES, f"invalid product-object review status: {link_id}")
+        require(row["source_id"] in registered_sources, f"unregistered product-object source: {link_id}")
+        require(row["applicability_scope"].strip(), f"missing product applicability scope: {link_id}")
+        relation = row["relationship_type"]
+        if relation == "family_scope_reference":
+            require(not any(row[k].strip() for k in ("product_model","order_code","bom_id","bom_revision","bom_item_id","part_number","part_revision","asset_id","serial_number","configuration_id")),
+                    f"family-scope row must not assert model/order/BOM/asset identity: {link_id}")
+            require(row["review_status"] == "proposed", f"family-scope reference must remain proposed: {link_id}")
+        if relation == "model_implements_object":
+            require(row["product_model"].strip(), f"model relationship lacks exact product model: {link_id}")
+        if relation == "order_code_configures_object":
+            require(row["product_model"].strip() and row["order_code"].strip(), f"order-code relationship lacks exact model/order code: {link_id}")
+        if relation == "bom_item_realizes_object":
+            require(all(row[k].strip() for k in ("bom_id","bom_revision","bom_item_id","part_number")),
+                    f"BOM item relationship lacks BOM identity/part number: {link_id}")
+        if relation == "asset_instantiates_orderable_product":
+            require(row["order_code"].strip() and row["asset_id"].strip(),
+                    f"asset relationship requires exact order code and asset_id: {link_id}")
+        if row["review_status"] == "accepted":
+            require(row["confidence"] in {"high","medium"}, f"accepted product-object link has insufficient confidence: {link_id}")
+            require(row["evidence_type"] not in {"engineering_inference"}, f"accepted product-object link cannot rely solely on inference: {link_id}")
+    return len(rows)
+
+
 def validate_component_object_reference(record, object_hierarchy, record_label):
     fields = ("component_object_model_id","component_object_model_version","component_object_code")
     values = [record.get(field, "").strip() for field in fields]
@@ -284,8 +328,9 @@ def main():
     validate_failure_item_taxonomy(taxonomy, object_hierarchy)
     validate_failure_item_example(object_hierarchy)
     validate_cross_vendor_relations(taxonomy, registered)
+    product_link_count = validate_product_object_bom_links(object_hierarchy, registered)
     validate_fmea_links(taxonomy)
-    print("PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; FRACAS Event and Failure Item component-object references; cross-vendor semantic relations; FMEA links; Failure Item taxonomy references")
+    print(f"PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; FRACAS Event and Failure Item component-object references; cross-vendor semantic relations; {product_link_count} product/object/BOM links; FMEA links; Failure Item taxonomy references")
 
 
 if __name__ == "__main__":
