@@ -1886,3 +1886,12 @@
 - 交付：resources/tools/audit_robot_ot_evidence_custody_chain.py及test_audit_robot_ot_evidence_custody_chain.py；schemas/robot-ot-evidence-custody-ledger-v1.schema.json；templates/robot-ot-evidence-custody-ledger-template.json、robot-ot-evidence-custody-event-template.csv、robot-ot-evidence-key-lifecycle-template.csv、robot-ot-evidence-timestamp-proof-template.csv、robot-ot-evidence-worm-verification-template.csv；diagrams/robot-ot-evidence-custody-chain-flow.mmd；webpages/robot-ot-evidence-custody-chain-sources.md；term-audits/2026-12-09-robot-ot-evidence-custody-chain-review.md；本专题文档。
 - 来源新增SRC-01-0976～0978（RFC 5816、Sigstore时间戳/Rekor安全模型、NIST SP 800-57 Part 1 Rev.5）；复用SRC-01-0968/0969和SRC-01-0971～0975。
 - 信任边界：本工具不调用TSA/Rekor、HSM/KMS/身份目录或AWS/Azure API，不验证实际token/Merkle proof/云WORM/法律身份；外部证据字段仅代表已登记外部报告。哈希链需独立锚定，production_release_authorized=false。
+
+
+### 56.182 最终 CI 验收记录（2026-12-09）
+
+- CI #241（run **48218914665**）：test 与 collector-integration-smoke 两个 job overall success；51 个测试模块 **621/621**，56.182 专项 **19/19**。
+- CI #242（run **48219136028**）：两个 job overall success；51 个测试模块 **623/623**，56.182 专项 **21/21**；修正 Azure legal hold 可独立于 time-based retention、不强制 retain_until，并增加两个边界测试。
+- 最终 CI #243（run **48219337888**）：两个 job overall success；51 个测试模块 **625/625**，56.182 专项 **23/23**；Python compile、Schema JSON语法和既有模板审计通过。进一步修正 RFC3161 nonce 可选语义与 Rekor consistency proof SHA-256登记要求。
+- Collector Contrib v0.166.0 Linux amd64归档SHA-256检查通过。SIGKILL/restart 与 SIGTERM quiesced backup/restore两条软件级smoke分别 accepted=8、delivered=8、unique=8、duplicates=0、missing=0、errors=[]。Artifact **16243649002**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48219337888。
+- 测试仅基于GitHub-hosted runner及合成fixture/本机sink；没有真实RFC3161 TSA/Rekor/HSM/KMS/身份目录/AWS/Azure WORM或机器人OT现场验证。生产发布授权保持false。
