@@ -1237,3 +1237,5 @@
 
 
 - 56.182验证记录：GitHub Actions CI #246（run 48219984874）整体成功；两项job均通过，56.182专项20/20。Collector v0.166.0软件级SIGKILL/restart及SIGTERM/backup/restore均8/8送达，0重复、0丢失；无真实TSA/Rekor/WORM或OT现场验证。工作流py_compile清单补充新工具与测试，待后续CI确认。
+
+- 56.182工作流补充提交已由CI #247整体复核通过：新增脚本和测试显式py_compile通过，专题20/20。

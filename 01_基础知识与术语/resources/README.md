@@ -254,3 +254,5 @@
 - diagrams/robot-ot-evidence-custody-chain-flow.mmd及term-audits/2026-12-09-robot-ot-evidence-custody-chain-review.md：流程与信任边界审查。
 
 - 56.182 CI #246（run 48219984874）通过；专项目测20/20，后续更新补充workflow py_compile文件清单。
+
+- 56.182最终CI #247（48220202121）通过；新脚本和测试已纳入显式py_compile，20项专项单测通过。
