@@ -112,7 +112,8 @@ def calculate_case(case: dict) -> dict:
         eta = eta_pos if direction > 0 else eta_neg
         # External torque is an actuator demand at the output shaft; gravity
         # is positive in the upward coordinate; friction opposes actual travel.
-        load_torque = external_load + gravity_load + direction * friction_load
+        friction_term = 0.0 if static else direction * friction_load
+        load_torque = external_load + gravity_load + friction_term
         if static:
             flow = "static_hold_approximation"
             motor_load_torque = load_torque / (ratio * eta)
@@ -185,7 +186,7 @@ def calculate_case(case: dict) -> dict:
             "Positive vertical-axis coordinate is upward; downward travel reverses the friction sign but gravity remains negative in the load coordinate.",
             "Positive/negative travel efficiencies are caller-supplied directional values; they are not inferred from product identity or power-flow tests.",
             "Motoring/regeneration torque mapping is a simplified steady mechanical efficiency model; gearbox backlash, elastic effects, static friction, speed dependence and transient losses are omitted.",
-            "Dwell and unallocated remainder use a conservative motoring efficiency mapping for static support; static efficiency is not physically characterized by this approximation.",
+            "Dwell and unallocated remainder use a conservative motoring efficiency mapping for static support; kinetic friction is omitted at zero speed because static friction is not identified by this input.",
             "Cycle RMS is calculated from this modeled torque profile only; it is not a validated motor thermal-equivalent torque.",
             "No torque-speed curve, peak-overload duration curve, drive current, DC bus, brake holding safety or regenerative resistor sizing is evaluated.",
             "Synthetic inputs and this calculation do not establish manufacturer compatibility, machine safety, or measured performance."
