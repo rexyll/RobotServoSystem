@@ -65,3 +65,7 @@ These are structural and traceability checks. They do not verify source document
 ## 8. Non-goals and safety boundary
 
 No BOM is fabricated. No user procurement record is silently promoted to official manufacturer data. No asset serial number, installed component identity, replacement compatibility or root cause is inferred. Before procurement, maintenance, safety assessment or change control, verify the exact manufacturer document revision, order code, hardware/firmware, region, serial/effectivity and current official parts list with the responsible supplier/manufacturer.
+
+## 9. Exact order-code linkage extension (56.204)
+
+The relationship register now includes the exact Siemens SINAMICS V90 PN 200 V order number `6SL3210-5FB10-2UF0`, supported by source SRC-01-1024. The relation to generic `OBJ.SUBSYS.DRIVE` remains `proposed / medium` pending project review. It is not a BOM item, service spare, installed asset instance or procurement approval. Parameter observations for this order number are held separately in `servo-product-parameter-evidence-v1.csv`; they must not be copied into the relationship row or generalized to other variants.
