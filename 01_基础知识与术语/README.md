@@ -1401,3 +1401,9 @@
 - 案例模板/Schema：resources/templates/servo-load-matching-case-v1.csv、resources/schemas/servo-load-matching-case-v1.schema.json
 - 官方来源摘要：resources/webpages/servo-load-matching-sources.md；登记SRC-01-1027（Siemens V90/S-1FL6选型附录）与SRC-01-1028（Delta ASDA-A3再生能量算例）。
 - 3条案例均为合成数据，low/proposed；尚无真实机器人轴的质量分布、完整运动轨迹、传动效率、热边界和抱闸额定数据，不得据此批准选型。
+
+
+### 56.207 计算内核补充
+- 新增受限计算工具 `resources/tools/servo_load_matching_calculator.py`，支持单案例JSON输入，计算惯量比、惯性加/减速转矩、转动动能及垂直丝杠提升方向重力转矩幅值。
+- 新增5项标准库单元测试及合成CLI输入示例；CI同时执行单元测试和CLI smoke test。
+- 工具不提供电机选型通过/失败结论，不替代完整运动学/动力学、热模型、过载曲线、制动电阻、抱闸安全或实机验证。
