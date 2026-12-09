@@ -135,6 +135,82 @@ def validate_failure_item_taxonomy(taxonomy):
                         f"FRACAS taxonomy dimension mismatch: {key}")
 
 
+
+OBJECT_HIERARCHY = ROOT / "templates/servo-asset-object-hierarchy-v1.csv"
+CROSS_VENDOR = ROOT / "templates/servo-cross-vendor-semantic-relations-v1.csv"
+OBJECT_COLUMNS = ["model_id","model_version","object_code","parent_code","object_level","object_type","preferred_label","definition","applicable_object","source_ids","status","notes"]
+CROSS_VENDOR_COLUMNS = ["relation_id","source_mapping_id","target_mapping_id","normalized_scheme_id","normalized_scheme_version","normalized_code","relation_type","confidence","review_status","rationale","source_ids","applicability_notes"]
+OBJECT_TYPES = {"system","subsystem","component","subcomponent"}
+CROSS_RELATIONS = {"exact_semantic_match","broader_than","narrower_than","candidate_match","not_equivalent","superseded_by"}
+
+
+def validate_object_hierarchy(registered_sources):
+    header, rows = read_rows(OBJECT_HIERARCHY)
+    require(header == OBJECT_COLUMNS, "object hierarchy CSV header mismatch")
+    index = {}
+    for row in rows:
+        key = (row["model_id"], row["model_version"], row["object_code"])
+        require(all(key) and key not in index, f"empty/duplicate object identity: {key}")
+        require(row["object_type"] in OBJECT_TYPES, f"invalid object type: {key}")
+        require(row["status"] in {"proposed","active","deprecated","retired"}, f"invalid object status: {key}")
+        try:
+            level = int(row["object_level"])
+        except ValueError:
+            require(False, f"invalid object level: {key}")
+        require(level >= 0, f"negative object level: {key}")
+        require(row["preferred_label"].strip() and row["definition"].strip(), f"object label/definition missing: {key}")
+        for source_id in filter(None, (x.strip() for x in row["source_ids"].split(";"))):
+            require(source_id in registered_sources, f"unregistered object source {source_id}: {key}")
+        index[key] = row
+    for key, row in index.items():
+        parent = row["parent_code"].strip()
+        level = int(row["object_level"])
+        if not parent:
+            require(level == 0, f"non-root object lacks parent: {key}")
+            continue
+        parent_key = (row["model_id"], row["model_version"], parent)
+        require(parent_key in index, f"dangling object parent: {key} -> {parent_key}")
+        require(int(index[parent_key]["object_level"]) == level - 1, f"object parent level mismatch: {key}")
+    for key in index:
+        seen = set()
+        cursor = key
+        while cursor in index and index[cursor]["parent_code"].strip():
+            require(cursor not in seen, f"object hierarchy cycle: {key}")
+            seen.add(cursor)
+            row = index[cursor]
+            cursor = (row["model_id"], row["model_version"], row["parent_code"].strip())
+    return index
+
+
+def validate_cross_vendor_relations(taxonomy, registered_sources):
+    header, rows = read_rows(CROSS_VENDOR)
+    require(header == CROSS_VENDOR_COLUMNS, "cross-vendor relation CSV header mismatch")
+    _, mapping_rows = read_rows(VENDOR_MAP)
+    mappings = {row["mapping_id"]: row for row in mapping_rows}
+    ids = set()
+    for row in rows:
+        rid = row["relation_id"].strip()
+        require(rid and rid not in ids, f"empty/duplicate cross-vendor relation ID: {rid}")
+        ids.add(rid)
+        source = row["source_mapping_id"].strip()
+        target = row["target_mapping_id"].strip()
+        require(source in mappings and target in mappings and source != target, f"invalid cross-vendor mapping endpoints: {rid}")
+        require(row["relation_type"] in CROSS_RELATIONS, f"invalid cross-vendor relation type: {rid}")
+        require(row["confidence"] in {"high","medium","low","unassessed"}, f"invalid cross-vendor confidence: {rid}")
+        require(row["review_status"] in FMEA_STATUSES, f"invalid cross-vendor review status: {rid}")
+        key = (row["normalized_scheme_id"],row["normalized_scheme_version"],row["normalized_code"])
+        require(key in taxonomy, f"cross-vendor relation has dangling taxonomy target: {rid} -> {key}")
+        require(taxonomy[key]["classification_dimension"] == "symptom", f"cross-vendor normalized target must be symptom: {rid}")
+        for source_id in filter(None, (x.strip() for x in row["source_ids"].split(";"))):
+            require(source_id in registered_sources, f"unregistered cross-vendor source {source_id}: {rid}")
+        if row["review_status"] in {"reviewed","accepted"}:
+            require(row["rationale"].strip() and row["applicability_notes"].strip(), f"reviewed cross-vendor relation lacks rationale/scope: {rid}")
+        if row["review_status"] == "accepted":
+            require(row["relation_type"] == "exact_semantic_match", f"accepted relation must be exact semantic match: {rid}")
+            require(mappings[source]["mapping_relation"] == "exact_semantic_match" and mappings[target]["mapping_relation"] == "exact_semantic_match",
+                    f"accepted relation cannot depend on candidate native mappings: {rid}")
+
+
 def main():
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     require(schema.get("$schema", "").endswith("2020-12/schema"), "unexpected schema dialect")
@@ -161,9 +237,11 @@ def main():
     registered = source_ids()
     taxonomy = validate_taxonomy(registered)
     validate_vendor_mapping(taxonomy, registered)
+    validate_object_hierarchy(registered)
+    validate_cross_vendor_relations(taxonomy, registered)
     validate_fmea_links(taxonomy)
     validate_failure_item_taxonomy(taxonomy)
-    print("PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; FMEA links; Failure Item taxonomy references")
+    print("PASS: FRACAS schema/fixture/tables; taxonomy identities/parents/sources; vendor mapping scope/targets; object hierarchy parent/cycle/source integrity; cross-vendor semantic relations; FMEA links; Failure Item taxonomy references")
 
 
 if __name__ == "__main__":
