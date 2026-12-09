@@ -157,6 +157,35 @@
     "assumptions": {
       "type": "string",
       "minLength": 1
+    },
+    "motion_direction": {
+      "type": "integer",
+      "enum": [
+        -1,
+        1
+      ],
+      "description": "Travel direction in the chosen axis coordinate; for vertical axes positive is upward."
+    },
+    "transmission_efficiency_positive_direction": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "description": "Caller-supplied mechanical efficiency for positive travel."
+    },
+    "transmission_efficiency_negative_direction": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "description": "Caller-supplied mechanical efficiency for negative travel."
+    },
+    "external_load_torque_load_side_nm": {
+      "type": "number",
+      "description": "Signed actuator torque demand at the load shaft in the chosen positive coordinate."
+    },
+    "friction_torque_load_side_nm": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Non-negative friction resisting magnitude at the load shaft."
     }
   },
   "allOf": [
