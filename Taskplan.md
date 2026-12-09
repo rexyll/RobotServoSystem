@@ -1841,7 +1841,7 @@
 
 ## 追加修订任务 56.180：四层证据包封装、文件完整性校验与交接追溯
 
-- 状态：工具、单元测试、manifest JSON Schema、附件索引模板、交接记录模板、流程图、来源摘要、术语审查和专题文档已落盘；本地16项测试通过，仓库 CI #235（run 48205900345）overall success；49组测试586/586通过，本专题16/16通过。
+- 状态：已完成工具、单元测试、manifest JSON Schema、附件索引模板、交接记录模板、流程图、来源摘要和专题文档；仓库 CI #235（run 48205900345）overall success，49组测试586/586通过，本专题16/16通过。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
 - 必需输入：56.175 Linux host inventory、56.176 Kubernetes CSI inventory、56.178 node mount observation、56.179 four-layer correlation报告，以及生成56.179时使用的原始mapping CSV。可选附件必须通过附件索引显式登记。
 - 关联校验：校核报告task_id/schema_version/evidence_class/decision；核对56.179 source_reports与input_files中的报告时间、任务ID及SHA-256；打包复制后对包内副本再次执行关联校验。
