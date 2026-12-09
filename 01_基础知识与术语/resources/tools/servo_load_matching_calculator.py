@@ -79,7 +79,6 @@ def calculate_case(case: dict) -> dict:
     if not isinstance(vertical, bool):
         raise ValueError("vertical_axis must be a JSON boolean")
 
-    external_load = _number(case, "external_load_torque_load_side_nm", default=0.0, minimum=0.0)
     # Signed external load torque is permitted; friction magnitude must be >= 0.
     external_load = _number(case, "external_load_torque_load_side_nm", default=0.0)
     friction_load = _number(case, "friction_torque_load_side_nm", default=0.0, minimum=0.0)
