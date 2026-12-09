@@ -310,3 +310,10 @@
 - `term-audits/2026-12-09-notch-filter-term-collision-review.md`：审查0157/0941同义关系、来源角色、产品/通用定义边界及历史ID映射。
 - 更新`datasets/robot-servo-terminology.csv`及`datasets/terminology-id-mapping.csv`：0941→0157；当前术语表1,411条/14列、历史映射状态60条、映射台账60条。
 - 对应专题文档：`../01.01_补充研究_56.191_陷波滤波器定义伺服共振应用与历史ID归一.md`。未执行目标伺服轴FRF、滤波标定或闭环稳定性测试。
+
+## 2026-12-09 故障残差与电流反馈诊断术语治理（56.192）
+- `webpages/servo-current-feedback-fault-diagnostics.md`：补充ISO 13379-1:2025、IEEE TIA 2026和IEEE TIM 2024公开出版记录复核，明确通用诊断框架与具体PMSM残差方法的证据角色。
+- `term-audits/2026-12-09-fault-residual-term-collision-review.md`：对0169/1308审查语义、来源、相邻术语及10条入向关联迁移。
+- 更新`datasets/robot-servo-terminology.csv`与`datasets/terminology-id-mapping.csv`：1308→0169；历史映射状态及台账均为61条，活动词条1,350条，活动精确碰撞候选中文44组/英文58组。未新增SRC ID。
+- 对应专题文档：`../01.01_补充研究_56.192_故障残差定义与电流反馈诊断应用及历史ID归一.md`。未执行目标硬件故障注入、覆盖率/延迟测量、HIL或实机测试。
+
