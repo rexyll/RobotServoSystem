@@ -389,3 +389,9 @@
 - `schemas/servo-cross-vendor-semantic-relations-v1.schema.json`：跨厂商关系记录Schema。
 - `specifications/servo-asset-hierarchy-and-cross-vendor-mapping-v1.md`：层级规则、关系类型、适用范围和证据限制。
 - `tools/validate_servo_fracas_v1.py`：增加对象父节点/层级/循环和跨厂商映射端点/目标/来源检查。
+
+## 2026-12-09 产品型号、订货号与BOM关联模型（56.203）
+- templates/servo-product-object-bom-link-v1.csv：通用对象类型到厂商产品系列/型号/订货配置/BOM项/资产实例的关系模板；当前仅有2条系列级候选记录，未填精确型号、订货号或BOM。
+- schemas/servo-product-object-bom-link-v1.schema.json、specifications/servo-product-object-bom-link-v1.md：关联字段、关系类型、证据等级和分层约束。
+- webpages/servo-product-object-bom-link-sources.md：复用SRC-01-0636与SRC-01-1014官方来源，明确只能支持系列级上下文。
+- tools/validate_servo_fracas_v1.py：校验关系目标、来源、状态、系列级空字段和BOM项必填字段。
