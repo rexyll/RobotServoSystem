@@ -1500,3 +1500,11 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 ## 本轮新增来源（2026-12-09，56.196 机器人伺服FRACAS与维修事件数据模型）
 
 - **SRC-01-1010 — U.S. Department of Defense, MIL-HDBK-2155, “Failure Reporting, Analysis and Corrective Action Taken”.** DLA ASSIST QuickSearch：https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=207200。页面数据更新：2026-12-07；文件状态Active；文件日期2019-07-19；下次审查日期2029-07-16。官方范围说明该手册为FRACAS（Failure Reporting, Analysis, and Corrective Action System）建立统一要求和准则，目标是通过及时、规范地利用失效和维修数据，形成纠正措施以防止复发并简化/减少维护任务。用于FRACAS组织流程、数据闭环和纠正措施治理参考；国防手册不是机器人伺服设备产品标准或强制验收要求。访问日期：2026-12-09。核验等级E1（美国国防后勤局ASSIST官方文档状态及范围页面）。资源摘要：`resources/webpages/mil-hdbk-2155-fracas-scope-2026.md`。
+
+
+## 本轮新增来源（2026-12-09，56.197）
+
+- **SRC-01-1011 — Delta ASDA-A3 User Manual.** Delta Industrial Automation 官方文件中心，文档修订日期2019-12-17：https://filecenter.deltaww.com/Products/download/06/060201/Manual/DELTA_IA-ASD_ASDA-A3_UM_EN_20191217.pdf。用于核对ASDA-A3告警类别、显示格式及故障排查章节；只保留链接和摘要，不复制手册全文。
+- **SRC-01-1012 — Yaskawa Sigma-7S SERVOPACK Product Manual, SIEPS80000189.** Yaskawa官方附件：https://www.yaskawa.com/delegate/getAttachment?cmd=documents&documentId=SIEPS80000189&documentName=sieps80000189n_13_0.pdf。告警表区分代码、含义、电机停止方式和是否允许报警复位；适用产品和手册修订必须保留。
+- **SRC-01-1013 — Mitsubishi MR-J5 User's Manual (Troubleshooting), SH-030312ENG.** 官方PDF：https://dl.mitsubishielectric.com/dl/fa/document/manual/servo/sh030312eng/sh030312engn.pdf；官方目录：https://www.mitsubishielectric.com/fa/download/search.page?c1=MR-E&kisyu=%2Fservo&mode=manual。官方目录访问时列出Revision Q、2026-10；停止方法是独立字段，不与告警含义混淆。
+- **SRC-01-1014 — Siemens SINAMICS V90 Getting Started Guide, attachment 109475000.** Siemens官方支持附件：https://support.industry.siemens.com/cs/attachments/109475000/SINAMICS_V90_GSG_en-US_en-US.pdf。快速故障表仅用于索引，详细诊断应回到对应Operating Instructions。
