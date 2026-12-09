@@ -1352,3 +1352,11 @@
 - [GitHub Actions工作流](../.github/workflows/servo-fracas-taxonomy-validation.yml)
 - 自动检查taxonomy节点/父引用/来源、厂商告警映射适用范围与分类目标、FMEA/FMECA关联、FRACAS Failure Item分类三元组及CSV/Schema一致性。
 - GitHub Actions run 48330834135通过；仅为结构与引用校验，不代表实机、现场根因、FMEA风险或安全功能验证。
+
+ 
+## 56.200 电机、驱动器与反馈系统失效分类细化
+- [分类细化专题规范](./resources/specifications/servo-failure-taxonomy-motor-drive-feedback-2026.md)
+- [官方来源摘要](./resources/webpages/servo-failure-taxonomy-motor-drive-feedback-sources-2026.md)
+- Taxonomy采用完整快照版本治理：v1.0.0保留28个原节点，v1.1.0为65节点完整快照，新增37个节点全部标记proposed。
+- 新增电机绕组/绝缘/永磁体、驱动器DC Link/功率变换/电流调节、反馈编码器/Resolver/电缆等失效模式、机理、原因及影响。
+- 新增Rockwell Kinetix 6000 E07/E20/E09/E10四条手册级映射，映射到v1.1.0症状节点；不据此推断实际根因。
