@@ -1,0 +1,69 @@
+# Robot Servo Failure Taxonomy and Vendor Alarm Mapping — 56.197
+
+> Status: in progress. This is a versioned project taxonomy proposal, not a normative industry classification.
+
+## 1. Objective
+
+Establish a consistent failure-classification vocabulary for robot servo assets and a traceable mapping layer for vendor alarm/fault codes. Preserve vendor terminology and exact product applicability; do not infer physical root cause from an alarm label alone.
+
+## 2. Orthogonal classification dimensions
+
+A single incident may carry multiple linked classifications. These dimensions must not be collapsed into one flat fault code:
+
+1. **Observed symptom** — what the operator, controller or monitoring system observed (e.g. no motion, following error, intermittent feedback, abnormal noise, overheating).
+2. **Vendor alarm/fault** — exact native code, display string, severity, stop behavior and manual-defined reset policy for the exact product/firmware.
+3. **Functional failure mode** — how the item failed to perform its required function (e.g. torque not produced, position feedback unavailable, brake fails to release, transmission loses torque transfer).
+4. **Failure mechanism** — physical/software process producing the failure (e.g. insulation breakdown, semiconductor short, connector fretting, bearing race fatigue, encoder signal corruption, memory corruption).
+5. **Failure cause** — why the mechanism occurred (design, manufacturing, supplier, installation, configuration, environment, operation, maintenance, external supply, software change or unknown).
+6. **Effects** — local component effect, axis/robot system effect, mission/process impact and separately assessed safety consequence.
+7. **Disposition** — confirmed failure, intermittent failure, NFF, false alarm, duplicate, non-failure or undetermined (linked to FRACAS 56.196).
+
+## 3. Proposed component domains
+
+- Motor electromagnetic and thermal system: winding, insulation, magnet, rotor/stator, shaft, thermal sensor.
+- Drive power conversion: rectifier, DC link, inverter, power semiconductor, gate driver, current/voltage sensing, braking/regeneration.
+- Feedback and sensing: encoder, resolver, scale, Hall sensor, temperature/current/force sensor, signal conditioning.
+- Brake and holding system: brake coil, friction interface, release circuit, feedback switch.
+- Mechanical transmission: reducer/gearbox, bearing, coupling, spline, belt, screw, linear guide, joint output.
+- Wiring and interfaces: motor cable, encoder cable, connector, shield/ground, fieldbus, synchronization.
+- Embedded control/software: MCU/FPGA, firmware, parameter set, control loop, state machine, watchdog and nonvolatile storage.
+- Cooling and environment: fan, liquid cooling, thermal path, contamination, moisture, vibration and shock.
+
+This is a project coverage list; taxonomy leaves must be added only with a clear definition, parent, applicability and evidence.
+
+## 4. Code and identifier policy
+
+Use stable project identifiers independent of vendor alarm codes. Each classification record contains scheme_id, scheme_version, code, parent_code, preferred label, definition, applicable object levels, inclusion/exclusion notes, status and source references. Never recycle retired identifiers; superseded nodes remain resolvable.
+
+A vendor-code mapping row must include manufacturer, product family, exact model range, hardware/firmware applicability, native code string, manual/document ID and revision, page/section, original vendor label, vendor severity/stop behavior, mapping relation, target project code, rationale, confidence and review status. Preserve leading zeros, punctuation and case of native codes.
+
+## 5. Mapping relationship and confidence
+
+Allowed relations: exact_semantic_match, broader_than, narrower_than, candidate_match, not_mappable, superseded_by. A vendor alarm often indicates a detected condition or protection response, not a proven failure mode, mechanism or cause. Therefore many codes should map only to a symptom/condition family or remain candidate_match until event evidence is reviewed.
+
+Confidence is evidence-based: verified_by_manual means only that the vendor code meaning and applicability were verified in the cited manual; it does not verify a physical root cause. engineering_reviewed and field_correlated require separately documented evidence. No synthetic mapping is represented as field-correlated.
+
+## 6. Initial official-manual evidence set
+
+- Delta ASDA-A3 User Manual, official Delta file center, document revision dated 2019-12-17. Its troubleshooting chapter distinguishes general, STO, communication and motion-control alarm groups; code strings such as AL001 and AL009 must retain their exact manual context.
+- Yaskawa Sigma-7S SERVOPACK manual, official Yaskawa document attachment SIEPS80000189. Alarm tables include alarm number, meaning, motor stopping method and reset possibility. These columns are separate semantics.
+- Mitsubishi MR-J5 User's Manual (Troubleshooting), SH-030312ENG, official Mitsubishi download catalogue lists revision Q / publication 2026-10. Alarm/warning lists include stop-method semantics; preserve amplifier type and revision.
+- Siemens SINAMICS V90 Getting Started Guide, official Siemens support attachment 109475000. It provides a quick-reference fault list and explicitly directs detailed interpretation to Operating Instructions.
+
+The first mapping batch should be a source-indexed sample, not a complete code database. Before adding a code, capture exact code spelling, manual edition/revision, supported drive variant, firmware applicability if stated, page/section and whether the source describes alarm, warning, fault or stop action.
+
+## 7. Relationship to FMEA/FMECA and FRACAS
+
+FMEA/FMECA records potential failure modes, effects, causes and risk ranking before or independent of a specific event. FRACAS records actual reported events, investigation evidence, disposition and corrective-action lifecycle. A FRACAS failure item may reference one or more taxonomy nodes and one or more FMEA rows, but an alarm code must not automatically create an FMEA failure mode or confirmed event.
+
+## 8. Safety boundary
+
+Vendor alarm reset permissions and motor stopping descriptions are descriptive data only. This taxonomy must never be used as an instruction to reset, enable or move a drive. Stop behavior and safety functions are model-specific; STO/SS1 and other safety-related functions must be assessed from the applicable safety manual and system design, not inferred from ordinary alarm tables.
+
+## 9. Next implementation steps
+
+1. Define the first controlled taxonomy leaves and exclusion rules.
+2. Populate the vendor-code source matrix for Delta ASDA-A3, Yaskawa Sigma-7, Mitsubishi MR-J5 and Siemens SINAMICS V90.
+3. Review ambiguous alarm-to-taxonomy links with explicit confidence and unresolved status.
+4. Link taxonomy IDs to the FRACAS 56.196 Failure Item schema and FMEA/FMECA records.
+5. Add regression checks for duplicate codes within the same exact product/revision scope, dangling taxonomy references and untraceable mappings.
