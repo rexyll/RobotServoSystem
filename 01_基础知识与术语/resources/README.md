@@ -409,3 +409,11 @@
 - `webpages/servo-motor-drive-compatibility-sources.md`：复用SRC-01-1023与SRC-01-1024，记录官方手册页码和适用范围。
 - `tools/validate_servo_fracas_v1.py`：增加兼容矩阵唯一ID、来源、厂商/产品系列、数值、占位符和候选状态校验。
 - 不将Delta驱动器后缀或Siemens电机□选件展开为猜测SKU；所有记录保持proposed，静态校验不代表实机兼容或采购批准。
+
+
+## 2026-12-09 反馈编码器、抱闸、线缆连接器与固件兼容性（56.206）
+- `templates/servo-feedback-brake-cable-interface-v1.csv`：7条接口证据记录（Delta 3条、Siemens 4条）。
+- `schemas/servo-feedback-brake-cable-interface-v1.schema.json`与`specifications/servo-feedback-brake-cable-interface-v1.md`：编码器、Motor ID、动力/反馈线缆、抱闸及固件依赖的字段与证据规则。
+- `webpages/servo-feedback-brake-cable-interface-sources.md`：新增SRC-01-1025（Delta ASDA-A3 2024-01-24版）及SRC-01-1026（Siemens V90 PN/S-1FL6 08/2023版）的官方来源摘要。
+- `tools/validate_servo_fracas_v1.py`：增加接口CSV表头、唯一ID、来源、产品范围、枚举、固件版本不臆测、绝对编码器电池信息及抱闸供电字段校验。
+- 所有记录保持proposed；线缆pattern不等于完整订货号，固件手册条目未给出完整Motor ID兼容版本矩阵。
