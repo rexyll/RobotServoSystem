@@ -447,3 +447,12 @@
 - `tools/test_servo_load_matching_calculator.py`：扩展至14项测试，覆盖正/负行程、motoring/regenerative简化映射、方向效率、摩擦符号、垂直重力符号及非法输入。
 - `specifications/servo-load-matching-v1.md`与56.209专题报告记录公式、约定和限制。
 - 总需求RMS不是热等效转矩；静态效率采用标记的保守近似；没有真实产品效率/实测轴数据、热/制动安全或HIL/实机验证。
+
+
+## 2026-12-10 伺服电机周期负载热模型（56.210）
+- tools/servo_motor_thermal_model.py：单节点绕组等效热模型，分段精确温度更新和周期稳态迭代。
+- tools/test_servo_motor_thermal_model.py：8项单元测试，覆盖解析稳态、温度相关铜耗反馈、周期温度轨迹和输入边界。
+- schemas/servo-motor-thermal-case-v1.schema.json、examples/servo-motor-thermal-synthetic-input-v1.json：热模型输入契约和纯合成示例。
+- specifications/servo-motor-thermal-model-v1.md：热平衡方程、参数来源、工作制和模型限制。
+- webpages/servo-motor-thermal-modeling-sources-2026.md：IEC 60034-1:2026、MathWorks、IET和IEEE来源摘要；SRC-01-1029～1032已登记。
+- 单节点模型不推断铁耗/磁体/机械损耗，不把转矩RMS直接转换为铜耗；无目标电机台架温升、热参数辨识或HIL/实机验证。
