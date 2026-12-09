@@ -2077,5 +2077,8 @@
 - 首批厂商范围：Delta ASDA-A3、Yaskawa Sigma-7、Mitsubishi MR-J5、Siemens SINAMICS V90；必须保留型号、硬件/固件、手册修订和原始代码上下文。首批来源仅核对官方手册/目录元数据，不代表完整故障码库。
 - 分类关系：exact_semantic_match、broader_than、narrower_than、candidate_match、not_mappable、superseded_by；证据等级区分manual-verified、engineering-reviewed和field-correlated。手册解释核验不等于真实根因已确认。
 - 安全边界：告警复位策略和电机停止方式仅作为手册字段记录，不构成复位/使能/运动操作指令；STO/SS1等安全功能必须依据对应安全手册和系统设计独立评估。
-- 待完成：定义第一批稳定taxonomy codes；登记四家厂商有明确适用范围的代表性代码；建立与56.196 Failure Item、FMEA/FMECA的关系；增加重复代码、悬空分类ID和无来源映射检查。
+- 初始分类词表：RBS-SERVO-SYMPTOM v1.0.0已建立4个症状节点，分别覆盖调谐命令拒绝、功率级过流/散热器温度告警、编码器通信错误和电机过流告警。
+- 首批映射：已录入5条手册级样例：Delta ASDA-A3 AL08A；Yaskawa Sigma-7S FT/EX tracking variant A.100；Mitsubishi MR-J5 AL.020；Siemens SINAMICS V90 F7801、F31110。F31110只标candidate_match，不等同编码器通信故障。
+- 静态检查：taxonomy CSV 4条/14列、vendor mapping 5条/25列；分类码和mapping ID唯一；5条映射均引用已登记SRC-01-1011～1014。以上仅核对文件结构与手册描述，不是现场根因确认。
+- 待完成：扩充电机/驱动功率级/编码器/制动器/轴承/减速器/传动/线缆/固件等稳定分类叶节点；登记更多精确型号与修订的代码；建立与56.196 Failure Item、FMEA/FMECA的关系；增加重复代码、悬空分类ID和无来源映射检查。
 - 验证限制：未对真实伺服驱动器注入故障、未执行复位/运动操作、未做现场相关性验证；不据此估计失效率或可靠性指标。
