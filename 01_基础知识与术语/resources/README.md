@@ -328,3 +328,10 @@
 - `webpages/hazard-rate-vs-failure-intensity-sources-2026.md`：NIST Chapter 8相关条款与IEC 61124:2023、IEC 61703:2016官方目录摘要。
 - `term-audits/2026-12-09-hazard-rate-repairable-failure-intensity-semantic-review.md`：0190/0357归一、0189指标族调整、1413 ROCOF及关联迁移。
 - 更新术语CSV、历史映射台账与sources.md；未进行目标设备可靠性估计、HIL或实机验证。
+
+
+## 2026-12-09 维修、修复与恢复时间术语治理（56.195）
+- webpages/mean-repair-restoration-times-sources-2026.md：IEC 60050-192、IEC TS 61400-26-4、ISO/TR 12489、ISO 14224及NASA可用性口径摘要；新增来源SRC-01-1008～1009并复用既有来源。
+- term-audits/2026-12-09-maintenance-time-terminology-review.md：MTTR/MRT/MART/MTTRes/MACMT/MDT的来源限定、事件时间线及重复缩写审查。
+- diagrams/servo-maintenance-time-taxonomy.mmd：维修准备、主动修复、恢复及down-time指标的时间线图源。
+- datasets/robot-servo-terminology.csv：修订0182、0185、0186、0325～0328、0330并新增1414～1418；不改历史映射台账。
