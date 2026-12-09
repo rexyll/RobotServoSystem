@@ -1,0 +1,43 @@
+{
+  "case_id": "SYN-THERMAL-001",
+  "evidence_type": "synthetic_calculation",
+  "ambient_temperature_c": 25,
+  "initial_winding_temperature_c": 25,
+  "reference_temperature_c": 25,
+  "copper_temperature_coefficient_per_c": 0.00393,
+  "thermal_resistance_winding_to_ambient_k_per_w": 0.5,
+  "thermal_capacitance_winding_equivalent_j_per_k": 100,
+  "max_cycle_count": 10000,
+  "periodic_convergence_tolerance_c": 0.000001,
+  "loss_segments": [
+    {
+      "segment": "acceleration_and_loaded_motion",
+      "duration_s": 0.15,
+      "copper_loss_ref_w": 28,
+      "other_loss_w": 4
+    },
+    {
+      "segment": "constant_speed",
+      "duration_s": 0.3,
+      "copper_loss_ref_w": 16,
+      "other_loss_w": 5
+    },
+    {
+      "segment": "deceleration",
+      "duration_s": 0.15,
+      "copper_loss_ref_w": 24,
+      "other_loss_w": 4
+    },
+    {
+      "segment": "dwell_with_hold_current",
+      "duration_s": 0.4,
+      "copper_loss_ref_w": 8,
+      "other_loss_w": 1
+    }
+  ],
+  "parameter_provenance": {
+    "all_values": "synthetic mathematical example only",
+    "thermal_resistance_and_capacitance": "synthetic placeholders; not derived from a motor datasheet or test",
+    "losses": "synthetic segment loss inputs; not inferred from torque RMS or a drive current model"
+  }
+}
