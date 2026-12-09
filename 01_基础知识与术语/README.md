@@ -1421,3 +1421,12 @@
 - 计算内核增加带符号负载轴需求转矩、方向相关摩擦、垂直轴重力方向、正/负行程效率映射和逐段电机总需求转矩。
 - 新增总需求转矩峰值与周期RMS输出；周期RMS仍不是热模型校正后的电机热等效转矩。
 - 方向效率为调用方输入，静态保持采用保守近似，零速段不将动摩擦当作静摩擦；未验证具体传动产品效率、静摩擦、反驱、自锁、驱动器过载或抱闸安全。合成输入不得作为产品选型批准。
+
+
+## 56.210 伺服电机周期负载热模型与连续运行能力评估
+- [专题报告](./01.01_补充研究_56.210_伺服电机周期负载热模型与连续运行能力评估.md)
+- [模型规范](./resources/specifications/servo-motor-thermal-model-v1.md)
+- [单节点热模型工具](./resources/tools/servo_motor_thermal_model.py)与[8项单元测试](./resources/tools/test_servo_motor_thermal_model.py)
+- [输入Schema](./resources/schemas/servo-motor-thermal-case-v1.schema.json)及[合成示例](./resources/examples/servo-motor-thermal-synthetic-input-v1.json)
+- [资料摘要](./resources/webpages/servo-motor-thermal-modeling-sources-2026.md)，新增SRC-01-1029～1032。
+- 首版仅计算单节点绕组等效温度；每段铜耗与其他损耗由调用方提供，Rth/Cth须按具体电机、安装和冷却条件实测/辨识。转矩RMS不自动转换为铜耗；不代表额定工作制或连续运行选型通过。
