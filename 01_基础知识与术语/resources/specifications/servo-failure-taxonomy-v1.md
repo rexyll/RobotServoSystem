@@ -115,3 +115,10 @@ The companion `servo-fmea-taxonomy-link-v1.md` and `servo-fmea-taxonomy-link-v1.
 Each relation pins scheme ID, version, dimension and code. Multiple causes/mechanisms are separate rows; unknowns remain unassigned. Vendor alarm mappings are not copied into FMEA records without an engineering review. FMEA/FMECA is prospective analysis, while FRACAS records actual events; event-to-analysis references must preserve the analysis revision and must not silently mutate it.
 
 Source basis: SRC-01-1015 (IEC 60812:2018). The standard's generic scope does not itself establish a robot-specific safety case, PL/SIL result or universal RPN formula.
+
+ 
+## 15. Automated consistency checks
+
+`resources/tools/validate_servo_fracas_v1.py` now checks the taxonomy register's unique scheme/version/code identities, allowed dimensions and statuses, parent references, and source registration. It checks vendor mapping IDs, exact product/document/code scope uniqueness, source registration and taxonomy targets. It also checks FMEA cross-reference identities, taxonomy dimension compatibility, allowed relationship/evidence values and duplicate relations, plus optional taxonomy triplets in FRACAS Failure Items.
+
+The GitHub Actions workflow `.github/workflows/servo-fracas-taxonomy-validation.yml` runs this standard-library validator on relevant pushes and pull requests. A passing structural check establishes referential and schema consistency only; it does not establish manual correctness beyond cited source review, physical root cause, field correlation, FMEA adequacy, risk acceptability or equipment validation.
