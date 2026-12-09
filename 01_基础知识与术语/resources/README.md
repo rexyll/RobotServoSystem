@@ -355,3 +355,6 @@
 
 - 首批词表4条，首批厂商告警映射5条；Delta AL08A、Yaskawa A.100、Mitsubishi AL.020、Siemens F7801/F31110。Yaskawa记录限定特定FT/EX tracking手册型号，Siemens F31110仅候选映射。
 - 静态检查确认CSV列数、唯一ID及来源ID登记；未开展现场故障相关性验证。
+
+- taxonomy词表现包含4个症状节点及24个初始工程分类节点（功能失效模式6、机理7、原因7、影响4）；字段增加classification_dimension。
+- FRACAS Failure Item模板和JSON Schema已同步增加taxonomy引用字段；Python校验器表头常量同步更新，尚未执行Python。
