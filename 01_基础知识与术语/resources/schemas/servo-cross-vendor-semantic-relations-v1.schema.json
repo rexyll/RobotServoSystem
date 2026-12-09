@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rexyll/RobotServoSystem/blob/main/01_%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8E%E6%9C%AF%E8%AF%AD/resources/schemas/servo-cross-vendor-semantic-relations-v1.schema.json",
+  "title": "Robot Servo Cross-vendor Semantic Relations v1",
+  "description": "Pairwise, evidence-scoped semantic relation between native vendor alarm mappings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relation_id",
+    "source_mapping_id",
+    "target_mapping_id",
+    "normalized_scheme_id",
+    "normalized_scheme_version",
+    "normalized_code",
+    "relation_type",
+    "confidence",
+    "review_status",
+    "rationale",
+    "source_ids",
+    "applicability_notes"
+  ],
+  "properties": {
+    "relation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_mapping_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_mapping_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "normalized_scheme_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "normalized_scheme_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "normalized_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "relation_type": {
+      "enum": [
+        "exact_semantic_match",
+        "broader_than",
+        "narrower_than",
+        "candidate_match",
+        "not_equivalent",
+        "superseded_by"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "unassessed"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "proposed",
+        "reviewed",
+        "accepted",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_ids": {
+      "type": "string"
+    },
+    "applicability_notes": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
