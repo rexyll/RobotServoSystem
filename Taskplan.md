@@ -1908,3 +1908,8 @@
 - 交付：resources/tools/audit_robot_ot_evidence_custody_chain.py及test_audit_robot_ot_evidence_custody_chain.py；schemas/robot-ot-evidence-custody-ledger-v1.schema.json；templates/robot-ot-evidence-custody-ledger-template.json及四类CSV模板；流程图、来源摘要、术语审查和专题文档。
 - 来源新增SRC-01-0976～0978（RFC 5816、Sigstore时间戳/Rekor安全模型、NIST SP 800-57 Part 1 Rev.5）；复用SRC-01-0968/0969和SRC-01-0971～0975。
 - 信任边界：本工具不调用TSA/Rekor、HSM/KMS/身份目录或AWS/Azure API，不验证实际token/Merkle proof/云WORM/法律身份；外部证据字段仅代表已登记外部报告。哈希链需独立锚定，production_release_authorized=false。
+
+
+- 最终GitHub Actions CI #246（run **48219984874**，commit `9c9c4f078f69bbcb0b4117c8ab0f5f734e344b7f`）overall success；test与collector-integration-smoke两个job均成功；52次unittest运行合计642次测试执行记录（含工作流中重复执行的测试模块），56.182专项20/20通过；JSON Schema与ledger JSON语法检查、既有模板审计通过。
+- Collector Contrib **v0.166.0** Linux amd64归档SHA-256校验通过；SIGKILL/restart与SIGTERM停机backup/restore两条软件级smoke分别accepted=8、delivered=8、unique=8、duplicates=0、missing=0，errors=[]。Artifact **16243534828**（SHA-256 `21bff93eceb75f7fc98d83ff1b4ab434a60139ebb5d2f80747379029631f91a5`）；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48219984874。
+- 56.182新工具已通过Python单元测试及CI语法检查；此轮发现并补齐workflow显式py_compile清单，新增提交后由后续CI复核。整个CI使用合成custody ledger与临时Collector存储目录；没有真实TSA/Rekor/HSM/KMS/AWS/Azure WORM、组织身份目录、真实Kubernetes/CRI/CSI/机器人OT现场验证。签名时间、外部proof登记和WORM断言不构成现场生产准入。

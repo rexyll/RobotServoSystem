@@ -1234,3 +1234,6 @@
 - 在56.180/56.181基础上增加离线事件账本、header与逐事件SHA-256链、转移/签收摘要对应、密钥状态机、RFC3161/Rekor证据绑定、S3/Azure WORM对象版本与读回登记。
 - 新增20项合成fixture单测源码；外部TSA/透明日志/云服务与机器人现场均未连接或操作。工具不验证外部token/Merkle proof/身份/云端状态，production_release_authorized=false。
 - 新增来源SRC-01-0976～0978；专题位于01_基础知识与术语下56.182补充研究文档。
+
+
+- 56.182验证记录：GitHub Actions CI #246（run 48219984874）整体成功；两项job均通过，56.182专项20/20。Collector v0.166.0软件级SIGKILL/restart及SIGTERM/backup/restore均8/8送达，0重复、0丢失；无真实TSA/Rekor/WORM或OT现场验证。工作流py_compile清单补充新工具与测试，待后续CI确认。

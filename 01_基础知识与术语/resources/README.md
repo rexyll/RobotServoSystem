@@ -252,3 +252,5 @@
 - templates新增ledger JSON及事件、密钥、时间证明、WORM四份CSV模板。
 - webpages/robot-ot-evidence-custody-chain-sources.md：RFC 5816、Sigstore/Rekor及NIST SP 800-57摘要。
 - diagrams/robot-ot-evidence-custody-chain-flow.mmd及term-audits/2026-12-09-robot-ot-evidence-custody-chain-review.md：流程与信任边界审查。
+
+- 56.182 CI #246（run 48219984874）通过；专项目测20/20，后续更新补充workflow py_compile文件清单。
