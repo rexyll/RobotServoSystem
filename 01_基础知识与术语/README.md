@@ -1360,3 +1360,11 @@
 - Taxonomy采用完整快照版本治理：v1.0.0保留28个原节点，v1.1.0为65节点完整快照，新增37个节点全部标记proposed。
 - 新增电机绕组/绝缘/永磁体、驱动器DC Link/功率变换/电流调节、反馈编码器/Resolver/电缆等失效模式、机理、原因及影响。
 - 新增Rockwell Kinetix 6000 E07/E20/E09/E10四条手册级映射，映射到v1.1.0症状节点；不据此推断实际根因。
+
+
+## 56.201 机器人伺服失效分类层次化建模与跨厂商语义映射
+- [对象层级与跨厂商映射规范](./resources/specifications/servo-asset-hierarchy-and-cross-vendor-mapping-v1.md)
+- [对象层级CSV](./resources/templates/servo-asset-object-hierarchy-v1.csv)（RBS-SERVO-OBJECT v1.0.0）
+- [跨厂商语义关系CSV](./resources/templates/servo-cross-vendor-semantic-relations-v1.csv)
+- [专题报告](./01.01_补充研究_56.201_机器人伺服失效分类层次化建模与跨厂商语义映射.md)
+- 资产对象父子树与失效taxonomy父子关系分离；Siemens V90 F31110与Mitsubishi MR-J5 AL.020仅登记低置信度候选关系，未认定为等价告警。
