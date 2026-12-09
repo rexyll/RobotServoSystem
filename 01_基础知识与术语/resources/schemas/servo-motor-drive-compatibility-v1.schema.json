@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Servo motor-drive manufacturer compatibility evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pairing_id","manufacturer","drive_family","drive_model_pattern","motor_family","motor_model_pattern","drive_voltage_variant","compatibility_type","evidence_type","source_id","document_revision","pdf_page","section_or_table","confidence","review_status","applicability_scope","notes"],
+  "properties": {
+    "pairing_id": {"type":"string","pattern":"^PAIR-[0-9]{4,}$"},
+    "manufacturer": {"type":"string","minLength":1},
+    "drive_family": {"type":"string","minLength":1},
+    "drive_model_pattern": {"type":"string","minLength":1},
+    "drive_order_code": {"type":"string"},
+    "motor_family": {"type":"string","minLength":1},
+    "motor_model_pattern": {"type":"string","minLength":1},
+    "motor_order_code": {"type":"string"},
+    "drive_voltage_variant": {"type":"string","minLength":1},
+    "motor_rated_power_kw": {"type":"string"},
+    "motor_rated_torque_nm": {"type":"string"},
+    "motor_max_torque_nm": {"type":"string"},
+    "motor_rated_speed_rpm": {"type":"string"},
+    "motor_max_speed_rpm": {"type":"string"},
+    "motor_shaft_height_mm": {"type":"string"},
+    "motor_rated_current_a": {"type":"string"},
+    "feedback_type": {"type":"string"},
+    "brake_option": {"type":"string"},
+    "connector_shaft_configuration": {"type":"string"},
+    "control_network_type": {"type":"string"},
+    "compatibility_type": {"enum":["manufacturer_confirmed_pairing","conditional_pairing","optional_configuration","inferred_candidate"]},
+    "evidence_type": {"enum":["official_product_manual","official_product_catalogue","official_datasheet","official_ordering_guide","supplier_declaration","engineering_inference","user_supplied_record"]},
+    "source_id": {"type":"string","pattern":"^SRC-01-[0-9]{4}$"},
+    "document_revision": {"type":"string","minLength":1},
+    "pdf_page": {"type":"string","minLength":1},
+    "section_or_table": {"type":"string","minLength":1},
+    "confidence": {"enum":["high","medium","low","unassessed"]},
+    "review_status": {"enum":["proposed","reviewed","accepted","rejected","superseded"]},
+    "applicability_scope": {"type":"string","minLength":1},
+    "notes": {"type":"string","minLength":1}
+  },
+  "allOf":[
+    {"if":{"properties":{"compatibility_type":{"const":"inferred_candidate"}},"required":["compatibility_type"]},"then":{"properties":{"review_status":{"const":"proposed"},"confidence":{"enum":["low","unassessed"]},"evidence_type":{"const":"engineering_inference"}}}},
+    {"if":{"properties":{"review_status":{"const":"accepted"}},"required":["review_status"]},"then":{"properties":{"confidence":{"enum":["high","medium"]},"compatibility_type":{"enum":["manufacturer_confirmed_pairing","conditional_pairing","optional_configuration"]},"evidence_type":{"enum":["official_product_manual","official_product_catalogue","official_datasheet","official_ordering_guide","supplier_declaration"]}}}}
+  ]
+}
