@@ -1841,7 +1841,7 @@
 
 ## 追加修订任务 56.180：四层证据包封装、文件完整性校验与交接追溯
 
-- 状态：工具、单元测试、manifest JSON Schema、附件索引模板、交接记录模板、流程图、来源摘要、术语审查和专题文档已落盘；本地16项测试通过，仓库CI待复核。
+- 状态：工具、单元测试、manifest JSON Schema、附件索引模板、交接记录模板、流程图、来源摘要、术语审查和专题文档已落盘；本地16项测试通过，仓库 CI #235（run 48205900345）overall success；49组测试586/586通过，本专题16/16通过。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
 - 必需输入：56.175 Linux host inventory、56.176 Kubernetes CSI inventory、56.178 node mount observation、56.179 four-layer correlation报告，以及生成56.179时使用的原始mapping CSV。可选附件必须通过附件索引显式登记。
 - 关联校验：校核报告task_id/schema_version/evidence_class/decision；核对56.179 source_reports与input_files中的报告时间、任务ID及SHA-256；打包复制后对包内副本再次执行关联校验。
@@ -1849,3 +1849,8 @@
 - 交付：resources/tools/robot_ot_evidence_bundle.py及test_robot_ot_evidence_bundle.py；resources/schemas/robot-ot-four-layer-evidence-bundle-v1.schema.json；resources/templates/robot-ot-evidence-bundle-attachment-index-template.csv与robot-ot-evidence-bundle-transfer-log-template.csv；resources/diagrams/robot-ot-evidence-bundle-flow.mmd；resources/webpages/robot-ot-evidence-bundle-sources.md；resources/term-audits/2026-12-09-robot-ot-evidence-bundle-review.md；本专题文档。
 - 信任边界：manifest.sha256与manifest.json同置，不构成独立信任锚；不生成/验证数字签名，不提供可信时间戳、密钥身份或不可变存储。成功仅表示文件字节与manifest一致，不证明采集者身份、证据真实性、存储持久性、恢复成功、功能安全或生产就绪。
 - 决策固定PACKAGE_INTEGRITY_ONLY_NO_AUTHENTICITY_OR_READINESS_VERDICT，production_release_authorized=false。
+
+
+- 最终 GitHub Actions CI #235（run **48205900345**）overall success；test 与 collector-integration-smoke 两个 job 均成功；49 组测试执行 **586/586** 通过，其中本专题 **16/16**；Python compile、JSON Schema JSON语法检查及既有模板审计通过。
+- Collector Contrib **v0.166.0** Linux amd64归档SHA-256核验成功；SIGKILL/restart与SIGTERM停机backup/restore两条软件级smoke各自accepted=8、delivered=8、unique=8、duplicates=0、missing=0，errors=[]。Artifact **16238186177**；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48205900345。
+- 56.180本地使用 jsonschema 对生成的manifest实例执行Schema校验通过。以上仍为GitHub-hosted runner合成fixture/本机sink软件级验证；未使用真实Kubernetes、CRI/CSI、节点、OT存储或生产证据。不能解释为证据真实性、现场恢复或生产准入通过。
