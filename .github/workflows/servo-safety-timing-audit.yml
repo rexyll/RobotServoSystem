@@ -335,9 +335,6 @@ on:
       - "Taskplan.md"
       - "TaskplanRecords/Taskplan-2026-12-08.md"
       - ".github/workflows/servo-safety-timing-audit.yml"
-permissions:
-  contents: read
-
       - "01_基础知识与术语/resources/tools/robot_ot_evidence_bundle.py"
       - "01_基础知识与术语/resources/tools/test_robot_ot_evidence_bundle.py"
       - "01_基础知识与术语/resources/schemas/robot-ot-four-layer-evidence-bundle-v1.schema.json"
@@ -351,6 +348,9 @@ permissions:
       - "01_基础知识与术语/resources/sources.md"
       - "Taskplan.md"
       - "TaskplanRecords/Taskplan-2026-12-09.md"
+
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
