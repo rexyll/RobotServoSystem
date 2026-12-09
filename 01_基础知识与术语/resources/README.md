@@ -379,3 +379,13 @@
 - Taxonomy保持完整快照：v1.0.0保留原28节点；v1.1.0为65节点完整快照（复制原28节点并新增37个proposed节点）。新增节点未获领域审核前不可作为已确认根因。
 - 新增Rockwell Kinetix 6000 E07/E20/E09/E10映射，目标固定到症状词表v1.1.0；映射仅证明手册代码含义，不证明现场根因。
 - 本轮没有电机绝缘测试、局部放电/浪涌、功率器件测试、编码器信号裕量/EMC或现场故障注入。
+
+
+## 2026-12-09 伺服对象层级与跨厂商语义映射
+
+- `templates/servo-asset-object-hierarchy-v1.csv`：RBS-SERVO-OBJECT v1.0.0参考对象层级；不是产品BOM/库存。
+- `schemas/servo-asset-object-hierarchy-v1.schema.json`：对象层级记录Schema。
+- `templates/servo-cross-vendor-semantic-relations-v1.csv`：厂商告警映射之间的成对语义关系。
+- `schemas/servo-cross-vendor-semantic-relations-v1.schema.json`：跨厂商关系记录Schema。
+- `specifications/servo-asset-hierarchy-and-cross-vendor-mapping-v1.md`：层级规则、关系类型、适用范围和证据限制。
+- `tools/validate_servo_fracas_v1.py`：增加对象父节点/层级/循环和跨厂商映射端点/目标/来源检查。
