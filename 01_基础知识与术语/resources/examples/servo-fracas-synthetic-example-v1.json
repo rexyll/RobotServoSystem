@@ -17,7 +17,12 @@
     "model": "SYNTHETIC-SERVO-DRIVE",
     "hardware_revision": "A",
     "firmware_version": "0.0.0-SYN",
-    "configuration_id": "SYN-CFG-01"
+    "configuration_id": "SYN-CFG-01",
+    "component_object": {
+      "model_id": "RBS-SERVO-OBJECT",
+      "model_version": "1.0.0",
+      "object_code": "OBJ.SUBSYS.DRIVE"
+    }
   },
   "event_time": {
     "occurrence_status": "estimated",
