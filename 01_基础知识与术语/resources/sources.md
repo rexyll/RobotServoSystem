@@ -1527,3 +1527,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 - **SRC-01-1025 — Delta Electronics, ASDA-A3 Series Servo Drive User Manual, English edition 2024-01-24.** 官方PDF：https://filecenter.deltaww.com/Products/download/06/060201/Manual/DELTA_IA-ASD_ASDA-A3_UM_EN_20240124.pdf。§2.9（印刷页2-34/2-35）说明DO.BRKR抱闸控制及MBT1/MBT2延时；§3.1.4（印刷页3-12/3-13）给出A3/B3电机动力/抱闸端子、24 VDC抱闸电源和连接器选项；§3.1.5（印刷页3-24至3-27）给出增量/绝对编码器引脚、CN2、标准/CHOGORI连接器和绝对编码器电池接线警告。型号编码位置区分惯量、编码器、抱闸/键槽/油封、轴径/连接器和特殊码。仅记录手册明确的接口，不推断未列出的第三方互换性或具体电缆SKU。获取日期：2026-12-09。核验等级E1（Delta官方文件中心）。
 - **SRC-01-1026 — Siemens AG, SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, A5E37208830-011, edition 08/2023.** 官方PDF：https://support.industry.siemens.com/cs/attachments/109824516/V90_PN_1FL6_op_instr_0823_en-US.pdf。§2.1（印刷页32）定义S-1FL6铭牌编码器类型A/M/L及Motor ID字段；§2.4.1（印刷页42）列出按惯量、功率、编码器和连接器配置的MOTION-CONNECT 300动力/抱闸/编码器线缆与连接器；§4.7（印刷页135-136）规定24 V DC抱闸、p1215/p1216/p1217；§12.2（印刷页330-331）列出F52981/F52985所示Motor ID/固件支持依赖。该文档没有在所引用故障条目中给出完整固件版本—Motor ID矩阵，因此不推断最低固件版本。获取日期：2026-12-09。核验等级E1（Siemens官方支持附件）。
+
+
+## 本轮新增来源（2026-12-09，56.207）
+
+- **SRC-01-1027 — Siemens AG, SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, A5E37208830-011, edition 08/2023.** 官方PDF：https://support.industry.siemens.com/cs/attachments/109824516/V90_PN_1FL6_op_instr_0823_en-US.pdf。附录A.4（印刷页355～360）说明机构参数与运动模式确定、负载惯量/惯量比、速度和转矩计算流程；列出典型负载惯量公式，并给出滚珠丝杠/联轴器加减速转矩算例；区分峰值、长期运动/保持及有效转矩。用于选型方法与算例参考，不把特定产品建议或参数外推到其他系列。获取日期：2026-12-09。核验等级E1（Siemens官方支持附件）。
+- **SRC-01-1028 — Delta Electronics, ASDA-A3 Series Servo Drive User Manual, English edition 2024-01-24.** 官方PDF：https://filecenter.deltaww.com/Products/download/06/060201/Manual/DELTA_IA-ASD_ASDA-A3_UM_EN_20240124.pdf。再生能量计算章节（印刷页2-31/2-32）给出400 W ECM-A3L-CY0604RS1示例：转子惯量0.15×10⁻⁴ kg·m²、3000 rpm、负载惯量比15、周期0.4 s、电容吸收能量8.42 J，手册算得电阻功率17.1 W并说明该示例内置40 W电阻满足该项计算。仅适用于手册指定产品和条件，不推广为通用制动电阻选型公式。获取日期：2026-12-09。核验等级E1（Delta官方文件中心）。
