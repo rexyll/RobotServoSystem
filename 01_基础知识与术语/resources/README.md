@@ -249,3 +249,11 @@
 - 后续文档一致性提交由GitHub Actions CI #250（run **48220874712**，commit `85d352ef38c171a360154cb850843d46082864d3`）复核：两个job overall success；52次unittest运行累计652次测试执行记录，56.182专项25/25（工作流中重复执行两次，每次25/25）；Collector两条软件级smoke均8/8送达、0重复、0丢失。Artifact **16245508125**（SHA-256 `f36cdf04dcf186aa7db4eb80b5483e534d27cc053278744309c6900513a0ddd6`）；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48220874712。该次提交仅收敛专题最终验收记录，未增加新的现场验证。
 
 - 56.182来源去重、25项测试数字和章节游标修订由GitHub Actions CI #251（run **48222259459**，commit `e4f98cbf3c3471944522704cc53f567ea02d910e`）整体复核成功；test与collector-integration-smoke两个job成功，52次unittest运行累计652次测试执行记录，56.182专项25/25（重复执行两次）；Collector两条软件级smoke均8/8送达、0重复、0丢失。Artifact **16246825621**（SHA-256 `64f2dec73305737e0dec0de4973644fbe64c2c603394cc261c2147117c3a938d`）；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48222259459。
+
+
+## 2026-12-09 核心术语跨批次深度一致性复核（56.183）
+- `term-audits/2026-12-09-core-terms-deep-consistency-audit.md`：RBS-TERM-0001～0048定义范围、首选词、别名、缩写、来源角色和关联关系审查；与全局1,407项术语库精确碰撞检查。
+- `../01.01_补充研究_56.183_核心术语定义范围别名与来源质量跨批次深度一致性复核.md`：专题记录及修订决策。
+- 数据更新：`datasets/robot-servo-terminology.csv`；规范Prismatic/Sliding joint、Controlled axis别名、M_p/kθ符号、Settling time层级、历史映射别名及全局字段错位。
+- 核心48项所引用33个SRC ID均在sources.md中存在；本专题未新增来源ID。未复审所有标准全文，也未执行实机/台架/HIL测试。
+- 对应研究游标：56.183；01.01仍进行中，01.02未开始。
