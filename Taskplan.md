@@ -1932,3 +1932,15 @@
 - 验收：全局1,407条/14列；ID唯一连续；本轮7项活动术语全部有来源且引用可解析；RBS related_terms无悬空；1181/1189唯一活动首选冲突已治理；source_id空缺由20条降至13条（其中1条历史映射、12条活动待审）。
 - 限制：本轮为来源交叉核对和仓库静态验证，未执行CI、编码器/驱动器/实机/HIL/安全测试；厂商资料仅代表各自文档版本/产品，不能跨品牌泛化。HEIDENHAIN 09/2026 PDF文本可读取但截图接口不可访问；Beckhoff AX2000/2500手册较旧，目标设备必须另行核对。
 - 下一步：56.186转入剩余校准参数估计术语（Identifiability、Observability、Calibration Configuration、Residual、Weighted Least Squares、Robust Loss、Parameter Covariance、TCP/Base Frame、Dataset/Independent Validation Set）的来源与数学边界审查。01.01仍进行中，01.02未开始。
+
+
+## 追加修订任务 56.186：机器人伺服校准参数估计与标定验证术语治理
+
+- 状态：已完成语义治理、来源登记、专题/导航归档及仓库静态检查（2026-12-09）；未运行新的GitHub Actions CI。
+- 范围：RBS-TERM-0929、0888及1191～1205；V1.0的23个一级章节、269个二级任务基线保持冻结。
+- 决策：1191重复Identifiability映射至0929，保留ID；1192改为State Observability，与0929参数可辨识性和0888运行期可观测性分开；1193构型/1204数据集分离；1194外部计量系统/1195激光跟踪仪分离；1200 TCP、1201 Base-to-World、1202 Hand-Eye明确变换对象。
+- 数学边界：残差符号与SE(3)姿态残差；WLS按协方差逆/白化；Robust Loss记录类型和尺度；参数协方差注明局部线性化、噪声模型、Jacobian秩和伪逆边界；构型设计检查Jacobian秩/奇异值/条件数；验证数据拟合前隔离。
+- 新增SRC-01-0991～0997；复用SRC-01-0123/0124、0519、0521～0523。
+- 交付：56.186专题、审查报告、来源摘要、流程图；更新术语CSV、历史ID映射、sources.md、章节README和resources README。
+- 空source_id剩余RBS-TERM-1165与1181，均属历史映射记录，不为清零而补无关来源；本轮活动核心词条来源已补齐。
+- 未运行CI、数值优化、实体机器人/外部计量/HIL/实机标定或安全验收；完成前不推进01.02。
