@@ -1439,3 +1439,13 @@
 - 输入Schema/合成数据：servo-motor-lptn-case-v1、servo-motor-lptn-identification-v1；CSV模板覆盖损耗分离、温度测量和热边参数。
 - 热容和拓扑固定，只辨识热导；秩亏/病态数据拒绝参数拟合。损耗必须逐项记录来源和热节点；驱动器/未分配损耗不自动注入电机热网络。
 - 本轮所有样本为合成数据，无目标电机损耗分离、温升台架或实测参数辨识。
+
+
+## 56.212 伺服电机热试验设计、测温系统与损耗数据采集
+- [专题报告](./01.01_补充研究_56.212_伺服电机热试验设计测温系统与损耗数据采集.md)
+- [试验规范](./resources/specifications/servo-motor-thermal-test-design-and-acquisition-v1.md)及[资料摘要](./resources/webpages/servo-motor-thermal-test-design-sources-2026.md)
+- [试验数据完整性校验器](./resources/tools/servo_motor_thermal_test_validator.py)及[不确定度预算计算器](./resources/tools/servo_measurement_uncertainty.py)，均配套标准库单元测试。
+- [试验数据Schema](./resources/schemas/servo-motor-thermal-test-dataset-v1.schema.json)与[合成数据](./resources/examples/servo-motor-thermal-test-synthetic-dataset-v1.json)；不确定度Schema和合成预算另行提供。
+- 新增CSV模板：试验计划、传感器登记、采集通道、不确定度预算、试验矩阵及原始文件清单。
+- 规范强调绕组电阻法/ETD/表面测温的代表性区别、完整测量链校准、共同时间基准、多速率采样、功率边界及周期稳态判据。
+- 所有案例为合成数据；未对真实电机进行热试验、校准、损耗测量或参数辨识。
