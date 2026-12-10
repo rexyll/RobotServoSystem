@@ -2573,3 +2573,14 @@
 - 新增stdout `BrokenPipeError`故障注入测试通过：CLI非零退出、释放flock并保留`COMPLETED` checkpoint；重启时指定文件输出路径，缓存恢复成功、`resume_count=1`。
 - Servo safety timing and arbitration audit Run [48532647273](https://github.com/rexyll/RobotServoSystem/actions/runs/48532647273) success：`test`与`collector-integration-smoke`两个作业均通过。
 - 18模块覆盖总数为169项；checkpoint专项41项，包含路径冲突、COMPLETED至结果发布的SIGKILL窗口及stdout BrokenPipe故障恢复。本轮输入为synthetic_calculation，环境为GitHub Linux runner本机POSIX文件系统。
+
+## 56.230 伺服电机热模型 Bootstrap checkpoint硬链接别名拒绝
+- 背景：56.229已保护CLI输出路径不覆盖checkpoint/sidecar，但checkpoint本身若通过硬链接别名访问，会派生不同的`.lock` sidecar并绕过单写者互斥。
+- 新增`_ensure_checkpoint_single_link`：对已存在checkpoint要求为普通文件且`st_nlink == 1`；多硬链接状态fail closed，不读取、不保存、不创建sidecar。
+- 检查点：sidecar打开之前、成功flock之后、checkpoint load之前、atomic save开始前与最终replace之前。
+- 新增4项专项测试：静态硬链接在sidecar创建前拒绝；load/save直接入口拒绝；flock后注入硬链接触发二次检查并释放锁；正式CLI拒绝且不修改checkpoint/别名/输出。
+- checkpoint v2及lock metadata v1不变；单链接路径和现有符号链接规范化路径保持兼容。
+- 新增研究报告、来源摘要、流程图和CSV验证模板；新增来源SRC-01-1076～1077，分别为Python官方`st_nlink`文档和Linux`stat(3type)`。
+- 边界：多次检查不能抵御最后一次检查之后恶意并发改动路径；不覆盖bind mount、reflink、NFS/SMB、多主机锁或硬件验证。
+- 本轮代码与测试提交：09dce787c8b274e0da13b056060bd508a4d5e23a；CI状态以该提交及本次文档提交触发的GitHub Actions为准。56.230完成条件为新测试与FRACAS/Taxonomy、Servo safety timing audit均通过；当前一级章节01与子任务01.01仍为进行中，不修改V1.0冻结基线（23个一级章节/269个二级任务）。
+

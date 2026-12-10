@@ -1655,3 +1655,10 @@
 ### 56.229 最终扩展CI复验（41/41）
 - FRACAS/Taxonomy Run [48532646861](https://github.com/rexyll/RobotServoSystem/actions/runs/48532646861) success：18模块169/169、checkpoint专项41/41、21/21 CLI smoke test、49/49工作流步骤通过。
 - Servo safety timing audit Run [48532647273](https://github.com/rexyll/RobotServoSystem/actions/runs/48532647273) success，test与collector-integration-smoke均通过。
+
+## 56.230 Bootstrap checkpoint硬链接别名拒绝
+- 新增checkpoint单硬链接约束：已存在文件需为普通文件且`st_nlink == 1`，否则在sidecar创建前拒绝。
+- 锁获取后、load与atomic save关键路径再次检查；新增4项静态/故障注入/CLI测试。
+- 专题报告：`01.01_补充研究_56.230_伺服电机热模型Bootstrap_checkpoint硬链接别名拒绝.md`。
+- 依据SRC-01-1076～1077；代码提交09dce787c8b274e0da13b056060bd508a4d5e23a，CI状态待最终复验。
+

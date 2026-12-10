@@ -39,3 +39,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ### 56.229 最终扩展CI复验（169/169）
 - FRACAS/Taxonomy [48532646861](https://github.com/rexyll/RobotServoSystem/actions/runs/48532646861)：18模块169/169、checkpoint专项41/41、21/21 CLI smoke、49/49步骤成功。
 - Servo safety timing audit [48532647273](https://github.com/rexyll/RobotServoSystem/actions/runs/48532647273)：两个作业均成功。
+
+## 56.230 Bootstrap checkpoint硬链接别名拒绝
+- 对现存checkpoint检查文件类型和`st_nlink`；硬链接数不是1时，在sidecar创建前fail closed。
+- 在锁获取后、checkpoint读取前及原子替换前复查，新增4项专项测试。
+- 研究报告：`01_基础知识与术语/01.01_补充研究_56.230_伺服电机热模型Bootstrap_checkpoint硬链接别名拒绝.md`。
+- 代码提交：09dce787c8b274e0da13b056060bd508a4d5e23a；本轮CI仍待最终复核。
+
