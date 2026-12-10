@@ -1,9 +1,11 @@
 import json
 import os
 import select
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -463,6 +465,137 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                 if process.poll() is None:
                     process.kill()
                     process.communicate(timeout=5)
+
+
+    def test_competing_cli_process_cannot_mutate_checkpoint_or_output_while_owner_is_stopped(self):
+        if bootstrap_precision.fcntl is None or not sys.platform.startswith("linux"):
+            self.skipTest("requires Linux POSIX flock and SIGSTOP/SIGCONT")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent
+            / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+        # A larger synthetic B schedule keeps the owner inside its critical section.
+        case["bootstrap_replicate_schedule"] = [40, 42]
+        case["minimum_bootstrap_replicates"] = 42
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "shared-checkpoint.json"
+            owner_output = root / "owner-output.json"
+            competitor_output = root / "competitor-output.json"
+            competitor_sentinel = b"competitor output must remain untouched\n"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+            competitor_output.write_bytes(competitor_sentinel)
+
+            environment = dict(os.environ)
+            existing_pythonpath = environment.get("PYTHONPATH", "")
+            environment["PYTHONPATH"] = (
+                str(module_dir)
+                + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
+            )
+            command = [
+                sys.executable, str(tool_path), str(input_path),
+                "--checkpoint", str(checkpoint_path),
+                "--checkpoint-every-replicates", "1",
+            ]
+            owner = subprocess.Popen(
+                command + ["--output", str(owner_output)],
+                cwd=str(module_dir), env=environment,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            )
+            competitor = None
+            owner_stopped = False
+            try:
+                lock_path = Path(str(checkpoint_path) + ".lock")
+                deadline = time.monotonic() + 30
+                lock_acquired = False
+                while time.monotonic() < deadline:
+                    if owner.poll() is not None:
+                        stdout, stderr = owner.communicate(timeout=5)
+                        self.fail(
+                            "winning CLI exited before acquiring its checkpoint lock; "
+                            f"returncode={owner.returncode}, stderr={stderr}, stdout={stdout}"
+                        )
+                    try:
+                        metadata = json.loads(lock_path.read_text(encoding="utf-8"))
+                        checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+                    except (OSError, json.JSONDecodeError):
+                        time.sleep(0.01)
+                        continue
+                    if metadata.get("pid") == owner.pid and checkpoint.get("status") == "IN_PROGRESS":
+                        lock_acquired = True
+                        break
+                    time.sleep(0.01)
+                self.assertTrue(lock_acquired, "owner CLI did not publish an in-progress checkpoint")
+
+                os.kill(owner.pid, signal.SIGSTOP)
+                owner_stopped = True
+                stop_deadline = time.monotonic() + 5
+                stopped = False
+                status_path = Path("/proc") / str(owner.pid) / "status"
+                while time.monotonic() < stop_deadline and owner.poll() is None:
+                    try:
+                        state_line = next(
+                            line for line in status_path.read_text(encoding="utf-8").splitlines()
+                            if line.startswith("State:")
+                        )
+                        if "T" in state_line or "t" in state_line:
+                            stopped = True
+                            break
+                    except (OSError, StopIteration):
+                        pass
+                    time.sleep(0.01)
+                self.assertTrue(stopped, "winning CLI did not enter the stopped state")
+
+                checkpoint_before = checkpoint_path.read_bytes()
+                competitor = subprocess.Popen(
+                    command + ["--output", str(competitor_output)],
+                    cwd=str(module_dir), env=environment,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                )
+                _, competitor_stderr = competitor.communicate(timeout=15)
+                self.assertNotEqual(
+                    competitor.returncode, 0,
+                    "competing CLI unexpectedly completed while the winner held the lock",
+                )
+                self.assertIn("checkpoint is already locked", competitor_stderr)
+                self.assertEqual(
+                    checkpoint_path.read_bytes(), checkpoint_before,
+                    "losing CLI changed the checkpoint while the owner was stopped",
+                )
+                self.assertEqual(
+                    competitor_output.read_bytes(), competitor_sentinel,
+                    "losing CLI overwrote its pre-existing output file",
+                )
+
+                os.kill(owner.pid, signal.SIGCONT)
+                owner_stopped = False
+                owner_stdout, owner_stderr = owner.communicate(timeout=120)
+                self.assertEqual(
+                    owner.returncode, 0,
+                    f"winning CLI failed after competitor rejection: {owner_stderr}; {owner_stdout}",
+                )
+                self.assertTrue(owner_output.is_file())
+                owner_result = json.loads(owner_output.read_text(encoding="utf-8"))
+                self.assertTrue(owner_result["checkpointing"]["enabled"])
+                self.assertEqual(owner_result["checkpointing"]["status"], "COMPLETED")
+                completed_checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+                self.assertEqual(completed_checkpoint["status"], "COMPLETED")
+                self.assertEqual(completed_checkpoint["resume_count"], 0)
+            finally:
+                if owner_stopped and owner.poll() is None:
+                    os.kill(owner.pid, signal.SIGCONT)
+                if owner.poll() is None:
+                    owner.terminate()
+                    owner.communicate(timeout=10)
+                if competitor is not None and competitor.poll() is None:
+                    competitor.kill()
+                    competitor.communicate(timeout=5)
 
     def test_checkpoint_lock_schema_declares_diagnostic_owner_fields(self):
         schema_path = (

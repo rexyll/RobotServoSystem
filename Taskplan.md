@@ -2488,3 +2488,12 @@
 - 锁验证覆盖同进程独立文件描述符竞争、真实父进程与持锁子进程竞争（父进程立即失败）、持锁子进程终止后父进程重新获取锁，以及lock sidecar保留与元数据字段检查。
 - Servo safety timing and arbitration audit Run [48506561510](https://github.com/rexyll/RobotServoSystem/actions/runs/48506561510) success，对应生产锁实现提交SHA **6be619d93e4adc02d773c6e53af4f95f4f56d504**；之后的提交只修正和加强专项测试。
 - 所有输入均为synthetic_calculation；验证仅证明当前GitHub Ubuntu runner上的POSIX软件行为，不代表NFS/SMB/跨主机一致性、掉电持久性、真实电机、热台架、HIL或实机验证。
+
+
+## 56.225 伺服电机热模型 Bootstrap 双CLI进程竞争与失败方写入隔离验证
+- 承接56.224的POSIX sidecar flock单写者锁，本轮通过两个真实独立CLI子进程验证端到端竞争，而不只直接调用锁上下文管理器。
+- 第一个CLI取得锁并写出IN_PROGRESS checkpoint后，测试以SIGSTOP暂停owner进程，使其持锁且checkpoint字节保持稳定；第二个CLI使用相同输入、checkpoint路径和不同输出路径启动，必须因锁冲突立即非零退出。
+- 失败方验收：stderr包含checkpoint locked诊断；正式checkpoint字节与启动竞争前完全相同；其预先写入的输出哨兵字节不变。胜者恢复运行后必须退出0、输出有效结果并将checkpoint标记COMPLETED。
+- 使用40/42次合成Bootstrap复制数阶梯延长winner临界区；测试只在Linux/POSIX环境运行，其他平台显式skip。该信号暂停仅用于测试调度，不属于生产CLI行为。
+- 新增1项真实双CLI端到端测试；checkpoint专项累计19项。复用SRC-01-1074～1075的fcntl/flock语义来源，不新增外部资料。
+- 边界：只验证单机本地Linux文件系统和遵守协议的两个进程；不代表NFS/SMB/多主机锁一致性、掉电持久性或真实电机/HIL/实机验证。V1.0冻结基线23个一级章节/269个二级任务不变；01.01继续进行中，01.02未启动；内部研究游标更新为56.225。

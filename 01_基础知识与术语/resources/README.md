@@ -622,3 +622,9 @@
 - `schemas/servo-motor-thermal-profile-bootstrap-lock-v1.schema.json`：持锁owner诊断元数据Schema。
 - `diagrams/servo-thermal-bootstrap-process-lock.mmd`：从互斥获取到释放的流程图源。
 - `templates/servo-thermal-bootstrap-lock-contention-template.csv`：互斥、作用域退出及进程退出恢复验证矩阵。
+
+
+## 2026-12-10 双CLI checkpoint竞争（56.225）
+- diagrams/servo-thermal-bootstrap-dual-cli-contention.mmd：双CLI竞争与胜者恢复流程图。
+- templates/servo-thermal-bootstrap-dual-cli-contention-template.csv：owner/competitor进程、锁状态、checkpoint摘要、输出完整性和退出码记录模板。
+- 双CLI端到端测试位于tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py；复用SRC-01-1074～1075。

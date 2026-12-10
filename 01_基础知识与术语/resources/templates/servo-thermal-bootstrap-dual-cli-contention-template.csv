@@ -1,0 +1,3 @@
+run_id,process_role,checkpoint_path,lock_owner_pid,checkpoint_status_before_competition,competitor_exit_code,competitor_error_contains_locked,checkpoint_bytes_unchanged,competitor_output_unchanged,owner_exit_code,owner_checkpoint_status_after,evidence_level,notes
+DUAL-CLI-01,owner,shared-checkpoint.json,,,,,,,,,,synthetic_cli_test,owner paused while retaining flock
+DUAL-CLI-01,competitor,shared-checkpoint.json,,,,,,,,,,synthetic_cli_test,competitor must fail before checkpoint/output mutation

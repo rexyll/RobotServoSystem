@@ -1595,3 +1595,9 @@
 - FRACAS/Taxonomy Run [48506963604](https://github.com/rexyll/RobotServoSystem/actions/runs/48506963604) success：18个测试模块146/146通过，checkpoint锁专项18/18通过，21/21合成CLI smoke test通过，49/49步骤成功。
 - 真实父进程与持锁子进程竞争断言、子进程终止后重新获取锁均通过；首轮测试夹具KeyError已修正，管道资源警告已清理。
 - Servo safety timing and arbitration audit Run [48506561510](https://github.com/rexyll/RobotServoSystem/actions/runs/48506561510) success。所有结果为软件/合成数据验证，不构成真实电机或多主机文件系统验证。
+
+
+## 56.225 双CLI checkpoint竞争
+- 新增测试resources/tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py中的真实双CLI端到端竞争测试。
+- 测试暂停持锁owner，启动竞争CLI，验证失败方不改checkpoint、不覆盖输出；恢复owner后完成运行。
+- 使用合成输入和Linux SIGSTOP/SIGCONT，仅证明单机POSIX协作行为；NFS/SMB及多主机验证未开展。当前内部研究游标56.225。

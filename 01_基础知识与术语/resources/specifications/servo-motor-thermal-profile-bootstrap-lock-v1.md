@@ -27,3 +27,10 @@
 
 ## 诊断元数据 Schema
 使用 `schemas/servo-motor-thermal-profile-bootstrap-lock-v1.schema.json`。锁文件可在释放后继续包含最后一位持有者元数据，不能用它判定锁状态。
+
+
+## 端到端双进程竞争验收（56.225）
+- 自动化测试通过真实CLI入口启动两个独立进程，共享同一checkpoint路径。
+- Owner取得锁并将checkpoint保存为IN_PROGRESS后暂停；竞争CLI必须立即失败，不得改变checkpoint内容或预先存在的输出文件。
+- Owner恢复后完成整个分析、写出结果并将checkpoint状态标记为COMPLETED。
+- 该验证仅针对Linux本机文件系统上的协作进程；不覆盖NFS/SMB或多主机共享文件系统。

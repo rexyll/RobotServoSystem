@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant T as Test harness
+    participant A as Owner CLI
+    participant L as Shared checkpoint lock
+    participant B as Competitor CLI
+    T->>A: Start CLI A
+    A->>L: LOCK_EX | LOCK_NB
+    L-->>A: Acquired
+    A->>L: Persist IN_PROGRESS checkpoint
+    T->>A: SIGSTOP
+    T->>B: Start CLI B using same checkpoint
+    B->>L: LOCK_EX | LOCK_NB
+    L-->>B: Busy
+    B-->>T: Non-zero exit; no checkpoint/output write
+    T->>A: SIGCONT
+    A->>L: Continue calculation and persist COMPLETED
+    A-->>T: Exit 0 with valid result
+    A->>L: LOCK_UN / close fd
