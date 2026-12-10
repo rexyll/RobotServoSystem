@@ -584,3 +584,10 @@
 - 同seed复用嵌套随机前缀，但每个B阶梯会重跑旧Bootstrap拟合而不是缓存续跑。
 - 新增9项测试、Schema、synthetic示例、规范、专题报告、来源摘要、流程图和CSV模板；登记SRC-01-1070～1071。
 - 数值稳定性门限不是B→∞端点的严格误差界；synthetic验证不代表真实电机验证。
+
+
+### 56.221 CI验证
+- FRACAS/Taxonomy Run [48499096933](https://github.com/rexyll/RobotServoSystem/actions/runs/48499096933) success：128/128单元测试、19/19合成CLI smoke test、FRACAS/taxonomy/FMEA引用检查通过；56.221专项9/9。
+- 首轮测试发现配置运行结果缺少run_id/B/seed元数据，已补齐并复验成功；算法统计判据未改变。
+- 并行安全时序审计Run [48498962933](https://github.com/rexyll/RobotServoSystem/actions/runs/48498962933) success。
+- CI仅代表软件行为和synthetic_calculation验证。

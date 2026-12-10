@@ -1545,3 +1545,10 @@
 - 新增输入Schema、合成B阶梯示例、技术规范、两张CSV模板、流程图和SRC-01-1070～1071来源摘要。
 - 通过相邻B/同B多seed配对比较端点；停止需同时满足端点参数偏移、二分括区宽度和LR临界值Monte Carlo区间宽度门限，并排除歧义、拟合失败、边界截断和预算耗尽。
 - 同seed复用嵌套随机样本前缀，但各B检查点重新计算旧复制；停止判断为数值精度启发式，不是B→∞端点的严格误差界。
+
+
+### 56.221 CI验证
+- FRACAS/Taxonomy Run [48499096933](https://github.com/rexyll/RobotServoSystem/actions/runs/48499096933) success；17个测试模块128/128通过，新增专项9/9通过，19/19条合成CLI smoke test通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
+- 首轮专项测试发现运行结果缓存漏附run_id/B/seed字段，已修正并完整复验通过。
+- 并行安全时序审计Run [48498962933](https://github.com/rexyll/RobotServoSystem/actions/runs/48498962933) success；该审计运行对应前一代码提交，当前修复仅补充分析结果标识元数据。
+- CI只验证软件及合成数据流程，不代表真实电机热模型/统计覆盖率或硬件验证。

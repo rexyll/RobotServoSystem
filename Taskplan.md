@@ -2420,3 +2420,11 @@
 - 方法依据：Andrews & Buchinsky（1997 revised）按目标精度选择Bootstrap重复数；Jonsson & Nyberg（2022）量化Bootstrap百分位端点精度、Monte Carlo区间宽度与样本数/成本的权衡。没有直接照搬其领域样本数经验。
 - 限制：相邻B端点变化低于容差是数值启发式，不是到B→∞端点的严格置信上界；复制数增加不能修正模型形式错误或局部优化问题。所有样例均为synthetic_calculation，不代表真实电机实测/热台架/HIL/实机验证。
 - 56.221为01.01内部研究增补，不修改冻结V1.0任务基线23个一级章节/269个二级任务；01.01继续进行中，01.02尚未启动。
+
+
+### 56.221 CI验证与最终复验
+- 首轮FRACAS/Taxonomy Run [48498962909](https://github.com/rexyll/RobotServoSystem/actions/runs/48498962909)发现精度比较函数要求的run_id未附加到缓存结果，导致专项测试KeyError；已在配置运行结果中补齐run_id、bootstrap_replicates和random_seed元数据。
+- 修复后FRACAS/Taxonomy Validation Run [48499096933](https://github.com/rexyll/RobotServoSystem/actions/runs/48499096933) success；最终代码head SHA **0b0996f71ab9989a060a2753380cf2fc8a4d5280**。
+- 工作流17个测试模块合计**128/128**单元测试通过；56.221专项测试**9/9**通过；**19/19**条合成CLI smoke test通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
+- 并行 Servo safety timing and arbitration audit Run [48498962933](https://github.com/rexyll/RobotServoSystem/actions/runs/48498962933) success（该安全审计运行对应前一代码提交0a622b8；56.221修复仅补足统计运行元数据，不修改安全/时序实现）。
+- 所有新增案例均为synthetic_calculation；未进行真实电机B值收敛试验、实际热参数覆盖率、热台架、HIL或实机验证。
