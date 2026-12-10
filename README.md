@@ -83,4 +83,4 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.236 Bootstrap checkpoint F_FULLFSYNC不支持错误处理
 - 补充 EINVAL/ENOTSUP 失败关闭测试：文件同步失败时保留旧 checkpoint；替换后目录同步失败时明确区分新文件可见与持久性未确认。
 - 不允许在显式 macos-fullfsync 请求失败时静默回退普通 fsync；本轮未修改生产代码。
-- 专题报告和测试矩阵/来源摘要/流程图已归档；FRACAS/Taxonomy Run [#232](https://github.com/rexyll/RobotServoSystem/actions/runs/48570873604) 当前 queued，尚待 CI 结论。
+- 专题报告和测试矩阵/来源摘要/流程图已归档；Run [#232](https://github.com/rexyll/RobotServoSystem/actions/runs/48570873604) 的 Linux `validate` job 已 success；macOS 专项 job queued，跨平台验证尚未结束。
