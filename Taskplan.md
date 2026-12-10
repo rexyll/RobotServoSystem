@@ -2271,3 +2271,9 @@
 - GitHub Actions Run [48469454720](https://github.com/rexyll/RobotServoSystem/actions/runs/48469454720) 整体success；head SHA为f44fd3fd5305741a1c1cc4c6122f695129d0d11c。
 - validate job全部步骤success：既有FRACAS/taxonomy/FMEA校验、负载匹配/单节点热模型/多节点LPTN/热导辨识/测量不确定度/热试验数据校验，以及56.213新增独立验证8项、Monte Carlo不确定度传播7项单元测试全部通过；合成CLI smoke test共8条全部成功。
 - 当前工作流单元测试总计62项（新增15项）；该CI只证明代码/输入边界和合成计算案例，不能证明真实热模型精度、参数真实性、物理独立性、产品额定工作制或HIL/实机验证。
+
+
+### 56.213 Schema收紧与最终复验
+- Monte Carlo不确定度传播Schema已明确支持的四类边缘分布（normal、rectangular、triangular、lognormal），并对target kind/field及相应node/edge/segment/component标识进行显式约束；运行时仍执行模型类型、正值参数支持域和分布独立性检查。
+- Schema收紧后的GitHub Actions Run [48469713091](https://github.com/rexyll/RobotServoSystem/actions/runs/48469713091)整体success，head SHA为8399400facb063d48cf09cc71f797fee0339bfe6；62项单元测试与8条合成CLI smoke test全部通过。
+- 最终研究游标56.213；01.01继续进行中，01.02未启动。所有新案例均为synthetic_calculation；未执行真实台架、HIL或实机验证。
