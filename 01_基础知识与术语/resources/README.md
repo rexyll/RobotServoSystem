@@ -677,4 +677,6 @@
 - specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：记录单链接约束、检查时机和并发路径篡改边界；checkpoint v2与lock metadata v1不变。
 - 新增研究报告`01.01_补充研究_56.230_伺服电机热模型Bootstrap_checkpoint硬链接别名拒绝.md`。
 - webpages/servo-thermal-bootstrap-hardlink-checkpoint-sources-2026.md：SRC-01-1076～1077来源摘要；diagrams/servo-thermal-bootstrap-hardlink-checkpoint-guard.mmd：流程图；templates/servo-thermal-bootstrap-hardlink-checkpoint-validation-template.csv：测试矩阵。
-- CI待main提交后复验，结果与限制记录在Taskplan和当日TaskplanRecords。
+- FRACAS/Taxonomy Run [48548942908](https://github.com/rexyll/RobotServoSystem/actions/runs/48548942908) success：18模块173/173；checkpoint/CLI专项45/45；21/21 CLI smoke test；49/49工作流步骤全部通过。
+- 新增4项硬链接测试均通过；验证仅覆盖GitHub Linux runner本机POSIX和synthetic_calculation，不代表掉电、NFS/SMB/多主机、bind mount/reflink或真实伺服硬件。
+- 独立Servo safety timing audit未由本轮文件路径触发，不将其历史运行结果计入本轮验收。
