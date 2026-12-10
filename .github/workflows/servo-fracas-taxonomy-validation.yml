@@ -45,6 +45,12 @@ jobs:
       - name: Test servo thermal test data validator
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_motor_thermal_test_validator.py
+      - name: Test servo thermal model independent validation metrics
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_motor_thermal_validation.py
+      - name: Test servo thermal model Monte Carlo uncertainty propagation
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_motor_thermal_uncertainty.py
       - name: Smoke-test synthetic load matching CLI
         run: python "01_基础知识与术语/resources/tools/servo_load_matching_calculator.py" "01_基础知识与术语/resources/examples/servo-load-matching-synthetic-input-v1.json" --output /tmp/servo-load-matching-result.json
 
@@ -60,3 +66,7 @@ jobs:
         run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_test_validator.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-test-synthetic-dataset-v1.json" --output /tmp/servo-motor-thermal-test-validation.json
       - name: Smoke-test synthetic measurement uncertainty calculator
         run: python "01_基础知识与术语/resources/tools/servo_measurement_uncertainty.py" "01_基础知识与术语/resources/examples/servo-measurement-uncertainty-synthetic-input-v1.json" --output /tmp/servo-measurement-uncertainty-result.json
+      - name: Smoke-test synthetic servo thermal validation metrics CLI
+        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_validation.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-validation-synthetic-input-v1.json" --output /tmp/servo-thermal-validation.json
+      - name: Smoke-test synthetic thermal model uncertainty propagation CLI
+        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_uncertainty.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-uncertainty-synthetic-input-v1.json" --output /tmp/servo-thermal-uq.json

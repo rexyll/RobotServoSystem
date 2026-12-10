@@ -1,0 +1,36 @@
+{
+  "case_id": "SYN-THERMAL-UQ-001",
+  "evidence_type": "synthetic_calculation",
+  "model_type": "multi_node_lptn",
+  "dependence_model": "independent_marginals",
+  "draw_count": 100,
+  "random_seed": 20261210,
+  "include_samples": true,
+  "nominal_case": {
+    "case_id": "SYN-LPTN-001",
+    "evidence_type": "synthetic_calculation",
+    "ambient_temperature_c": 25.0,
+    "integration_step_s": 1.0,
+    "max_cycle_count": 100,
+    "periodic_convergence_tolerance_c": 0.000001,
+    "nodes": [
+      {"id": "winding", "heat_capacity_j_per_k": 100.0, "initial_temperature_c": 25.0},
+      {"id": "housing", "heat_capacity_j_per_k": 150.0, "initial_temperature_c": 25.0}
+    ],
+    "edges": [
+      {"id": "winding-housing", "node_a": "winding", "node_b": "housing", "thermal_resistance_k_per_w": 0.2},
+      {"id": "housing-ambient", "node_a": "housing", "node_b": "ambient", "thermal_resistance_k_per_w": 0.3}
+    ],
+    "loss_segments": [
+      {"segment": "loaded", "duration_s": 2.0, "loss_components": [
+        {"component": "winding_copper", "thermal_node_id": "winding", "power_w": 12.0, "evidence_type": "synthetic_calculation"}
+      ]}
+    ]
+  },
+  "uncertainty_inputs": [
+    {"id": "ambient_temperature", "target": {"kind": "case_parameter", "field": "ambient_temperature_c"}, "distribution": {"type": "normal", "mean": 25.0, "standard_deviation": 0.2}},
+    {"id": "winding_heat_capacity", "target": {"kind": "node_parameter", "node_id": "winding", "field": "heat_capacity_j_per_k"}, "distribution": {"type": "rectangular", "lower": 95.0, "upper": 105.0}},
+    {"id": "winding_housing_Rth", "target": {"kind": "edge_parameter", "edge_id": "winding-housing", "field": "thermal_resistance_k_per_w"}, "distribution": {"type": "triangular", "lower": 0.18, "mode": 0.2, "upper": 0.22}},
+    {"id": "winding_copper_loss", "target": {"kind": "loss_component_power", "segment": "loaded", "component": "winding_copper", "field": "power_w"}, "distribution": {"type": "lognormal", "median": 12.0, "log_standard_deviation": 0.03}}
+  ]
+}

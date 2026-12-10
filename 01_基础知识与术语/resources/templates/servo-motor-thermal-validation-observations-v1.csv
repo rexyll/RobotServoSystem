@@ -1,0 +1,2 @@
+dataset_id,run_id,profile_id,time_s,cycle_id,node_id,measurement_location,measured_temperature_c,predicted_temperature_c,measurement_standard_uncertainty_c,prediction_samples_ref,time_alignment_uncertainty_s,sample_state,notes
+SYN-THERMAL-VAL-001,SYN-RUN-001,SYN-PROFILE-RAMP,0.0,C1,winding,winding-average,25.0,25.2,0.15,SYN-MC-SAMPLES,0.002,valid,synthetic example only

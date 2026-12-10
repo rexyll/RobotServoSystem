@@ -1,0 +1,2 @@
+case_id,model_id,split_method,validation_run_count,validation_profile_count,node_id,sample_count,bias_c,mae_c,rmse_c,p95_absolute_error_c,max_absolute_error_c,mean_peak_temperature_error_c,max_abs_peak_temperature_error_c,mean_abs_peak_time_error_s,mean_abs_cycle_drift_error_c,mean_combined_standard_uncertainty_c,normalized_residual_rms,predeclared_acceptance_limit_ref,decision_authority,notes
+SYN-THERMAL-VAL-001,SYN-LPTN-REV-A,complete_run_and_profile_holdout,2,2,winding,5,0.24,0.24,0.27,0.4,0.4,0.3,0.4,0.0,0.2,0.15,1.6,NOT_SET,NOT_AUTHORIZED,synthetic example only

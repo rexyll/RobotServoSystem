@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-motor-thermal-validation-v1.schema.json",
+  "title": "Servo motor thermal model independent validation dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "model_id",
+    "evidence_type",
+    "calibration_run_ids",
+    "calibration_profile_ids",
+    "maximum_allowed_time_alignment_uncertainty_s",
+    "validation_runs"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_type": {
+      "enum": [
+        "synthetic_calculation",
+        "manufacturer_documentation",
+        "measured",
+        "estimated",
+        "identified"
+      ]
+    },
+    "calibration_run_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "calibration_profile_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "maximum_allowed_time_alignment_uncertainty_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "validation_runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_id",
+          "profile_id",
+          "run_status",
+          "records"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "profile_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "run_status": {
+            "const": "complete"
+          },
+          "configuration_signature": {
+            "type": "string"
+          },
+          "records": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "time_s",
+                "measured_temperature_c",
+                "predicted_temperature_c"
+              ],
+              "properties": {
+                "time_s": {
+                  "type": "number"
+                },
+                "cycle_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "time_alignment_uncertainty_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "measured_temperature_c": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "predicted_temperature_c": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "measurement_standard_uncertainty_c": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "prediction_samples_c": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "minItems": 20,
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

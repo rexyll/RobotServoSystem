@@ -477,3 +477,14 @@
 - specifications/servo-motor-thermal-test-design-and-acquisition-v1.md：测温方法、功率边界、同步、多速率、试验流程、稳态判据及56.211数据准入要求。
 - webpages/servo-motor-thermal-test-design-sources-2026.md：新增SRC-01-1038～1046，其中1034和1033复用既有记录。
 - 示例数据全部synthetic_calculation；数据校验器只验证结构/采样完整性，不能替代传感器校准或试验验收；不确定度工具不能自动推断覆盖概率。
+
+
+## 2026-12-10 伺服电机热模型独立验证与输入不确定度传播（56.213）
+- tools/servo_motor_thermal_validation.py、tools/test_servo_motor_thermal_validation.py：完整run和load profile隔离检查，逐节点Bias/MAE/RMSE/P95/Max、峰值/峰值时间、整段漂移、cycle_id周期漂移、lag-1残差相关及预测分位区间点覆盖诊断。
+- tools/servo_motor_thermal_uncertainty.py、tools/test_servo_motor_thermal_uncertainty.py：Monte Carlo直接调用56.210单节点或56.211多节点求解器，支持normal、rectangular、triangular、lognormal边缘分布，固定种子，报告经验分位数及输入—输出Pearson敏感性。
+- schemas/servo-motor-thermal-validation-v1.schema.json、examples/servo-motor-thermal-validation-synthetic-input-v1.json：独立验证数据结构和合成示例。
+- schemas/servo-motor-thermal-uncertainty-propagation-v1.schema.json、examples/servo-motor-thermal-uncertainty-synthetic-input-v1.json：输入不确定度传播契约和合成案例；细粒度分布/目标边界由运行时工具再次校验。
+- templates/servo-motor-thermal-validation-run-register-v1.csv、servo-motor-thermal-validation-observations-v1.csv、servo-motor-thermal-uq-input-budget-v1.csv、servo-motor-thermal-validation-report-v1.csv：运行集登记、节点观测、输入UQ预算、验证报告模板。
+- specifications/servo-motor-thermal-model-validation-and-uncertainty-v1.md：完整运行隔离、测量/预测对齐、误差指标、输入分布、相关性、模型形式误差和真实验证准入。
+- webpages/servo-thermal-model-validation-and-uq-sources-2026.md：新增SRC-01-1047～1050（ASME V&V 20、JCGM 101、NIST IR 8298、NASA-STD-7009B）。
+- 本轮案例均为合成数据；当前Monte Carlo只支持独立边缘分布，未包含模型形式误差/遗漏热路径/未列参数；validation工具检查ID而非证明物理独立；CI不等于热台架验证。

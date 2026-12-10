@@ -1,0 +1,2 @@
+dataset_id,model_id,split,run_id,profile_id,run_status,configuration_signature,motor_identity,drive_identity,drive_firmware,mounting_configuration,cooling_configuration,sensor_layout_ref,timebase_clock_id,maximum_alignment_uncertainty_s,raw_data_manifest_ref,notes
+SYN-THERMAL-VAL-001,SYN-LPTN-REV-A,validation,SYN-RUN-001,SYN-PROFILE-RAMP,complete,SYN-MOUNT-COOL-A,SYN-MOTOR,SYN-DRIVE,SYN-FW,SYN-MOUNT,SYN-COOL,SYN-LAYOUT,SYN-CLOCK,0.01,SYN-MANIFEST,synthetic example only

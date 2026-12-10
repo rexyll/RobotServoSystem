@@ -1449,3 +1449,13 @@
 - 新增CSV模板：试验计划、传感器登记、采集通道、不确定度预算、试验矩阵及原始文件清单。
 - 规范强调绕组电阻法/ETD/表面测温的代表性区别、完整测量链校准、共同时间基准、多速率采样、功率边界及周期稳态判据。
 - 所有案例为合成数据；未对真实电机进行热试验、校准、损耗测量或参数辨识。
+
+
+## 56.213 伺服电机热模型独立验证、参数不确定度传播与预测误差评价
+- [专题报告](./01.01_补充研究_56.213_伺服电机热模型独立验证参数不确定度传播与预测误差评价.md)
+- [模型验证与不确定度规范](./resources/specifications/servo-motor-thermal-model-validation-and-uncertainty-v1.md)；[公开来源摘要](./resources/webpages/servo-thermal-model-validation-and-uq-sources-2026.md)，新增SRC-01-1047～1050。
+- [独立验证指标工具](./resources/tools/servo_motor_thermal_validation.py)与[8项测试](./resources/tools/test_servo_motor_thermal_validation.py)；[Monte Carlo输入不确定度传播工具](./resources/tools/servo_motor_thermal_uncertainty.py)与[7项测试](./resources/tools/test_servo_motor_thermal_uncertainty.py)。
+- 新增两个Schema、两个合成JSON案例；CSV模板覆盖run隔离、观测与预测、输入不确定度预算、验证报告。
+- 以完整run和完整负载剖面隔离calibration/validation；指标包含Bias、MAE、RMSE、P95/Max、峰值温度/时间、首末/周期漂移和lag-1残差相关。
+- Monte Carlo对56.210/56.211现有模型代码重新采样计算，当前仅支持独立边缘分布；经验分位数不代表置信保证，Pearson系数不是完整全局敏感性分析。
+- 所有案例为synthetic_calculation；尚无真实目标电机的独立温升验证、热参数实测辨识、仪器/测点校准审查、HIL或实机验证。CI通过也仅代表程序和合成数学测试。

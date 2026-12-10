@@ -1,0 +1,2 @@
+uq_case_id,input_id,model_type,target_kind,node_id,edge_id,segment_id,component_id,field,distribution_type,distribution_parameters_json,unit,source_ref,dependence_group,notes
+SYN-UQ-001,winding_Rth,multi_node_lptn,edge_parameter,,SYN-EDGE-01,,,thermal_resistance_k_per_w,rectangular,"{\"lower\":0.18,\"upper\":0.22}",K/W,SYN-NOT-APPLICABLE,independent_marginals,synthetic example only
