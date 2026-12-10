@@ -4,26 +4,284 @@
   "title": "Servo motor thermal model Monte Carlo input uncertainty propagation",
   "type": "object",
   "additionalProperties": false,
-  "required": ["case_id", "evidence_type", "model_type", "dependence_model", "nominal_case", "uncertainty_inputs", "draw_count", "random_seed"],
+  "required": [
+    "case_id",
+    "evidence_type",
+    "model_type",
+    "dependence_model",
+    "nominal_case",
+    "uncertainty_inputs",
+    "draw_count",
+    "random_seed"
+  ],
   "properties": {
-    "case_id": {"type": "string", "minLength": 1},
-    "evidence_type": {"enum": ["synthetic_calculation", "measured", "estimated", "identified", "manufacturer_documentation"]},
-    "model_type": {"enum": ["single_node_winding", "multi_node_lptn"]},
-    "dependence_model": {"const": "independent_marginals"},
-    "nominal_case": {"type": "object"},
-    "draw_count": {"type": "integer", "minimum": 50, "maximum": 10000},
-    "random_seed": {"type": "integer"},
-    "include_samples": {"type": "boolean"},
-    "uncertainty_inputs": {"type": "array", "minItems": 1, "items": {
-      "type": "object", "additionalProperties": false, "required": ["id", "target", "distribution"],
-      "properties": {
-        "id": {"type": "string", "minLength": 1},
-        "target": {"type": "object", "required": ["kind", "field"], "properties": {
-          "kind": {"enum": ["case_parameter", "node_parameter", "edge_parameter", "loss_component_power", "loss_segment"]},
-          "field": {"type": "string"}, "node_id": {"type": "string"}, "edge_id": {"type": "string"}, "segment": {"type": "string"}, "component": {"type": "string"}
-        }},
-        "distribution": {"type": "object"}
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_type": {
+      "enum": [
+        "synthetic_calculation",
+        "measured",
+        "estimated",
+        "identified",
+        "manufacturer_documentation"
+      ]
+    },
+    "model_type": {
+      "enum": [
+        "single_node_winding",
+        "multi_node_lptn"
+      ]
+    },
+    "dependence_model": {
+      "const": "independent_marginals"
+    },
+    "nominal_case": {
+      "type": "object"
+    },
+    "draw_count": {
+      "type": "integer",
+      "minimum": 50,
+      "maximum": 10000
+    },
+    "random_seed": {
+      "type": "integer"
+    },
+    "include_samples": {
+      "type": "boolean"
+    },
+    "uncertainty_inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "target",
+          "distribution"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "field"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "case_parameter"
+                  },
+                  "field": {
+                    "enum": [
+                      "ambient_temperature_c",
+                      "initial_winding_temperature_c",
+                      "reference_temperature_c",
+                      "copper_temperature_coefficient_per_c",
+                      "thermal_resistance_winding_to_ambient_k_per_w",
+                      "thermal_capacitance_winding_equivalent_j_per_k"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "field",
+                  "node_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "node_parameter"
+                  },
+                  "field": {
+                    "enum": [
+                      "heat_capacity_j_per_k",
+                      "initial_temperature_c"
+                    ]
+                  },
+                  "node_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "field",
+                  "edge_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "edge_parameter"
+                  },
+                  "field": {
+                    "const": "thermal_resistance_k_per_w"
+                  },
+                  "edge_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "field",
+                  "segment",
+                  "component"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "loss_component_power"
+                  },
+                  "field": {
+                    "const": "power_w"
+                  },
+                  "segment": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "component": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "field",
+                  "segment"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "loss_segment"
+                  },
+                  "field": {
+                    "enum": [
+                      "copper_loss_ref_w",
+                      "other_loss_w"
+                    ]
+                  },
+                  "segment": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          },
+          "distribution": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "mean",
+                  "standard_deviation"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "normal"
+                  },
+                  "mean": {
+                    "type": "number"
+                  },
+                  "standard_deviation": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "lower",
+                  "upper"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "rectangular"
+                  },
+                  "lower": {
+                    "type": "number"
+                  },
+                  "upper": {
+                    "type": "number"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "lower",
+                  "mode",
+                  "upper"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "triangular"
+                  },
+                  "lower": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "type": "number"
+                  },
+                  "upper": {
+                    "type": "number"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "median",
+                  "log_standard_deviation"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "lognormal"
+                  },
+                  "median": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "log_standard_deviation": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            ]
+          }
+        }
       }
-    }}
+    }
   }
 }
