@@ -609,3 +609,8 @@
 - 原子写入故障注入：临时文件fsync失败、os.replace失败均须保持旧checkpoint字节不变并清理临时文件。
 - attempt记录新增优化器工作量字段，state与checkpoint升级至v2；新增v2 Schema，保留原v1 Schema，不执行隐式迁移。
 - 新增6项专项测试，CI计划运行checkpoint专项14/14；同时检查CLI work metrics及checkpoint创建/恢复。
+
+- CI最终复验FRACAS/Taxonomy Run [48503977954](https://github.com/rexyll/RobotServoSystem/actions/runs/48503977954) success：18个模块142/142测试、checkpoint专项14/14、21/21 CLI smoke test通过；v2 Schema与cache metrics断言成功。
+- 故障注入恢复：checkpoint每5条保存，在第7条后模拟中断，从第5条恢复，仅重算2条（上界4），恢复LR序列与基线一致；fsync和replace异常均不破坏旧checkpoint。
+- 合成案例指标：cache point hit rate 50.00%；replicate reuse rate 47.62%；optimizer fit invocation reuse rate 47.73%；optimizer sweep reuse rate 47.73%；分别复用160条attempt、336次optimizer调用及590个sweep。不可将计数直接解释为固定时间提速。
+- 并行Servo safety timing and arbitration audit Run [48503977811](https://github.com/rexyll/RobotServoSystem/actions/runs/48503977811)的test和collector-integration-smoke作业均success。

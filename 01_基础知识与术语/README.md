@@ -1578,4 +1578,8 @@
 - state_version/checkpoint format_version升级至2；旧v1 checkpoint不自动迁移。
 
 ### 56.223 CI验证与最终复验
-- 待CI运行完成后补充真实运行结果；本轮所有案例仍标记synthetic_calculation。
+- FRACAS/Taxonomy Run [48503977954](https://github.com/rexyll/RobotServoSystem/actions/runs/48503977954) success：18个测试模块142/142通过，checkpoint专项14/14通过，21/21合成CLI smoke test通过；v2 Schema和缓存指标断言通过。
+- 中断注入恢复重算2条（持久化间隔5的理论上界4），LR序列与不中断基线一致；fsync/replace故障注入均保留旧checkpoint并清理临时文件。
+- 合成案例cache hit 50.00%、复制reuse 47.62%、优化器调用reuse 47.73%、sweep reuse 47.73%；不代表wall-clock加速比。
+- 并行安全时序审计Run [48503977811](https://github.com/rexyll/RobotServoSystem/actions/runs/48503977811) success；两个作业均成功。
+- 所有输入均为synthetic_calculation，不代表真实电机热模型或硬件验证。

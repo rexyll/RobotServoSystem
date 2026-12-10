@@ -2461,4 +2461,10 @@
 - 56.223为01.01内部研究增补，不修改冻结V1.0任务基线23个一级章节/269个二级任务；01.01继续进行中，01.02尚未启动。
 
 ### 56.223 CI验证与最终复验
-- 待最终代码提交触发GitHub Actions后补充运行编号、测试统计和最终HEAD。
+### 56.223 CI验证与最终复验
+- GitHub Actions FRACAS/Taxonomy Validation Run [48503977954](https://github.com/rexyll/RobotServoSystem/actions/runs/48503977954) success；代码head SHA **ce9b38dcb06a06c03739e1c1626cab6e118fb418**。
+- 工作流18个测试模块合计**142/142**单元测试通过；checkpoint/缓存专项**14/14**通过；**21/21**条合成CLI smoke test通过；v2 checkpoint Schema JSON校验和缓存指标断言通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
+- 新增故障注入全部通过：持久化间隔5、已提交第5条后在第7条attempt处注入进程中断，恢复重算2条（小于等于N-1=4），最终LR序列与不中断基线一致；临时文件fsync失败和os.replace失败均保持旧checkpoint字节不变并清理临时文件。
+- 并行 Servo safety timing and arbitration audit Run [48503977811](https://github.com/rexyll/RobotServoSystem/actions/runs/48503977811) success；test与collector-integration-smoke两个作业均通过。
+- 合成精度案例的实测程序计数：16次Profile参数点校准中8次miss、8次partial hit、0次full hit，cache hit rate **50.00%**；Bootstrap复制请求336次，其中复用160次、新增176次，replicate reuse rate **47.62%**；复用优化器fit invocation **336次**、新增执行368次，invocation reuse rate **47.73%**；复用sweep **590次**、新增执行646次，sweep reuse rate **47.73%**。这些是当前synthetic案例的函数调用/sweep计数，不是wall-clock加速比。
+- 所有运行均为synthetic_calculation；CI不代表真实电机统计覆盖率、热台架、HIL、实机或产品资格验证。
