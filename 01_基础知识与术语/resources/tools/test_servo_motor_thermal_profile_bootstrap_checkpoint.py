@@ -1939,5 +1939,92 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             )
 
 
+    def test_macos_fullfsync_unsupported_parent_directory_error_releases_checkpoint_lock_and_allows_retry(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock/fcntl is unavailable")
+        case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-FULLFSYNC-UNSUPPORTED-DIRECTORY-LOCK-RECOVERY",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            lock_path = Path(str(path) + ".lock")
+            checkpoint, _ = _load_or_create_checkpoint(path, case)
+            _save_checkpoint_atomic(path, checkpoint, "os-fsync")
+            calls = []
+
+            def reject_unsupported_directory_sync(fd, command, *args):
+                self.assertEqual(command, 0x33)
+                is_directory = stat.S_ISDIR(os.fstat(fd).st_mode)
+                calls.append(is_directory)
+                if len(calls) == 1:
+                    self.assertFalse(is_directory)
+                    return 0
+                self.assertEqual(len(calls), 2)
+                self.assertTrue(is_directory)
+                raise OSError(
+                    errno.ENOTSUP,
+                    "injected unsupported F_FULLFSYNC directory operation",
+                )
+
+            with patch.object(
+                bootstrap_precision.sys, "platform", "darwin"
+            ), patch.object(
+                bootstrap_precision.fcntl, "F_FULLFSYNC", 0x33, create=True
+            ), patch.object(
+                bootstrap_precision.fcntl,
+                "fcntl",
+                side_effect=reject_unsupported_directory_sync,
+            ):
+                with self.assertRaises(OSError) as caught:
+                    with _checkpoint_lock(path, case):
+                        loaded, resumed = _load_or_create_checkpoint(path, case)
+                        self.assertTrue(resumed)
+                        loaded["status"] = "IN_PROGRESS"
+                        with patch.object(bootstrap_precision.os, "fsync") as fsync_mock:
+                            _save_checkpoint_atomic(
+                                path, loaded, "macos-fullfsync"
+                            )
+                            fsync_mock.assert_not_called()
+                self.assertEqual(caught.exception.errno, errno.ENOTSUP)
+
+            self.assertEqual(calls, [False, True])
+            self.assertTrue(lock_path.exists(), "sidecar is persistent after unlock")
+            visible = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(visible["status"], "IN_PROGRESS")
+            self.assertEqual(
+                visible["durability_policy"]["requested_mode"],
+                "macos-fullfsync",
+            )
+            self.assertEqual(list(Path(directory).glob(".checkpoint.json.*.tmp")), [])
+
+            # The failed critical section must release flock even though the
+            # directory entry is visible but its requested durability is unknown.
+            with _checkpoint_lock(path, case):
+                recovered, resumed = _load_or_create_checkpoint(path, case)
+                self.assertTrue(resumed)
+                self.assertEqual(recovered["status"], "IN_PROGRESS")
+                with patch.object(
+                    bootstrap_precision.sys, "platform", "darwin"
+                ), patch.object(
+                    bootstrap_precision.fcntl, "F_FULLFSYNC", 0x33, create=True
+                ), patch.object(
+                    bootstrap_precision.fcntl, "fcntl", return_value=0
+                ):
+                    _save_checkpoint_atomic(
+                        path, recovered, "macos-fullfsync"
+                    )
+
+            final_checkpoint = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(final_checkpoint["status"], "IN_PROGRESS")
+            self.assertEqual(
+                final_checkpoint["durability_policy"]["requested_mode"],
+                "macos-fullfsync",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
