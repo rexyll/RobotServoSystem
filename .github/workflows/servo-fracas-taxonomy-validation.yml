@@ -189,7 +189,6 @@ jobs:
           import os
           import platform
           import stat
-          import subprocess
           import sys
           import tempfile
 
@@ -209,10 +208,6 @@ jobs:
               try:
                   probe["opened_descriptor_is_directory"] = stat.S_ISDIR(os.fstat(dir_fd).st_mode)
                   assert probe["opened_descriptor_is_directory"]
-                  probe["filesystem_type"] = subprocess.run(
-                      ["stat", "-f", "%T", directory],
-                      check=True, capture_output=True, text=True,
-                  ).stdout.strip()
                   os.fsync(dir_fd)
                   probe["directory_fsync"] = "success"
                   if hasattr(fcntl, "F_FULLFSYNC"):

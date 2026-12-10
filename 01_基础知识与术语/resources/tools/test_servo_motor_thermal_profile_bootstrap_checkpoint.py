@@ -354,6 +354,44 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             )
             self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
 
+    def test_legacy_v2_checkpoint_upgrades_durability_policy_and_integrity_protects_it(self):
+        base_case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-DURABILITY-LEGACY",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            legacy, resumed = _load_or_create_checkpoint(path, base_case)
+            self.assertFalse(resumed)
+            self.assertNotIn("durability_policy", legacy)
+            legacy["integrity_sha256"] = bootstrap_precision._canonical_sha256(
+                legacy
+            )
+            path.write_text(
+                json.dumps(legacy, ensure_ascii=False, indent=2) + "\\n",
+                encoding="utf-8",
+            )
+
+            restored, resumed = _load_or_create_checkpoint(path, base_case)
+            self.assertTrue(resumed)
+            self.assertNotIn("durability_policy", restored)
+            _save_checkpoint_atomic(path, restored)
+
+            upgraded = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                upgraded["durability_policy"]["requested_mode"], "os-fsync"
+            )
+            upgraded["durability_policy"]["requested_mode"] = "macos-fullfsync"
+            path.write_text(
+                json.dumps(upgraded, ensure_ascii=False, indent=2) + "\\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "integrity check failed"):
+                _load_or_create_checkpoint(path, base_case)
+
     def test_checkpoint_default_durability_policy_is_recorded(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "checkpoint.json"
@@ -566,6 +604,12 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
         ])
         self.assertIn("optimizer_fit_invocations", attempt["properties"])
         self.assertIn("optimizer_sweeps_completed", attempt["properties"])
+        durability = schema["properties"]["durability_policy"]
+        self.assertNotIn("durability_policy", schema["required"])
+        self.assertEqual(
+            durability["properties"]["requested_mode"]["enum"],
+            ["os-fsync", "macos-fullfsync"],
+        )
 
     def test_full_cache_hit_reports_zero_computed_optimizer_work(self):
         cache = {}
