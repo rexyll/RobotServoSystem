@@ -423,8 +423,11 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, "already locked"):
                         with _checkpoint_lock(canonical, _case()):
                             self.fail("absolute checkpoint path bypassed relative-path lock")
-                self.assertTrue(Path(str(canonical.resolve()) + ".lock").exists())
-                self.assertFalse(Path(str(absolute_alias) + ".lock").exists())
+                canonical_lock = Path(str(canonical.resolve()) + ".lock")
+                alias_lock = Path(str(absolute_alias) + ".lock")
+                self.assertTrue(canonical_lock.exists())
+                self.assertTrue(alias_lock.exists())
+                self.assertTrue(os.path.samefile(canonical_lock, alias_lock))
             finally:
                 os.chdir(previous_cwd)
 
@@ -461,8 +464,11 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             alias_path = alias_parent / "bootstrap.json"
             self.assertEqual(_canonical_checkpoint_path(alias_path), real_path.resolve())
             with _checkpoint_lock(alias_path, _case()):
-                self.assertTrue(Path(str(real_path) + ".lock").exists())
-                self.assertFalse(Path(str(alias_path) + ".lock").exists())
+                real_lock = Path(str(real_path) + ".lock")
+                alias_lock = Path(str(alias_path) + ".lock")
+                self.assertTrue(real_lock.exists())
+                self.assertTrue(alias_lock.exists())
+                self.assertTrue(os.path.samefile(real_lock, alias_lock))
                 with self.assertRaisesRegex(RuntimeError, "already locked"):
                     with _checkpoint_lock(real_path, _case()):
                         self.fail("real parent path bypassed symlinked-parent lock")
