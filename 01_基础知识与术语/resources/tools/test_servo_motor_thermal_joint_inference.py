@@ -171,5 +171,52 @@ class JointThermalInferenceTests(unittest.TestCase):
             profile_thermal_parameters(case)
 
 
+    def test_joint_uncertainty_runs_multi_node_lptn(self):
+        case = {
+            "operation": "joint_uncertainty",
+            "case_id": "SYN-JOINT-LPTN-01",
+            "evidence_type": "synthetic_calculation",
+            "model_type": "multi_node_lptn",
+            "dependence_model": "gaussian_copula",
+            "latent_normal_correlation_matrix": [[1.0]],
+            "draw_count": 50,
+            "random_seed": 42,
+            "nominal_case": {
+                "case_id": "SYN-LPTN-JOINT-01",
+                "evidence_type": "synthetic_calculation",
+                "ambient_temperature_c": 25.0,
+                "integration_step_s": 1.0,
+                "max_cycle_count": 20,
+                "periodic_convergence_tolerance_c": 0.1,
+                "nodes": [
+                    {"id": "winding", "heat_capacity_j_per_k": 100.0, "initial_temperature_c": 25.0},
+                    {"id": "housing", "heat_capacity_j_per_k": 150.0, "initial_temperature_c": 25.0},
+                ],
+                "edges": [
+                    {"id": "winding-housing", "node_a": "winding", "node_b": "housing",
+                     "thermal_resistance_k_per_w": 0.2},
+                    {"id": "housing-ambient", "node_a": "housing", "node_b": "ambient",
+                     "thermal_resistance_k_per_w": 0.3},
+                ],
+                "loss_segments": [
+                    {"segment": "loaded", "duration_s": 2.0, "loss_components": [
+                        {"component": "winding-copper", "thermal_node_id": "winding",
+                         "power_w": 12.0, "evidence_type": "synthetic_calculation"}
+                    ]}
+                ],
+            },
+            "uncertainty_inputs": [
+                {"id": "winding_housing_Rth",
+                 "target": {"kind": "edge_parameter", "edge_id": "winding-housing",
+                            "field": "thermal_resistance_k_per_w"},
+                 "distribution": {"type": "rectangular", "lower": 0.18, "upper": 0.22}}
+            ],
+        }
+        result = propagate_joint_thermal_uncertainty(case)
+        self.assertEqual(result["model_type"], "multi_node_lptn")
+        self.assertIn("peak_temperature_c/winding", result["output_summaries"])
+        self.assertEqual(result["input_uncertainty_count"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

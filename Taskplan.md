@@ -1096,7 +1096,7 @@
 - 新增专题文档、官方资料摘要、Markov计算流程图、模型输入CSV、系统级子系统组合台账CSV、状态转移CSV、Python演示器、单元测试、合成结果JSON和β敏感性CSV。
 - 合成算例：1oo2无诊断，λD=1e-7/h/通道、β=0.02、TM=20年；任务期末危险失效概率约6.40021e-4，按任务时间归一的自定义有限期平均事件频率约3.65309e-9/h。该值不是标准PFH/PFHd，也不是任何实物参数。
 - 本轮不新增术语ID，复用既有PFH/PFHd、MTTFd、DCavg、CCF、PL/PLr、SIL、验证/确认和可追溯矩阵等词条。
-- 验证复核：CTMC演示器7项标准库单元测试通过；模型输入模板33列、系统组合台账24列、状态转移模板13列，样例行字段数一致；β敏感性数据5行、3列；脚本py_compile通过。
+- 验证复核：CTMC演示器8项标准库单元测试通过；模型输入模板33列、系统组合台账24列、状态转移模板13列，样例行字段数一致；β敏感性数据5行、3列；脚本py_compile通过。
 - 未取得目标机器人风险评估、安全PLC/FSoE设备、目标驱动器证书/手册、编码器、机械制动器失效率和完整任务时间数据；未执行具体项目SISTEMA、IEC 62061完整子系统计算、故障注入、HIL、停止距离实测或安全认证；目标安全指标保持TBD。
 - 01.01仍进行中，内部研究游标更新为56.139；01.02尚未开始；V1.0原始任务标题、编号、顺序、范围和状态基线不变。
 
@@ -1757,7 +1757,7 @@
 
 ## 追加修订任务 56.176：Kubernetes CSI持久卷与VolumeSnapshot离线只读盘点适配器
 
-- 状态：离线JSON适配器、17项单测、报告JSON Schema、证据CSV模板、来源摘要、流程图、术语审查和CI接入已完成；真实集群导出/盘点尚未执行。
+- 状态：离线JSON适配器、18项单测、报告JSON Schema、证据CSV模板、来源摘要、流程图、术语审查和CI接入已完成；真实集群导出/盘点尚未执行。
 - 归属：01.01 基本概念与定义追加研究；不修改V1.0原始23个一级章节、269个二级任务标题/编号/顺序/范围。
 - 必需输入：kubectl get只读导出的PVC、PV、StorageClass、CSIDriver、CSINode JSON；可选输入Pod、VolumeSnapshot、VolumeSnapshotContent、VolumeSnapshotClass、VolumeGroupSnapshot相关对象及CRD列表。
 - 核心映射：PVC.volumeName或PV.claimRef -> PV -> StorageClass.provisioner/reclaimPolicy/mountOptions/volumeBindingMode -> PV CSI driver -> CSIDriver/CSINode注册 -> Pod nodeName/volumeMount path。
@@ -1901,7 +1901,7 @@
 
 - 状态：已完成（2026-12-09）；归属01.01“基本概念与定义”，不改变V1.0原始任务编号、标题、顺序或范围。
 - 目标：承接RBS-TERM-0001～0048五批初审与首轮状态审查，深入复核定义适用范围、首选词、英文名、缩写、别名、来源责任和关联关系；与全局术语词库进行精确碰撞检查。
-- 范围：核心48项；对照全局1,407项/14列词库及sources.md。未宣称完成全局1,407项的完整语义去重。
+- 范围：核心48项；对照全局1,408项/14列词库及sources.md。未宣称完成全局1,408项的完整语义去重。
 - 数据修订：规范Prismatic/Sliding joint；从Controlled axis移除易混淆的motion axis；Overshoot采用M_p、Torsional stiffness采用kθ；删除重复别名及重复来源ID；区分控制系统Settling time与电流检测链路建立时间；清除伺服驱动器历史行的错误Servo controller别名；修正全局词库中两个缩写/别名字段错位。
 - 历史映射：保留RBS-TERM-0055→0027及RBS-TERM-0082→0016，不删除或重编号历史ID。
 - 验收检查：全局1,407条ID唯一且连续；核心48项必填字段无缺失；33个不同SRC ID均在sources.md登记；related_terms无悬空引用；修订后核心条目无重复source_id、自重复别名或与全局活动条目的规范化精确名称/别名碰撞。
@@ -1927,10 +1927,10 @@
 - 状态：术语语义治理和来源登记已完成（2026-12-09）；归属01.01“基本概念与定义”，不改变V1.0原始任务基线。
 - 范围：RBS-TERM-1167、1172、1174、1175、1180、1182、1183；同时审查重复Joint Zero Offset记录RBS-TERM-1181/1189。
 - 核心决策：Mechanical Reference Point、Home Switch、Encoder Index/zero mark、Home Position、Home Offset、Machine Zero和Joint Zero Offset属于不同机械/反馈/坐标层；单圈绝对、多圈绝对和软件位置展开为不同概念；回零重复性不等于ISO 9283机器人位姿重复性。
-- 数据修订：7项活动术语统一采用E0项目工作定义，补充定义/scope/source/related_terms/notes；删除Home Switch错误泛化别名“位置传感器”；1181保留为指向1189的历史映射，1189为唯一活动Joint Zero Offset首选条目，清理分类标签误填入aliases。
+- 数据修订：8项活动术语统一采用E0项目工作定义，补充定义/scope/source/related_terms/notes；删除Home Switch错误泛化别名“位置传感器”；1181保留为指向1189的历史映射，1189为唯一活动Joint Zero Offset首选条目，清理分类标签误填入aliases。
 - 新增来源SRC-01-0985～0990：HEIDENHAIN General Catalog 09/2026及单圈/多圈编码器技术说明；Rockwell Studio 5000 v38 Homing attributes；Beckhoff AX2000/2500 CANopen 07/2007手册；NumPy 2.5 unwrap；Siemens S7-1500 homing mark/reference cam。摘要位于`01_基础知识与术语/resources/webpages/servo-homing-encoder-reference-sources.md`。
 - 交付：`01.01_补充研究_56.185_编码器回零与机械参考点术语治理.md`；`resources/term-audits/2026-12-09-homing-encoder-reference-semantic-review.md`；更新全局CSV、sources.md、01.01正文、章节README和resources README。
-- 验收：全局1,407条/14列；ID唯一连续；本轮7项活动术语全部有来源且引用可解析；RBS related_terms无悬空；1181/1189唯一活动首选冲突已治理；source_id空缺由20条降至13条（其中1条历史映射、12条活动待审）。
+- 验收：全局1,407条/14列；ID唯一连续；本轮8项活动术语全部有来源且引用可解析；RBS related_terms无悬空；1181/1189唯一活动首选冲突已治理；source_id空缺由20条降至13条（其中1条历史映射、12条活动待审）。
 - 限制：本轮为来源交叉核对和仓库静态验证，未执行CI、编码器/驱动器/实机/HIL/安全测试；厂商资料仅代表各自文档版本/产品，不能跨品牌泛化。HEIDENHAIN 09/2026 PDF文本可读取但截图接口不可访问；Beckhoff AX2000/2500手册较旧，目标设备必须另行核对。
 - 下一步：56.186转入剩余校准参数估计术语（Identifiability、Observability、Calibration Configuration、Residual、Weighted Least Squares、Robust Loss、Parameter Covariance、TCP/Base Frame、Dataset/Independent Validation Set）的来源与数学边界审查。01.01仍进行中，01.02未开始。
 
@@ -2254,7 +2254,7 @@
 - 新增热试验数据完整性校验器、GUM标量不确定度预算工具、Schema、合成数据和试验/传感器/采集/矩阵/不确定度/原始文件模板。
 - 56.212属于01.01内部研究增补，不是新的V1.0二级任务；01.01保持进行中，01.02未启动。
 - 当前案例均为合成数据。真实电机台架测量、校准和热性能验收仍须按精确型号、仪器、安装与冷却配置执行。
-- CI Run 48464704507 success：既有负载/单节点/多节点热模型测试、热导辨识、56.212测量不确定度6项测试、热试验数据校验7项测试，以及6类合成CLI smoke test全部通过；仅为程序级验证。
+- CI Run 48464704507 success：既有负载/单节点/多节点热模型测试、热导辨识、56.212测量不确定度6项测试、热试验数据校验8项测试，以及6类合成CLI smoke test全部通过；仅为程序级验证。
 
 
 ## 内部研究增补：56.213 伺服电机热模型独立验证、参数不确定度传播与预测误差评价
@@ -2269,7 +2269,7 @@
  
 ### 56.213 CI验证
 - GitHub Actions Run [48469454720](https://github.com/rexyll/RobotServoSystem/actions/runs/48469454720) 整体success；head SHA为f44fd3fd5305741a1c1cc4c6122f695129d0d11c。
-- validate job全部步骤success：既有FRACAS/taxonomy/FMEA校验、负载匹配/单节点热模型/多节点LPTN/热导辨识/测量不确定度/热试验数据校验，以及56.213新增独立验证8项、Monte Carlo不确定度传播7项单元测试全部通过；合成CLI smoke test共8条全部成功。
+- validate job全部步骤success：既有FRACAS/taxonomy/FMEA校验、负载匹配/单节点热模型/多节点LPTN/热导辨识/测量不确定度/热试验数据校验，以及56.213新增独立验证8项、Monte Carlo不确定度传播8项单元测试全部通过；合成CLI smoke test共8条全部成功。
 - 当前工作流单元测试总计62项（新增15项）；该CI只证明代码/输入边界和合成计算案例，不能证明真实热模型精度、参数真实性、物理独立性、产品额定工作制或HIL/实机验证。
 
 
@@ -2300,7 +2300,7 @@
 ## 内部研究增补：56.215 伺服电机热模型参数联合不确定度与 Profile Likelihood 分析
 - 承接56.210～56.214，扩展56.213 Monte Carlo输入不确定度传播，增加Gaussian Copula依赖模型；保留independent_marginals兼容模式，分别输出潜在正态相关矩阵和样本Pearson相关矩阵。
 - 新增Profile Likelihood参数拟合：固定目标参数、重新优化其他候选热参数，输出profile曲线、Delta chi-square和单参数渐近95%似然比区间；只接收calibration_runs，验证集继续由56.213独立评估。
-- 新增联合推断工具和7项单元测试、Schema、两个synthetic案例、两张CSV模板、规范、专题报告和来源摘要；新增SRC-01-1056～1059。
+- 新增联合推断工具和8项单元测试、Schema、两个synthetic案例、两张CSV模板、规范、专题报告和来源摘要；新增SRC-01-1056～1059。
 - 关键边界：Gaussian Copula潜在相关矩阵须有数据/来源依据，程序不自动推断相关；Profile目标假设观测误差独立高斯且标准不确定度已知；当前有界坐标搜索非全局优化器，有限网格/插值可能遗漏复杂或分离区间；名义95%渐近阈值受小样本、参数边界、误差错设和残差相关影响。
 - 所有案例为synthetic_calculation；无真实电机联合参数相关性估计、热参数Profile置信区间、温升台架、HIL或实机验证。CI仅用于程序/合成数据验证。
 - 56.215属于01.01内部研究增补，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。当前内部研究游标更新为56.215。

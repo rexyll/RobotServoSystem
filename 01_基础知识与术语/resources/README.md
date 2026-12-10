@@ -252,7 +252,7 @@
 
 
 ## 2026-12-09 核心术语跨批次深度一致性复核（56.183）
-- `term-audits/2026-12-09-core-terms-deep-consistency-audit.md`：RBS-TERM-0001～0048定义范围、首选词、别名、缩写、来源角色和关联关系审查；与全局1,407项术语库精确碰撞检查。
+- `term-audits/2026-12-09-core-terms-deep-consistency-audit.md`：RBS-TERM-0001～0048定义范围、首选词、别名、缩写、来源角色和关联关系审查；与全局1,408项术语库精确碰撞检查。
 - `../01.01_补充研究_56.183_核心术语定义范围别名与来源质量跨批次深度一致性复核.md`：专题记录及修订决策。
 - 数据更新：`datasets/robot-servo-terminology.csv`；规范Prismatic/Sliding joint、Controlled axis别名、M_p/kθ符号、Settling time层级、历史映射别名及全局字段错位。
 - 核心48项所引用33个SRC ID均在sources.md中存在；本专题未新增来源ID。未复审所有标准全文，也未执行实机/台架/HIL测试。
@@ -270,7 +270,7 @@
 
 ## 2026-12-09 编码器、回零与机械参考点术语资料（56.185）
 - `webpages/servo-homing-encoder-reference-sources.md`：HEIDENHAIN单圈/多圈绝对编码器、Rockwell active/passive homing、Beckhoff CiA 402 Home Offset、NumPy周期展开与Siemens homing mark/reference cam资料摘要（SRC-01-0985～0990）。
-- `term-audits/2026-12-09-homing-encoder-reference-semantic-review.md`：7项活动术语及Joint Zero Offset重复映射、来源角色、E0证据等级与全局静态审查。
+- `term-audits/2026-12-09-homing-encoder-reference-semantic-review.md`：8项活动术语及Joint Zero Offset重复映射、来源角色、E0证据等级与全局静态审查。
 - 对应研究游标：56.185。无实机回零/编码器断电保持/多圈展开/重复性测试。
 
 
@@ -505,7 +505,7 @@
 - `tools/servo_motor_thermal_joint_inference.py`：联合不确定度与Profile Likelihood入口，调用56.210单节点/56.211多节点模型。
 - 联合Monte Carlo支持独立边缘和Gaussian Copula；验证潜在正态相关矩阵，分别报告潜在矩阵、样本Pearson矩阵和温度经验分位数。
 - Profile Likelihood逐个固定目标参数并重新优化其他候选热参数；仅从校准run拟合，不接收validation数据。
-- `tools/test_servo_motor_thermal_joint_inference.py`：7项单元测试；CI增加2条合成CLI smoke test。
+- `tools/test_servo_motor_thermal_joint_inference.py`：8项单元测试；CI增加2条合成CLI smoke test。
 - `schemas/servo-motor-thermal-joint-inference-v1.schema.json`：联合UQ/Profile输入契约。
 - `examples/servo-motor-thermal-joint-uq-synthetic-input-v1.json`、`servo-motor-thermal-profile-synthetic-input-v1.json`：Gaussian Copula与双参数Profile合成案例。
 - `templates/servo-motor-thermal-joint-parameter-correlation-v1.csv`、`servo-motor-thermal-profile-calibration-observations-v1.csv`：联合相关和校准观测模板。

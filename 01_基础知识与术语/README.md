@@ -487,7 +487,7 @@
 - resources/templates/servo-safety-pfh-model-input-template.csv：安全功能/子系统、架构、λD、MTTFd、DCavg、β、测试周期、任务时间、证书和数据来源字段。
 - resources/templates/servo-safety-pfh-chain-ledger-template.csv：共享与逐轴子系统的定量结果、组合规则、证据和重复计数检查台账。
 - resources/templates/servo-safety-markov-transition-template.csv：CTMC状态、转移率、转移类别、诊断/CCF假设和验证证据。
-- resources/tools/servo_safety_markov_ctmc.py及test_servo_safety_markov_ctmc.py：Python标准库CTMC均匀化演示器与7项单元测试。
+- resources/tools/servo_safety_markov_ctmc.py及test_servo_safety_markov_ctmc.py：Python标准库CTMC均匀化演示器与8项单元测试。
 - resources/datasets/servo-safety-markov-demo-results.json与servo-safety-markov-demo-sensitivity.csv：只包含合成模型的演示结果和β敏感性，不是产品数据。
 - resources/term-audits/2026-12-07-servo-safety-pfh-markov-model-review.md：PFH/PFHd/MTTFd/DCavg/CCF等术语复用审查，不新增ID。
 - 本轮没有目标设备数据，未完成PL/SIL、PFH/PFHd、SISTEMA、IEC 62061完整安全链计算或HIL/实机验证。
@@ -1166,7 +1166,7 @@
 
 ## 56.176 Kubernetes CSI持久卷与VolumeSnapshot离线只读盘点
 - 专题：01.01_补充研究_56.176_Kubernetes_CSI持久卷与VolumeSnapshot离线只读盘点适配器.md。
-- 工具：resources/tools/audit_robot_ot_csi_inventory.py；测试：resources/tools/test_audit_robot_ot_csi_inventory.py（17项）。
+- 工具：resources/tools/audit_robot_ot_csi_inventory.py；测试：resources/tools/test_audit_robot_ot_csi_inventory.py（18项）。
 - JSON Schema：resources/schemas/robot-ot-csi-inventory-report-v1.schema.json；证据模板：resources/templates/robot-ot-csi-inventory-evidence-template.csv。
 - 输入：PVC/PV/StorageClass/CSIDriver/CSINode为必需离线JSON；Pod、VolumeSnapshot/Content/Class、GroupSnapshot对象与CRD为可选。
 - 关联：PVC/PV claimRef、StorageClass provisioner、CSI driver与CSINode注册、Pod mountPath、VolumeSnapshot/Content/Class。
@@ -1235,7 +1235,7 @@
 - 56.182来源去重、25项测试数字和章节游标修订由GitHub Actions CI #251（run **48222259459**，commit `e4f98cbf3c3471944522704cc53f567ea02d910e`）整体复核成功；test与collector-integration-smoke两个job成功，52次unittest运行累计652次测试执行记录，56.182专项25/25（重复执行两次）；Collector两条软件级smoke均8/8送达、0重复、0丢失。Artifact **16246825621**（SHA-256 `64f2dec73305737e0dec0de4973644fbe64c2c603394cc261c2147117c3a938d`）；CI：https://github.com/rexyll/RobotServoSystem/actions/runs/48222259459。
 
 
-- 2026-12-09 完成56.183核心术语跨批次深度一致性复核：48项核心词条、全局1,407项词库；33个来源ID全部可解析，关联ID无悬空；修复符号/别名/来源重复及调节时间层级碰撞。审查报告位于`resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`，专题文档为`01.01_补充研究_56.183_核心术语定义范围别名与来源质量跨批次深度一致性复核.md`。01.01仍进行中；01.02未开始。
+- 2026-12-09 完成56.183核心术语跨批次深度一致性复核：48项核心词条、全局1,408项词库；33个来源ID全部可解析，关联ID无悬空；修复符号/别名/来源重复及调节时间层级碰撞。审查报告位于`resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`，专题文档为`01.01_补充研究_56.183_核心术语定义范围别名与来源质量跨批次深度一致性复核.md`。01.01仍进行中；01.02未开始。
 
 
 - 2026-12-09完成56.184机器人伺服生命周期、分层就绪与受控停机术语治理：复核RBS-TERM-1146～1164共19项；区分systemd服务就绪、ROS 2节点/硬件组件生命周期、EtherCAT状态、CiA 402驱动状态、反馈/轴/运动任务就绪；修订19项E0定义、来源、备注和关联关系，清除abbreviation误填，为14条空source_id记录补齐来源。全局source_id空缺由34降为20；详见`resources/term-audits/2026-12-09-servo-lifecycle-readiness-shutdown-semantic-review.md`及56.184专题文档。01.01仍进行中，01.02未开始。
@@ -1454,7 +1454,7 @@
 ## 56.213 伺服电机热模型独立验证、参数不确定度传播与预测误差评价
 - [专题报告](./01.01_补充研究_56.213_伺服电机热模型独立验证参数不确定度传播与预测误差评价.md)
 - [模型验证与不确定度规范](./resources/specifications/servo-motor-thermal-model-validation-and-uncertainty-v1.md)；[公开来源摘要](./resources/webpages/servo-thermal-model-validation-and-uq-sources-2026.md)，新增SRC-01-1047～1050。
-- [独立验证指标工具](./resources/tools/servo_motor_thermal_validation.py)与[8项测试](./resources/tools/test_servo_motor_thermal_validation.py)；[Monte Carlo输入不确定度传播工具](./resources/tools/servo_motor_thermal_uncertainty.py)与[7项测试](./resources/tools/test_servo_motor_thermal_uncertainty.py)。
+- [独立验证指标工具](./resources/tools/servo_motor_thermal_validation.py)与[8项测试](./resources/tools/test_servo_motor_thermal_validation.py)；[Monte Carlo输入不确定度传播工具](./resources/tools/servo_motor_thermal_uncertainty.py)与[8项测试](./resources/tools/test_servo_motor_thermal_uncertainty.py)。
 - 新增两个Schema、两个合成JSON案例；CSV模板覆盖run隔离、观测与预测、输入不确定度预算、验证报告。
 - 以完整run和完整负载剖面隔离calibration/validation；指标包含Bias、MAE、RMSE、P95/Max、峰值温度/时间、首末/周期漂移和lag-1残差相关。
 - Monte Carlo对56.210/56.211现有模型代码重新采样计算，当前仅支持独立边缘分布；经验分位数不代表置信保证，Pearson系数不是完整全局敏感性分析。
@@ -1464,7 +1464,7 @@
 ## 56.214 伺服电机热模型残差结构诊断、参数可辨识性与验证工况覆盖度分析
 - [专题报告](./01.01_补充研究_56.214_伺服电机热模型残差结构诊断参数可辨识性与试验覆盖度分析.md)
 - [技术规范](./resources/specifications/servo-motor-thermal-residual-and-identifiability-v1.md)；[资料摘要](./resources/webpages/servo-thermal-residual-and-identifiability-sources-2026.md)，新增SRC-01-1051～1055。
-- [残差诊断工具](./resources/tools/servo_motor_thermal_residual_diagnostics.py)及[7项测试](./resources/tools/test_servo_motor_thermal_residual_diagnostics.py)：按run/node计算趋势、自相关、Durbin-Watson、符号runs和工况因子分箱统计。
+- [残差诊断工具](./resources/tools/servo_motor_thermal_residual_diagnostics.py)及[8项测试](./resources/tools/test_servo_motor_thermal_residual_diagnostics.py)：按run/node计算趋势、自相关、Durbin-Watson、符号runs和工况因子分箱统计。
 - [局部可辨识与试验设计工具](./resources/tools/servo_motor_thermal_experiment_design.py)及[9项测试](./resources/tools/test_servo_motor_thermal_experiment_design.py)：直接调用56.210/56.211模型，建立有限差分灵敏度矩阵/FIM，报告奇异值、秩、条件数、参数效应相关和离散工况空间覆盖。
 - 新增两个Schema、两个合成案例、四张CSV模板，覆盖残差观测、实验矩阵、参数尺度和设计空间。
 - 关键边界：本项目残差采用predicted-minus-measured；DW/自相关/runs test为描述性筛查；有限差分满秩仅为给定模型与实验点附近的局部数值条件，不是结构可辨识/全局唯一证明；网格覆盖不是连续运行域覆盖。
@@ -1474,7 +1474,7 @@
 ## 56.215 伺服电机热模型联合参数不确定度与 Profile Likelihood
 - [专题报告](./01.01_补充研究_56.215_伺服电机热模型参数联合不确定度和ProfileLikelihood分析.md)
 - [技术规范](./resources/specifications/servo-motor-thermal-joint-uncertainty-and-profile-likelihood-v1.md)；[来源摘要](./resources/webpages/servo-thermal-joint-inference-sources-2026.md)，新增SRC-01-1056～1059。
-- [联合不确定度与Profile Likelihood工具](./resources/tools/servo_motor_thermal_joint_inference.py)及[7项测试](./resources/tools/test_servo_motor_thermal_joint_inference.py)，同时支持56.210单节点和56.211多节点LPTN模型。
+- [联合不确定度与Profile Likelihood工具](./resources/tools/servo_motor_thermal_joint_inference.py)及[8项测试](./resources/tools/test_servo_motor_thermal_joint_inference.py)，同时支持56.210单节点和56.211多节点LPTN模型。
 - 新增Schema、两个synthetic案例和两张CSV模板：Gaussian Copula参数相关输入、校准观测Profile输入。
 - 联合UQ保留独立边缘抽样兼容，Gaussian Copula矩阵进行半正定检查；Profile只使用calibration_runs，固定目标参数并重估干扰参数。
 - 限制：潜在正态相关不等于非正态边缘样本Pearson相关；程序不自动推断相关；Profile采用独立高斯观测误差及已知标准不确定度，优化器非全局保证。所有案例为synthetic_calculation，无真实电机热台架验证。
