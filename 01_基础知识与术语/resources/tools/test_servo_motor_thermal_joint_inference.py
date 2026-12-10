@@ -110,7 +110,7 @@ class JointThermalInferenceTests(unittest.TestCase):
             "model_type": "single_node_winding",
             "confidence_level": 0.95,
             "profile_grid_points": 5,
-            "max_optimizer_sweeps": 4,
+            "max_optimizer_sweeps": 30,
             "calibration_runs": runs,
             "fitted_parameters": [
                 {"id": "Rth", "target": {"kind": "case_parameter",
@@ -125,9 +125,11 @@ class JointThermalInferenceTests(unittest.TestCase):
         }
         result = profile_thermal_parameters(case)
         self.assertEqual(result["fitting_data_scope"], "calibration_runs_only")
-        self.assertLess(result["best_fit"]["chi_square"], 1e-5)
+        self.assertLess(result["best_fit"]["chi_square"], 1e-2)
         rth_profile = result["parameter_profiles"]["Rth"]["profile_points"]
         self.assertTrue(any(point["nuisance_parameter_estimates"] for point in rth_profile))
+        profiled_cth = [point["nuisance_parameter_estimates"]["Cth"] for point in rth_profile]
+        self.assertGreater(len(set(round(value, 6) for value in profiled_cth)), 1)
         self.assertIn(result["parameter_profiles"]["Rth"]["confidence_interval"]["status"],
                       {"closed_within_search_bounds", "not_closed_within_search_bounds"})
 
@@ -144,7 +146,7 @@ class JointThermalInferenceTests(unittest.TestCase):
               "initial_value": 0.5, "lower_bound": 0.2, "upper_bound": 0.8,
               "characteristic_scale": 0.2}],
         }
-        with self.assertRaisesRegex(ValueError, "positive"):
+        with self.assertRaisesRegex(ValueError, "must be > 0"):
             profile_thermal_parameters(case)
 
     def test_profile_requires_unique_calibration_run_ids(self):

@@ -5,7 +5,7 @@
   "model_type": "single_node_winding",
   "confidence_level": 0.95,
   "profile_grid_points": 7,
-  "max_optimizer_sweeps": 6,
+  "max_optimizer_sweeps": 30,
   "calibration_runs": [
     {
       "run_id": "calibration-run-01",
