@@ -2365,3 +2365,13 @@
 - 工作流14套单元测试共**107/107**通过；新增Bootstrap专项**8/8**通过；**15/15**条合成CLI smoke test全部通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
 - 新增测试覆盖边界null Bootstrap分布、同seed确定性、已知相关协方差、非正定协方差拒绝、协方差对角与测量标准不确定度一致性、null值越界/重复、复制数下限检查。
 - 本轮测试数据为synthetic_calculation；不能据此声称目标电机参数置信区间已具备95%真实覆盖率，也不代表热性能、额定工作制或产品认证。
+
+ 
+## 56.219 伺服电机热模型 Bootstrap 区间端点自适应搜索与覆盖率评估
+- 新增工具 servo_motor_thermal_profile_bootstrap_validation.py，包含 adaptive interval 和 pointwise coverage 两种操作。
+- Adaptive interval 在初始参数网格逐点重新校准 Bootstrap LR 经验阈值；对接纳/拒绝状态切换做二分，输出端点括区、多连通分量、搜索边界截断和点数预算，不跨参数点插值阈值。
+- 每个 Profile 点输出 Bootstrap 尾分位数 Monte Carlo 区间；使用二项分布和顺序统计量确定总体分位数区间，样本量不足时明确标记无穷上限。
+- Pointwise coverage 使用调用方提供的完整真实热参数向量，独立生成外层数据并执行内层 Bootstrap 真 null 检验反演，同时比较渐近卡方判定；输出经验接纳率、MCSE 和 Wilson 95% 区间。
+- 新增5项测试、Schema、两个合成输入、技术规范、专题报告、流程图、两张 CSV 模板和来源摘要；登记 SRC-01-1065～1067。
+- 限制：初始网格可能漏掉窄分量；二分只细化已发现状态转换；覆盖率只代表指定模型/真参数点的点态模拟估计。所有样例均为 synthetic_calculation，不代表真实电机热台架、HIL、实机或产品认证。
+- 56.219 为 01.01 内部研究增补，不改变 V1.0 冻结基线；01.01 继续进行中，01.02 尚未启动。

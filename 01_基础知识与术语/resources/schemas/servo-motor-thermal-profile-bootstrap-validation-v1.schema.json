@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-motor-thermal-profile-bootstrap-validation-v1.schema.json",
+  "title": "Servo motor thermal profile bootstrap interval and coverage validation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "operation",
+    "bootstrap_case"
+  ],
+  "properties": {
+    "operation": {
+      "enum": [
+        "adaptive_parametric_bootstrap_profile_interval",
+        "pointwise_parametric_bootstrap_coverage_assessment"
+      ]
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bootstrap_case": {
+      "$ref": "servo-motor-thermal-profile-bootstrap-v1.schema.json"
+    },
+    "initial_grid_points": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 25
+    },
+    "max_refinement_iterations": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "max_total_profile_points": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 100
+    },
+    "parameter_tolerance": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "data_generation_parameter_values": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "coverage_replicates": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 500
+    },
+    "inner_bootstrap_replicates": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 500
+    },
+    "confidence_levels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          0.9,
+          0.95,
+          0.99
+        ]
+      }
+    },
+    "random_seed": {
+      "type": "integer"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "adaptive_parametric_bootstrap_profile_interval"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "required": [
+          "initial_grid_points",
+          "max_refinement_iterations",
+          "max_total_profile_points",
+          "parameter_tolerance"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "pointwise_parametric_bootstrap_coverage_assessment"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "required": [
+          "data_generation_parameter_values",
+          "coverage_replicates",
+          "inner_bootstrap_replicates",
+          "confidence_levels"
+        ]
+      }
+    }
+  ]
+}

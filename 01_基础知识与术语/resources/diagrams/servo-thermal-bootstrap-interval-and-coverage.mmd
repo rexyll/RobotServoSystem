@@ -1,0 +1,15 @@
+flowchart TD
+    A[Bootstrap case and thermal design] --> B[Create initial parameter grid]
+    B --> C[Evaluate each candidate null value]
+    C --> D[Fit constrained null model]
+    D --> E[Generate bootstrap data and refit both models]
+    E --> F[Pointwise LR cutoff and quantile MC interval]
+    F --> G[Compare observed LR and pointwise cutoff]
+    G --> H{Adjacent point status changes?}
+    H -->|Yes| I[Recalibrate midpoint and bisect]
+    I --> J[Report connected components and endpoint brackets]
+    H -->|No| J
+    A --> K[Supply true parameter vector]
+    K --> L[Generate independent outer datasets]
+    L --> M[Run inner bootstrap and asymptotic test]
+    M --> N[Wilson interval for pointwise coverage]

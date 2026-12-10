@@ -1510,3 +1510,10 @@
 - 数值边界：有限确定性起点不保证全局最优；无效复制/非收敛计数必须审查；Bootstrap阈值条件于模型、试验设计和已知误差分布。20次复制仅作CI冒烟，不作为报告级尾分位数；未知协方差/漂移/过程噪声未估计。
 - 全部案例为synthetic_calculation；没有真实目标电机Bootstrap覆盖率、热台架/HIL/实机验证。
 - CI：Run [48491348552](https://github.com/rexyll/RobotServoSystem/actions/runs/48491348552) success；14套单元测试107/107通过，Bootstrap专项8/8，15/15条合成CLI smoke test通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
+
+ 
+## 56.219 伺服电机热模型Bootstrap区间端点自适应搜索与覆盖率评估
+- 专题报告：01.01_补充研究_56.219_伺服电机热模型Bootstrap区间端点自适应搜索与覆盖率评估.md。
+- 工具及专项测试：resources/tools/servo_motor_thermal_profile_bootstrap_validation.py、test_servo_motor_thermal_profile_bootstrap_validation.py。
+- 新增Schema、两个合成示例、规范、流程图、Profile/coverage CSV模板与SRC-01-1065～1067来源摘要。
+- 对每个参数点重新校准Bootstrap阈值；二分定位状态转换，报告多连通分量、端点括区、边界截断和MC敏感性；外层覆盖率只代表指定参数点的合成点态估计。

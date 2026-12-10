@@ -546,3 +546,11 @@
 - 边界：阈值条件于所声明模型、数据设计和已知误差协方差；不估计未知AR(1)、传感器漂移或过程噪声，不防护模型形式错误；20次复制只用于CI冒烟，不能作为精确95%尾分位。
 - 全部案例为synthetic_calculation；没有真实目标电机profile区间覆盖、热台架、HIL或实机验证。
 - 56.218 CI：Run 48491348552 success；14套单元测试107/107，15/15合成CLI smoke test通过。
+
+ 
+## 2026-12-10 热模型Bootstrap区间端点与覆盖率评估（56.219）
+- tools/servo_motor_thermal_profile_bootstrap_validation.py：adaptive interval逐点重新校准Bootstrap阈值，二分定位状态切换并报告多分量、边界截断与预算状态。
+- 同工具pointwise coverage操作按真实参数向量生成独立外层合成数据，运行内层Bootstrap检验反演，并与渐近卡方阈值比较。
+- 每个Bootstrap尾分位数输出顺序统计量Monte Carlo区间；覆盖率输出外层MCSE和Wilson 95%区间。
+- 新增5项测试、Schema、两个synthetic示例、规范、专题报告、流程图、CSV模板和SRC-01-1065～1067来源摘要。
+- 初始网格可能漏掉窄分量；点态覆盖率不等于全参数域覆盖；不代表真实电机实验。
