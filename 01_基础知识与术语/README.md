@@ -1636,3 +1636,8 @@
 - 验证输出失败时flock释放、已完成checkpoint保留，修复输出路径后可重试生成结果。
 - Linux真实CLI在attempt持久化后接受SIGKILL，验证内核自动释放锁、下一进程恢复checkpoint并与独立基线结果一致。
 - 区分替换前输出失败与替换后目录fsync失败；不宣称断电持久性或跨主机验证。内部研究游标56.228。
+
+### 56.228 CI验证与最终复验
+- FRACAS/Taxonomy Run [48522017756](https://github.com/rexyll/RobotServoSystem/actions/runs/48522017756) success：18个测试模块164/164通过，checkpoint/CLI专项36/36、21/21 CLI smoke test、49/49工作流步骤成功。
+- SIGKILL强杀后恢复结果与独立基线关键配置结果一致；输出失败后flock释放、完成checkpoint可重试。
+- Servo safety timing audit Run [48521901161](https://github.com/rexyll/RobotServoSystem/actions/runs/48521901161) success，test和collector-integration-smoke均通过。

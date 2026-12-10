@@ -652,3 +652,4 @@
 - specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：补充输出持久化语义和SIGKILL恢复边界。
 - term-audits/2026-12-10-servo-thermal-bootstrap-cli-output-and-crash-recovery-review.md：输出提交点和崩溃恢复专项分析。
 - diagrams/servo-thermal-bootstrap-cli-output-and-crash-recovery.mmd、templates/servo-thermal-bootstrap-cli-failure-and-crash-recovery-template.csv：流程图源和验证模板。
+- 56.228最终CI：FRACAS/Taxonomy Run 48522017756，164/164单元测试、checkpoint/CLI专项36/36、21/21 CLI smoke test、49/49步骤通过。

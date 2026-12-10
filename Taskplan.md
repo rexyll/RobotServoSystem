@@ -2541,3 +2541,11 @@
 - 真实CLI输出失败验收：checkpoint完成保存后输出目标失败，CLI非零退出但flock释放、checkpoint保持COMPLETED；修正输出路径后可复用完成checkpoint重新产出结果。
 - Linux真实CLI SIGKILL验收：确认至少一个Bootstrap attempt已持久化后强杀owner；验证checkpoint保持IN_PROGRESS、锁由内核释放，恢复CLI从已持久化缓存完成运行，resume_count增加1，统计结果与独立基线一致。
 - 本轮仍不覆盖断电硬件级持久性、NFS/SMB或多主机flock；SIGKILL恢复仅代表当前Linux本机文件系统软件行为。
+
+### 56.228 CI验证与最终复验
+- 首轮FRACAS/Taxonomy Run [48521901072](https://github.com/rexyll/RobotServoSystem/actions/runs/48521901072)在原子输出CLI smoke阶段发现临时文件newline参数转义错误（illegal newline value）；已将newline参数修正为真实换行符，并补强输出失败后checkpoint字节快照断言。修正提交：22c719ee2b9008b00219a70a582a281b7e744527。
+- 修正后的FRACAS/Taxonomy Run [48522017756](https://github.com/rexyll/RobotServoSystem/actions/runs/48522017756) success：18个测试模块合计**164/164**通过；checkpoint/CLI专题**36/36**通过（约20.27秒）；**21/21**合成CLI smoke test通过；**49/49**工作流步骤成功。FRACAS、taxonomy、FMEA交叉引用校验通过。
+- 新增SIGKILL真实CLI测试确认至少一个attempt已经持久化后强杀owner；checkpoint保持IN_PROGRESS，sidecar保留但flock由内核释放；恢复进程以resume_count=1完成运行，关键置信集合和端点结果字段与独立无checkpoint基线一致。
+- 输出失败测试确认CLI在checkpoint COMPLETED后因非法目录输出目标非零退出，原目录内容不变、锁已释放；使用有效输出路径可重试并从完成checkpoint恢复结果。文件fsync/replace失败保留旧输出；目录fsync失败时新输出已可见但持久性不作保证。
+- Servo safety timing and arbitration audit Run [48521901161](https://github.com/rexyll/RobotServoSystem/actions/runs/48521901161) success，test与collector-integration-smoke两个作业均通过；该审计运行对应首个56.228生产实现提交2f4cd0a2678943bd4230cd1920a69e8ed07821fd。后续22c719ee仅修正输出newline参数与测试断言。
+- 软件测试基于synthetic_calculation和GitHub Linux runner；SIGKILL验证的是进程退出后内核释放flock，不等价于机器断电/设备写缓存持久性，也不代表NFS/SMB/多主机或真实电机/热台架/HIL/实机验证。

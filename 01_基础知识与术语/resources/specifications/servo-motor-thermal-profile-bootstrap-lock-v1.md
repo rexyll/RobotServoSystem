@@ -72,3 +72,9 @@
 - Linux进程被SIGKILL终止时，内核关闭进程描述符并释放flock；最后一次原子持久化的checkpoint保持IN_PROGRESS，后续CLI通过同一sidecar取得锁并恢复。测试至少确认一条attempt已持久化后再杀进程。
 - SIGKILL测试还将恢复结果的run_id、confidence set components、profile点数和端点质量字段与独立无checkpoint基线比对；elapsed_seconds和缓存复用工作量指标不作等值比较。
 - 这只是本机POSIX进程/文件系统验证，不等同于断电/掉电持久性、设备缓存掉电保护、NFS/SMB或多主机锁验证。
+
+## CI验证记录（56.228）
+- FRACAS/Taxonomy Run [48522017756](https://github.com/rexyll/RobotServoSystem/actions/runs/48522017756) success：checkpoint/CLI专项36/36、整体18模块164/164、21/21 CLI smoke test、49/49工作流步骤全部通过。
+- Servo safety timing and arbitration audit Run [48521901161](https://github.com/rexyll/RobotServoSystem/actions/runs/48521901161) success，test与collector-integration-smoke两个作业均成功。
+- 首轮CLI冒烟测试发现newline参数双重转义，已在提交22c719ee2b9008b00219a70a582a281b7e744527修正，修正后全套CI通过。
+- SIGKILL仅证明进程退出后本机POSIX内核释放flock；不等同于掉电持久性或多主机锁语义。
