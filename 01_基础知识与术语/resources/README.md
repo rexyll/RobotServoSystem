@@ -575,3 +575,12 @@
 - 首轮矩阵超限测试使用5×5=25而未越过默认上限，已修正为6×5=30并最终通过；稳定性工具逻辑无需修改。
 - 安全时序审计Run [48495080957](https://github.com/rexyll/RobotServoSystem/actions/runs/48495080957) success。
 - CI仅代表软件行为和synthetic_calculation验证。
+
+
+## 2026-12-10 Bootstrap复制数敏感性与端点自适应停止（56.221）
+- tools/servo_motor_thermal_profile_bootstrap_precision.py：逐B/seed运行56.219 Profile区间；计算相邻B端点偏移、同B不同seed端点差异、多连通分量变化与端点质量。
+- 停止门限分开量化：端点参数物理单位偏移/括区宽度；LR单位的Bootstrap临界值分位数Monte Carlo区间宽度。另要求无MC歧义、端点拟合失败/非收敛、搜索边界截断或预算耗尽。
+- 只有达到最低复制数且连续多个B阶梯转换均满足条件才提前停止；最大B仍未达标明确输出未达精度目标/复制数敏感。
+- 同seed复用嵌套随机前缀，但每个B阶梯会重跑旧Bootstrap拟合而不是缓存续跑。
+- 新增9项测试、Schema、synthetic示例、规范、专题报告、来源摘要、流程图和CSV模板；登记SRC-01-1070～1071。
+- 数值稳定性门限不是B→∞端点的严格误差界；synthetic验证不代表真实电机验证。

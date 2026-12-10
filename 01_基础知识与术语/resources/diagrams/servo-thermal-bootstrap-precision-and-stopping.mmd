@@ -1,0 +1,18 @@
+flowchart TD
+    A[56.219 adaptive interval case] --> B[Declare increasing bootstrap B schedule]
+    B --> C[Declare multiple paired random seeds]
+    C --> D[Run every seed at current B]
+    D --> E[Measure endpoint shifts and topology]
+    D --> F[Measure parameter bisection bracket widths]
+    D --> G[Measure LR critical-value Monte Carlo intervals]
+    E --> H{All current-stage precision checks pass?}
+    F --> H
+    G --> H
+    H -->|No| I[Reset consecutive stable count]
+    H -->|Yes| J[Increment stable-stage count]
+    I --> K{More scheduled B levels?}
+    J --> L{Minimum B and K stable increments reached?}
+    L -->|Yes| M[Stop: adaptive criteria met]
+    L -->|No| K
+    K -->|Yes| D
+    K -->|No| N[Stop: max B reached without precision target]

@@ -1537,3 +1537,11 @@
 - 安全时序审计Run [48495080957](https://github.com/rexyll/RobotServoSystem/actions/runs/48495080957) success。
 - 首轮专项测试矩阵用例将25组误作为超限，已改为30组输入复验通过；工具本身未变。
 - 以上只代表代码与synthetic_calculation验证，不代表真实电机实验或端点稳定性结论。
+
+
+## 56.221 伺服电机热模型Bootstrap复制数敏感性、端点精度与自适应停止
+- 专题报告：01.01_补充研究_56.221_伺服电机热模型Bootstrap复制数敏感性、端点精度与自适应停止准则.md。
+- 工具与专项测试：resources/tools/servo_motor_thermal_profile_bootstrap_precision.py、test_servo_motor_thermal_profile_bootstrap_precision.py。
+- 新增输入Schema、合成B阶梯示例、技术规范、两张CSV模板、流程图和SRC-01-1070～1071来源摘要。
+- 通过相邻B/同B多seed配对比较端点；停止需同时满足端点参数偏移、二分括区宽度和LR临界值Monte Carlo区间宽度门限，并排除歧义、拟合失败、边界截断和预算耗尽。
+- 同seed复用嵌套随机样本前缀，但各B检查点重新计算旧复制；停止判断为数值精度启发式，不是B→∞端点的严格误差界。

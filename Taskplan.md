@@ -2408,3 +2408,15 @@
 - 文档/记录同步提交后的FRACAS/Taxonomy Validation Run [48495540289](https://github.com/rexyll/RobotServoSystem/actions/runs/48495540289) success；head SHA **02f0cfd1d29e6c3f626df7ae7f9d4479c4f5f16b**。
 - 当前最终HEAD再次通过16个测试模块**119/119**、56.220专项**7/7**和**18/18**合成CLI smoke test；FRACAS/taxonomy/FMEA交叉引用校验成功。
 - 当前最终HEAD的 Servo safety timing and arbitration audit Run [48495540377](https://github.com/rexyll/RobotServoSystem/actions/runs/48495540377) success。
+
+
+## 56.221 伺服电机热模型 Bootstrap 复制数敏感性、端点精度与自适应停止准则
+- 新增工具 tools/servo_motor_thermal_profile_bootstrap_precision.py：按预先声明的Bootstrap复制数B阶梯和多个随机seed运行56.219自适应Profile区间，逐阶段评估端点稳定性。
+- 每个B阶段进行两类配对比较：相同seed下相邻B的端点偏移；相同B下不同seed的端点/置信集合拓扑差异。B增加时复用相同seed形成共同随机数前缀。
+- 停止门限分别约束端点参数单位偏移、56.219二分括区宽度、端点两侧LR临界值Monte Carlo区间宽度；另外要求无端点MC歧义、无失败/非收敛端点拟合、无搜索边界截断和预算耗尽。
+- 仅在达到最小B且连续若干个B阶梯转换全部通过后提前停止；到达最大B仍未达标时明确报告未达到精度目标或复制数敏感。
+- 每个B检查点会从相同seed重新运行全流程；虽复用伪随机样本前缀，但未缓存/续跑先前拟合结果。运行耗时会记录。
+- 新增9项单元测试、输入Schema、synthetic案例、技术规范、专题报告、来源摘要、流程图和两张CSV模板；新增SRC-01-1070～1071。
+- 方法依据：Andrews & Buchinsky（1997 revised）按目标精度选择Bootstrap重复数；Jonsson & Nyberg（2022）量化Bootstrap百分位端点精度、Monte Carlo区间宽度与样本数/成本的权衡。没有直接照搬其领域样本数经验。
+- 限制：相邻B端点变化低于容差是数值启发式，不是到B→∞端点的严格置信上界；复制数增加不能修正模型形式错误或局部优化问题。所有样例均为synthetic_calculation，不代表真实电机实测/热台架/HIL/实机验证。
+- 56.221为01.01内部研究增补，不修改冻结V1.0任务基线23个一级章节/269个二级任务；01.01继续进行中，01.02尚未启动。

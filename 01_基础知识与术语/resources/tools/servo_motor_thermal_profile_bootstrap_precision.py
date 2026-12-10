@@ -1,0 +1,608 @@
+#!/usr/bin/env python3
+"""Assess bootstrap replicate-count sensitivity and adaptively stop by endpoint precision."""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import math
+import time
+from pathlib import Path
+
+try:
+    from servo_motor_thermal_profile_bootstrap_validation import (
+        adaptive_bootstrap_profile_interval,
+    )
+except ImportError:
+    from .servo_motor_thermal_profile_bootstrap_validation import (
+        adaptive_bootstrap_profile_interval,
+    )
+
+
+def _integer(value, name, minimum, maximum):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{name} must be an integer")
+    if value < minimum or value > maximum:
+        raise ValueError(f"{name} must be from {minimum} through {maximum}")
+    return value
+
+
+def _positive_number(value, name):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{name} must be a finite positive number")
+    value = float(value)
+    if not math.isfinite(value) or value <= 0.0:
+        raise ValueError(f"{name} must be a finite positive number")
+    return value
+
+
+def _integer_list(values, name, minimum, maximum, min_length, max_length):
+    if not isinstance(values, list) or not min_length <= len(values) <= max_length:
+        raise ValueError(
+            f"{name} must contain {min_length} through {max_length} integers"
+        )
+    result = [
+        _integer(item, f"{name}[]", minimum, maximum) for item in values
+    ]
+    if len(set(result)) != len(result):
+        raise ValueError(f"{name} must contain unique values")
+    return result
+
+
+def _profile_lookup(result):
+    return {
+        float(item["parameter_value"]): item
+        for item in result.get("profile_evaluations", [])
+    }
+
+
+def _endpoint_diagnostics(result, component, endpoint_name):
+    if endpoint_name == "lower":
+        boundary_limited = component["lower_endpoint_search_bound_limited"]
+        estimate = component["lower_endpoint_estimate"]
+        bracket = component.get("lower_endpoint_bracket")
+    else:
+        boundary_limited = component["upper_endpoint_search_bound_limited"]
+        estimate = component["upper_endpoint_estimate"]
+        bracket = component.get("upper_endpoint_bracket")
+
+    if boundary_limited:
+        return {
+            "endpoint": endpoint_name,
+            "estimate": estimate,
+            "search_bound_limited": True,
+            "bracket_width": None,
+            "bracket_tolerance_reached": False,
+            "monte_carlo_ambiguous": False,
+            "critical_value_mc_interval_widths": [],
+            "maximum_critical_value_mc_interval_width": None,
+            "critical_value_mc_interval_unbounded": True,
+            "bootstrap_failed_replicates_at_bracket_sides": None,
+            "optimizer_nonconverged_fits_at_bracket_sides": None,
+            "endpoint_quality_reasons": ["SEARCH_BOUNDARY_LIMITED"],
+        }
+
+    if not isinstance(bracket, dict):
+        return {
+            "endpoint": endpoint_name,
+            "estimate": estimate,
+            "search_bound_limited": False,
+            "bracket_width": None,
+            "bracket_tolerance_reached": False,
+            "monte_carlo_ambiguous": True,
+            "critical_value_mc_interval_widths": [],
+            "maximum_critical_value_mc_interval_width": None,
+            "critical_value_mc_interval_unbounded": True,
+            "bootstrap_failed_replicates_at_bracket_sides": None,
+            "optimizer_nonconverged_fits_at_bracket_sides": None,
+            "endpoint_quality_reasons": ["MISSING_ENDPOINT_BRACKET"],
+        }
+
+    lookup = _profile_lookup(result)
+    side_values = [
+        bracket.get("accepted_side_parameter_value"),
+        bracket.get("rejected_side_parameter_value"),
+    ]
+    side_points = []
+    widths = []
+    unbounded = False
+    failed_count = 0
+    nonconverged_count = 0
+    reasons = []
+    for value in side_values:
+        if value is None or float(value) not in lookup:
+            reasons.append("MISSING_ENDPOINT_SIDE_PROFILE_EVALUATION")
+            continue
+        point = lookup[float(value)]
+        interval = point.get("bootstrap_cutoff_monte_carlo_interval", {})
+        upper_unbounded = bool(interval.get("upper_bound_unbounded"))
+        lower_value = interval.get("lower_value")
+        upper_value = interval.get("upper_value")
+        width = None
+        if upper_unbounded or lower_value is None or upper_value is None:
+            unbounded = True
+            reasons.append("UNBOUNDED_CRITICAL_VALUE_MONTE_CARLO_INTERVAL")
+        else:
+            width = float(upper_value) - float(lower_value)
+            if not math.isfinite(width) or width < 0.0:
+                reasons.append("INVALID_CRITICAL_VALUE_MONTE_CARLO_INTERVAL_WIDTH")
+                width = None
+            else:
+                widths.append(width)
+        failed_count += int(point.get("bootstrap_failed_replicates", 0))
+        nonconverged_count += int(
+            point.get("bootstrap_unrestricted_nonconverged_fit_count", 0)
+        )
+        nonconverged_count += int(
+            point.get("bootstrap_constrained_nonconverged_fit_count", 0)
+        )
+        side_points.append({
+            "parameter_value": float(value),
+            "critical_value_mc_interval_width": width,
+            "critical_value_mc_interval_unbounded": upper_unbounded,
+            "bootstrap_failed_replicates": point.get("bootstrap_failed_replicates", 0),
+            "unrestricted_nonconverged_fits": point.get(
+                "bootstrap_unrestricted_nonconverged_fit_count", 0
+            ),
+            "constrained_nonconverged_fits": point.get(
+                "bootstrap_constrained_nonconverged_fit_count", 0
+            ),
+            "acceptance_mc_ambiguous": bool(
+                point.get("bootstrap_acceptance_monte_carlo_ambiguous")
+            ),
+        })
+        if point.get("bootstrap_acceptance_monte_carlo_ambiguous"):
+            reasons.append("ENDPOINT_SIDE_MONTE_CARLO_AMBIGUITY")
+
+    if failed_count:
+        reasons.append("FAILED_BOOTSTRAP_FITS_AT_ENDPOINT_SIDES")
+    if nonconverged_count:
+        reasons.append("NONCONVERGED_OPTIMIZER_FITS_AT_ENDPOINT_SIDES")
+    if not bracket.get("tolerance_reached", False):
+        reasons.append("PARAMETER_BRACKET_TOLERANCE_NOT_REACHED")
+
+    return {
+        "endpoint": endpoint_name,
+        "estimate": estimate,
+        "search_bound_limited": False,
+        "bracket_width": bracket.get("bracket_width"),
+        "bracket_tolerance_reached": bool(bracket.get("tolerance_reached")),
+        "monte_carlo_ambiguous": bool(
+            bracket.get("accepted_side_monte_carlo_ambiguous")
+            or bracket.get("rejected_side_monte_carlo_ambiguous")
+        ),
+        "critical_value_mc_interval_widths": widths,
+        "maximum_critical_value_mc_interval_width": max(widths) if widths else None,
+        "critical_value_mc_interval_unbounded": unbounded or len(widths) != 2,
+        "bootstrap_failed_replicates_at_bracket_sides": failed_count,
+        "optimizer_nonconverged_fits_at_bracket_sides": nonconverged_count,
+        "endpoint_sides": side_points,
+        "endpoint_quality_reasons": sorted(set(reasons)),
+    }
+
+
+def _run_quality(result, max_critical_width, endpoint_tolerance):
+    components = result["confidence_set"]["components"]
+    reasons = []
+    if not components:
+        reasons.append("NO_DETECTED_CONFIDENCE_SET_COMPONENT")
+    diagnostics = []
+    for component in components:
+        endpoint_pair = {}
+        for name in ("lower", "upper"):
+            item = _endpoint_diagnostics(result, component, name)
+            endpoint_pair[name] = item
+            reasons.extend(item["endpoint_quality_reasons"])
+            width = item["maximum_critical_value_mc_interval_width"]
+            bracket_width = item["bracket_width"]
+            if item["search_bound_limited"]:
+                continue
+            if bracket_width is None or bracket_width > endpoint_tolerance:
+                reasons.append("ENDPOINT_PARAMETER_BRACKET_WIDTH_EXCEEDS_TOLERANCE")
+            if width is None or width > max_critical_width:
+                reasons.append("CRITICAL_VALUE_MC_WIDTH_TARGET_NOT_MET")
+        if (
+            endpoint_pair["lower"]["search_bound_limited"]
+            or endpoint_pair["upper"]["search_bound_limited"]
+        ):
+            reasons.append("CONFIDENCE_SET_ENDPOINT_SEARCH_BOUND_LIMITED")
+        diagnostics.append({
+            "component_index": component["component_index"],
+            "lower": endpoint_pair["lower"],
+            "upper": endpoint_pair["upper"],
+        })
+    if result["search_diagnostics"]["point_budget_exhausted"]:
+        reasons.append("PROFILE_POINT_BUDGET_EXHAUSTED")
+    return {
+        "quality_passed": not reasons,
+        "quality_reasons": sorted(set(reasons)),
+        "components": diagnostics,
+    }
+
+
+def _compare_results(reference, candidate, endpoint_tolerance, max_critical_width,
+                     comparison_id, factor):
+    ref_components = reference["confidence_set"]["components"]
+    cand_components = candidate["confidence_set"]["components"]
+    topology_matches = len(ref_components) == len(cand_components)
+    differences = []
+    shifts = []
+    boundary_changes = 0
+    reasons = []
+    ref_quality = _run_quality(reference, max_critical_width, endpoint_tolerance)
+    cand_quality = _run_quality(candidate, max_critical_width, endpoint_tolerance)
+    reasons.extend(ref_quality["quality_reasons"])
+    reasons.extend(cand_quality["quality_reasons"])
+
+    if not topology_matches:
+        reasons.append("CONFIDENCE_SET_COMPONENT_COUNT_CHANGED")
+    else:
+        for index, (left, right) in enumerate(
+            zip(ref_components, cand_components), start=1
+        ):
+            delta = {"component_index": index}
+            for endpoint_name in ("lower", "upper"):
+                limited_key = f"{endpoint_name}_endpoint_search_bound_limited"
+                estimate_key = f"{endpoint_name}_endpoint_estimate"
+                left_limited = bool(left[limited_key])
+                right_limited = bool(right[limited_key])
+                changed = left_limited != right_limited
+                boundary_changes += int(changed)
+                delta[f"{endpoint_name}_search_bound_status_changed"] = changed
+                if changed:
+                    reasons.append("CONFIDENCE_SET_SEARCH_BOUND_STATUS_CHANGED")
+                if not left_limited and not right_limited:
+                    shift = abs(
+                        float(left[estimate_key]) - float(right[estimate_key])
+                    )
+                    delta[f"{endpoint_name}_absolute_shift"] = shift
+                    shifts.append(shift)
+                else:
+                    delta[f"{endpoint_name}_absolute_shift"] = None
+            differences.append(delta)
+
+    maximum_shift = max(shifts) if shifts else None
+    if maximum_shift is not None and maximum_shift > endpoint_tolerance:
+        reasons.append("ENDPOINT_SHIFT_EXCEEDS_TOLERANCE")
+
+    hard_sensitivity = "ENDPOINT_SHIFT_EXCEEDS_TOLERANCE" in reasons
+    if hard_sensitivity:
+        status = "SENSITIVE_BEYOND_ENDPOINT_TOLERANCE"
+    elif reasons:
+        status = "INCONCLUSIVE_PRECISION_OR_TOPOLOGY"
+    else:
+        status = "STABLE_WITHIN_DECLARED_PRECISION"
+
+    return {
+        "comparison_id": comparison_id,
+        "factor": factor,
+        "reference_run_id": reference["run_id"],
+        "candidate_run_id": candidate["run_id"],
+        "reference_bootstrap_replicates": reference["bootstrap_replicates"],
+        "candidate_bootstrap_replicates": candidate["bootstrap_replicates"],
+        "reference_random_seed": reference["random_seed"],
+        "candidate_random_seed": candidate["random_seed"],
+        "reference_component_count": len(ref_components),
+        "candidate_component_count": len(cand_components),
+        "component_topology_matches": topology_matches,
+        "component_endpoint_shifts": differences,
+        "finite_endpoint_absolute_shifts": shifts,
+        "maximum_finite_endpoint_absolute_shift": maximum_shift,
+        "endpoint_stability_tolerance": endpoint_tolerance,
+        "search_boundary_status_change_count": boundary_changes,
+        "reference_endpoint_quality_passed": ref_quality["quality_passed"],
+        "candidate_endpoint_quality_passed": cand_quality["quality_passed"],
+        "precision_or_topology_reasons": sorted(set(reasons)),
+        "status": status,
+    }
+
+
+def _run_id(replicates, seed):
+    return f"B-{replicates}-seed-{seed}"
+
+
+def assess_bootstrap_profile_precision(case):
+    if not isinstance(case, dict) or case.get("operation") != "bootstrap_profile_precision_assessment":
+        raise ValueError(
+            "operation must be bootstrap_profile_precision_assessment"
+        )
+    adaptive_template = case.get("adaptive_interval_case")
+    if not isinstance(adaptive_template, dict):
+        raise ValueError("adaptive_interval_case must be an object")
+    if adaptive_template.get("operation") != "adaptive_parametric_bootstrap_profile_interval":
+        raise ValueError(
+            "adaptive_interval_case.operation must be adaptive_parametric_bootstrap_profile_interval"
+        )
+    bootstrap_template = adaptive_template.get("bootstrap_case")
+    if not isinstance(bootstrap_template, dict):
+        raise ValueError("adaptive_interval_case.bootstrap_case must be an object")
+    if bootstrap_template.get("operation") != "parametric_bootstrap_profile_threshold":
+        raise ValueError(
+            "adaptive_interval_case.bootstrap_case.operation must be parametric_bootstrap_profile_threshold"
+        )
+
+    replicate_counts = _integer_list(
+        case.get("bootstrap_replicate_schedule"),
+        "bootstrap_replicate_schedule", 20, 500, 2, 8,
+    )
+    if replicate_counts != sorted(replicate_counts):
+        raise ValueError(
+            "bootstrap_replicate_schedule must be strictly increasing"
+        )
+    seeds = _integer_list(
+        case.get("random_seeds"), "random_seeds", -2147483648,
+        2147483647, 2, 5,
+    )
+    max_runs = _integer(
+        case.get("maximum_configuration_runs", 24),
+        "maximum_configuration_runs", 2, 40,
+    )
+    configuration_count = len(replicate_counts) * len(seeds)
+    if configuration_count > max_runs:
+        raise ValueError(
+            "bootstrap_replicate_schedule x random_seeds exceeds maximum_configuration_runs"
+        )
+
+    minimum_replicates = _integer(
+        case.get("minimum_bootstrap_replicates", replicate_counts[0]),
+        "minimum_bootstrap_replicates", 20, 500,
+    )
+    if minimum_replicates > replicate_counts[-1]:
+        raise ValueError(
+            "minimum_bootstrap_replicates must not exceed the maximum scheduled replicate count"
+        )
+    stable_increments = _integer(
+        case.get("required_consecutive_stable_increments", 2),
+        "required_consecutive_stable_increments", 1, 4,
+    )
+    endpoint_tolerance = _positive_number(
+        case.get("endpoint_stability_tolerance", 0.01),
+        "endpoint_stability_tolerance",
+    )
+    max_critical_width = _positive_number(
+        case.get("maximum_critical_value_mc_interval_width", 0.1),
+        "maximum_critical_value_mc_interval_width",
+    )
+    parameter_tolerance = _positive_number(
+        adaptive_template.get("parameter_tolerance", 0.001),
+        "adaptive_interval_case.parameter_tolerance",
+    )
+    if parameter_tolerance > endpoint_tolerance:
+        raise ValueError(
+            "adaptive parameter_tolerance must not exceed endpoint_stability_tolerance"
+        )
+
+    run_results = {}
+    run_records = []
+    stage_records = []
+    previous_stage = None
+    consecutive_stable = 0
+    stopped_early = False
+
+    for replicate_count in replicate_counts:
+        current_stage = {}
+        for seed in seeds:
+            run_id = _run_id(replicate_count, seed)
+            candidate = copy.deepcopy(adaptive_template)
+            candidate["case_id"] = (
+                f"{case.get('case_id', 'BOOTSTRAP-PRECISION')}-{run_id}"
+            )
+            candidate["bootstrap_case"]["bootstrap_replicates"] = replicate_count
+            candidate["bootstrap_case"]["random_seed"] = seed
+
+            started = time.perf_counter()
+            result = adaptive_bootstrap_profile_interval(candidate)
+            elapsed = time.perf_counter() - started
+            run_results[(replicate_count, seed)] = result
+            current_stage[seed] = result
+            quality = _run_quality(result, max_critical_width, endpoint_tolerance)
+
+            record = {
+                "run_id": run_id,
+                "bootstrap_replicates_requested": replicate_count,
+                "random_seed": seed,
+                "confidence_level": result.get("confidence_level"),
+                "confidence_set_component_count": len(
+                    result["confidence_set"]["components"]
+                ),
+                "confidence_set_components": result["confidence_set"]["components"],
+                "profile_points_evaluated": (
+                    result["search_diagnostics"]["profile_points_evaluated"]
+                ),
+                "profile_point_budget_exhausted": (
+                    result["search_diagnostics"]["point_budget_exhausted"]
+                ),
+                "endpoint_precision_quality_passed": quality["quality_passed"],
+                "endpoint_precision_quality_reasons": quality["quality_reasons"],
+                "endpoint_precision_diagnostics": quality["components"],
+                "elapsed_seconds": elapsed,
+            }
+            run_records.append(record)
+
+        increment_comparisons = []
+        seed_comparisons = []
+        stage_reasons = []
+        if previous_stage is not None:
+            previous_count = stage_records[-1]["bootstrap_replicates"]
+            for seed in seeds:
+                increment_comparisons.append(_compare_results(
+                    run_results[(previous_count, seed)],
+                    current_stage[seed],
+                    endpoint_tolerance,
+                    max_critical_width,
+                    f"B-{previous_count}-to-{replicate_count}-seed-{seed}",
+                    "bootstrap_replicate_count",
+                ))
+            for left_index in range(len(seeds)):
+                for right_index in range(left_index + 1, len(seeds)):
+                    left_seed = seeds[left_index]
+                    right_seed = seeds[right_index]
+                    seed_comparisons.append(_compare_results(
+                        current_stage[left_seed],
+                        current_stage[right_seed],
+                        endpoint_tolerance,
+                        max_critical_width,
+                        f"B-{replicate_count}-seed-{left_seed}-to-{right_seed}",
+                        "random_seed_at_fixed_replicate_count",
+                    ))
+
+            all_comparisons = increment_comparisons + seed_comparisons
+            stage_stable = (
+                replicate_count >= minimum_replicates
+                and bool(all_comparisons)
+                and all(
+                    item["status"] == "STABLE_WITHIN_DECLARED_PRECISION"
+                    for item in all_comparisons
+                )
+                and all(
+                    _run_quality(item, max_critical_width, endpoint_tolerance)["quality_passed"]
+                    for item in current_stage.values()
+                )
+            )
+            if stage_stable:
+                consecutive_stable += 1
+            else:
+                consecutive_stable = 0
+                for comparison in all_comparisons:
+                    stage_reasons.extend(comparison["precision_or_topology_reasons"])
+                if replicate_count < minimum_replicates:
+                    stage_reasons.append("MINIMUM_BOOTSTRAP_REPLICATES_NOT_REACHED")
+            should_stop = (
+                stage_stable
+                and consecutive_stable >= stable_increments
+            )
+        else:
+            stage_stable = False
+            should_stop = False
+            stage_reasons.append("NO_PREVIOUS_REPLICATE_COUNT_FOR_COMPARISON")
+
+        stage_records.append({
+            "bootstrap_replicates": replicate_count,
+            "run_ids": [_run_id(replicate_count, seed) for seed in seeds],
+            "within_seed_increment_comparisons": increment_comparisons,
+            "between_seed_comparisons": seed_comparisons,
+            "stage_precision_stable": stage_stable,
+            "consecutive_stable_increment_count": consecutive_stable,
+            "required_consecutive_stable_increments": stable_increments,
+            "stage_reasons": sorted(set(stage_reasons)),
+            "adaptive_stop_condition_met_at_this_stage": should_stop,
+        })
+        previous_stage = current_stage
+        if should_stop:
+            stopped_early = replicate_count < replicate_counts[-1]
+            break
+
+    evaluated_counts = [item["bootstrap_replicates"] for item in stage_records]
+    last_stage = stage_records[-1]
+    if last_stage["adaptive_stop_condition_met_at_this_stage"]:
+        overall_status = "ADAPTIVE_STOP_CRITERIA_MET"
+        stop_reason = "MINIMUM_B_AND_CONSECUTIVE_ENDPOINT_PRECISION_CRITERIA_SATISFIED"
+    elif any(
+        comparison["status"] == "SENSITIVE_BEYOND_ENDPOINT_TOLERANCE"
+        for stage in stage_records for comparison in (
+            stage["within_seed_increment_comparisons"]
+            + stage["between_seed_comparisons"]
+        )
+    ):
+        overall_status = "BOOTSTRAP_COUNT_SENSITIVE_AT_MAX_EVALUATED_B"
+        stop_reason = "SCHEDULE_EXHAUSTED_WITH_ENDPOINT_SHIFT_ABOVE_TOLERANCE"
+    else:
+        overall_status = "MAX_BOOTSTRAP_REPLICATES_REACHED_WITHOUT_PRECISION_TARGET"
+        stop_reason = "SCHEDULE_EXHAUSTED_BEFORE_ALL_STOP_CONDITIONS_WERE_MET"
+
+    return {
+        "case_id": case.get("case_id", "UNNAMED-BOOTSTRAP-PRECISION"),
+        "operation": "bootstrap_profile_precision_assessment",
+        "precision_targets": {
+            "minimum_bootstrap_replicates": minimum_replicates,
+            "maximum_endpoint_absolute_shift_in_parameter_units": endpoint_tolerance,
+            "maximum_endpoint_parameter_bracket_width": endpoint_tolerance,
+            "maximum_critical_value_mc_interval_width_in_lr_units": max_critical_width,
+            "required_consecutive_stable_increments": stable_increments,
+            "endpoint_monte_carlo_ambiguity_allowed": False,
+            "search_boundary_limited_endpoints_allowed": False,
+            "search_point_budget_exhaustion_allowed": False,
+            "failed_or_nonconverged_endpoint_fits_allowed": False,
+        },
+        "experiment_design": {
+            "bootstrap_replicate_schedule_requested": replicate_counts,
+            "bootstrap_replicate_schedule_evaluated": evaluated_counts,
+            "random_seeds": seeds,
+            "configuration_runs_completed": len(run_records),
+            "configuration_runs_planned": configuration_count,
+            "maximum_configuration_runs": max_runs,
+            "same_random_seed_reuses_nested_pseudorandom_prefix_across_B": True,
+            "fixed_across_runs": [
+                "thermal model type and case data",
+                "calibration observations and known covariance matrices",
+                "confidence level",
+                "initial profile grid and endpoint bisection configuration",
+                "optimizer starts and optimizer sweep budget",
+            ],
+            "varied_factors": [
+                "bootstrap replicate count",
+                "random seed",
+            ],
+            "independent_replication_note": (
+                "At a fixed replicate count, different seeds are repeated Monte Carlo "
+                "runs of the same conditional bootstrap experiment. Across increasing "
+                "replicate counts, the same seed generates a nested prefix when the "
+                "bootstrap implementation and random draw order are unchanged."
+            ),
+        },
+        "configuration_results": run_records,
+        "replicate_count_stages": stage_records,
+        "adaptive_stopping": {
+            "stopped_before_maximum_scheduled_B": stopped_early,
+            "last_evaluated_bootstrap_replicates": evaluated_counts[-1],
+            "adaptive_stop_criteria_met": bool(
+                last_stage["adaptive_stop_condition_met_at_this_stage"]
+            ),
+            "last_stage_consecutive_stable_increments": (
+                last_stage["consecutive_stable_increment_count"]
+            ),
+            "required_consecutive_stable_increments": stable_increments,
+            "stop_reason": stop_reason,
+            "overall_status": overall_status,
+        },
+        "overall_status": overall_status,
+        "interpretation": (
+            "The stopping rule is a predeclared numerical precision heuristic for "
+            "the tested bootstrap design. It is not a proof that the infinite-B "
+            "endpoint has been reached and is not a statement about statistical "
+            "coverage or model validity."
+        ),
+        "limitations": [
+            "Every B checkpoint reruns the interval procedure from its seed; the common random-number prefix is nested but earlier bootstrap fits are recomputed rather than resumed from cached optimizer results.",
+            "The endpoint shift compares finite-B estimates at adjacent scheduled B values; a small shift can occur by chance and is not a rigorous upper confidence bound on distance to the infinite-B endpoint.",
+            "The critical-value Monte Carlo interval width is measured in likelihood-ratio units and is distinct from the endpoint shift measured in the fitted parameter's physical units.",
+            "The exact order-statistic Monte Carlo interval can have an unbounded upper limit when B is small; such a checkpoint cannot satisfy the finite critical-value precision target.",
+            "The number of seeds is limited and does not establish an upper bound on all random-seed variation.",
+            "The procedure is conditional on the supplied thermal model, known Gaussian measurement covariance, calibration run design, optimizer and 56.219 grid/bisection settings.",
+            "The bounded coordinate optimizer is not a global optimizer; boundary-limited sets, failed fits and nonconverged endpoint fits prevent a stable verdict.",
+            "Synthetic CI examples do not establish real motor thermal accuracy, nominal coverage, HIL or physical validation.",
+        ],
+        "verdict": overall_status,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input_json", type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    try:
+        case = json.loads(args.input_json.read_text(encoding="utf-8"))
+        result = assess_bootstrap_profile_precision(case)
+        rendered = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+        if args.output:
+            args.output.write_text(rendered, encoding="utf-8")
+        else:
+            print(rendered, end="")
+    except (OSError, json.JSONDecodeError, ValueError, KeyError, RuntimeError) as exc:
+        parser.error(str(exc))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
