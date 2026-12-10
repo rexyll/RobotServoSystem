@@ -393,6 +393,9 @@ def assess_bootstrap_profile_precision(case):
             started = time.perf_counter()
             result = adaptive_bootstrap_profile_interval(candidate)
             elapsed = time.perf_counter() - started
+            result["run_id"] = run_id
+            result["bootstrap_replicates"] = replicate_count
+            result["random_seed"] = seed
             run_results[(replicate_count, seed)] = result
             current_stage[seed] = result
             quality = _run_quality(result, max_critical_width, endpoint_tolerance)
