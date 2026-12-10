@@ -2321,7 +2321,7 @@
 - 新增profile prediction工具、7项单元测试（单节点/多节点、二维区域、校准/验证隔离等）、Schema、synthetic案例、三张CSV模板、技术规范、专题报告及来源摘要；新增SRC-01-1060～1062。
 - 关键边界：当前预测范围是确定性热模型均值/响应的点态置信集合，不包含模型形式误差或新观测噪声，不是完整观测prediction interval或同时全轨迹置信带；组合一维Profile-Wise集合只是完整似然预测集合的近似，二维区域为有限网格近似，优化器不保证多模态全局最优。
 - 所有案例为synthetic_calculation；没有目标电机实测参数Profile、真实预测区间、独立工况覆盖率、热台架/HIL/实机验证。CI仅验证程序和合成案例。
-- 56.216属于01.01内部研究增补，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。当前内部研究游标更新为56.216。
+- 56.216属于01.01内部研究增补，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。当前内部研究游标更新为56.217。
 
 
 ### 56.216 CI验证与最终复验
@@ -2329,3 +2329,21 @@
 - 同一head SHA的Servo safety timing and arbitration audit Run [48486475382](https://github.com/rexyll/RobotServoSystem/actions/runs/48486475382) success。
 - 本轮新增7项Profile-Wise预测测试覆盖单节点/多节点LPTN、二维参数联合区域、校准/验证run隔离、验证值不反向影响参数拟合及非法输出键拒绝。
 - CI只证明代码、Schema/输入和synthetic_calculation案例的软件行为；没有真实电机预测覆盖率、profile参数置信域实测验证、热台架/HIL/实机数据。
+
+## 内部研究增补：56.217 伺服电机热模型预测与验证 Profile Likelihood
+
+- 承接56.215参数联合拟合/Profile Likelihood和56.216 Profile-Wise置信集合，新增目标响应直接profile方法：Prediction Profile Likelihood（PPL）及含已知未来测量标准不确定度的Validation Profile Likelihood（VPL）。
+- 新工具：01_基础知识与术语/resources/tools/servo_motor_thermal_prediction_profile.py；支持56.210单节点热模型与56.211多节点LPTN。
+- 算法：对未来验证温度候选网格逐点最小化校准加权卡方与未来测量残差惩罚；采用确定性多起点有界坐标搜索，前一网格点最优参数暖启动。
+- PPL按Kreutz、Raue与Timmer（2012）Eq.15–16由VPL最优模型响应恢复，去除已知未来测量残差惩罚；输出PPL/VPL两组95%似然置信集合、profile点、连通分量、边界标记、收敛情况及恒等式误差。复用SRC-01-1061，新增SRC-01-1063。
+- 新增6项单元测试、Schema、synthetic案例、CSV模板、技术规范、专题报告和来源摘要；CI工作流增加单测与CLI smoke test。
+- 与56.216的区别：PPL针对确定性模型响应；VPL针对未来带测量误差的单次观测。VPL加入测量噪声，不可与PPL模型响应置信区间混称。
+- 关键边界：PPL由有限VPL温度网格映射恢复，不是非线性等式约束的直接全局优化；有限确定性多起点不能保证多峰全局最优。校准及未来误差均假设独立高斯且标准不确定度已知；渐近χ²阈值对小样本、边界解、相关/非高斯残差和模型错设可能失效；不包含模型形式误差、遗漏热路径和未来载荷/损耗不确定度。
+- 所有案例均为synthetic_calculation；无真实目标电机热台架、未来温度实测覆盖率、HIL或实机验证。CI仅证明软件及合成案例行为。
+- 56.217仍属于01.01内部研究增补，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。当前内部研究游标更新为56.217。
+
+### 56.217 CI验证与最终复验
+- GitHub Actions FRACAS/Taxonomy Validation Run [48488791383](https://github.com/rexyll/RobotServoSystem/actions/runs/48488791383) success；提交head SHA **146b57f1d0278f1ba60285607386758963952f20**。
+- 13套单元测试共**99/99**通过；**14/14**条合成CLI smoke test全部通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
+- 新增PPL/VPL测试**6/6**通过，覆盖PPL/VPL profile与论文恒等式、未来SD变化不影响校准拟合、未知输出键/无效SD拒绝、多节点LPTN和确定性重复性。
+- 新增合成CLI案例执行成功。测试结果只验证代码、数值关系和合成输入，不代表真实电机PPL/VPL覆盖保证或产品热性能验收。

@@ -1489,3 +1489,14 @@
 - 边界：区间是确定性模型响应的点态置信集合，不含新观测噪声/模型形式误差；二维网格是近似；验证覆盖率是描述统计，不证明真实95%覆盖。全量案例为synthetic_calculation。
 
 - CI：FRACAS/Taxonomy Run [48486475564](https://github.com/rexyll/RobotServoSystem/actions/runs/48486475564) success；93/93单元测试、13/13合成CLI全部通过；并行安全时序审计Run [48486475382](https://github.com/rexyll/RobotServoSystem/actions/runs/48486475382) success。仅证明程序及合成数据流程。
+
+## 56.217 伺服电机热模型预测与验证 Profile Likelihood
+- [专题报告](./01.01_补充研究_56.217_伺服电机热模型预测与验证ProfileLikelihood.md)
+- [技术规范](./resources/specifications/servo-motor-thermal-prediction-profile-v1.md)；[来源摘要](./resources/webpages/servo-thermal-prediction-profile-sources-2026.md)，复用SRC-01-1061，新增SRC-01-1063。
+- [PPL/VPL工具](./resources/tools/servo_motor_thermal_prediction_profile.py)及[6项测试](./resources/tools/test_servo_motor_thermal_prediction_profile.py)，支持56.210单节点及56.211多节点LPTN。
+- 新增Schema、合成输入和CSV模板；CI工作流增加独立测试和CLI smoke test。
+- PPL输出确定性模型响应的95%预测置信集合；VPL把已知未来测量标准不确定度纳入似然，输出带噪单次验证观测的95%验证置信集合。两者区别与统计假设见技术规范。
+- PPL从VPL最优点按论文恒等关系恢复；输出profile点、连通分量、温度映射单调性、搜索边界限制、优化器收敛和恒等式误差。
+- 边界：PPL是有限VPL网格的映射近似，有限多起点不能保证全局最优；独立高斯已知SD假设及渐近χ²阈值可能不适用于相关/非高斯误差、小样本和模型错设。未包含模型形式误差/过程噪声。
+- 所有数据均为synthetic_calculation；无真实电机PPL/VPL实测覆盖率、热台架/HIL/实机验证。
+- CI：FRACAS/Taxonomy Run [48488791383](https://github.com/rexyll/RobotServoSystem/actions/runs/48488791383) success；13套单元测试99/99、14条合成CLI smoke test全部通过；FRACAS/taxonomy/FMEA交叉引用校验通过。

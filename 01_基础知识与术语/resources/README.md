@@ -524,3 +524,14 @@
 - 所有输入/验证案例为synthetic_calculation；无真实电机预测区间覆盖/HIL/实机证据。
 
 - 56.216 CI：Run 48486475564 success，7项新增测试、全部93项工作流单元测试和13条CLI smoke test通过；并行Servo safety timing and arbitration audit Run 48486475382 success。未执行目标电机预测覆盖实测。
+
+## 2026-12-10 热模型预测与验证 Profile Likelihood（56.217）
+- tools/servo_motor_thermal_prediction_profile.py：复用56.215校准似然；扫描未来验证温度并逐点重优化候选热参数，计算Validation Profile Likelihood（VPL）。
+- 按SRC-01-1061论文Eq.15–16从VPL最优模型响应恢复Prediction Profile Likelihood（PPL），去除未来测量残差惩罚，输出恒等式计算误差。
+- 单节点和多节点LPTN均支持；确定性多起点有界坐标优化，profile网格暖启动，输出参数、响应、卡方、Delta卡方、连通分量、边界限制和收敛状态。
+- tools/test_servo_motor_thermal_prediction_profile.py：6项单元测试；覆盖PPL/VPL恒等式、未来SD不参与校准参数拟合、无效输出键/SD拒绝、多节点LPTN和确定性重复。
+- schemas/servo-motor-thermal-prediction-validation-profile-v1.schema.json、examples/servo-motor-thermal-prediction-profile-synthetic-input-v1.json：输入契约和合成样例。
+- templates/servo-motor-thermal-prediction-validation-profile-v1.csv、specifications/servo-motor-thermal-prediction-profile-v1.md、webpages/servo-thermal-prediction-profile-sources-2026.md及专题报告已新增；SRC-01-1063登记profile优化数值算法参考。
+- PPL针对确定性模型响应；VPL针对未来单次带测量噪声观测。有限网格/多起点不保证全局最优或全域覆盖；统计假设和模型形式误差边界详见技术规范。
+- 全部案例为synthetic_calculation；未执行真实目标电机温升试验、预测覆盖率验证、HIL或实机验证。
+- 56.217 CI：Run 48488791383 success；13套单元测试99/99通过，14/14条合成CLI smoke test通过。
