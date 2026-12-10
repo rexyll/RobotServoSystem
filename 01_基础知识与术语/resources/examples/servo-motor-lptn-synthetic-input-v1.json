@@ -1,0 +1,140 @@
+{
+  "case_id": "SYN-LPTN-001",
+  "evidence_type": "synthetic_calculation",
+  "ambient_temperature_c": 25,
+  "integration_step_s": 0.25,
+  "max_cycle_count": 10000,
+  "periodic_convergence_tolerance_c": 0.000001,
+  "nodes": [
+    {
+      "id": "winding",
+      "heat_capacity_j_per_k": 25,
+      "initial_temperature_c": 25
+    },
+    {
+      "id": "stator",
+      "heat_capacity_j_per_k": 160,
+      "initial_temperature_c": 25
+    },
+    {
+      "id": "rotor",
+      "heat_capacity_j_per_k": 120,
+      "initial_temperature_c": 25
+    },
+    {
+      "id": "housing",
+      "heat_capacity_j_per_k": 300,
+      "initial_temperature_c": 25
+    }
+  ],
+  "edges": [
+    {
+      "id": "winding-stator",
+      "node_a": "winding",
+      "node_b": "stator",
+      "thermal_resistance_k_per_w": 0.12
+    },
+    {
+      "id": "stator-housing",
+      "node_a": "stator",
+      "node_b": "housing",
+      "thermal_resistance_k_per_w": 0.08
+    },
+    {
+      "id": "rotor-stator",
+      "node_a": "rotor",
+      "node_b": "stator",
+      "thermal_resistance_k_per_w": 0.35
+    },
+    {
+      "id": "rotor-housing",
+      "node_a": "rotor",
+      "node_b": "housing",
+      "thermal_resistance_k_per_w": 0.2
+    },
+    {
+      "id": "housing-ambient",
+      "node_a": "housing",
+      "node_b": "ambient",
+      "thermal_resistance_k_per_w": 0.18
+    }
+  ],
+  "loss_segments": [
+    {
+      "segment": "loaded_motion",
+      "duration_s": 2,
+      "loss_components": [
+        {
+          "component": "stator_winding_copper",
+          "thermal_node_id": "winding",
+          "power_w": 45,
+          "evidence_type": "synthetic_calculation",
+          "uncertainty_percent": 0
+        },
+        {
+          "component": "stator_iron",
+          "thermal_node_id": "stator",
+          "power_w": 20,
+          "evidence_type": "synthetic_calculation",
+          "uncertainty_percent": 0
+        },
+        {
+          "component": "rotor_magnet_eddy",
+          "thermal_node_id": "rotor",
+          "power_w": 4,
+          "evidence_type": "synthetic_calculation",
+          "uncertainty_percent": 0
+        },
+        {
+          "component": "mechanical_friction_windage",
+          "thermal_node_id": "housing",
+          "power_w": 8,
+          "evidence_type": "synthetic_calculation",
+          "uncertainty_percent": 0
+        },
+        {
+          "component": "drive_converter",
+          "thermal_node_id": null,
+          "power_w": 18,
+          "evidence_type": "synthetic_calculation",
+          "uncertainty_percent": 0
+        }
+      ]
+    },
+    {
+      "segment": "dwell",
+      "duration_s": 2,
+      "loss_components": [
+        {
+          "component": "stator_winding_copper",
+          "thermal_node_id": "winding",
+          "power_w": 10,
+          "evidence_type": "synthetic_calculation"
+        },
+        {
+          "component": "stator_iron",
+          "thermal_node_id": "stator",
+          "power_w": 5,
+          "evidence_type": "synthetic_calculation"
+        },
+        {
+          "component": "rotor_magnet_eddy",
+          "thermal_node_id": "rotor",
+          "power_w": 0.5,
+          "evidence_type": "synthetic_calculation"
+        },
+        {
+          "component": "mechanical_friction_windage",
+          "thermal_node_id": "housing",
+          "power_w": 1,
+          "evidence_type": "synthetic_calculation"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "note": "Every numeric value is synthetic. No real motor, drive, test or datasheet is represented.",
+    "thermal_parameters": "Synthetic placeholders for model/CI behavior only.",
+    "loss_parameters": "Synthetic loss components; not derived from torque RMS or measured current."
+  }
+}
