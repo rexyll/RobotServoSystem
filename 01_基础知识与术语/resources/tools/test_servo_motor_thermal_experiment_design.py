@@ -111,6 +111,12 @@ class ThermalExperimentDesignTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "<= 0.1"):
             analyze_thermal_experiment_design(case)
 
+    def test_rejects_duplicate_design_factor_ids(self):
+        case = base_case()
+        case["design_space"]["factors"].append(copy.deepcopy(case["design_space"]["factors"][0]))
+        with self.assertRaisesRegex(ValueError, "factor ids must be unique"):
+            analyze_thermal_experiment_design(case)
+
     def test_repeated_profiles_count_once_for_profile_coverage(self):
         case = base_case()
         case["experiments"][3]["profile_id"] = "PROFILE-LOW"
