@@ -2533,3 +2533,11 @@
 - sidecar权限收敛0600、拒绝sidecar符号链接、获取阶段sidecar inode替换检测，以及checkpoint原子replace改变checkpoint inode而sidecar inode保持稳定的测试全部通过。
 - Servo safety timing and arbitration audit Run [48516831367](https://github.com/rexyll/RobotServoSystem/actions/runs/48516831367) success，test与collector-integration-smoke两个作业均通过。
 - 本轮输入均为synthetic_calculation；只证明当前GitHub Linux runner上的本机POSIX行为，不代表NFS/SMB/多主机、context持有期间恶意unlink/替换sidecar、断电持久性或真实电机/热台架/HIL/实机验证。
+
+## 56.228 伺服电机热模型 Bootstrap checkpoint 锁生命周期、CLI输出失败与异常退出恢复
+- CLI结果文件采用同目录临时文件、内容flush/fsync、os.replace和父目录fsync；替换前失败保留旧输出，替换后目录fsync失败应明确为可见结果已替换但崩溃持久性未确认。
+- 保持既有结果文件权限位；新建结果文件采用0600。CLI输出目标必须是普通文件，目录/特殊文件目标在写入前拒绝。
+- 故障注入输出文件fsync失败、os.replace失败、父目录fsync失败；检查旧结果、临时文件清理、可见提交状态及权限模式。
+- 真实CLI输出失败验收：checkpoint完成保存后输出目标失败，CLI非零退出但flock释放、checkpoint保持COMPLETED；修正输出路径后可复用完成checkpoint重新产出结果。
+- Linux真实CLI SIGKILL验收：确认至少一个Bootstrap attempt已持久化后强杀owner；验证checkpoint保持IN_PROGRESS、锁由内核释放，恢复CLI从已持久化缓存完成运行，resume_count增加1，统计结果与独立基线一致。
+- 本轮仍不覆盖断电硬件级持久性、NFS/SMB或多主机flock；SIGKILL恢复仅代表当前Linux本机文件系统软件行为。

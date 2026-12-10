@@ -1,0 +1,16 @@
+flowchart TD
+    A["CLI owns checkpoint flock"] --> B["Load/create and persist IN_PROGRESS checkpoint"]
+    B --> C["Run Bootstrap; persist cache progress"]
+    C --> D{"Normal completion or failure?"}
+    D -- "normal" --> E["Persist COMPLETED checkpoint"]
+    E --> F["Write result to same-directory temp file"]
+    F --> G["Flush + fsync result file"]
+    G --> H["Atomic os.replace"]
+    H --> I["fsync output directory"]
+    I --> J["Unlock and close sidecar fd"]
+    G -. "pre-replace error" .-> K["Keep old output; remove temp; unlock"]
+    H -. "directory fsync error" .-> L["New output visible; durability uncertain; unlock"]
+    C -. "SIGKILL" .-> M["Kernel closes fd and releases flock"]
+    M --> N["Last durable checkpoint remains IN_PROGRESS"]
+    N --> O["Recovery CLI reacquires same sidecar"]
+    O --> C

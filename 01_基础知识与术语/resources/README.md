@@ -645,3 +645,10 @@
 - term-audits/2026-12-10-servo-thermal-bootstrap-sidecar-failure-review.md：锁获取异常和文件系统身份专项审查。
 - diagrams/servo-thermal-bootstrap-sidecar-failure-containment.mmd、templates/servo-thermal-bootstrap-sidecar-failure-validation-template.csv：故障处理流程和验收模板。
 - 56.227 CI最终复验：FRACAS/Taxonomy Run 48516831456，158/158单元测试、checkpoint专项30/30、21/21 CLI smoke test、49/49步骤通过；安全时序审计Run 48516831367两个作业均success。
+
+## 2026-12-10 Bootstrap checkpoint CLI输出失败与异常退出恢复（56.228）
+- tools/servo_motor_thermal_profile_bootstrap_precision.py：新增 _write_output_atomic，结果文件同目录临时写入、fsync、os.replace和父目录fsync。
+- tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py：输出文件fsync/replace/目录fsync故障注入、权限保持、新建0600、CLI输出失败后完成checkpoint重试，以及SIGKILL后恢复与基线结果对比。
+- specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：补充输出持久化语义和SIGKILL恢复边界。
+- term-audits/2026-12-10-servo-thermal-bootstrap-cli-output-and-crash-recovery-review.md：输出提交点和崩溃恢复专项分析。
+- diagrams/servo-thermal-bootstrap-cli-output-and-crash-recovery.mmd、templates/servo-thermal-bootstrap-cli-failure-and-crash-recovery-template.csv：流程图源和验证模板。

@@ -949,6 +949,52 @@ def _save_checkpoint_atomic(path, checkpoint):
                 pass
 
 
+def _write_output_atomic(path, rendered):
+    """Atomically replace a CLI result file after syncing its contents.
+
+    Existing regular-file permission bits are preserved. New result files are
+    owner-only (0600). A failure before os.replace leaves the old file intact;
+    a directory-fsync failure after replace means the new file is visible but
+    its crash durability could not be confirmed.
+    """
+    output_path = Path(path).expanduser().resolve(strict=False)
+    if output_path.exists():
+        output_info = output_path.stat()
+        if not stat.S_ISREG(output_info.st_mode):
+            raise OSError(errno.EINVAL, "CLI output target must be a regular file", str(output_path))
+        output_mode = stat.S_IMODE(output_info.st_mode)
+    else:
+        output_mode = 0o600
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\\n",
+            dir=str(output_path.parent), prefix=f".{output_path.name}.",
+            suffix=".tmp", delete=False,
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+            temporary.write(rendered)
+            temporary.flush()
+            os.fchmod(temporary.fileno(), output_mode)
+            os.fsync(temporary.fileno())
+        os.replace(temporary_path, output_path)
+        temporary_path = None
+        if hasattr(os, "O_DIRECTORY"):
+            directory_fd = os.open(
+                str(output_path.parent), os.O_RDONLY | os.O_DIRECTORY
+            )
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
+    finally:
+        if temporary_path is not None:
+            try:
+                temporary_path.unlink()
+            except FileNotFoundError:
+                pass
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input_json", type=Path)
@@ -1042,7 +1088,7 @@ def main():
                 result, ensure_ascii=False, indent=2, allow_nan=False
             ) + "\n"
             if args.output:
-                args.output.write_text(rendered, encoding="utf-8")
+                _write_output_atomic(args.output, rendered)
             else:
                 print(rendered, end="")
     except (OSError, json.JSONDecodeError, ValueError, KeyError, RuntimeError) as exc:

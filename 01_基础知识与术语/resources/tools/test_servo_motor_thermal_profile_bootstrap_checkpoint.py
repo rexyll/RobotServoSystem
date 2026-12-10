@@ -24,6 +24,7 @@ from servo_motor_thermal_profile_bootstrap_precision import (
     _checkpoint_lock,
     _load_or_create_checkpoint,
     _save_checkpoint_atomic,
+    _write_output_atomic,
 )
 from servo_motor_thermal_profile_bootstrap_validation import (
     _evaluate_bootstrap_point,
@@ -823,6 +824,220 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                 if competitor is not None and competitor.poll() is None:
                     competitor.kill()
                     competitor.communicate(timeout=5)
+
+    def test_atomic_output_file_fsync_failure_preserves_previous_result(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "result.json"
+            output.write_bytes(b"previous committed output\\n")
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.fsync",
+                side_effect=OSError(errno.EIO, "injected output file fsync failure"),
+            ):
+                with self.assertRaisesRegex(OSError, "injected output file fsync failure"):
+                    _write_output_atomic(output, '{"status":"new"}\\n')
+            self.assertEqual(output.read_bytes(), b"previous committed output\\n")
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
+    def test_atomic_output_replace_failure_preserves_previous_result_and_mode(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "result.json"
+            output.write_bytes(b"previous committed output\\n")
+            os.chmod(output, 0o640)
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.replace",
+                side_effect=OSError(errno.EIO, "injected output replace failure"),
+            ):
+                with self.assertRaisesRegex(OSError, "injected output replace failure"):
+                    _write_output_atomic(output, '{"status":"new"}\\n')
+            self.assertEqual(output.read_bytes(), b"previous committed output\\n")
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o640)
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
+    def test_atomic_output_directory_fsync_failure_reports_visible_commit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "result.json"
+            calls = {"count": 0}
+            real_fsync = os.fsync
+            def fail_directory_sync(fd):
+                calls["count"] += 1
+                if calls["count"] == 2:
+                    raise OSError(errno.EIO, "injected output directory fsync failure")
+                return real_fsync(fd)
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.fsync",
+                side_effect=fail_directory_sync,
+            ):
+                with self.assertRaisesRegex(OSError, "injected output directory fsync failure"):
+                    _write_output_atomic(output, '{"status":"new"}\\n')
+            self.assertEqual(calls["count"], 2)
+            self.assertEqual(output.read_text(encoding="utf-8"), '{"status":"new"}\\n')
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
+    def test_atomic_output_new_file_is_owner_only_and_existing_mode_is_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "result.json"
+            _write_output_atomic(output, '{"status":"created"}\\n')
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
+            os.chmod(output, 0o640)
+            _write_output_atomic(output, '{"status":"replaced"}\\n')
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o640)
+
+    def test_cli_output_target_failure_releases_lock_and_completed_checkpoint_can_retry(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            bad_output_path = root / "output-directory"
+            bad_output_path.mkdir()
+            sentinel = bad_output_path / "keep.txt"
+            sentinel.write_bytes(b"do not replace directory contents\\n")
+            good_output_path = root / "result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+            environment = dict(os.environ)
+            pythonpath = environment.get("PYTHONPATH", "")
+            environment["PYTHONPATH"] = str(module_dir) + (os.pathsep + pythonpath if pythonpath else "")
+            command = [
+                sys.executable, str(tool_path), str(input_path),
+                "--checkpoint", str(checkpoint_path),
+                "--checkpoint-every-replicates", "1",
+            ]
+            failed = subprocess.run(
+                command + ["--output", str(bad_output_path)],
+                cwd=str(module_dir), env=environment, capture_output=True,
+                text=True, timeout=120,
+            )
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn("regular file", failed.stderr)
+            self.assertEqual(sentinel.read_bytes(), b"do not replace directory contents\\n")
+            checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(checkpoint["status"], "COMPLETED")
+            self.assertEqual(checkpoint["resume_count"], 0)
+            self.assertEqual(list(root.glob(".output-directory.*.tmp")), [])
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), checkpoint_path.read_bytes())
+            recovered = subprocess.run(
+                command + ["--output", str(good_output_path)],
+                cwd=str(module_dir), env=environment, capture_output=True,
+                text=True, timeout=120,
+            )
+            self.assertEqual(recovered.returncode, 0, recovered.stderr)
+            result = json.loads(good_output_path.read_text(encoding="utf-8"))
+            self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
+            self.assertEqual(result["checkpointing"]["resume_count"], 1)
+            completed = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(completed["status"], "COMPLETED")
+            self.assertEqual(completed["resume_count"], 1)
+
+    def test_killed_cli_releases_lock_and_resumes_last_durable_checkpoint(self):
+        if bootstrap_precision.fcntl is None or not sys.platform.startswith("linux"):
+            self.skipTest("requires Linux POSIX flock and SIGKILL")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+        case["bootstrap_replicate_schedule"] = [40, 42]
+        case["minimum_bootstrap_replicates"] = 42
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            lock_path = Path(str(checkpoint_path) + ".lock")
+            killed_output = root / "killed-result.json"
+            recovered_output = root / "recovered-result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+            environment = dict(os.environ)
+            pythonpath = environment.get("PYTHONPATH", "")
+            environment["PYTHONPATH"] = str(module_dir) + (os.pathsep + pythonpath if pythonpath else "")
+            command = [
+                sys.executable, str(tool_path), str(input_path),
+                "--checkpoint", str(checkpoint_path),
+                "--checkpoint-every-replicates", "1",
+            ]
+            owner = subprocess.Popen(
+                command + ["--output", str(killed_output)],
+                cwd=str(module_dir), env=environment,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            )
+            killed = False
+            try:
+                deadline = time.monotonic() + 60
+                durable_attempts = 0
+                while time.monotonic() < deadline:
+                    if owner.poll() is not None:
+                        stdout, stderr = owner.communicate(timeout=5)
+                        self.fail(
+                            "CLI owner exited before a durable attempt was checkpointed; "
+                            f"returncode={owner.returncode}, stdout={stdout}, stderr={stderr}"
+                        )
+                    try:
+                        metadata = json.loads(lock_path.read_text(encoding="utf-8"))
+                        checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+                        durable_attempts = sum(
+                            len(state.get("attempt_records", []))
+                            for state in checkpoint.get("replicate_cache", {}).values()
+                            if isinstance(state, dict)
+                        )
+                        if metadata.get("pid") == owner.pid and checkpoint.get("status") == "IN_PROGRESS" and durable_attempts > 0:
+                            break
+                    except (OSError, json.JSONDecodeError):
+                        pass
+                    time.sleep(0.01)
+                self.assertGreater(durable_attempts, 0, "owner did not persist any Bootstrap attempts before deadline")
+                checkpoint_before_kill = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+                os.kill(owner.pid, signal.SIGKILL)
+                killed = True
+                owner_stdout, owner_stderr = owner.communicate(timeout=10)
+                self.assertEqual(owner.returncode, -signal.SIGKILL)
+                self.assertFalse(killed_output.exists())
+                interrupted = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+                self.assertEqual(interrupted["status"], "IN_PROGRESS")
+                self.assertEqual(interrupted["replicate_cache"], checkpoint_before_kill["replicate_cache"])
+                with _checkpoint_lock(checkpoint_path, case):
+                    self.assertTrue(lock_path.exists())
+                resumed = subprocess.run(
+                    command + ["--output", str(recovered_output)],
+                    cwd=str(module_dir), env=environment, capture_output=True,
+                    text=True, timeout=180,
+                )
+                self.assertEqual(resumed.returncode, 0, resumed.stderr)
+                result = json.loads(recovered_output.read_text(encoding="utf-8"))
+                self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
+                self.assertEqual(result["checkpointing"]["resume_count"], 1)
+                self.assertEqual(result["checkpointing"]["status"], "COMPLETED")
+                completed = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+                self.assertEqual(completed["status"], "COMPLETED")
+                self.assertEqual(completed["resume_count"], 1)
+                baseline = bootstrap_precision.assess_bootstrap_profile_precision(case, {})
+                stable_fields = {
+                    "run_id", "bootstrap_replicates_requested", "random_seed",
+                    "confidence_level", "confidence_set_component_count",
+                    "confidence_set_components", "profile_points_evaluated",
+                    "profile_point_budget_exhausted", "endpoint_precision_quality_passed",
+                    "endpoint_precision_quality_reasons", "endpoint_precision_diagnostics",
+                }
+                resumed_records = [{k: v for k, v in item.items() if k in stable_fields} for item in result["configuration_results"]]
+                baseline_records = [{k: v for k, v in item.items() if k in stable_fields} for item in baseline["configuration_results"]]
+                self.assertEqual(resumed_records, baseline_records)
+            finally:
+                if owner.poll() is None:
+                    owner.kill()
+                    owner.communicate(timeout=10)
 
     def test_checkpoint_lock_schema_declares_diagnostic_owner_fields(self):
         schema_path = (

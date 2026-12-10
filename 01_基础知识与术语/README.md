@@ -1630,3 +1630,9 @@
 - FRACAS/Taxonomy Run [48516831456](https://github.com/rexyll/RobotServoSystem/actions/runs/48516831456) success：18个测试模块158/158通过；checkpoint专项30/30通过；21/21 CLI smoke test通过；49/49工作流步骤成功。
 - sidecar失败关闭、权限0600、符号链接拒绝、inode替换和checkpoint/sidecar inode关系测试均通过。
 - Servo safety timing audit Run [48516831367](https://github.com/rexyll/RobotServoSystem/actions/runs/48516831367) success，两个作业均通过。仅为本机POSIX软件及合成输入验证。
+
+## 56.228 Bootstrap checkpoint CLI输出失败与异常退出恢复
+- CLI结果输出改为原子替换，避免普通write_text直接截断既有结果；增加文件fsync/replace/目录fsync故障注入。
+- 验证输出失败时flock释放、已完成checkpoint保留，修复输出路径后可重试生成结果。
+- Linux真实CLI在attempt持久化后接受SIGKILL，验证内核自动释放锁、下一进程恢复checkpoint并与独立基线结果一致。
+- 区分替换前输出失败与替换后目录fsync失败；不宣称断电持久性或跨主机验证。内部研究游标56.228。

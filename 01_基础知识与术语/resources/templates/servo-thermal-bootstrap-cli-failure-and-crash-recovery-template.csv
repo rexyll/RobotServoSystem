@@ -1,0 +1,8 @@
+case_id,scenario,injection_point,output_before_sha256,output_after_sha256,checkpoint_before_status,checkpoint_after_status,lock_reacquire,owner_exit_code,recovery_exit_code,resume_count_before,resume_count_after,durable_attempts_before_kill,durable_attempts_after_recovery,stable_result_comparison,directory_fsync_durability,result,evidence_ref,notes
+OUT-001,atomic-output-file-fsync,file-fsync,,,,,,,,,,,,,,,,
+OUT-002,atomic-output-replace,os.replace,,,,,,,,,,,,,,,,
+OUT-003,output-directory-fsync,directory-fsync,,,,,,,,,,,,,,,,
+OUT-004,cli-output-target-invalid,directory-target,,,,,,,,,,,,,,,,
+OUT-005,cli-output-retry,valid-output-path-after-failure,,,,,,,,,,,,,,,,
+CRASH-001,cli-sigkill,after-first-durable-attempt,,,,,,,,,,,,,,,,
+CRASH-002,checkpoint-resume,after-sigkill,,,,,,,,,,,,,,,,

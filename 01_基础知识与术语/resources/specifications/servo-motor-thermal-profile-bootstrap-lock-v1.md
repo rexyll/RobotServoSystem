@@ -64,3 +64,11 @@
 - FRACAS/Taxonomy Run [48516831456](https://github.com/rexyll/RobotServoSystem/actions/runs/48516831456) success：checkpoint专题30/30、18模块158/158、21/21 CLI smoke test、49/49工作流步骤全部通过。
 - Servo safety timing and arbitration audit Run [48516831367](https://github.com/rexyll/RobotServoSystem/actions/runs/48516831367) success；test与collector-integration-smoke两个作业均成功。
 - 以上为合成输入和GitHub Linux runner上的本机POSIX软件验证；不能外推至多主机共享文件系统或真实伺服硬件。
+
+## CLI结果输出与异常退出恢复（56.228）
+- CLI文件输出采用同目录临时文件+文件fsync+os.replace+目录fsync。替换前失败必须保留原输出文件且清理临时文件；替换后目录fsync失败时新文件已可见，但不宣称其崩溃持久性已确认。
+- 已存在普通输出文件替换后保留原权限位；新建结果文件使用0600。输出目标须为普通文件，目录及特殊文件目标拒绝。
+- checkpoint在结果输出前已经保存为COMPLETED；若输出失败，锁上下文退出时释放flock，完成checkpoint保留以供重试。使用有效新输出路径可重新执行并从缓存生成结果，resume_count增加。
+- Linux进程被SIGKILL终止时，内核关闭进程描述符并释放flock；最后一次原子持久化的checkpoint保持IN_PROGRESS，后续CLI通过同一sidecar取得锁并恢复。测试至少确认一条attempt已持久化后再杀进程。
+- SIGKILL测试还将恢复结果的run_id、confidence set components、profile点数和端点质量字段与独立无checkpoint基线比对；elapsed_seconds和缓存复用工作量指标不作等值比较。
+- 这只是本机POSIX进程/文件系统验证，不等同于断电/掉电持久性、设备缓存掉电保护、NFS/SMB或多主机锁验证。
