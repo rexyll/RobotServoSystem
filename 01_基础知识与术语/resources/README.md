@@ -488,3 +488,14 @@
 - specifications/servo-motor-thermal-model-validation-and-uncertainty-v1.md：完整运行隔离、测量/预测对齐、误差指标、输入分布、相关性、模型形式误差和真实验证准入。
 - webpages/servo-thermal-model-validation-and-uq-sources-2026.md：新增SRC-01-1047～1050（ASME V&V 20、JCGM 101、NIST IR 8298、NASA-STD-7009B）。
 - 本轮案例均为合成数据；当前Monte Carlo只支持独立边缘分布，未包含模型形式误差/遗漏热路径/未列参数；validation工具检查ID而非证明物理独立；CI不等于热台架验证。
+
+
+## 2026-12-10 伺服电机热模型残差结构诊断与试验可辨识性（56.214）
+- tools/servo_motor_thermal_residual_diagnostics.py、tools/test_servo_motor_thermal_residual_diagnostics.py：对独立validation run按节点计算残差Bias/MAE/RMSE/样本标准差/最大误差、残差趋势斜率、Durbin-Watson、lag autocorrelation、正负符号runs统计及声明工况因子的等数量分箱诊断。
+- tools/servo_motor_thermal_experiment_design.py、tools/test_servo_motor_thermal_experiment_design.py：调用56.210单节点和56.211多节点热模型内核，对候选参数进行有限差分敏感度计算；按节点测量标准不确定度和参数特征尺度标准化，计算FIM奇异值/秩/条件数/参数列相关/log-determinant，并统计多因子离散试验网格覆盖。
+- schemas/servo-motor-thermal-residual-diagnostics-v1.schema.json、examples/servo-motor-thermal-residual-diagnostics-synthetic-input-v1.json：合成验证run残差诊断契约及案例。
+- schemas/servo-motor-thermal-experiment-design-v1.schema.json、examples/servo-motor-thermal-experiment-design-synthetic-input-v1.json：合成候选工况矩阵、热模型参数和测量不确定度数据契约。
+- templates/servo-motor-thermal-residual-observations-v1.csv、servo-motor-thermal-experiment-matrix-v1.csv、servo-motor-thermal-identifiability-parameters-v1.csv、servo-motor-thermal-design-space-v1.csv：残差数据、试验矩阵、候选参数尺度和设计空间模板。
+- specifications/servo-motor-thermal-residual-and-identifiability-v1.md：残差符号、运行隔离、图形诊断、局部敏感度/FIM、数值秩、条件数和有限网格覆盖边界。
+- webpages/servo-thermal-residual-and-identifiability-sources-2026.md：新增SRC-01-1051～1055（NIST残差诊断、参数敏感度奇异值、实际可辨识性综述及热试验设计研究）。
+- 本轮案例全部为synthetic_calculation；不宣称结构可辨识证明、全局参数唯一、自动最优试验或真实电机验证。

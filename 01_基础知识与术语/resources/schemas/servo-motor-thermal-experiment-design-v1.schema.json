@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-motor-thermal-experiment-design-v1.schema.json",
+  "title": "Servo motor thermal experiment design and local parameter identifiability input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "evidence_type",
+    "model_type",
+    "design_space",
+    "candidate_parameters",
+    "experiments"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_type": {
+      "enum": [
+        "synthetic_calculation",
+        "manufacturer_documentation",
+        "measured",
+        "estimated",
+        "identified"
+      ]
+    },
+    "model_type": {
+      "enum": [
+        "single_node_winding",
+        "multi_node_lptn"
+      ]
+    },
+    "rank_relative_tolerance": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "design_space": {
+      "type": "object",
+      "required": [
+        "factors"
+      ],
+      "properties": {
+        "factors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "minimum",
+              "maximum",
+              "bin_count"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minimum": {
+                "type": "number"
+              },
+              "maximum": {
+                "type": "number"
+              },
+              "bin_count": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 10
+              },
+              "unit": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "candidate_parameters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "target",
+          "characteristic_scale"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "object"
+          },
+          "characteristic_scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "relative_perturbation": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 0.1
+          }
+        }
+      }
+    },
+    "experiments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "run_id",
+          "profile_id",
+          "operating_conditions",
+          "measurement_standard_uncertainty_c",
+          "model_case"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "profile_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "run_status": {
+            "enum": [
+              "planned",
+              "complete"
+            ]
+          },
+          "operating_conditions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "measurement_standard_uncertainty_c": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "model_case": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

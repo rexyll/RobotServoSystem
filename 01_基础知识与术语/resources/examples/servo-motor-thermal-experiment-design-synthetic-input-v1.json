@@ -1,0 +1,208 @@
+{
+  "case_id": "SYN-THERMAL-DESIGN-001",
+  "evidence_type": "synthetic_calculation",
+  "model_type": "single_node_winding",
+  "rank_relative_tolerance": 1e-8,
+  "design_space": {
+    "factors": [
+      {
+        "id": "speed_rpm",
+        "minimum": 0,
+        "maximum": 4000,
+        "bin_count": 4,
+        "unit": "rpm"
+      },
+      {
+        "id": "torque_nm",
+        "minimum": -2,
+        "maximum": 4,
+        "bin_count": 3,
+        "unit": "N.m"
+      }
+    ]
+  },
+  "candidate_parameters": [
+    {
+      "id": "winding_Rth",
+      "target": {
+        "kind": "case_parameter",
+        "field": "thermal_resistance_winding_to_ambient_k_per_w"
+      },
+      "characteristic_scale": 0.45,
+      "relative_perturbation": 0.01
+    },
+    {
+      "id": "winding_Cth",
+      "target": {
+        "kind": "case_parameter",
+        "field": "thermal_capacitance_winding_equivalent_j_per_k"
+      },
+      "characteristic_scale": 120,
+      "relative_perturbation": 0.01
+    },
+    {
+      "id": "loaded_copper_loss",
+      "target": {
+        "kind": "loss_segment",
+        "segment": "loaded",
+        "field": "copper_loss_ref_w"
+      },
+      "characteristic_scale": 15,
+      "relative_perturbation": 0.01
+    }
+  ],
+  "experiments": [
+    {
+      "run_id": "SYN-RUN-1",
+      "profile_id": "SYN-PROFILE-LOW",
+      "run_status": "planned",
+      "operating_conditions": {
+        "speed_rpm": 500,
+        "torque_nm": 1
+      },
+      "measurement_standard_uncertainty_c": {
+        "winding": 0.15
+      },
+      "model_case": {
+        "case_id": "SYN-THERMAL-DESIGN-CASE",
+        "evidence_type": "synthetic_calculation",
+        "ambient_temperature_c": 22,
+        "initial_winding_temperature_c": 25,
+        "reference_temperature_c": 20,
+        "copper_temperature_coefficient_per_c": 0.00393,
+        "thermal_resistance_winding_to_ambient_k_per_w": 0.45,
+        "thermal_capacitance_winding_equivalent_j_per_k": 120,
+        "max_cycle_count": 1,
+        "periodic_convergence_tolerance_c": 0.000001,
+        "loss_segments": [
+          {
+            "segment": "loaded",
+            "duration_s": 1,
+            "copper_loss_ref_w": 5,
+            "other_loss_w": 0
+          },
+          {
+            "segment": "dwell",
+            "duration_s": 2,
+            "copper_loss_ref_w": 1,
+            "other_loss_w": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "SYN-RUN-2",
+      "profile_id": "SYN-PROFILE-MID",
+      "run_status": "planned",
+      "operating_conditions": {
+        "speed_rpm": 1800,
+        "torque_nm": 2
+      },
+      "measurement_standard_uncertainty_c": {
+        "winding": 0.15
+      },
+      "model_case": {
+        "case_id": "SYN-THERMAL-DESIGN-CASE",
+        "evidence_type": "synthetic_calculation",
+        "ambient_temperature_c": 30,
+        "initial_winding_temperature_c": 27,
+        "reference_temperature_c": 20,
+        "copper_temperature_coefficient_per_c": 0.00393,
+        "thermal_resistance_winding_to_ambient_k_per_w": 0.45,
+        "thermal_capacitance_winding_equivalent_j_per_k": 120,
+        "max_cycle_count": 1,
+        "periodic_convergence_tolerance_c": 0.000001,
+        "loss_segments": [
+          {
+            "segment": "loaded",
+            "duration_s": 4,
+            "copper_loss_ref_w": 18,
+            "other_loss_w": 0
+          },
+          {
+            "segment": "dwell",
+            "duration_s": 1,
+            "copper_loss_ref_w": 2,
+            "other_loss_w": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "SYN-RUN-3",
+      "profile_id": "SYN-PROFILE-HIGH",
+      "run_status": "planned",
+      "operating_conditions": {
+        "speed_rpm": 3000,
+        "torque_nm": 3
+      },
+      "measurement_standard_uncertainty_c": {
+        "winding": 0.15
+      },
+      "model_case": {
+        "case_id": "SYN-THERMAL-DESIGN-CASE",
+        "evidence_type": "synthetic_calculation",
+        "ambient_temperature_c": 35,
+        "initial_winding_temperature_c": 30,
+        "reference_temperature_c": 20,
+        "copper_temperature_coefficient_per_c": 0.00393,
+        "thermal_resistance_winding_to_ambient_k_per_w": 0.45,
+        "thermal_capacitance_winding_equivalent_j_per_k": 120,
+        "max_cycle_count": 1,
+        "periodic_convergence_tolerance_c": 0.000001,
+        "loss_segments": [
+          {
+            "segment": "loaded",
+            "duration_s": 7,
+            "copper_loss_ref_w": 30,
+            "other_loss_w": 0
+          },
+          {
+            "segment": "dwell",
+            "duration_s": 2,
+            "copper_loss_ref_w": 3,
+            "other_loss_w": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "SYN-RUN-4",
+      "profile_id": "SYN-PROFILE-REVERSE",
+      "run_status": "planned",
+      "operating_conditions": {
+        "speed_rpm": 1200,
+        "torque_nm": -1
+      },
+      "measurement_standard_uncertainty_c": {
+        "winding": 0.15
+      },
+      "model_case": {
+        "case_id": "SYN-THERMAL-DESIGN-CASE",
+        "evidence_type": "synthetic_calculation",
+        "ambient_temperature_c": 25,
+        "initial_winding_temperature_c": 28,
+        "reference_temperature_c": 20,
+        "copper_temperature_coefficient_per_c": 0.00393,
+        "thermal_resistance_winding_to_ambient_k_per_w": 0.45,
+        "thermal_capacitance_winding_equivalent_j_per_k": 120,
+        "max_cycle_count": 1,
+        "periodic_convergence_tolerance_c": 0.000001,
+        "loss_segments": [
+          {
+            "segment": "loaded",
+            "duration_s": 2,
+            "copper_loss_ref_w": 12,
+            "other_loss_w": 0
+          },
+          {
+            "segment": "dwell",
+            "duration_s": 5,
+            "copper_loss_ref_w": 1.5,
+            "other_loss_w": 0.1
+          }
+        ]
+      }
+    }
+  ]
+}

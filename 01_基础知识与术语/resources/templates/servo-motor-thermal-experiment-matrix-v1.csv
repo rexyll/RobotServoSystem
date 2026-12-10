@@ -1,0 +1,2 @@
+design_id,run_id,profile_id,run_status,motor_identity,drive_identity,drive_firmware,mounting_configuration,cooling_configuration,speed_rpm,torque_nm,ambient_temperature_c,load_profile_ref,model_case_ref,measurement_uncertainty_budget_ref,raw_manifest_ref,notes
+SYN-DESIGN-001,SYN-RUN-01,SYN-PROFILE-LOW,planned,SYN-MOTOR,SYN-DRIVE,SYN-FW,SYN-MOUNT,SYN-COOL,500,1,25,SYN-PROFILE,SYN-MODEL-CASE,SYN-U-BUDGET,SYN-MANIFEST,synthetic plan only

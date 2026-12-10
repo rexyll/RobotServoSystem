@@ -1,0 +1,2 @@
+case_id,run_id,profile_id,time_s,node_id,measured_temperature_c,predicted_temperature_c,residual_definition,measurement_location,speed_rpm,torque_nm,sample_state,notes
+SYN-RESIDUAL-001,SYN-RUN-01,SYN-PROFILE-A,0.0,winding,25.0,25.1,predicted_minus_measured,winding-average,500,1,valid,synthetic only

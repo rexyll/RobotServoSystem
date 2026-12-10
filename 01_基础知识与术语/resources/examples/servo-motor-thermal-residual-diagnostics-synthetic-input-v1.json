@@ -1,0 +1,199 @@
+{
+  "case_id": "SYN-RESIDUAL-001",
+  "evidence_type": "synthetic_calculation",
+  "diagnostic_factor_ids": [
+    "speed_rpm",
+    "torque_nm"
+  ],
+  "equal_count_bin_count": 4,
+  "maximum_autocorrelation_lag": 3,
+  "validation_runs": [
+    {
+      "run_id": "SYN-VAL-RUN-01",
+      "profile_id": "SYN-PROFILE-RAMP",
+      "run_status": "complete",
+      "records": [
+        {
+          "time_s": 0,
+          "measured_temperature_c": {
+            "winding": 30,
+            "housing": 27
+          },
+          "predicted_temperature_c": {
+            "winding": 30,
+            "housing": 27
+          },
+          "operating_conditions": {
+            "speed_rpm": 500,
+            "torque_nm": 1
+          }
+        },
+        {
+          "time_s": 1,
+          "measured_temperature_c": {
+            "winding": 30.5,
+            "housing": 27.2
+          },
+          "predicted_temperature_c": {
+            "winding": 30.6,
+            "housing": 27.25
+          },
+          "operating_conditions": {
+            "speed_rpm": 600,
+            "torque_nm": 1.2
+          }
+        },
+        {
+          "time_s": 2,
+          "measured_temperature_c": {
+            "winding": 31,
+            "housing": 27.4
+          },
+          "predicted_temperature_c": {
+            "winding": 31.2,
+            "housing": 27.5
+          },
+          "operating_conditions": {
+            "speed_rpm": 700,
+            "torque_nm": 1.4
+          }
+        },
+        {
+          "time_s": 3,
+          "measured_temperature_c": {
+            "winding": 31.5,
+            "housing": 27.6
+          },
+          "predicted_temperature_c": {
+            "winding": 31.9,
+            "housing": 27.8
+          },
+          "operating_conditions": {
+            "speed_rpm": 800,
+            "torque_nm": 1.6
+          }
+        },
+        {
+          "time_s": 4,
+          "measured_temperature_c": {
+            "winding": 32,
+            "housing": 27.8
+          },
+          "predicted_temperature_c": {
+            "winding": 32.5,
+            "housing": 28.05
+          },
+          "operating_conditions": {
+            "speed_rpm": 900,
+            "torque_nm": 1.8
+          }
+        },
+        {
+          "time_s": 5,
+          "measured_temperature_c": {
+            "winding": 32.5,
+            "housing": 28
+          },
+          "predicted_temperature_c": {
+            "winding": 33.2,
+            "housing": 28.35
+          },
+          "operating_conditions": {
+            "speed_rpm": 1000,
+            "torque_nm": 2
+          }
+        },
+        {
+          "time_s": 6,
+          "measured_temperature_c": {
+            "winding": 33,
+            "housing": 28.2
+          },
+          "predicted_temperature_c": {
+            "winding": 33.8,
+            "housing": 28.599999999999998
+          },
+          "operating_conditions": {
+            "speed_rpm": 1100,
+            "torque_nm": 2.2
+          }
+        },
+        {
+          "time_s": 7,
+          "measured_temperature_c": {
+            "winding": 33.5,
+            "housing": 28.4
+          },
+          "predicted_temperature_c": {
+            "winding": 34.5,
+            "housing": 28.9
+          },
+          "operating_conditions": {
+            "speed_rpm": 1200,
+            "torque_nm": 2.4000000000000004
+          }
+        },
+        {
+          "time_s": 8,
+          "measured_temperature_c": {
+            "winding": 34,
+            "housing": 28.6
+          },
+          "predicted_temperature_c": {
+            "winding": 35.1,
+            "housing": 29.150000000000002
+          },
+          "operating_conditions": {
+            "speed_rpm": 1300,
+            "torque_nm": 2.6
+          }
+        },
+        {
+          "time_s": 9,
+          "measured_temperature_c": {
+            "winding": 34.5,
+            "housing": 28.8
+          },
+          "predicted_temperature_c": {
+            "winding": 35.8,
+            "housing": 29.45
+          },
+          "operating_conditions": {
+            "speed_rpm": 1400,
+            "torque_nm": 2.8
+          }
+        },
+        {
+          "time_s": 10,
+          "measured_temperature_c": {
+            "winding": 35,
+            "housing": 29
+          },
+          "predicted_temperature_c": {
+            "winding": 36.4,
+            "housing": 29.7
+          },
+          "operating_conditions": {
+            "speed_rpm": 1500,
+            "torque_nm": 3
+          }
+        },
+        {
+          "time_s": 11,
+          "measured_temperature_c": {
+            "winding": 35.5,
+            "housing": 29.2
+          },
+          "predicted_temperature_c": {
+            "winding": 37.1,
+            "housing": 30
+          },
+          "operating_conditions": {
+            "speed_rpm": 1600,
+            "torque_nm": 3.2
+          }
+        }
+      ]
+    }
+  ]
+}

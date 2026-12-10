@@ -51,6 +51,12 @@ jobs:
       - name: Test servo thermal model Monte Carlo uncertainty propagation
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_motor_thermal_uncertainty.py
+      - name: Test servo motor thermal residual diagnostics
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_motor_thermal_residual_diagnostics.py
+      - name: Test servo motor thermal experiment design and local identifiability
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_motor_thermal_experiment_design.py
       - name: Smoke-test synthetic load matching CLI
         run: python "01_基础知识与术语/resources/tools/servo_load_matching_calculator.py" "01_基础知识与术语/resources/examples/servo-load-matching-synthetic-input-v1.json" --output /tmp/servo-load-matching-result.json
 
@@ -70,3 +76,7 @@ jobs:
         run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_validation.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-validation-synthetic-input-v1.json" --output /tmp/servo-thermal-validation.json
       - name: Smoke-test synthetic thermal model uncertainty propagation CLI
         run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_uncertainty.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-uncertainty-synthetic-input-v1.json" --output /tmp/servo-thermal-uq.json
+      - name: Smoke-test synthetic thermal residual diagnostics CLI
+        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_residual_diagnostics.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-residual-diagnostics-synthetic-input-v1.json" --output /tmp/servo-thermal-residual-diagnostics.json
+      - name: Smoke-test synthetic thermal experiment design CLI
+        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_experiment_design.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-experiment-design-synthetic-input-v1.json" --output /tmp/servo-thermal-experiment-design.json

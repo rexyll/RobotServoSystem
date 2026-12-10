@@ -1,0 +1,2 @@
+design_id,factor_id,minimum,maximum,bin_count,unit,source_or_requirement_ref,notes
+SYN-DESIGN-001,speed_rpm,0,4000,4,rpm,SYN-REQ,synthetic design range only

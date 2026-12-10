@@ -1459,3 +1459,13 @@
 - 以完整run和完整负载剖面隔离calibration/validation；指标包含Bias、MAE、RMSE、P95/Max、峰值温度/时间、首末/周期漂移和lag-1残差相关。
 - Monte Carlo对56.210/56.211现有模型代码重新采样计算，当前仅支持独立边缘分布；经验分位数不代表置信保证，Pearson系数不是完整全局敏感性分析。
 - 所有案例为synthetic_calculation；尚无真实目标电机的独立温升验证、热参数实测辨识、仪器/测点校准审查、HIL或实机验证。CI通过也仅代表程序和合成数学测试。
+
+
+## 56.214 伺服电机热模型残差结构诊断、参数可辨识性与验证工况覆盖度分析
+- [专题报告](./01.01_补充研究_56.214_伺服电机热模型残差结构诊断参数可辨识性与试验覆盖度分析.md)
+- [技术规范](./resources/specifications/servo-motor-thermal-residual-and-identifiability-v1.md)；[资料摘要](./resources/webpages/servo-thermal-residual-and-identifiability-sources-2026.md)，新增SRC-01-1051～1055。
+- [残差诊断工具](./resources/tools/servo_motor_thermal_residual_diagnostics.py)及[7项测试](./resources/tools/test_servo_motor_thermal_residual_diagnostics.py)：按run/node计算趋势、自相关、Durbin-Watson、符号runs和工况因子分箱统计。
+- [局部可辨识与试验设计工具](./resources/tools/servo_motor_thermal_experiment_design.py)及[8项测试](./resources/tools/test_servo_motor_thermal_experiment_design.py)：直接调用56.210/56.211模型，建立有限差分灵敏度矩阵/FIM，报告奇异值、秩、条件数、参数效应相关和离散工况空间覆盖。
+- 新增两个Schema、两个合成案例、四张CSV模板，覆盖残差观测、实验矩阵、参数尺度和设计空间。
+- 关键边界：本项目残差采用predicted-minus-measured；DW/自相关/runs test为描述性筛查；有限差分满秩仅为给定模型与实验点附近的局部数值条件，不是结构可辨识/全局唯一证明；网格覆盖不是连续运行域覆盖。
+- 所有算例均为synthetic_calculation；没有真实电机的残差实测、热参数实际可辨识性试验、HIL或实机验证。

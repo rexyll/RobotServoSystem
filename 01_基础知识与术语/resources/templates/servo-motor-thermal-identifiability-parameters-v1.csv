@@ -1,0 +1,2 @@
+design_id,parameter_id,target_kind,node_id,edge_id,segment_id,component_id,field,characteristic_scale,unit,relative_perturbation,parameter_evidence_ref,notes
+SYN-DESIGN-001,winding_Rth,case_parameter,,,,,thermal_resistance_winding_to_ambient_k_per_w,0.45,K/W,0.01,SYN-PARAM-EVIDENCE,synthetic scale only

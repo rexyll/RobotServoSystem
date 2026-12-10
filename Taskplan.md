@@ -2277,3 +2277,14 @@
 - Monte Carlo不确定度传播Schema已明确支持的四类边缘分布（normal、rectangular、triangular、lognormal），并对target kind/field及相应node/edge/segment/component标识进行显式约束；运行时仍执行模型类型、正值参数支持域和分布独立性检查。
 - Schema收紧后的GitHub Actions Run [48469713091](https://github.com/rexyll/RobotServoSystem/actions/runs/48469713091)整体success，head SHA为8399400facb063d48cf09cc71f797fee0339bfe6；62项单元测试与8条合成CLI smoke test全部通过。
 - 最终研究游标56.213；01.01继续进行中，01.02未启动。所有新案例均为synthetic_calculation；未执行真实台架、HIL或实机验证。
+
+
+## 内部研究增补：56.214 伺服电机热模型残差结构诊断、参数可辨识性与验证工况覆盖度分析
+- 研究目标：承接56.210～56.213，分别诊断验证残差是否随时间/工况呈现结构、候选热参数是否在当前模型与观测配置下具有可区分的局部输出效应、候选实验是否覆盖声明的离散工况空间。
+- 新增servo_motor_thermal_residual_diagnostics.py：按run/node独立分析Bias/MAE/RMSE/标准差/最大误差、残差时间趋势、Durbin-Watson、滞后自相关、符号runs及工况因子等数量分箱；不跨run拼接自相关。
+- 新增servo_motor_thermal_experiment_design.py：直接调用56.210单节点和56.211多节点模型，以有限差分构造按测量标准不确定度/参数特征尺度标准化的灵敏度矩阵，计算Fisher信息矩阵、奇异值、数值秩、条件数、参数效应相关及离散工况网格覆盖。
+- 新增两工具共15项单元测试、两个Schema、两个synthetic示例、四张CSV模板、技术规范、专题报告和来源摘要；新增SRC-01-1051～1055（NIST残差诊断、灵敏度矩阵奇异值、实际可辨识性综述和热试验设计研究）。
+- 56.214属于01.01内部研究增补，不改变V1.0冻结的23个一级章节/269个二级任务编号、标题、顺序或范围；01.01继续进行中，01.02未启动。
+- 关键解释边界：残差统计是图形审查辅助；局部FIM满秩不是结构可辨识或全局唯一证明；条件数取决于参数/测量尺度；离散bin占用不是连续工况域覆盖。没有自动pass/fail和最优实验结论。
+- 所有样例均为synthetic_calculation；未开展真实电机残差审查、热参数辨识试验、物理独立验证、HIL或实机测试。
+- 当前内部研究游标更新为56.214；01.01仍进行中，01.02未启动。
