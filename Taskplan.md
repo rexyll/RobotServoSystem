@@ -2661,5 +2661,5 @@
 - 资源：`resources/webpages/servo-checkpoint-fullfsync-unsupported-volume-sources-2026-12-10.md`、`resources/datasets/servo-checkpoint-fullfsync-unsupported-error-matrix-56-236.csv`、`resources/diagrams/servo-checkpoint-fullfsync-unsupported-failure-flow-56-236.mmd`。
 - 来源复用 SRC-01-1084（macOS 26.7 fcntl(2)）及 SRC-01-1085（Python fcntl）；无新来源编号，不修改来源登记编号序列。
 - 测试提交：`cdb2b0222674f4e92ba57780d807aa11a7ec97c0`。研究报告提交：`75dc11590e1781007762d5a915381c0cb4d92bcf`；来源摘要提交：`95a4a22253982d9621b125ab4c8975da6cb1773a`；CSV提交：`9b13cfb89598d2272b1f7c055bf228f7f9c39bf9`；流程图提交：`b48c8446577bdb83e342822540d1dec5ceb35c6d`。
-- CI：FRACAS/Taxonomy Run [#232](https://github.com/rexyll/RobotServoSystem/actions/runs/48570873604)，针对测试提交触发，当前 queued；完成前不得标记测试通过。
+- CI：FRACAS/Taxonomy Run [#232](https://github.com/rexyll/RobotServoSystem/actions/runs/48570873604) 的 Linux `validate` job 已 success，job 内所有步骤均通过；macOS 专项 job 仍 queued，跨平台 workflow 尚未完成。
 - 限制：EINVAL/ENOTSUP 均为 Python 调用边界 mock，不是真实卷或设备返回；没有真实掉电、设备缓存、网络/虚拟卷、HIL 或伺服硬件验证。F_FULLFSYNC 成功返回也不得扩张为所有设备绝无数据丢失的承诺。
