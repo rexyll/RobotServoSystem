@@ -59,3 +59,8 @@
 - 若 sidecar 在获取阶段被unlink并替换为另一inode，身份核验必须拒绝该次获取；描述符关闭后，新的sidecar可再次竞争。
 - 已存在sidecar权限在成功获取锁后被`fchmod`收敛为0600。诊断元数据写入失败可能留下空/不完整sidecar内容；其内容不是锁权威状态，后续成功获取会重写。checkpoint数据在这些失败路径上必须保持不变。
 - checkpoint原子替换会改变checkpoint inode；sidecar必须保持同一inode，不能随checkpoint替换。外部主体在context yield之后删除/替换sidecar仍可能让其他进程锁定新inode，无法由普通flock完全防止；此类操作违反本协议，当前不宣称具有恶意本地写入者防护能力。
+
+## CI验证记录（56.227）
+- FRACAS/Taxonomy Run [48516831456](https://github.com/rexyll/RobotServoSystem/actions/runs/48516831456) success：checkpoint专题30/30、18模块158/158、21/21 CLI smoke test、49/49工作流步骤全部通过。
+- Servo safety timing and arbitration audit Run [48516831367](https://github.com/rexyll/RobotServoSystem/actions/runs/48516831367) success；test与collector-integration-smoke两个作业均成功。
+- 以上为合成输入和GitHub Linux runner上的本机POSIX软件验证；不能外推至多主机共享文件系统或真实伺服硬件。

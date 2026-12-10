@@ -1625,3 +1625,8 @@
 - 故障注入覆盖open权限拒绝、flock EIO、fchmod/write/fsync失败、sidecar符号链接与inode替换。
 - 验证失败后没有进入checkpoint业务逻辑、没有改变既有checkpoint，锁资源可重新获取；确认checkpoint原子替换不更换sidecar inode。
 - 仅覆盖持锁获取阶段和本机POSIX；context持有期间外部unlink/替换sidecar属于协议违例。内部研究游标56.227。
+
+### 56.227 CI验证与最终复验
+- FRACAS/Taxonomy Run [48516831456](https://github.com/rexyll/RobotServoSystem/actions/runs/48516831456) success：18个测试模块158/158通过；checkpoint专项30/30通过；21/21 CLI smoke test通过；49/49工作流步骤成功。
+- sidecar失败关闭、权限0600、符号链接拒绝、inode替换和checkpoint/sidecar inode关系测试均通过。
+- Servo safety timing audit Run [48516831367](https://github.com/rexyll/RobotServoSystem/actions/runs/48516831367) success，两个作业均通过。仅为本机POSIX软件及合成输入验证。

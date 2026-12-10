@@ -644,3 +644,4 @@
 - specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：补充失败关闭语义、身份检查时点和外部unlink/替换限制。
 - term-audits/2026-12-10-servo-thermal-bootstrap-sidecar-failure-review.md：锁获取异常和文件系统身份专项审查。
 - diagrams/servo-thermal-bootstrap-sidecar-failure-containment.mmd、templates/servo-thermal-bootstrap-sidecar-failure-validation-template.csv：故障处理流程和验收模板。
+- 56.227 CI最终复验：FRACAS/Taxonomy Run 48516831456，158/158单元测试、checkpoint专项30/30、21/21 CLI smoke test、49/49步骤通过；安全时序审计Run 48516831367两个作业均success。

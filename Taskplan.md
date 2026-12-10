@@ -2526,3 +2526,10 @@
 - 验证已有sidecar权限会被收敛为0600、符号链接sidecar拒绝且目标文件不被截断、加锁期间sidecar路径被替换时检测到inode不一致。
 - 验证checkpoint原子替换允许checkpoint inode变化，但锁sidecar inode保持稳定；保留checkpoint v2与lock metadata v1 Schema。
 - 记录边界：外部主体在锁context已yield后主动unlink/替换sidecar仍可破坏flock路径身份；参与者必须遵循sidecar不得删除/替换规则。该协议不是抵御恶意本地管理员/目录写入者的锁机制。
+
+### 56.227 CI验证与最终复验
+- FRACAS/Taxonomy Run [48516831456](https://github.com/rexyll/RobotServoSystem/actions/runs/48516831456) success：18个测试模块合计158/158通过；checkpoint专项30/30通过（约8.36秒）；21/21合成CLI smoke test通过；49/49工作流步骤成功。FRACAS、taxonomy、FMEA交叉引用校验成功。
+- 新增故障注入覆盖sidecar open权限拒绝、flock EIO、fchmod、元数据write/fsync失败；验证失败时context不yield、既有checkpoint字节不变，随后可以重新获得锁。
+- sidecar权限收敛0600、拒绝sidecar符号链接、获取阶段sidecar inode替换检测，以及checkpoint原子replace改变checkpoint inode而sidecar inode保持稳定的测试全部通过。
+- Servo safety timing and arbitration audit Run [48516831367](https://github.com/rexyll/RobotServoSystem/actions/runs/48516831367) success，test与collector-integration-smoke两个作业均通过。
+- 本轮输入均为synthetic_calculation；只证明当前GitHub Linux runner上的本机POSIX行为，不代表NFS/SMB/多主机、context持有期间恶意unlink/替换sidecar、断电持久性或真实电机/热台架/HIL/实机验证。
