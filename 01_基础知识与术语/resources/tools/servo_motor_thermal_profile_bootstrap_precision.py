@@ -762,6 +762,32 @@ def _canonical_checkpoint_path(path):
     return checkpoint_path
 
 
+def _ensure_checkpoint_single_link(path):
+    """Return a canonical checkpoint path only when an existing file has one name.
+
+    Per-path sidecar locks cannot coordinate two hard-link names for the same
+    inode. Reject that ambiguous identity rather than silently allowing two
+    independent lock files to guard one checkpoint object.
+    """
+    checkpoint_path = _canonical_checkpoint_path(path)
+    try:
+        file_info = os.stat(str(checkpoint_path), follow_symlinks=False)
+    except FileNotFoundError:
+        return checkpoint_path
+
+    if not stat.S_ISREG(file_info.st_mode):
+        raise ValueError(
+            f"bootstrap checkpoint must be a regular file: {checkpoint_path}"
+        )
+    link_count = file_info.st_nlink
+    if link_count != 1:
+        raise ValueError(
+            "bootstrap checkpoint hard-link aliases are unsupported: "
+            f"expected exactly one hard link, found {link_count}: {checkpoint_path}"
+        )
+    return checkpoint_path
+
+
 def _verify_checkpoint_lock_identity(fd, lock_path):
     """Fail closed if the sidecar path no longer names the locked regular file."""
     descriptor_info = os.fstat(fd)
@@ -797,7 +823,7 @@ def _checkpoint_lock(path, case):
             "omit --checkpoint to run without persistent checkpointing"
         )
 
-    checkpoint_path = _canonical_checkpoint_path(path)
+    checkpoint_path = _ensure_checkpoint_single_link(path)
     lock_path = checkpoint_path.with_name(checkpoint_path.name + ".lock")
     flags = os.O_CREAT | os.O_RDWR
     if hasattr(os, "O_CLOEXEC"):
@@ -817,6 +843,8 @@ def _checkpoint_lock(path, case):
                 ) from exc
             raise
         acquired = True
+        # Recheck after the kernel lock is acquired to narrow path-mutation races.
+        _ensure_checkpoint_single_link(checkpoint_path)
         _verify_checkpoint_lock_identity(fd, lock_path)
         os.fchmod(fd, 0o600)
         _verify_checkpoint_lock_identity(fd, lock_path)
@@ -853,7 +881,7 @@ def _checkpoint_lock(path, case):
 
 
 def _load_or_create_checkpoint(path, case):
-    path = _canonical_checkpoint_path(path)
+    path = _ensure_checkpoint_single_link(path)
     schedule = list(case["bootstrap_replicate_schedule"])
     run_fingerprint = _checkpoint_run_fingerprint(case)
     source_fingerprint = _checkpoint_source_fingerprint()
@@ -915,7 +943,7 @@ def _load_or_create_checkpoint(path, case):
 
 
 def _save_checkpoint_atomic(path, checkpoint):
-    path = _canonical_checkpoint_path(path)
+    path = _ensure_checkpoint_single_link(path)
     integrity_payload = dict(checkpoint)
     integrity_payload.pop("integrity_sha256", None)
     checkpoint["integrity_sha256"] = _canonical_sha256(integrity_payload)
@@ -933,6 +961,8 @@ def _save_checkpoint_atomic(path, checkpoint):
             temporary.write(rendered)
             temporary.flush()
             os.fsync(temporary.fileno())
+        # Refuse a hard-link alias that appeared while the temporary file was written.
+        _ensure_checkpoint_single_link(path)
         os.replace(temporary_path, path)
         temporary_path = None
         if hasattr(os, "O_DIRECTORY"):

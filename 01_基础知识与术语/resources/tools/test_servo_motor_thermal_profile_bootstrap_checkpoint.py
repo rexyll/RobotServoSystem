@@ -22,6 +22,7 @@ import servo_motor_thermal_profile_bootstrap_precision as bootstrap_precision
 from servo_motor_thermal_profile_bootstrap_precision import (
     _canonical_checkpoint_path,
     _checkpoint_lock,
+    _ensure_checkpoint_single_link,
     _load_or_create_checkpoint,
     _save_checkpoint_atomic,
     _validate_cli_checkpoint_output_paths,
@@ -384,6 +385,127 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
         )
         self.assertEqual(second_metrics["optimizer_sweeps_computed"], 0)
 
+
+    def test_checkpoint_hardlink_alias_is_rejected_before_sidecar_creation(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "checkpoint.json"
+            alias_dir = root / "alias"
+            alias_dir.mkdir()
+            alias = alias_dir / "checkpoint-alias.json"
+            original = b"stable checkpoint bytes\\n"
+            checkpoint.write_bytes(original)
+            os.link(checkpoint, alias)
+            lock_path = Path(str(checkpoint) + ".lock")
+
+            self.assertEqual(checkpoint.stat().st_nlink, 2)
+            self.assertTrue(os.path.samefile(checkpoint, alias))
+            with self.assertRaisesRegex(ValueError, "hard-link aliases are unsupported"):
+                with _checkpoint_lock(checkpoint, _case()):
+                    self.fail("hard-linked checkpoint unexpectedly acquired a sidecar lock")
+
+            self.assertFalse(lock_path.exists(), "rejection must happen before sidecar creation")
+            self.assertEqual(checkpoint.read_bytes(), original)
+            self.assertEqual(alias.read_bytes(), original)
+            self.assertEqual(alias.stat().st_nlink, 2)
+
+    def test_checkpoint_hardlink_alias_is_rejected_by_load_and_atomic_save(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "checkpoint.json"
+            alias = root / "checkpoint-alias.json"
+            original = b"do not read or replace a multi-link checkpoint\\n"
+            checkpoint.write_bytes(original)
+            os.link(checkpoint, alias)
+
+            with self.assertRaisesRegex(ValueError, "hard-link aliases are unsupported"):
+                _load_or_create_checkpoint(checkpoint, _case())
+            self.assertEqual(checkpoint.read_bytes(), original)
+            self.assertEqual(alias.read_bytes(), original)
+
+            with self.assertRaisesRegex(ValueError, "hard-link aliases are unsupported"):
+                _save_checkpoint_atomic(checkpoint, {"status": "IN_PROGRESS"})
+            self.assertEqual(checkpoint.read_bytes(), original)
+            self.assertEqual(alias.read_bytes(), original)
+
+    def test_checkpoint_hardlink_added_after_lock_acquisition_is_detected_and_lock_released(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "checkpoint.json"
+            alias = root / "late-alias.json"
+            original = b"stable checkpoint bytes\\n"
+            checkpoint.write_bytes(original)
+            real_flock = bootstrap_precision.fcntl.flock
+            exclusive_operation = (
+                bootstrap_precision.fcntl.LOCK_EX | bootstrap_precision.fcntl.LOCK_NB
+            )
+
+            def add_alias_after_lock(fd, operation):
+                result = real_flock(fd, operation)
+                if operation == exclusive_operation and not alias.exists():
+                    os.link(checkpoint, alias)
+                return result
+
+            with patch.object(
+                bootstrap_precision.fcntl, "flock", side_effect=add_alias_after_lock
+            ):
+                with self.assertRaisesRegex(ValueError, "hard-link aliases are unsupported"):
+                    with _checkpoint_lock(checkpoint, _case()):
+                        self.fail("lock context yielded after a hard-link alias was added")
+
+            self.assertEqual(checkpoint.read_bytes(), original)
+            self.assertEqual(alias.read_bytes(), original)
+            alias.unlink()
+            with _checkpoint_lock(checkpoint, _case()):
+                self.assertTrue(Path(str(checkpoint) + ".lock").exists())
+
+    def test_cli_rejects_hardlinked_checkpoint_before_sidecar_or_output_mutation(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        case = _case(replicates=6)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "checkpoint.json"
+            alias_dir = root / "alias"
+            alias_dir.mkdir()
+            alias = alias_dir / "checkpoint-alias.json"
+            checkpoint_bytes = b"checkpoint hard-link sentinel\\n"
+            output = root / "result.json"
+            output_bytes = b"previous output sentinel\\n"
+            checkpoint.write_bytes(checkpoint_bytes)
+            os.link(checkpoint, alias)
+            output.write_bytes(output_bytes)
+            input_path = root / "input.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+            environment = dict(os.environ)
+            existing_pythonpath = environment.get("PYTHONPATH", "")
+            environment["PYTHONPATH"] = (
+                str(module_dir)
+                + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
+            )
+            command = [
+                sys.executable, str(tool_path), str(input_path),
+                "--checkpoint", str(checkpoint),
+                "--checkpoint-every-replicates", "1",
+                "--output", str(output),
+            ]
+            failed = subprocess.run(
+                command, cwd=str(module_dir), env=environment,
+                capture_output=True, text=True, timeout=30,
+            )
+
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn("hard-link aliases are unsupported", failed.stderr)
+            self.assertFalse(Path(str(checkpoint) + ".lock").exists())
+            self.assertEqual(checkpoint.read_bytes(), checkpoint_bytes)
+            self.assertEqual(alias.read_bytes(), checkpoint_bytes)
+            self.assertEqual(output.read_bytes(), output_bytes)
 
     def test_checkpoint_lock_is_exclusive_and_records_owner_metadata(self):
         if bootstrap_precision.fcntl is None:
