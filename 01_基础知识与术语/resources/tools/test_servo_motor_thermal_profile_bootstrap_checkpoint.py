@@ -2145,7 +2145,9 @@ fcntl.fcntl = _inject_fullfsync_directory_enotsup
                     checkpoint_path, case
                 )
                 self.assertTrue(was_resumed)
-                self.assertEqual(resumed["status"], "COMPLETED")
+                # Loading a completed checkpoint transitions the in-memory
+                # resume state to IN_PROGRESS; the durable file stays COMPLETED.
+                self.assertEqual(resumed["status"], "IN_PROGRESS")
                 self.assertEqual(checkpoint_path.read_bytes(), visible_bytes)
 
             # Keep the same durability request, remove only the injected
