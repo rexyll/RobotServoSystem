@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-motor-lptn-identification-v1.schema.json",
+  "title": "LPTN thermal conductance identification dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "evidence_type",
+    "nodes",
+    "edges",
+    "measurements",
+    "interval_losses"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_type": {
+      "enum": [
+        "synthetic_calculation",
+        "manufacturer_documentation",
+        "measured",
+        "estimated",
+        "identified"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "heat_capacity_j_per_k"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "heat_capacity_j_per_k": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "node_a",
+          "node_b"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "node_a": {
+            "type": "string"
+          },
+          "node_b": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "measurements": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "time_s",
+          "ambient_temperature_c",
+          "temperatures_c"
+        ],
+        "properties": {
+          "time_s": {
+            "type": "number"
+          },
+          "ambient_temperature_c": {
+            "type": "number"
+          },
+          "temperatures_c": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "interval_losses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "losses_w"
+        ],
+        "properties": {
+          "losses_w": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "max_condition_number": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "provenance": {
+      "type": "object"
+    }
+  }
+}
