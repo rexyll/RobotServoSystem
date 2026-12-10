@@ -237,8 +237,9 @@ jobs:
                   os.close(file_fd)
               os.replace(temp_path, checkpoint_path)
               if hasattr(fcntl, "F_FULLFSYNC"):
+                  post_replace_dir_fd = os.open(directory, flags)
                   try:
-                      fcntl.fcntl(dir_fd, fcntl.F_FULLFSYNC)
+                      fcntl.fcntl(post_replace_dir_fd, fcntl.F_FULLFSYNC)
                       probe["post_replace_directory_fullfsync"] = "success"
                   except OSError as exc:
                       probe["post_replace_directory_fullfsync"] = {
@@ -246,6 +247,8 @@ jobs:
                           "errno": exc.errno,
                           "message": str(exc),
                       }
+                  finally:
+                      os.close(post_replace_dir_fd)
           assert probe["fcntl_flock"]
           print(json.dumps(probe, sort_keys=True))
           PY
