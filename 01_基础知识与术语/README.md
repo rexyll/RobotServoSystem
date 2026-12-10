@@ -24,7 +24,7 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.224「危险率与可修复系统失效发生率/失效强度边界及历史ID治理」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
+- 01.01 正文内部研究游标：56.232「伺服电机热模型Bootstrap checkpoint跨平台目录fsync回退与能力边界」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列，term_id唯一连续；历史映射状态63条、活动词条1,350条。仅RBS-TERM-1165、1181两个既有历史映射仍为空source_id，其他来源均可解析。
 - 本轮残差诊断直接资料：SRC-01-0088、SRC-01-0702、SRC-01-0703；摘要及2026-12-09出版记录复核位于`resources/webpages/servo-current-feedback-fault-diagnostics.md`。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。已于56.183完成核心48项定义适用范围/别名/来源质量深度复核；全局语义治理仍在继续，01.01尚未达到章节验收条件。
@@ -1671,3 +1671,10 @@
 - FRACAS/Taxonomy Run [48553098767](https://github.com/rexyll/RobotServoSystem/actions/runs/48553098767)：18模块174/174、checkpoint 46/46、21/21 CLI smoke、49/49步骤通过。
 - 该测试不是掉电模拟；父目录fsync失败时持久性仍未确认。
 
+
+
+### 56.232 Bootstrap checkpoint跨平台目录fsync回退
+- `resources/tools/servo_motor_thermal_profile_bootstrap_precision.py`：新增目录描述符打开、类型核验和无条件fsync helper，避免缺少O_DIRECTORY时静默跳过。
+- `resources/tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`：新增无O_DIRECTORY标志回退与非目录描述符拒绝测试；56.231 EIO端到端测试不再要求O_DIRECTORY属性存在。
+- 研究报告：`01.01_补充研究_56.232_伺服电机热模型Bootstrap_checkpoint跨平台目录fsync回退与能力边界.md`。
+- 来源登记：SRC-01-1080～1081；具体平台与文件系统目录fsync支持情况仍待实测。

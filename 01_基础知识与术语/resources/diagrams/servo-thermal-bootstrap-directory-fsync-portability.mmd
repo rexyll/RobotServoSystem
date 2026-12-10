@@ -1,0 +1,15 @@
+flowchart TD
+    A["os.replace(temp, checkpoint) succeeds"] --> B["Resolve checkpoint parent directory path"]
+    B --> C["flags = O_RDONLY | getattr(O_DIRECTORY, 0)"]
+    C --> D["os.open(parent, flags)"]
+    D --> E["os.fstat(directory_fd)"]
+    E --> F{"stat.S_ISDIR(mode)?"}
+    F -- "No" --> G["Raise OSError(ENOTDIR)"]
+    F -- "Yes" --> H["os.fsync(directory_fd)"]
+    H --> I{"fsync succeeds?"}
+    I -- "Yes" --> J["Close fd; directory-sync step returns"]
+    I -- "No / EIO / EINVAL" --> K["Propagate OSError; never silently downgrade"]
+    G --> L["Close fd in finally"]
+    K --> L
+    J --> M["Checkpoint save may return success"]
+    L --> N["If replace already happened: new path may be visible; durability unconfirmed"]

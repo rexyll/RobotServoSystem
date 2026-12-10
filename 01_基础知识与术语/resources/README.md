@@ -689,3 +689,13 @@
 - 流程图：diagrams/servo-thermal-bootstrap-directory-fsync-recovery.mmd；验收模板：templates/servo-thermal-bootstrap-directory-fsync-validation-template.csv；专项审查：term-audits/2026-12-10-servo-thermal-checkpoint-directory-fsync-review.md。
 - FRACAS/Taxonomy Run [48553098767](https://github.com/rexyll/RobotServoSystem/actions/runs/48553098767) success：18模块174/174、checkpoint/CLI专项46/46、21/21 CLI smoke tests、49/49 workflow steps。
 
+
+
+## 2026-12-10 Bootstrap checkpoint跨平台目录fsync回退（56.232）
+- tools/servo_motor_thermal_profile_bootstrap_precision.py：新增`_fsync_directory`，可选`O_DIRECTORY`缺失时回退到`O_RDONLY`并通过`fstat`/目录类型验证；目录fsync错误不被忽略。
+- tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py：新增2项测试，验证无标志回退确实同步父目录，以及非目录fd被拒绝并关闭；56.231端到端故障测试取消对O_DIRECTORY的要求。
+- specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：记录可选标志、目录描述符校验、显式失败策略及平台/文件系统能力限制。
+- 专题报告：`01.01_补充研究_56.232_伺服电机热模型Bootstrap_checkpoint跨平台目录fsync回退与能力边界.md`。
+- webpages/servo-thermal-bootstrap-directory-fsync-portability-sources-2026.md：SRC-01-1080～1081（Python官方O_DIRECTORY/os.open、os.fstat/stat.S_ISDIR资料）。
+- term-audits/2026-12-10-servo-thermal-checkpoint-directory-fsync-portability-review.md、diagrams/servo-thermal-bootstrap-directory-fsync-portability.mmd、templates/servo-thermal-bootstrap-directory-fsync-portability-validation-template.csv：专项代码审查、流程图源及验证矩阵。
+- 代码提交e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc；FRACAS/Taxonomy Run 48554320893最终状态待复核。

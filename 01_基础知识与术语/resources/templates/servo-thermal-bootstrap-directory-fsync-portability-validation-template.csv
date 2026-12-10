@@ -1,0 +1,6 @@
+case_id,scenario,injection_point,expected_behavior,observed,evidence,limits
+PORT-001,O_DIRECTORY extension unavailable,Set O_DIRECTORY flag to zero before save,Temporary file and parent directory both receive fsync,Passed in new unit test,descriptor type sequence [False True],Linux flag simulation not a separate OS
+PORT-002,Opened descriptor is not a directory,Redirect parent open to a regular file,Raise OSError ENOTDIR and close descriptor,Passed in new unit test,errno ENOTDIR and fstat confirms descriptor closed,Injected descriptor substitution
+PORT-003,Parent directory fsync returns EIO,After os.replace on completed checkpoint,Propagate OSError; current new path may be visible but durability unconfirmed,Existing 56.231 recovery test,Run 48553098767 and rerun under 56.232 CI,Not a power-loss simulation
+PORT-004,Directory fsync unsupported by filesystem,Directory fsync call returns EINVAL or other error,Fail explicitly; do not return success,Policy documented; runtime-specific test pending,Source/API review,No universal filesystem capability guarantee
+PORT-005,Supported directory fsync,After os.replace,fsync succeeds and fd closes,CI/CLI smoke test pending final CI,GitHub Actions,Only runner-local filesystem

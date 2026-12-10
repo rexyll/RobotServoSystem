@@ -1638,3 +1638,8 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1078 — Linux man-pages project. `fsync(2)`.** https://man7.org/linux/man-pages/man2/fsync.2.html。访问日期2026-12-10。手册说明`fsync()`同步指定文件的数据及元数据，但不一定同步包含该文件的目录项；若需同步目录项，应对目录文件描述符显式执行`fsync()`。用于解释checkpoint的文件fsync与父目录fsync是两个不同同步点，以及目录fsync失败后的持久性不确定性。核验等级E1（Linux man-pages）。摘要：resources/webpages/servo-thermal-bootstrap-directory-fsync-sources-2026.md。
 - **SRC-01-1079 — Python Software Foundation. Python Library Reference: `os.fsync(fd)`.** https://docs.python.org/3/library/os.html#os.fsync。访问日期2026-12-10。官方文档说明`os.fsync`强制将文件描述符关联文件写入磁盘，在Unix上调用native`fsync()`；缓冲文件对象须先`flush()`再调用。用于核验Python API与底层系统调用的关系。核验等级E1（Python官方文档）。摘要：同上。
 
+
+
+## 本轮新增来源（2026-12-10，56.232 Bootstrap checkpoint跨平台目录fsync回退）
+- **SRC-01-1080 — Python Software Foundation. Python Library Reference: `os.O_DIRECTORY` and `os.open`.** https://docs.python.org/3/library/os.html#os.O_DIRECTORY。访问日期2026-12-10。官方文档将`O_DIRECTORY`列为扩展常量，并说明扩展常量并非所有C库都提供；`os.open`使用平台打开标志返回文件描述符。用于确定O_DIRECTORY不是跨平台必备常量，以及无此标志时采用O_RDONLY回退。核验等级E1（Python官方文档）。摘要：resources/webpages/servo-thermal-bootstrap-directory-fsync-portability-sources-2026.md。
+- **SRC-01-1081 — Python Software Foundation. Python Library Reference: `os.fstat(fd)` and `stat.S_ISDIR(mode)`.** https://docs.python.org/3/library/stat.html#stat.S_ISDIR；相关API：https://docs.python.org/3/library/os.html#os.fstat。访问日期2026-12-10。`os.fstat`检查文件描述符关联对象的状态；`stat.S_ISDIR`判断mode是否对应目录。用于在无O_DIRECTORY标志的回退路径中核验实际打开的fd，避免对普通文件执行目录fsync。核验等级E1（Python官方文档）。摘要：同上。

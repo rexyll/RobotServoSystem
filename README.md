@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.229；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.232；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -51,3 +51,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 同输入/同checkpoint重启正式CLI，复用缓存并完成输出发布，resume_count=1。
 - FRACAS/Taxonomy Run [48553098767](https://github.com/rexyll/RobotServoSystem/actions/runs/48553098767) success：174/174测试、checkpoint 46/46、21/21 smoke、49/49 workflow steps。
 
+
+
+## 56.232 Bootstrap checkpoint跨平台目录fsync回退
+- 修复`O_DIRECTORY`扩展标志不可用时静默跳过父目录fsync的问题：回退到`O_RDONLY`打开父目录，再用`fstat`/`S_ISDIR`验证描述符类型。
+- 目录fsync无论是否有O_DIRECTORY常量都会执行；打开、类型检查或fsync失败均明确报错，不宣称静默降级成功。
+- 代码提交：e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc；FRACAS/Taxonomy Run [48554320893](https://github.com/rexyll/RobotServoSystem/actions/runs/48554320893) 结果待最终复核。

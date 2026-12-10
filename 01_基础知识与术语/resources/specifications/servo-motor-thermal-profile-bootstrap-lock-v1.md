@@ -145,3 +145,15 @@
 ### 56.231 CI验证
 - FRACAS/Taxonomy Run [48553098767](https://github.com/rexyll/RobotServoSystem/actions/runs/48553098767) success：18模块174/174、checkpoint/CLI 46/46、21/21 CLI smoke tests、49/49 workflow steps。
 
+
+
+## Checkpoint父目录fsync的O_DIRECTORY可选标志回退（56.232）
+
+- Python将`O_DIRECTORY`标为平台扩展常量，不保证所有Python构建所链接的C库均提供该常量；不得使用`hasattr(os, "O_DIRECTORY")`决定是否调用父目录fsync。
+- `_fsync_directory(directory_path)`始终尝试打开父目录，标志为`os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)`。平台提供O_DIRECTORY时使用它作为打开阶段的目录类型保护；平台缺少该标志时以O_RDONLY打开。
+- 无论是否提供O_DIRECTORY，打开后都必须使用`os.fstat(directory_fd)`并通过`stat.S_ISDIR`确认fd指向目录。若不是目录，抛出`OSError(ENOTDIR)`；不得继续fsync。
+- 类型确认成功后无条件调用`os.fsync(directory_fd)`；open/fstat/fsync错误均向上抛出，fd通过finally关闭。目录fsync返回EINVAL/EIO等错误时不静默降级为成功。
+- 若`os.replace`已成功而目录fsync失败，新checkpoint在当前命名空间可能可见，但目录项崩溃/掉电持久性未确认；沿用56.231恢复语义。
+- 该回退只消除对可选O_DIRECTORY标志的依赖，不证明所有Unix平台或所有文件系统都支持目录fsync。checkpoint持久模式仍依赖POSIX`fcntl.flock`；Windows不因此获得该模式支持。
+- 验证：新增无O_DIRECTORY标志回退测试，确认临时文件与父目录均被fsync；新增非目录fd注入，确认ENOTDIR拒绝和描述符关闭。测试运行环境与跨平台验证矩阵记录在56.232专题报告和resources/templates中。
+- 来源：SRC-01-1080～1081（Python官方O_DIRECTORY/os.open与os.fstat/stat.S_ISDIR文档）；SRC-01-1078～1079继续支撑目录fsync职责和Python fsync API。尚未在macOS/FreeBSD等平台实测。

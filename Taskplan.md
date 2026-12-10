@@ -2601,3 +2601,15 @@
 - FRACAS/Taxonomy Run [48553098767](https://github.com/rexyll/RobotServoSystem/actions/runs/48553098767) success：18模块174/174、checkpoint/CLI专项46/46、21/21 CLI smoke tests、49/49 workflow steps全部通过。
 - 验证为应用层EIO注入与GitHub Linux runner本机POSIX软件测试，不代表真实掉电、设备缓存、跨文件系统或多主机持久性。01.01继续进行中，V1.0原始23个一级章节/269个二级任务保持冻结。
 
+
+
+## 56.232 伺服电机热模型 Bootstrap checkpoint跨平台目录fsync回退与能力边界
+- 发现旧实现仅在`hasattr(os, "O_DIRECTORY")`为真时同步父目录；若该可选扩展常量不存在，会静默跳过目录fsync。
+- 新增`_fsync_directory`：`O_DIRECTORY`存在时作为打开增强标志；不存在时使用`O_RDONLY`打开，再以`os.fstat`和`stat.S_ISDIR`核验描述符确为目录。
+- 类型确认后无条件执行`os.fsync`；打开、类型检查或同步失败均向上报错，finally关闭描述符，不把缺失可选标志降级为成功。
+- 新增2项测试：模拟无`O_DIRECTORY`标志时仍对临时文件及父目录依次fsync；将目录打开描述符注入为普通文件时以`ENOTDIR`拒绝并关闭描述符。56.231 EIO端到端测试移除对O_DIRECTORY存在性的跳过条件。
+- checkpoint v2、lock metadata v1、flock协议和原子替换顺序不变。来源新增SRC-01-1080～1081（Python官方os.O_DIRECTORY/os.open及os.fstat/stat.S_ISDIR文档）。
+- 专题报告：`01_基础知识与术语/01.01_补充研究_56.232_伺服电机热模型Bootstrap_checkpoint跨平台目录fsync回退与能力边界.md`；保存来源摘要、专项审查、流程图和CSV验收矩阵。
+- 代码提交：`e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc`；FRACAS/Taxonomy Run [48554320893](https://github.com/rexyll/RobotServoSystem/actions/runs/48554320893) 结果待复核。
+- 限制：目前只在GitHub Linux runner模拟可选标志缺失；未在macOS/FreeBSD等Unix平台实测。文件系统若不支持目录fsync仍会显式失败；不代表掉电、网络文件系统、多主机或伺服硬件验证。
+- 01.01仍进行中；V1.0原始23个一级章节/269个二级任务保持冻结。
