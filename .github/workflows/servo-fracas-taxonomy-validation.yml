@@ -169,3 +169,51 @@ jobs:
       - name: Assert checkpoint resume metadata
         run: |
           python -c "import json; d=json.load(open('/tmp/servo-thermal-bootstrap-checkpoint-resumed.json', encoding='utf-8')); c=d['checkpointing']; assert c['enabled'] and c['resumed_existing_checkpoint'] and c['status']=='COMPLETED' and c['resume_count'] >= 1"
+
+  checkpoint-directory-fsync-macos:
+    name: Checkpoint directory fsync portability (macOS)
+    runs-on: macos-26
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Probe native macOS directory open and fsync
+        working-directory: 01_基础知识与术语/resources/tools
+        run: |
+          python - <<'PY'
+          import fcntl
+          import json
+          import os
+          import platform
+          import stat
+          import sys
+          import tempfile
+
+          assert sys.platform == "darwin", sys.platform
+          probe = {
+              "sys_platform": sys.platform,
+              "macos_version": platform.mac_ver()[0],
+              "machine": platform.machine(),
+              "python": sys.version.split()[0],
+              "fcntl_flock": hasattr(fcntl, "flock"),
+              "o_directory_available": hasattr(os, "O_DIRECTORY"),
+          }
+          with tempfile.TemporaryDirectory(prefix="servo-dir-fsync-") as directory:
+              flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+              fd = os.open(directory, flags)
+              try:
+                  probe["opened_descriptor_is_directory"] = stat.S_ISDIR(os.fstat(fd).st_mode)
+                  assert probe["opened_descriptor_is_directory"]
+                  os.fsync(fd)
+                  probe["directory_fsync"] = "success"
+              finally:
+                  os.close(fd)
+          assert probe["fcntl_flock"]
+          print(json.dumps(probe, sort_keys=True))
+          PY
+      - name: Test bootstrap checkpoint and directory fsync recovery on macOS
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_motor_thermal_profile_bootstrap_checkpoint.py
