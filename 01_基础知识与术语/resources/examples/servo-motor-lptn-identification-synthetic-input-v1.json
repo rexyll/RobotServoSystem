@@ -1,0 +1,148 @@
+{
+  "case_id": "SYN-LPTN-ID-001",
+  "evidence_type": "synthetic_calculation",
+  "nodes": [
+    {
+      "id": "winding",
+      "heat_capacity_j_per_k": 50
+    },
+    {
+      "id": "stator",
+      "heat_capacity_j_per_k": 80
+    },
+    {
+      "id": "housing",
+      "heat_capacity_j_per_k": 120
+    }
+  ],
+  "edges": [
+    {
+      "id": "winding-stator",
+      "node_a": "winding",
+      "node_b": "stator"
+    },
+    {
+      "id": "stator-housing",
+      "node_a": "stator",
+      "node_b": "housing"
+    },
+    {
+      "id": "housing-ambient",
+      "node_a": "housing",
+      "node_b": "ambient"
+    }
+  ],
+  "measurements": [
+    {
+      "time_s": 0,
+      "ambient_temperature_c": 25,
+      "temperatures_c": {
+        "winding": 31,
+        "stator": 29,
+        "housing": 27
+      }
+    },
+    {
+      "time_s": 1,
+      "ambient_temperature_c": 25,
+      "temperatures_c": {
+        "winding": 33,
+        "stator": 30.5,
+        "housing": 28.2
+      }
+    },
+    {
+      "time_s": 2,
+      "ambient_temperature_c": 25,
+      "temperatures_c": {
+        "winding": 36,
+        "stator": 33,
+        "housing": 30
+      }
+    },
+    {
+      "time_s": 3,
+      "ambient_temperature_c": 25,
+      "temperatures_c": {
+        "winding": 39,
+        "stator": 35.8,
+        "housing": 31.7
+      }
+    },
+    {
+      "time_s": 4,
+      "ambient_temperature_c": 25,
+      "temperatures_c": {
+        "winding": 44,
+        "stator": 39,
+        "housing": 34.5
+      }
+    },
+    {
+      "time_s": 5,
+      "ambient_temperature_c": 25,
+      "temperatures_c": {
+        "winding": 48,
+        "stator": 42,
+        "housing": 37.2
+      }
+    },
+    {
+      "time_s": 6,
+      "ambient_temperature_c": 25,
+      "temperatures_c": {
+        "winding": 53,
+        "stator": 45,
+        "housing": 40
+      }
+    }
+  ],
+  "interval_losses": [
+    {
+      "losses_w": {
+        "winding": 125,
+        "stator": 113.4,
+        "housing": 138.39999999999992
+      }
+    },
+    {
+      "losses_w": {
+        "winding": 180,
+        "stator": 194,
+        "housing": 212.00000000000009
+      }
+    },
+    {
+      "losses_w": {
+        "winding": 182.00000000000003,
+        "stator": 224.79999999999973,
+        "housing": 197.99999999999994
+      }
+    },
+    {
+      "losses_w": {
+        "winding": 300,
+        "stator": 242.00000000000023,
+        "housing": 338.0000000000001
+      }
+    },
+    {
+      "losses_w": {
+        "winding": 260,
+        "stator": 218.39999999999998,
+        "housing": 334.4000000000004
+      }
+    },
+    {
+      "losses_w": {
+        "winding": 330,
+        "stator": 200,
+        "housing": 355.99999999999966
+      }
+    }
+  ],
+  "provenance": {
+    "note": "Synthetic state and heat-balance samples are algebraically generated from known conductances; they are not measurements.",
+    "known_conductances_w_per_k_for_test_only": true
+  }
+}
