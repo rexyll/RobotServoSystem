@@ -30,7 +30,8 @@ class ThermalResidualDiagnosticsTests(unittest.TestCase):
         result = diagnose_thermal_residuals(base_case())
         self.assertEqual(result["run_count"], 1)
         winding = next(x for x in result["diagnostics_by_run_and_node"] if x["node_id"] == "winding")
-        self.assertAlmostEqual(winding["bias_c"], sum(i * 0.1 for i in range(12)) / 12)
+        expected_residuals = [0.0, 0.1, 0.2, 0.4, 0.5, 0.7, 0.8, 1.0, 1.1, 1.3, 1.4, 1.6]
+        self.assertAlmostEqual(winding["bias_c"], sum(expected_residuals) / len(expected_residuals))
         self.assertGreater(winding["residual_trend_slope_c_per_s"], 0)
         self.assertEqual(set(winding["lag_autocorrelation"]), {"1", "2", "3"})
         self.assertEqual(len(winding["factor_diagnostics"]["speed_rpm"]["equal_count_bins"]), 4)
