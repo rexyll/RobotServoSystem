@@ -1700,5 +1700,117 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             self.assertEqual(final_checkpoint["resume_count"], 1)
 
 
+    def test_macos_fullfsync_file_failure_preserves_previous_checkpoint_and_releases_lock(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock/fcntl is unavailable")
+        case = _case(replicates=6)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            checkpoint, _ = _load_or_create_checkpoint(path, case)
+            _save_checkpoint_atomic(path, checkpoint)
+            previous_bytes = path.read_bytes()
+
+            def fail_file_sync(fd, command, *args):
+                self.assertEqual(command, 0x33)
+                self.assertFalse(stat.S_ISDIR(os.fstat(fd).st_mode))
+                raise OSError(errno.EIO, "injected F_FULLFSYNC file failure")
+
+            with patch.object(bootstrap_precision.sys, "platform", "darwin"), patch.object(
+                bootstrap_precision.fcntl, "F_FULLFSYNC", 0x33, create=True
+            ), patch.object(
+                bootstrap_precision.fcntl, "fcntl", side_effect=fail_file_sync
+            ):
+                with self.assertRaisesRegex(OSError, "injected F_FULLFSYNC file failure"):
+                    with _checkpoint_lock(path, case):
+                        loaded, _ = _load_or_create_checkpoint(path, case)
+                        _save_checkpoint_atomic(path, loaded, "macos-fullfsync")
+
+            self.assertEqual(path.read_bytes(), previous_bytes)
+            self.assertEqual(list(Path(directory).glob(".checkpoint.json.*.tmp")), [])
+            with _checkpoint_lock(path, case):
+                loaded, resumed = _load_or_create_checkpoint(path, case)
+                self.assertTrue(resumed)
+                self.assertEqual(loaded["durability_policy"]["requested_mode"], "os-fsync")
+
+            # Once the injected failure is removed, the same checkpoint can be
+            # saved under the stronger policy and the lock remains usable.
+            with patch.object(bootstrap_precision.sys, "platform", "darwin"), patch.object(
+                bootstrap_precision.fcntl, "F_FULLFSYNC", 0x33, create=True
+            ), patch.object(bootstrap_precision.fcntl, "fcntl", return_value=0):
+                with _checkpoint_lock(path, case):
+                    loaded, _ = _load_or_create_checkpoint(path, case)
+                    _save_checkpoint_atomic(path, loaded, "macos-fullfsync")
+            restored, resumed = _load_or_create_checkpoint(path, case)
+            self.assertTrue(resumed)
+            self.assertEqual(
+                restored["durability_policy"]["requested_mode"], "macos-fullfsync"
+            )
+
+    def test_macos_fullfsync_parent_directory_failure_reports_visible_checkpoint_and_recovers(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock/fcntl is unavailable")
+        case = _case(replicates=6)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            checkpoint, _ = _load_or_create_checkpoint(path, case)
+            _save_checkpoint_atomic(path, checkpoint)
+            previous_bytes = path.read_bytes()
+            calls = {"count": 0}
+
+            def fail_parent_directory_sync(fd, command, *args):
+                calls["count"] += 1
+                self.assertEqual(command, 0x33)
+                if calls["count"] == 1:
+                    self.assertFalse(stat.S_ISDIR(os.fstat(fd).st_mode))
+                    return 0
+                if calls["count"] == 2:
+                    self.assertTrue(stat.S_ISDIR(os.fstat(fd).st_mode))
+                    raise OSError(
+                        errno.EIO, "injected F_FULLFSYNC parent directory failure"
+                    )
+                self.fail("unexpected extra F_FULLFSYNC call")
+
+            with patch.object(bootstrap_precision.sys, "platform", "darwin"), patch.object(
+                bootstrap_precision.fcntl, "F_FULLFSYNC", 0x33, create=True
+            ), patch.object(
+                bootstrap_precision.fcntl, "fcntl",
+                side_effect=fail_parent_directory_sync,
+            ):
+                with self.assertRaisesRegex(
+                    OSError, "injected F_FULLFSYNC parent directory failure"
+                ):
+                    with _checkpoint_lock(path, case):
+                        loaded, _ = _load_or_create_checkpoint(path, case)
+                        loaded["status"] = "IN_PROGRESS"
+                        _save_checkpoint_atomic(path, loaded, "macos-fullfsync")
+
+            self.assertEqual(calls["count"], 2)
+            self.assertNotEqual(path.read_bytes(), previous_bytes)
+            visible = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(visible["status"], "IN_PROGRESS")
+            self.assertEqual(
+                visible["durability_policy"]["requested_mode"], "macos-fullfsync"
+            )
+            self.assertEqual(list(Path(directory).glob(".checkpoint.json.*.tmp")), [])
+
+            # The failed directory flush is a visible replace, not a rollback.
+            # A new lock owner can validate and retry the visible checkpoint.
+            with _checkpoint_lock(path, case):
+                loaded, resumed = _load_or_create_checkpoint(path, case)
+                self.assertTrue(resumed)
+                self.assertEqual(loaded["status"], "IN_PROGRESS")
+                with patch.object(bootstrap_precision.sys, "platform", "darwin"), patch.object(
+                    bootstrap_precision.fcntl, "F_FULLFSYNC", 0x33, create=True
+                ), patch.object(bootstrap_precision.fcntl, "fcntl", return_value=0):
+                    _save_checkpoint_atomic(path, loaded, "macos-fullfsync")
+
+            recovered, resumed = _load_or_create_checkpoint(path, case)
+            self.assertTrue(resumed)
+            self.assertEqual(recovered["status"], "IN_PROGRESS")
+            self.assertEqual(
+                recovered["durability_policy"]["requested_mode"], "macos-fullfsync"
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
