@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.233；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.234；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -64,3 +64,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 为FRACAS/Taxonomy workflow增加macOS 26 arm64专项job。真实macOS 26.7.2 / arm64 / Python 3.15.2 runner上，目录fd类型检查和fsync成功。
 - macOS checkpoint专项45通过、3项Linux专用进程控制测试跳过；同轮Linux 176/176、checkpoint48/48、21/21 CLI smoke及49/49步骤成功。Run [48555741897](https://github.com/rexyll/RobotServoSystem/actions/runs/48555741897) overall success。
 - 本轮不是掉电测试，普通macOS fsync不代表存储设备缓存一定物理刷新。
+
+
+## 56.234 Bootstrap checkpoint macOS F_FULLFSYNC持久性等级
+- 保留默认`os-fsync`，新增macOS opt-in `--checkpoint-durability macos-fullfsync`，对checkpoint临时文件及父目录请求F_FULLFSYNC，并将请求策略记录到完整性保护的checkpoint metadata。
+- 历史checkpoint v2仍兼容；不对真实掉电、设备缓存及所有驱动器执行情况作绝对保证。
+- Run [48558731218](https://github.com/rexyll/RobotServoSystem/actions/runs/48558731218) success：Linux180/180，macOS强刷新与checkpoint测试成功。

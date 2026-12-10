@@ -24,7 +24,7 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.233「伺服电机热模型Bootstrap checkpoint真实macOS目录fsync验证」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
+- 01.01 正文内部研究游标：56.234「伺服电机热模型Bootstrap checkpoint的macOS F_FULLFSYNC持久性等级」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列，term_id唯一连续；历史映射状态63条、活动词条1,350条。仅RBS-TERM-1165、1181两个既有历史映射仍为空source_id，其他来源均可解析。
 - 本轮残差诊断直接资料：SRC-01-0088、SRC-01-0702、SRC-01-0703；摘要及2026-12-09出版记录复核位于`resources/webpages/servo-current-feedback-fault-diagnostics.md`。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。已于56.183完成核心48项定义适用范围/别名/来源质量深度复核；全局语义治理仍在继续，01.01尚未达到章节验收条件。
@@ -1686,3 +1686,10 @@
 - 新增CI作业`checkpoint-directory-fsync-macos`，真实macOS 26 arm64 runner执行目录fd打开/类型核验/fsync探测及checkpoint专项测试。
 - macOS 26.7.2、arm64、Python 3.15.2；目录fsync探测成功；48项checkpoint测试45通过、3项Linux专用进程控制测试跳过。
 - Run [48555741897](https://github.com/rexyll/RobotServoSystem/actions/runs/48555741897) overall success；Linux job 176/176测试、48/48 checkpoint、21/21 CLI smoke、49/49 steps。
+
+
+### 56.234 Bootstrap checkpoint macOS F_FULLFSYNC持久性等级
+- 新增可选checkpoint强刷新模式`--checkpoint-durability macos-fullfsync`，默认`os-fsync`不变；强刷新需Darwin及运行时`fcntl.F_FULLFSYNC`支持。
+- 实际在macOS 26.7.2 arm64 / Python3.15.2 runner验证文件fd、目录fd和replace后父目录fd的F_FULLFSYNC均成功。
+- checkpoint v2以optional、完整性保护的`durability_policy` metadata记录同步API；旧v2兼容。
+- Run [48558731218](https://github.com/rexyll/RobotServoSystem/actions/runs/48558731218) success：Linux180/180、checkpoint52/52、21/21CLI smoke、49/49；macOS52项中49通过/3项Linux专用skip。

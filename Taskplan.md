@@ -2627,3 +2627,16 @@
 - 来源新增SRC-01-1082（macOS 26.7 fsync(2)及设备缓存边界）和SRC-01-1083（GitHub-hosted macOS-26 arm64 runner）；报告/来源摘要/专项审查/流程图/CSV验证模板已归档。
 - 边界：本轮只测试一个GitHub-hosted macOS 26.7.2 arm64 runner，临时目录底层文件系统类型未采集；macOS普通fsync成功不代表设备缓存已物理刷新或断电保证，代码未使用F_FULLFSYNC；3项Linux专属进程控制测试跳过；FreeBSD和其他Unix尚未验证。
 - 01.01仍进行中；V1.0原始23个一级章节/269个二级任务保持冻结。
+
+
+## 56.234 伺服电机热模型 Bootstrap checkpoint的macOS F_FULLFSYNC持久性等级
+- 核实macOS 26.7普通fsync与F_FULLFSYNC区别；F_FULLFSYNC包含fsync语义、额外请求设备刷新缓存并排空队列/形成barrier；F_BARRIERFSYNC只解决顺序，不满足本任务的持久性目标。
+- 新增CLI选项`--checkpoint-durability os-fsync|macos-fullfsync`；默认保持`os-fsync`，macos-fullfsync仅Darwin且运行时`fcntl.F_FULLFSYNC`可用时开放。
+- 强刷新模式对checkpoint临时文件和os.replace后的父目录描述符分别调用F_FULLFSYNC；任一调用失败均显式报错且不降级。macOS文件/目录描述符及replace后目录描述符的F_FULLFSYNC在真实runner上均成功。
+- checkpoint v2新增optional `durability_policy` metadata（策略版本、请求模式、平台、文件/目录同步API），在integrity hash之前写入；schema不增加required字段、不改变版本。旧v2无该字段仍可恢复，下一次保存自动补入；篡改字段触发完整性拒绝。
+- 默认os-fsync不变，强刷新作为opt-in以控制可能较高的设备flush时延。强刷新策略写入checkpoint与CLI结果；字段本身不构成设备持久性证明。
+- 代码提交：`431f7c59cd0288866dfb46eedacb17dde39cacb4`；兼容性测试修正提交：`4adb5b2589f617342fb281e321f234f23e3e9e3d`。
+- FRACAS/Taxonomy Run [48558731218](https://github.com/rexyll/RobotServoSystem/actions/runs/48558731218) success：Linux 18模块180/180、checkpoint52/52、21/21 CLI smoke、49/49步骤；macOS checkpoint52项中49通过/3项Linux专属skip、9/9作业步骤，强刷新CLI smoke通过。
+- 来源新增SRC-01-1084～1086（macOS 26.7 fcntl(2)、Python fcntl API、CPython F_FULLFSYNC条件编译暴露）；研究报告、来源摘要、审查、流程图及CSV矩阵已归档。
+- 限制：没有物理断电/设备缓存实验；macOS runner底层临时目录卷类型未采集；某些硬件可能忽略flush；不做强刷新延迟统计；强刷新模式仅覆盖checkpoint文件与目录，不覆盖lock metadata和最终结果文件；不代表其他Unix或设备平台。
+- 01.01仍进行中；V1.0冻结基线23个一级章节/269个二级任务未变化。

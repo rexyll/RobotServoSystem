@@ -169,3 +169,30 @@
 - 同一Run中的Linux全量FRACAS/Taxonomy job 18模块176/176、checkpoint48/48、21/21 CLI smoke、49/49步骤通过；Run [48555741897](https://github.com/rexyll/RobotServoSystem/actions/runs/48555741897) overall success。
 - macOS普通`fsync`成功不应扩大解释为掉电/驱动器缓存持久性。macOS fsync手册提醒设备可能继续缓存或重排写入；当前实现仍调用普通`os.fsync`，未实现/验证`F_FULLFSYNC`。来源SRC-01-1082。
 - 本测试只代表一个GitHub-hosted macOS 26.7.2 arm64 runner，未采集临时目录具体文件系统类型；不代表APFS外其他文件系统、FreeBSD、其他Unix或用户目标硬件已验证。
+
+
+## Checkpoint的macOS F_FULLFSYNC持久性等级（56.234）
+
+### 模式与同步顺序
+
+CLI新增`--checkpoint-durability`：
+- `os-fsync`：默认。临时文件与replace后的父目录分别调用`os.fsync`。
+- `macos-fullfsync`：仅Darwin且运行时`fcntl.F_FULLFSYNC`可用时开放。临时文件与replace后的父目录分别调用`fcntl.fcntl(fd, fcntl.F_FULLFSYNC)`。
+
+保存顺序仍为临时文件写入/flush、临时文件同步、checkpoint身份复核、`os.replace`、父目录同步。强刷新模式中F_FULLFSYNC包含fsync语义并请求驱动缓存刷新；平台、常量缺失或系统调用失败时显式报错，不自动降级。
+
+### Metadata与兼容性
+
+- checkpoint v2增加可选`durability_policy`对象：`policy_version`、`requested_mode`、`platform`、`file_sync_api`、`parent_directory_sync_api`。
+- 该对象在`integrity_sha256`生成前写入，篡改会使完整性校验失败。
+- 该属性不是required；不包含它的历史checkpoint v2仍可读取和恢复。下一次保存自动添加策略字段；format_version仍为2。
+- 该字段记录所请求API与平台，不表示系统调用一定成功，更不证明设备缓存或物理介质状态。replace后父目录同步失败仍按56.231处理。
+- 持久性模式不属于热模型计算定义；恢复后可切换模式，随后的checkpoint保存将记录新请求。
+
+### Scope与性能
+
+- 默认保留普通`os.fsync`，避免每次checkpoint保存无条件承担设备队列flush的潜在时延。
+- 强刷新选项只覆盖checkpoint临时文件与其父目录；lock sidecar诊断元数据及最终CLI输出文件仍走既有普通`os.fsync`路径。结果输出可以从checkpoint重新生成。
+- macOS 26.7手册称F_FULLFSYNC当前实现于HFS、MS-DOS(FAT)、UDF和APFS，操作可能耗时较长，某些设备可能忽略请求；本项目未对runner底层卷类型、真实SSD/桥接器/RAID/虚拟磁盘或断电行为作验证。
+- F_BARRIERFSYNC是顺序barrier而非持久性等级替代，不纳入本实现。
+- macOS 26.7.2 arm64 / Python3.15.2 GitHub runner已验证普通文件fd、目录fd及replace后父目录fd的F_FULLFSYNC调用成功；另通过CLI完整执行强刷新checkpoint并核验metadata。CI Run [48558731218](https://github.com/rexyll/RobotServoSystem/actions/runs/48558731218) success。

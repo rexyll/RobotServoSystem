@@ -708,3 +708,14 @@
 - webpages/servo-thermal-bootstrap-macos-ci-sources-2026.md：SRC-01-1082 macOS 26.7 fsync(2)设备缓存语义，SRC-01-1083 GitHub-hosted runner labels。
 - term-audits/2026-12-10-servo-thermal-checkpoint-macos-ci-review.md、diagrams/servo-thermal-bootstrap-macos-ci-validation.mmd、templates/servo-thermal-bootstrap-macos-ci-validation-template.csv：专项审查、CI拓扑及验收矩阵。
 - Run [48555741897](https://github.com/rexyll/RobotServoSystem/actions/runs/48555741897) overall success：macOS 8/8作业步骤、checkpoint 48项中45通过/3项Linux专用skip；Linux 176/176、checkpoint48/48、21/21 CLI smoke、49/49步骤。
+
+
+## 2026-12-10 Bootstrap checkpoint macOS F_FULLFSYNC持久性等级（56.234）
+- tools/servo_motor_thermal_profile_bootstrap_precision.py：新增`os-fsync`默认与macOS专用`macos-fullfsync`策略；后者对checkpoint临时文件及replace后父目录描述符调用F_FULLFSYNC，常量缺失/平台不符/调用失败均显式报错。
+- tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py：新增强刷新平台/常量限制、文件/目录fd dispatch、默认模式metadata、历史v2兼容与metadata integrity保护测试。
+- schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json：增加可选`durability_policy`属性，不增加required字段、不改变v2版本。
+- .github/workflows/servo-fracas-taxonomy-validation.yml：macOS探测输出F_FULLFSYNC能力，对文件、目录和replace后目录描述符进行真实调用；加入强刷新CLI smoke test。
+- 专题报告：`01.01_补充研究_56.234_伺服电机热模型Bootstrap_checkpoint的macOS_F_FULLFSYNC持久性等级.md`。
+- 来源摘要：webpages/servo-thermal-bootstrap-fsync-durability-levels-sources-2026.md，登记SRC-01-1084～1086。
+- term-audits/2026-12-10-servo-thermal-checkpoint-fsync-durability-levels-review.md、diagrams/servo-thermal-bootstrap-fsync-durability-levels.mmd、templates/servo-thermal-bootstrap-fsync-durability-validation-template.csv。
+- Run [48558731218](https://github.com/rexyll/RobotServoSystem/actions/runs/48558731218) success：Linux180/180、checkpoint52/52、21/21 CLI smoke、49/49；macOS52项49通过/3项Linux专用skip、9/9步骤与强刷新CLI smoke成功。

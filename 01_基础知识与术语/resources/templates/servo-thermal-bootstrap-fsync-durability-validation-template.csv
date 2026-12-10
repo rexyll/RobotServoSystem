@@ -1,0 +1,12 @@
+case_id,platform,mode,scenario,expected,observed,evidence,limits
+DUR-001,Linux,os-fsync,Default checkpoint save,os.fsync temporary file and parent directory; record requested mode,Passed in Run 48558731218,52/52 checkpoint tests,Host OS sync semantics only
+DUR-002,macOS,macos-fullfsync,Native command availability,fcntl.F_FULLFSYNC available; no hard-coded command value,Passed: available on macOS 26.7.2 arm64 CPython 3.15.2,Run 48558731218 probe,One hosted runner
+DUR-003,macOS,macos-fullfsync,Temporary regular file,fcntl F_FULLFSYNC returns success,Passed,Run 48558731218 probe and CLI smoke test,No physical power-loss test
+DUR-004,macOS,macos-fullfsync,Parent directory descriptor,fcntl F_FULLFSYNC returns success,Passed,Run 48558731218 probe,Runner volume type not identified
+DUR-005,macOS,macos-fullfsync,Post-replace parent directory descriptor,Reopen parent and F_FULLFSYNC returns success,Passed,Run 48558731218 probe,No independent hardware assurance
+DUR-006,macOS,macos-fullfsync,CLI mode with persisted checkpoint,Checkpoint and result metadata show mode and both sync APIs,Passed,Run 48558731218 macOS smoke step,Only synthetic calculation
+DUR-007,Linux,macos-fullfsync,Unsupported platform,Reject before checkpoint/lock creation,Passed by unit test,Run 48558731218 checkpoint suite,Runtime validation only
+DUR-008,Any,os-fsync / macos-fullfsync,Legacy v2 checkpoint without durability_policy,Load and resume; next save attaches policy,Passed by unit test,Run 48558731218 checkpoint suite,Legacy sample generated in test
+DUR-009,Any,os-fsync / macos-fullfsync,durability_policy tampering,Integrity verification fails,Passed by unit test,Run 48558731218 checkpoint suite,Hash is not a signature
+DUR-010,macOS,macos-fullfsync,Directory F_FULLFSYNC fails after os.replace,Nonzero CLI; file may be visible; persistence unconfirmed; no downgrade,Failure behavior inherits 56.231 contract,Code path reviewed,No hardware fault injection
+DUR-011,macOS,macos-fullfsync,Power removal and drive firmware behavior,Do not infer from API success,Not tested,Apple macOS 26.7 fcntl(2),Requires device-level test setup

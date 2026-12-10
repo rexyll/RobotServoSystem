@@ -1648,3 +1648,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 ## 本轮新增来源（2026-12-10，56.233 Bootstrap checkpoint真实macOS目录fsync验证）
 - **SRC-01-1082 — macOS 26.7 System Calls Manual, `fsync(2)`.** https://man.freebsd.org/cgi/man.cgi?apropos=0&manpath=macOS+26.7&query=fsync&sektion=2。访问日期2026-12-10。macOS系统调用手册说明fsync同步文件描述符关联对象的修改数据和属性，同时提醒驱动器可能继续缓存或重排写入；对于更强设备刷新要求，macOS提供F_FULLFSYNC请求。用于界定本次目录fsync syscall成功与实际设备缓存/断电持久性之间的区别。核验等级E1（macOS系统调用手册，公开镜像）。摘要：resources/webpages/servo-thermal-bootstrap-macos-ci-sources-2026.md。
 - **SRC-01-1083 — GitHub, GitHub-hosted runners reference.** https://docs.github.com/en/actions/reference/runners/github-hosted-runners。访问日期2026-12-10。公开仓库标准runner表列出`macos-26`为Apple Silicon arm64 runner，并说明公开仓库标准runner可免费使用。用于选择真实Darwin CI runner；具体运行仍以Actions日志中的macOS 26.7.2/arm64/Python3.15.2实测信息为准。核验等级E1（GitHub官方文档）。摘要：同上。
+
+
+## 本轮新增来源（2026-12-10，56.234 Bootstrap checkpoint macOS F_FULLFSYNC持久性等级）
+- **SRC-01-1084 — macOS 26.7 System Calls Manual: `fcntl(2)`.** https://man.freebsd.org/cgi/man.cgi?manpath=macOS+26.7&query=fcntl&sektion=2。访问日期2026-12-10。macOS 26.7手册说明`F_FULLFSYNC`在fsync语义上额外请求设备刷新缓存，排空设备队列并作为barrier；同设备此前已fsync数据在成功返回时应已持久化；手册列出的实现文件系统包括HFS、MS-DOS(FAT)、UDF和APFS；可能耗时较长且某些FireWire设备已知会忽略刷新请求。并说明`F_BARRIERFSYNC`仅提供排序barrier，不是等价持久性保证。用于新增macOS opt-in checkpoint同步模式并划清硬件/掉电边界。核验等级E1（macOS 26.7系统调用手册公开镜像）。
+- **SRC-01-1085 — Python Software Foundation: `fcntl` — The fcntl and ioctl system calls (Python 3.15).** https://docs.python.org/3/library/fcntl.html。访问日期2026-12-10。官方文档说明`fcntl.fcntl(fd, cmd, arg=0)`是Unix fcntl接口，命令取决于OS并与相关C头文件一致；调用错误抛出OSError。用于在Python侧调用运行时暴露的F_FULLFSYNC命令。核验等级E1（Python官方文档）。
+- **SRC-01-1086 — CPython source: `Modules/fcntlmodule.c`.** https://github.com/python/cpython/blob/main/Modules/fcntlmodule.c。访问日期2026-12-10。OS X specifics段在C构建头文件定义`F_FULLFSYNC`时通过`PyModule_AddIntMacro`将该常量加入Python`fcntl`模块。用于说明常量是平台/构建条件能力；本项目不硬编码命令整数，运行时检查`fcntl.F_FULLFSYNC`。核验等级E1（CPython官方源代码）。

@@ -1,0 +1,19 @@
+flowchart TD
+    A["CLI checkpoint request"] --> B["Validate --checkpoint-durability"]
+    B --> C{"Requested mode"}
+    C -- "os-fsync (default)" --> D["os.fsync(temp file fd)"]
+    C -- "macos-fullfsync" --> E{"Darwin and fcntl.F_FULLFSYNC available?"}
+    E -- "No" --> F["Reject before checkpoint lock/I/O"]
+    E -- "Yes" --> G["fcntl(F_FULLFSYNC, temp file fd)"]
+    D --> H["Recheck checkpoint identity"]
+    G --> H
+    H --> I["os.replace(temp, checkpoint)"]
+    I --> J{"Parent directory sync"}
+    J -- "os-fsync" --> K["os.fsync(parent directory fd)"]
+    J -- "macos-fullfsync" --> L["fcntl(F_FULLFSYNC, parent directory fd)"]
+    K --> M{"Sync call succeeds?"}
+    L --> M
+    M -- "Yes" --> N["Return checkpoint success and report requested policy"]
+    M -- "No before replace" --> O["Old checkpoint preserved; temp cleaned"]
+    M -- "No after replace" --> P["New file may be visible; durability unconfirmed; CLI fails"]
+    P --> Q["Release flock; resume from visible checkpoint when available"]
