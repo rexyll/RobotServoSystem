@@ -156,7 +156,7 @@ class BootstrapProfileStabilityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exceeds maximum_configuration_runs"):
             assess_bootstrap_profile_interval_stability(
                 _case(
-                    grid_point_counts=[3, 5, 7, 9, 11],
+                    grid_point_counts=[3, 5, 7, 9, 11, 13],
                     random_seeds=[1, 2, 3, 4, 5],
                 )
             )
