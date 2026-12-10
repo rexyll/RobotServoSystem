@@ -452,6 +452,9 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                     _, stderr = process.communicate(timeout=5)
                     self.fail(f"lock owner process did not start: {stderr}")
                 self.assertEqual(process.stdout.readline().strip(), "LOCKED")
+                with self.assertRaisesRegex(RuntimeError, "already locked"):
+                    with _checkpoint_lock(path, case):
+                        self.fail("a parent process acquired a lock held by its child")
                 process.terminate()
                 process.communicate(timeout=5)
                 with _checkpoint_lock(path, case):
