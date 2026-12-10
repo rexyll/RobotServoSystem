@@ -32,6 +32,35 @@
 4. Linux现有FRACAS/Taxonomy测试、macOS checkpoint专项测试及真实强刷新CLI smoke均通过。
 5. 报告只总结当前runner观测，不将其扩展为硬件级掉电持久性结论。
 
-## 当前证据状态
+## 最终CI证据（Run #227）
 
-代码、故障注入和计时脚本已提交 main；待 Run #218 完成后补录各 job 结果、实际样本统计与 artifact 标识。此前 Run #217 因 workflow heredoc 结束标记位置错误，在 job 启动前失败；已修正并重新触发。Run #217 不计入测试结果。
+GitHub Actions [Run #227](https://github.com/rexyll/RobotServoSystem/actions/runs/48563582885) overall success，验收提交：`c6190877b3cc59b6051621ed189849f4a61a0d2f`。
+
+- Linux：18个测试模块、182/182测试通过；checkpoint专项54/54；21/21合成CLI smoke。
+- macOS：26.7.2 / arm64 / Python 3.15.2；checkpoint专项54项中51通过、3项Linux进程控制测试跳过；目录/文件/replace后父目录F_FULLFSYNC探测均成功；强刷新CLI smoke和benchmark全部成功。
+- 基准：每种同步策略、每种操作100个有效样本，预热8轮，payload准确4096字节。原始JSON归档于`resources/datasets/servo-checkpoint-durability-benchmark-run-227.json`。
+- Artifact：[16414285521](https://github.com/rexyll/RobotServoSystem/actions/runs/48563582885/artifacts/16414285521)，ZIP SHA-256 `3f491a37f372063d5d4c884e42269ad9b5028f1f3984fa4e3546c51584d130d9`。
+
+## 实测延迟（µs）
+
+| 对象 | 策略 | p50 | p95 | p99 | mean |
+|---|---|---:|---:|---:|---:|
+| 文件fd | os.fsync | 173.833 | 370.106 | 455.805 | 197.342 |
+| 文件fd | F_FULLFSYNC | 1,011.458 | 1,673.219 | 2,674.523 | 1,102.573 |
+| 父目录fd | os.fsync | 2.875 | 8.509 | 17.065 | 4.115 |
+| 父目录fd | F_FULLFSYNC | 880.938 | 1,943.271 | 3,630.627 | 1,047.751 |
+
+F_FULLFSYNC/os.fsync的p50比值：文件fd 5.82×；父目录fd 306.41×。父目录普通fsync p50本身仅2.875 µs，倍率不宜脱离绝对时延解释。
+
+## 过程记录
+
+- Run #217因workflow heredoc结束标记位置错误，在job启动前失败；修正YAML。
+- Run #218因新增测试误用不包含checkpoint schedule字段的算法fixture，两个新用例在checkpoint初始化前发生KeyError；改为合法checkpoint run-definition。
+- Run #225在修正fixture后Linux validate成功，macOS runner当时仍排队。
+- Run #227以精确4 KiB payload完整执行Linux和macOS job并成功，作为最终验收证据。
+
+## 最终结论
+
+故障注入验证了replace前失败保留旧checkpoint、replace后目录同步失败时新checkpoint可见但持久性未确认，以及两种路径均可释放锁并重试恢复。当前GitHub-hosted macOS runner观测到F_FULLFSYNC延迟明显高于普通fsync，特别是父目录同步。保留默认`os-fsync`、将`macos-fullfsync`作为显式opt-in与样本结果一致。
+
+测量只代表一次GitHub-hosted macOS临时卷；底层文件系统和设备身份未采集，100样本不构成长期分布或设备群体统计。没有物理掉电、控制器缓存或真实伺服硬件验证。故障注入是Python调用边界的mock，不是存储介质实际返回EIO。
