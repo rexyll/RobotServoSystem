@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-motor-thermal-test-dataset-v1.schema.json",
+  "title": "Servo motor thermal test synchronized dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "evidence_type",
+    "test_date",
+    "run_configuration",
+    "timebase",
+    "maximum_allowed_channel_skew_s",
+    "channels",
+    "samples"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_type": {
+      "enum": [
+        "synthetic_calculation",
+        "manufacturer_documentation",
+        "measured",
+        "estimated",
+        "identified"
+      ]
+    },
+    "test_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "run_configuration": {
+      "type": "object",
+      "required": [
+        "motor_identity",
+        "drive_identity",
+        "drive_firmware",
+        "mounting_configuration",
+        "cooling_configuration",
+        "load_profile_id",
+        "ambient_temperature_c"
+      ],
+      "properties": {
+        "motor_identity": {
+          "type": "string"
+        },
+        "drive_identity": {
+          "type": "string"
+        },
+        "drive_firmware": {
+          "type": "string"
+        },
+        "mounting_configuration": {
+          "type": "string"
+        },
+        "cooling_configuration": {
+          "type": "string"
+        },
+        "load_profile_id": {
+          "type": "string"
+        },
+        "ambient_temperature_c": {
+          "type": "number"
+        }
+      }
+    },
+    "timebase": {
+      "type": "object",
+      "required": [
+        "clock_id",
+        "synchronization_method",
+        "maximum_alignment_uncertainty_s"
+      ],
+      "properties": {
+        "clock_id": {
+          "type": "string"
+        },
+        "synchronization_method": {
+          "type": "string"
+        },
+        "maximum_alignment_uncertainty_s": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "maximum_allowed_channel_skew_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "channels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "channel_id",
+          "quantity",
+          "unit",
+          "instrument_or_sensor_id",
+          "measurement_location",
+          "expected_period_s",
+          "maximum_valid_sample_gap_s",
+          "clock_id",
+          "calibration_status"
+        ],
+        "properties": {
+          "channel_id": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "instrument_or_sensor_id": {
+            "type": "string"
+          },
+          "measurement_location": {
+            "type": "string"
+          },
+          "expected_period_s": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "maximum_valid_sample_gap_s": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "clock_id": {
+            "type": "string"
+          },
+          "calibration_status": {
+            "enum": [
+              "valid",
+              "not_required_synthetic"
+            ]
+          },
+          "calibration_certificate_ref": {
+            "type": "string"
+          },
+          "calibration_valid_until": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "channel_id",
+          "time_s",
+          "value",
+          "sample_state"
+        ],
+        "properties": {
+          "channel_id": {
+            "type": "string"
+          },
+          "time_s": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number"
+          },
+          "sample_state": {
+            "enum": [
+              "valid",
+              "invalid",
+              "estimated",
+              "substituted"
+            ]
+          }
+        }
+      }
+    },
+    "raw_data_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "sha256",
+          "clock_id"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[A-Fa-f0-9]{64}$"
+          },
+          "clock_id": {
+            "type": "string"
+          },
+          "stream_type": {
+            "type": "string"
+          },
+          "sample_rate_hz": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object"
+    }
+  }
+}
