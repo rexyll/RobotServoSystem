@@ -1703,7 +1703,13 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
     def test_macos_fullfsync_file_failure_preserves_previous_checkpoint_and_releases_lock(self):
         if bootstrap_precision.fcntl is None:
             self.skipTest("POSIX flock/fcntl is unavailable")
-        case = _case(replicates=6)
+        case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-FULLFSYNC-FILE-FAILURE",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "checkpoint.json"
             checkpoint, _ = _load_or_create_checkpoint(path, case)
@@ -1749,7 +1755,13 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
     def test_macos_fullfsync_parent_directory_failure_reports_visible_checkpoint_and_recovers(self):
         if bootstrap_precision.fcntl is None:
             self.skipTest("POSIX flock/fcntl is unavailable")
-        case = _case(replicates=6)
+        case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-FULLFSYNC-DIRECTORY-FAILURE",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "checkpoint.json"
             checkpoint, _ = _load_or_create_checkpoint(path, case)
