@@ -1650,3 +1650,4 @@
 ### 56.229 CI验证与复验
 - FRACAS/Taxonomy Run [48531827545](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827545) success：168/168测试、checkpoint/CLI专项40/40、21/21 CLI smoke test、49/49工作流步骤通过。
 - Servo safety timing and arbitration audit Run [48531827600](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827600) success，test与collector-integration-smoke两个作业通过。
+- 补充覆盖stdout BrokenPipeError：CLI失败后释放锁并保留COMPLETED checkpoint，重启后可通过文件输出恢复。

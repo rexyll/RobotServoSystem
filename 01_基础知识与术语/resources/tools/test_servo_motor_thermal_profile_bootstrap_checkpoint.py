@@ -1239,5 +1239,76 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                     owner.communicate(timeout=15)
 
 
+    def test_cli_stdout_broken_pipe_releases_lock_and_completed_checkpoint_can_retry(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            lock_path = Path(str(checkpoint_path) + ".lock")
+            output_path = root / "recovered-result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+            environment = dict(os.environ)
+            pythonpath = environment.get("PYTHONPATH", "")
+            environment["PYTHONPATH"] = str(module_dir) + (
+                os.pathsep + pythonpath if pythonpath else ""
+            )
+            wrapper = (
+                "import builtins, sys\n"
+                "import servo_motor_thermal_profile_bootstrap_precision as cli\n"
+                "def broken_stdout(*args, **kwargs):\n"
+                "    raise BrokenPipeError('injected stdout BrokenPipeError')\n"
+                "builtins.print = broken_stdout\n"
+                "sys.argv = ['servo_motor_thermal_profile_bootstrap_precision.py'] + sys.argv[1:]\n"
+                "raise SystemExit(cli.main())\n"
+            )
+            failed = subprocess.run(
+                [
+                    sys.executable, "-c", wrapper,
+                    str(input_path),
+                    "--checkpoint", str(checkpoint_path),
+                    "--checkpoint-every-replicates", "1",
+                ],
+                cwd=str(module_dir), env=environment, capture_output=True,
+                text=True, timeout=180,
+            )
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn("injected stdout BrokenPipeError", failed.stderr)
+            self.assertTrue(checkpoint_path.is_file())
+            completed = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(completed["status"], "COMPLETED")
+            self.assertEqual(completed["resume_count"], 0)
+            self.assertFalse(output_path.exists())
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertTrue(lock_path.exists())
+
+            recovered = subprocess.run(
+                [
+                    sys.executable, str(tool_path), str(input_path),
+                    "--checkpoint", str(checkpoint_path),
+                    "--checkpoint-every-replicates", "1",
+                    "--output", str(output_path),
+                ],
+                cwd=str(module_dir), env=environment, capture_output=True,
+                text=True, timeout=180,
+            )
+            self.assertEqual(recovered.returncode, 0, recovered.stderr)
+            result = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
+            self.assertEqual(result["checkpointing"]["resume_count"], 1)
+            self.assertEqual(result["checkpointing"]["status"], "COMPLETED")
+            final_checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(final_checkpoint["status"], "COMPLETED")
+            self.assertEqual(final_checkpoint["resume_count"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

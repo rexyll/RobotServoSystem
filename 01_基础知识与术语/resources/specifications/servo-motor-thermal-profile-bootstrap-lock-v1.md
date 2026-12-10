@@ -102,3 +102,8 @@
 - FRACAS/Taxonomy Run [48531827545](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827545) success：18个测试模块168/168、checkpoint/CLI专项40/40、21/21 CLI smoke test、49/49工作流步骤通过。
 - Servo safety timing and arbitration audit Run [48531827600](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827600) success：test与collector-integration-smoke两个作业均通过。
 - 仅为synthetic_calculation与GitHub Linux runner本机POSIX软件验证，不代表掉电、NFS/SMB、多主机或真实伺服硬件验证。
+
+## stdout写入失败与完成checkpoint重试（56.229补充）
+- 未提供`--output`时，CLI在checkpoint已经保存为`COMPLETED`后通过stdout打印JSON。若stdout写入触发`BrokenPipeError`（属于`OSError`），异常离开checkpoint lock context时必须释放flock；正式checkpoint仍保留`COMPLETED`状态。
+- 操作人员可使用相同输入和checkpoint重新运行CLI，并指定有效的`--output`文件路径。恢复加载将校验checkpoint并递增`resume_count`，复用已持久化replicate cache并重新发布结果。
+- 测试使用测试专用包装器在stdout打印边界确定性注入`BrokenPipeError`，随后检查锁可重新获取、checkpoint未丢失，并完成文件输出恢复。该注入验证Python异常/锁上下文路径，不替代不同终端、shell管道或远端会话的全面兼容测试。

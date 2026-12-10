@@ -2563,3 +2563,7 @@
 - 新增COMPLETED checkpoint与输出发布之间的SIGKILL测试：在输出原子发布入口暂停并确认checkpoint已COMPLETED后强杀owner；确认结果文件未产生、checkpoint字节不变，重启CLI后以`resume_count=1`恢复并生成结果。
 - Servo safety timing and arbitration audit Run [48531827600](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827600) success：`test`与`collector-integration-smoke`两个作业均通过。
 - 验证基于synthetic_calculation和GitHub Linux runner本机POSIX文件系统；不构成掉电持久性、网络/多主机文件锁或真实伺服硬件验证。
+
+### 56.229 stdout输出故障补充验证
+- 未指定`--output`时，若stdout写入抛出`BrokenPipeError`，CLI应非零退出并通过lock context释放flock；在此之前已保存的`COMPLETED` checkpoint保持不变。
+- 新增确定性BrokenPipe注入测试：验证锁可重新获取、checkpoint保持COMPLETED，并通过指定有效文件输出路径重启CLI；恢复结果`resume_count=1`。

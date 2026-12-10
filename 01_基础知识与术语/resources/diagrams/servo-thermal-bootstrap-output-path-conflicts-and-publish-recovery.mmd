@@ -15,3 +15,7 @@ flowchart TD
     K --> L["os.replace + fsync output directory"]
     J --> M["Unlock and close sidecar fd"]
     L --> M
+
+    E --> S{"stdout result write fails?"}
+    S -- "BrokenPipeError" --> T["Exit lock context; release flock; keep COMPLETED checkpoint"]
+    T --> U["Retry with valid --output file; reuse cache and publish result"]
