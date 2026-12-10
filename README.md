@@ -88,5 +88,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.237 Bootstrap checkpoint F_FULLFSYNC目录ENOTSUP后的锁释放与重试
 - 新增锁生命周期专项测试：在 `_checkpoint_lock` 持锁期间，临时文件 F_FULLFSYNC 成功、`os.replace` 已发生，父目录 F_FULLFSYNC 注入 `ENOTSUP`。
 - 验收异常传播、无普通 `os.fsync` 回退、替换后 checkpoint 可见但目录持久性未确认、临时文件清理；异常退出后必须能重新获取同一 sidecar 的 flock，并在故障解除后重试成功。
-- 测试提交：ff2c36ea0ebf1c236586f794da2e62728cb7fbca。CI Run [#236](https://github.com/rexyll/RobotServoSystem/actions/runs/48574994367) 正在执行；生产代码与 checkpoint/lock schema 不变。
+- 测试初始提交：ff2c36ea0ebf1c236586f794da2e62728cb7fbca；随后将“无普通 fsync 回退”断言移入 finally，确保异常路径上也必定执行，修正提交：b2b0b600f7ba480170852d7a547da46dc56c922e。最新 CI Run [#238](https://github.com/rexyll/RobotServoSystem/actions/runs/48575618632)：Linux `validate` 全部成功，macOS 专项仍 queued，跨平台验收未完成。生产代码与 checkpoint/lock schema 不变。
 - 专题报告、CSV 验收矩阵及 Mermaid 流程图归档于 01_基础知识与术语及其 resources/ 对应目录。
