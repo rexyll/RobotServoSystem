@@ -1,0 +1,8 @@
+phase,process_or_operation,injected_condition,expected_checkpoint_state,expected_result_file,expected_lock_state,acceptance_status
+1,first CLI launch,none before final checkpoint,IN_PROGRESS then COMPLETED,not yet published,CLI holds exclusive flock,assertions added; CI pending
+2,temporary checkpoint file sync,F_FULLFSYNC mocked success,unchanged until replace,not published,CLI holds exclusive flock,assertions added; CI pending
+3,atomic replace,none,COMPLETED visible at checkpoint path,not published,CLI holds exclusive flock,assertions added; CI pending
+4,parent directory sync,F_FULLFSYNC raises ENOTSUP after COMPLETED replace,COMPLETED visible; durability unconfirmed,not published,CLI exits and releases flock,assertions added; CI pending
+5,parent lock probe,no injected error,COMPLETED readable and unchanged,not published,parent process reacquires same checkpoint flock,assertions added; CI pending
+6,restart CLI,same macos-fullfsync policy; injection disabled,COMPLETED reused,resumable output published,CLI acquires and releases flock normally,assertions added; CI pending
+7,final result verification,none,COMPLETED with resume_count=1,exists and reports resumed_existing_checkpoint=true,lock no longer held,assertions added; CI pending

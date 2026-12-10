@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.237；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.238（CLI进程恢复用例待CI验收）；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -90,3 +90,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 验收异常传播、无普通 `os.fsync` 回退、替换后 checkpoint 可见但目录持久性未确认、临时文件清理；异常退出后必须能重新获取同一 sidecar 的 flock，并在故障解除后重试成功。
 - 测试初始提交：ff2c36ea0ebf1c236586f794da2e62728cb7fbca；随后将“无普通 fsync 回退”断言移入 finally，确保异常路径上也必定执行，修正提交：b2b0b600f7ba480170852d7a547da46dc56c922e。FRACAS/Taxonomy Run [#238](https://github.com/rexyll/RobotServoSystem/actions/runs/48575618632) 最终成功（workflow run_attempt=3）：macOS job `149289994733` 与 Linux `validate` job `149290115662` 均 success；macOS 原生能力探测、锁释放/重试测试、F_FULLFSYNC CLI smoke、benchmark及artifact上传步骤全部通过。此前两次 macOS 调度取消，第三次重跑完成双平台验收。生产代码与 checkpoint/lock schema 不变。
 - 专题报告、CSV 验收矩阵及 Mermaid 流程图归档于 01_基础知识与术语及其 resources/ 对应目录。
+
+
+## 56.238 Bootstrap checkpoint F_FULLFSYNC目录ENOTSUP后的CLI进程恢复
+- 将56.237的锁内单元测试扩展到正式CLI子进程：模拟macos-fullfsync下临时文件强刷新成功、COMPLETED checkpoint原子替换后父目录F_FULLFSYNC返回ENOTSUP。
+- 验收目标：CLI非零退出；已替换的COMPLETED checkpoint保持可见、结果文件尚未发布、临时文件清理；父进程重新获取flock；移除故障后以相同同步策略重启CLI并发布结果。
+- 测试提交：7cac3a8747a418a4d3204b358e4dbf415e4290a5。FRACAS/Taxonomy Run [#239](https://github.com/rexyll/RobotServoSystem/actions/runs/48586852884) 正在执行：Linux validate处于checkpoint测试步骤，macOS job排队；当前不标记测试通过。
+- 本轮通过子进程sitecustomize模拟Darwin/F_FULLFSYNC与ENOTSUP，仅验证CLI控制流和checkpoint恢复，不证明真实卷/设备行为；未修改生产实现、checkpoint v2、lock metadata v1、默认同步模式或V1.0任务基线。
