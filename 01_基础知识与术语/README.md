@@ -1693,3 +1693,10 @@
 - 实际在macOS 26.7.2 arm64 / Python3.15.2 runner验证文件fd、目录fd和replace后父目录fd的F_FULLFSYNC均成功。
 - checkpoint v2以optional、完整性保护的`durability_policy` metadata记录同步API；旧v2兼容。
 - Run [48558731218](https://github.com/rexyll/RobotServoSystem/actions/runs/48558731218) success：Linux180/180、checkpoint52/52、21/21CLI smoke、49/49；macOS52项中49通过/3项Linux专用skip。
+
+
+## 56.235 Bootstrap checkpoint F_FULLFSYNC失败恢复与延迟观测
+- 测试替换前文件F_FULLFSYNC EIO：旧checkpoint字节保持不变、临时文件清理、锁释放，移除故障后重新保存成功。
+- 测试替换后父目录F_FULLFSYNC EIO：新checkpoint可见且完整性有效，但目录持久性未确认；锁释放后可重新读取并重试。
+- macOS基准分别报告文件同步和父目录同步的p50/p95/p99；采样数、环境和计时区间随JSON结果归档。实测数值待Run #218补录。
+- 01.01仍进行中；V1.0冻结基线未改变。
