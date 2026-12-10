@@ -1717,4 +1717,4 @@
 ## 56.238 Bootstrap checkpoint F_FULLFSYNC目录ENOTSUP后的CLI进程恢复
 - 新增正式CLI子进程故障注入：checkpoint达到COMPLETED并完成os.replace后，模拟父目录F_FULLFSYNC返回ENOTSUP；验收CLI失败退出、checkpoint可见、结果未发布、锁释放。
 - 解除注入后，以相同输入、checkpoint路径及macos-fullfsync策略重启CLI，预期复用COMPLETED checkpoint并发布结果；保留真实硬件持久性声明边界。
-- 初版测试提交7cac3a8747a418a4d3204b358e4dbf415e4290a5；修正内存恢复状态断言的提交2890cf93ab73db6aa3a11b67dfdfa5981085e0d5。Run [#241](https://github.com/rexyll/RobotServoSystem/actions/runs/48587787122)：Linux validate job 149298986479 success，checkpoint专项58/58通过，新CLI恢复用例ok；macOS job 149298987054仍queued。
+- 初版测试提交7cac3a8747a418a4d3204b358e4dbf415e4290a5；修正内存恢复状态断言的提交2890cf93ab73db6aa3a11b67dfdfa5981085e0d5。Run [#241](https://github.com/rexyll/RobotServoSystem/actions/runs/48587787122)：Linux validate job 149298986479 success，checkpoint专项58/58通过，新CLI恢复用例ok。macOS job 149298987054 cancelled且无执行日志；单独重跑后attempt=2，新job 149311452997 queued。

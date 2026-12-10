@@ -95,5 +95,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.238 Bootstrap checkpoint F_FULLFSYNC目录ENOTSUP后的CLI进程恢复
 - 将56.237的锁内单元测试扩展到正式CLI子进程：模拟macos-fullfsync下临时文件强刷新成功、COMPLETED checkpoint原子替换后父目录F_FULLFSYNC返回ENOTSUP。
 - 验收目标：CLI非零退出；已替换的COMPLETED checkpoint保持可见、结果文件尚未发布、临时文件清理；父进程重新获取flock；移除故障后以相同同步策略重启CLI并发布结果。
-- 初版测试提交7cac3a8747a418a4d3204b358e4dbf415e4290a5在Run #239/#240暴露断言错误：加载函数把恢复后的内存对象转为IN_PROGRESS，而磁盘checkpoint仍保持COMPLETED。修正提交2890cf93ab73db6aa3a11b67dfdfa5981085e0d5改为检查内存IN_PROGRESS及磁盘字节不变。Run [#241](https://github.com/rexyll/RobotServoSystem/actions/runs/48587787122)：Linux validate job 149298986479 success，checkpoint专项58/58通过且新增CLI恢复测试为ok，后续CLI smoke/schema/resume检查全部success；macOS job 149298987054仍queued，跨平台验收未完成。
+- 初版测试提交7cac3a8747a418a4d3204b358e4dbf415e4290a5在Run #239/#240暴露断言错误：加载函数把恢复后的内存对象转为IN_PROGRESS，而磁盘checkpoint仍保持COMPLETED。修正提交2890cf93ab73db6aa3a11b67dfdfa5981085e0d5改为检查内存IN_PROGRESS及磁盘字节不变。Run [#241](https://github.com/rexyll/RobotServoSystem/actions/runs/48587787122)：Linux validate job 149298986479 success，checkpoint专项58/58通过且新增CLI恢复测试为ok，后续CLI smoke/schema/resume检查全部success。macOS首次job 149298987054 cancelled（无runner/steps/logs）；已单独重跑，当前attempt=2，新job 149311452997 queued。跨平台验收未完成。
 - 本轮通过子进程sitecustomize模拟Darwin/F_FULLFSYNC与ENOTSUP，仅验证CLI控制流和checkpoint恢复，不证明真实卷/设备行为；未修改生产实现、checkpoint v2、lock metadata v1、默认同步模式或V1.0任务基线。
