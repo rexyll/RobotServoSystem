@@ -30,7 +30,7 @@
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。已于56.183完成核心48项定义适用范围/别名/来源质量深度复核；全局语义治理仍在继续，01.01尚未达到章节验收条件。
 - 01.01 仍为进行中；01.02 尚未开始。
 
-- 2026-12-10 内部研究游标推进至56.237：补充macOS F_FULLFSYNC父目录ENOTSUP在checkpoint flock临界区内的异常退出、锁重新获取和恢复重试测试；详细报告及验收矩阵/流程图见对应56.237文档和resources。该轮仅增加mock故障测试，不修改生产checkpoint实现；最新CI Run #238的Linux validate已成功，macOS专项仍排队。
+- 2026-12-10 内部研究游标推进至56.237：补充macOS F_FULLFSYNC父目录ENOTSUP在checkpoint flock临界区内的异常退出、锁重新获取和恢复重试测试；详细报告及验收矩阵/流程图见对应56.237文档和resources。该轮仅增加mock故障测试，不修改生产checkpoint实现；FRACAS/Taxonomy Run #238最终成功（run_attempt=3），macOS job 149289994733、Linux validate job 149290115662均success。
 - 2026-12-09推进56.175～56.182：Linux host、CSI、node mount和四层关联输入可封装为离线证据包，并可通过包外DSSE Ed25519签名和独立信任策略进行真实性验证；CI #239通过：50组测试602/602，其中签名认证专题16/16。未做真实目标节点、TSA、Sigstore或WORM现场验证。未做真实目标节点或WORM现场验证，软件CI与现场验证不能相互替代。
 
 - 2026-12-06 全局术语治理首轮盘点：首次统计中文首选词碰撞候选82组/178条、英文首选词碰撞候选71组、缺少来源ID 34条；详见 `resources/term-audits/2026-12-06-global-terminology-collision-inventory.md`。随后完成SBOM组治理，3条历史ID映射至0512并保留旧记录；排除历史映射后，当前活动术语中文重复组81、英文重复组70（大小写敏感）。
@@ -1711,4 +1711,4 @@
 
 ### 56.237 Bootstrap checkpoint F_FULLFSYNC目录ENOTSUP后的锁释放与重试
 - 新增锁临界区组合故障测试；在父目录ENOTSUP时验证flock释放、同一sidecar重新加锁和故障解除后重试。测试提交ff2c36ea0ebf1c236586f794da2e62728cb7fbca，断言修正提交b2b0b600f7ba480170852d7a547da46dc56c922e。
-- 最新Run [#238](https://github.com/rexyll/RobotServoSystem/actions/runs/48575618632)：Linux validate成功；macOS专项queued，跨平台最终结论待复验。生产代码和checkpoint/lock schema不变。
+- FRACAS/Taxonomy Run [#238](https://github.com/rexyll/RobotServoSystem/actions/runs/48575618632)最终成功（run_attempt=3）：macOS job `149289994733`与Linux validate job `149290115662`均success；macOS原生探测、checkpoint锁释放/重试、F_FULLFSYNC CLI smoke、benchmark及artifact上传步骤全部通过。此前两次macOS调度取消，第三次重跑完成双平台验收。生产代码和checkpoint/lock schema不变。
