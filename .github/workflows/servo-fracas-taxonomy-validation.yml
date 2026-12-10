@@ -252,7 +252,7 @@ jobs:
           assert probe["fcntl_flock"]
           print(json.dumps(probe, sort_keys=True))
           PY
-      - name: Test bootstrap checkpoint and directory fsync recovery on macOS
+      - name: Test checkpoint directory and F_FULLFSYNC failure recovery on macOS
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_motor_thermal_profile_bootstrap_checkpoint.py
       - name: Smoke-test opt-in macOS F_FULLFSYNC checkpoint mode
