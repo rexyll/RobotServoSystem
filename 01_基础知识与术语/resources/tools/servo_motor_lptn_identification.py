@@ -50,17 +50,18 @@ def _jacobi_eigenvalues(matrix):
 def _rank_and_condition(design):
     rows, columns = len(design), len(design[0])
     norms = [math.sqrt(sum(row[j] * row[j] for row in design)) for j in range(columns)]
-    if any(norm <= 1e-14 for norm in norms):
-        return 0, math.inf, norms
-    normalized = [[row[j] / norms[j] for j in range(columns)] for row in design]
+    # Keep zero-information columns in the Gram matrix as zero columns so the
+    # reported rank reflects the actual number of independent parameters.
+    safe_norms = [norm if norm > 1e-14 else 1.0 for norm in norms]
+    normalized = [[row[j] / safe_norms[j] for j in range(columns)] for row in design]
     gram = [[sum(row[i] * row[j] for row in normalized) for j in range(columns)]
             for i in range(columns)]
     eigen = _jacobi_eigenvalues(gram)
-    max_eigen = max(eigen)
+    max_eigen = max(eigen, default=0.0)
     threshold = max_eigen * 1e-10
     positive = [value for value in eigen if value > threshold]
     rank = len(positive)
-    condition = math.sqrt(max_eigen / min(positive)) if rank == columns else math.inf
+    condition = math.sqrt(max_eigen / min(positive)) if max_eigen > 0 and rank == columns else math.inf
     return rank, condition, norms
 
 
@@ -144,12 +145,14 @@ def identify_lptn_conductances(case: dict) -> dict:
     design, target = [], []
     for k, interval in enumerate(intervals):
         dt = times[k + 1] - times[k]
-        powers = interval.get("losses_w", {})
+        powers = interval.get("losses_w")
         if not isinstance(powers, dict):
             raise ValueError(f"interval_losses[{k}].losses_w must be an object")
         next_temp = temps[k + 1]
         for node_index, node_id in enumerate(node_ids):
-            power = _number(powers.get(node_id, 0.0), f"interval_losses[{k}].{node_id}", )
+            power = _number(powers.get(node_id, 0.0), f"interval_losses[{k}].{node_id}")
+            if power < 0.0:
+                raise ValueError(f"interval_losses[{k}].{node_id} loss power must be >= 0")
             row = []
             for edge in normalized_edges:
                 a, b = edge["node_a"], edge["node_b"]
