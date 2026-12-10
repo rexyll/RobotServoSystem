@@ -456,3 +456,13 @@
 - specifications/servo-motor-thermal-model-v1.md：热平衡方程、参数来源、工作制和模型限制。
 - webpages/servo-motor-thermal-modeling-sources-2026.md：IEC 60034-1:2026、MathWorks、IET和IEEE来源摘要；SRC-01-1029～1032已登记。
 - 单节点模型不推断铁耗/磁体/机械损耗，不把转矩RMS直接转换为铜耗；无目标电机台架温升、热参数辨识或HIL/实机验证。
+
+
+## 2026-12-10 电机损耗分离与多节点LPTN辨识（56.211）
+- tools/servo_motor_lptn.py、tools/test_servo_motor_lptn.py：多节点热阻/热容网络模拟、隐式Euler、周期稳态和节点/损耗拓扑检查。
+- tools/servo_motor_lptn_identification.py、tools/test_servo_motor_lptn_identification.py：固定拓扑/热容条件下基于热平衡回归和NNLS辨识热导，检查设计矩阵秩与条件数。
+- schemas/servo-motor-lptn-case-v1.schema.json、examples/servo-motor-lptn-synthetic-input-v1.json：四节点合成热网络输入。
+- schemas/servo-motor-lptn-identification-v1.schema.json、examples/servo-motor-lptn-identification-synthetic-input-v1.json：三节点合成参数回收数据。
+- templates/servo-motor-loss-separation-v1.csv、servo-motor-lptn-temperature-measurements-v1.csv、servo-motor-lptn-thermal-edges-v1.csv：损耗、温度测点及热边记录模板。
+- specifications/servo-motor-loss-separation-and-lptn-identification-v1.md、webpages/servo-motor-loss-separation-and-lptn-identification-sources-2026.md：方法边界与标准/论文资料摘要。
+- 来源登记SRC-01-1033～1037，复用SRC-01-1032。合成结果不代表真实电机损耗或温升。
