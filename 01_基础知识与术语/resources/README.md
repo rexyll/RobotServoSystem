@@ -719,3 +719,11 @@
 - 来源摘要：webpages/servo-thermal-bootstrap-fsync-durability-levels-sources-2026.md，登记SRC-01-1084～1086。
 - term-audits/2026-12-10-servo-thermal-checkpoint-fsync-durability-levels-review.md、diagrams/servo-thermal-bootstrap-fsync-durability-levels.mmd、templates/servo-thermal-bootstrap-fsync-durability-validation-template.csv。
 - Run [48558731218](https://github.com/rexyll/RobotServoSystem/actions/runs/48558731218) success：Linux180/180、checkpoint52/52、21/21 CLI smoke、49/49；macOS52项49通过/3项Linux专用skip、9/9步骤与强刷新CLI smoke成功。
+
+
+## 2026-12-10 Bootstrap checkpoint F_FULLFSYNC失败恢复与延迟观测（56.235）
+- `tools/benchmark_servo_checkpoint_durability.py`：macOS临时卷普通fsync与F_FULLFSYNC文件/目录同步调用延迟观测脚本。
+- `webpages/servo-checkpoint-fsync-durability-benchmark-methods-2026.md`：采样范围、计时边界、分位数和外推限制。
+- `term-audits/2026-12-10-servo-checkpoint-fullfsync-failure-and-latency-review.md`：replace前/后故障窗口审查与验收清单。
+- `diagrams/servo-checkpoint-fsync-failure-and-benchmark-flow.mmd`、`templates/servo-checkpoint-fsync-latency-observation-template.csv`：流程图源与观测台账模板。
+- 结果JSON由GitHub Actions artifact归档；文件系统/设备身份不作推断。
