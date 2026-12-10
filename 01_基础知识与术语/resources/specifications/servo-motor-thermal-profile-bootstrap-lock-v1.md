@@ -4,8 +4,10 @@
 防止多个 CLI 进程并行恢复或更新同一个增量 Bootstrap checkpoint，造成 attempt 丢失、PRNG 状态覆盖或统计结果不可复现。
 
 ## 锁对象与身份
-- 对 checkpoint 路径 `P`，使用持久 sidecar `P.lock`。
-- cooperating processes 必须使用相同 checkpoint 路径字符串/规范路径，并遵守本协议。
+- 对 checkpoint 路径 P，先计算 Path(P).expanduser().resolve(strict=False) 得到规范绝对路径 P_c，再使用持久 sidecar P_c.lock。
+- 相对路径以进程当前工作目录为基准；~ 展开为用户主目录；. / .. 段及已存在路径组件中的符号链接被解析。
+- CLI在加锁前将checkpoint参数替换为 P_c；checkpoint load/save辅助函数也执行同样规范化。因此锁、读取、原子替换和结果中报告的checkpoint路径指向同一身份。
+- cooperating processes 即使使用相对/绝对路径、父目录折叠或符号链接别名，也会在稳定路径拓扑下竞争同一个 sidecar。
 - lock 文件以 `O_CREAT | O_RDWR` 创建，权限设置为 0600。
 - 不删除 lock 文件。文件存在不等于锁仍被持有；内核文件锁才是权威占用状态。
 
@@ -22,7 +24,9 @@
 - Python `fcntl` 为 Unix 接口；使用 checkpoint 的持久运行仅在支持 `fcntl.flock` 的平台上可用。无 checkpoint 模式不受此限制。
 - advisory lock 只约束遵守协议的参与者。手工工具或其他程序可忽略该锁。
 - 未验证 NFS、SMB/CIFS、容器跨主机共享卷或多主机部署的锁一致性。
-- 路径别名、符号链接或硬链接不会被主动归一化；协作者必须使用同一路径身份。
+- 硬链接、bind mount/不同挂载命名空间等并不由 Path.resolve 识别为同一文件身份；本协议不保证这些别名之间的互斥。
+- 规范化时解析已存在的符号链接组件；若外部进程在运行中替换目录/符号链接拓扑，或并发创建同名符号链接，仍存在文件系统命名空间竞态，不构成对抗性路径安全机制。
+- 本地测试覆盖相对/绝对/..路径、checkpoint末端符号链接、父目录符号链接和真实CLI跨别名竞争；不代表Windows、网络文件系统或跨主机部署已验证。
 - 本协议不是分布式锁、租约或崩溃恢复协调服务。
 
 ## 诊断元数据 Schema
@@ -34,3 +38,11 @@
 - Owner取得锁并将checkpoint保存为IN_PROGRESS后暂停；竞争CLI必须立即失败，不得改变checkpoint内容或预先存在的输出文件。
 - Owner恢复后完成整个分析、写出结果并将checkpoint状态标记为COMPLETED。
 - 该验证仅针对Linux本机文件系统上的协作进程；不覆盖NFS/SMB或多主机共享文件系统。
+
+
+## 路径别名竞争治理（56.226）
+- _canonical_checkpoint_path 是锁路径与checkpoint I/O路径的单一归一化入口；CLI在建立lock context前规范化参数，防止获得锁后仍经由别名读写另一目标。
+- lock metadata schema保持v1，checkpoint内容schema保持v2；本轮不增加持久化字段，也不执行checkpoint迁移。
+- 自动化测试覆盖相对/绝对/..路径、最终文件符号链接、父目录符号链接；异常退出后可重新获得锁。
+- 端到端双CLI测试由owner通过符号链接checkpoint路径、competitor通过真实目标路径启动。期望同一规范sidecar使competitor失败，且既有checkpoint和失败方输出不变。
+- 路径规范化只针对本机可解析路径名；硬链接、bind mount、NFS/SMB、多主机共享路径及运行过程中外部篡改目录拓扑不在承诺范围。

@@ -749,6 +749,18 @@ def _checkpoint_run_fingerprint(case):
     return _canonical_sha256(identity)
 
 
+def _canonical_checkpoint_path(path):
+    """Return the single filesystem path identity used by checkpoint locks and I/O.
+
+    resolve(strict=False) expands '~', makes the path absolute, folds dot/parent
+    segments, and resolves symlinks in existing path components even when the
+    final checkpoint file has not been created yet.
+    """
+    checkpoint_path = Path(path).expanduser().resolve(strict=False)
+    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+    return checkpoint_path
+
+
 @contextmanager
 def _checkpoint_lock(path, case):
     """Hold an exclusive process lock for one checkpoint's full run lifecycle.
@@ -763,10 +775,7 @@ def _checkpoint_lock(path, case):
             "omit --checkpoint to run without persistent checkpointing"
         )
 
-    checkpoint_path = Path(path).expanduser()
-    if not checkpoint_path.is_absolute():
-        checkpoint_path = Path.cwd() / checkpoint_path
-    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+    checkpoint_path = _canonical_checkpoint_path(path)
     lock_path = checkpoint_path.with_name(checkpoint_path.name + ".lock")
     flags = os.O_CREAT | os.O_RDWR
     if hasattr(os, "O_CLOEXEC"):
@@ -816,6 +825,7 @@ def _checkpoint_lock(path, case):
 
 
 def _load_or_create_checkpoint(path, case):
+    path = _canonical_checkpoint_path(path)
     schedule = list(case["bootstrap_replicate_schedule"])
     run_fingerprint = _checkpoint_run_fingerprint(case)
     source_fingerprint = _checkpoint_source_fingerprint()
@@ -877,8 +887,7 @@ def _load_or_create_checkpoint(path, case):
 
 
 def _save_checkpoint_atomic(path, checkpoint):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path = _canonical_checkpoint_path(path)
     integrity_payload = dict(checkpoint)
     integrity_payload.pop("integrity_sha256", None)
     checkpoint["integrity_sha256"] = _canonical_sha256(integrity_payload)
@@ -918,7 +927,7 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument(
         "--checkpoint", type=Path,
-        help="atomically persisted JSON checkpoint; uses an exclusive sidecar process lock",
+        help="atomically persisted JSON checkpoint; path is normalized before exclusive sidecar locking",
     )
     parser.add_argument(
         "--checkpoint-every-replicates", type=int, default=5,
@@ -935,6 +944,10 @@ def main():
             args.checkpoint_every_replicates,
             "checkpoint_every_replicates", 1, 100,
         )
+        if args.checkpoint is not None:
+            # Use exactly the same canonical path for sidecar locking, every
+            # checkpoint read/write, and the path reported in the CLI result.
+            args.checkpoint = _canonical_checkpoint_path(args.checkpoint)
         lock_context = (
             _checkpoint_lock(args.checkpoint, case)
             if args.checkpoint is not None

@@ -2505,3 +2505,11 @@
 - 新增双CLI用例在CI中执行约8.2秒；仅在Linux/POSIX环境运行。测试通过并不代表NFS/SMB/跨主机锁语义或真实机器人硬件验证。
 - Servo safety timing and arbitration audit Run [48508329372](https://github.com/rexyll/RobotServoSystem/actions/runs/48508329372) success；两个作业均通过。
 - 全部输入属于synthetic_calculation；无真实热台架、HIL、实机或多主机共享文件系统验证。
+
+
+## 56.226 伺服电机热模型 Bootstrap checkpoint 锁路径规范化与别名竞争治理
+- 新增统一的 _canonical_checkpoint_path，使用 Path.expanduser().resolve(strict=False) 规范绝对路径、相对路径、. / .. 段及已存在路径组件中的符号链接，并在规范化后创建父目录。
+- CLI在获取锁之前将 args.checkpoint 替换为规范路径；sidecar锁、checkpoint读取、原子写入和结果中的 checkpoint_path 都使用同一个路径身份。读/写辅助函数再次规范化，防止绕过CLI入口的调用产生不同身份。
+- 新增相对/绝对/父目录折叠、末端符号链接、父目录符号链接及临界区异常后的锁释放测试；将双CLI竞争升级为owner通过符号链接路径、competitor通过真实目标路径争锁。
+- checkpoint v2格式、锁元数据v1 Schema和原子写入协议不变；明确硬链接、bind mount、网络文件系统及路径在运行期间被外部改写的语义不在本轮保证范围。
+- 新增专项报告、流程图和路径别名验证CSV；复用SRC-01-1074～1075，不新增外部来源。当前验证状态：等待CI复验。

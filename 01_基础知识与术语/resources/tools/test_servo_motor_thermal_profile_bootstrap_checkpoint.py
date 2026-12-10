@@ -18,6 +18,7 @@ from servo_motor_thermal_profile_bootstrap import (
 import servo_motor_thermal_profile_bootstrap_precision as bootstrap_precision
 
 from servo_motor_thermal_profile_bootstrap_precision import (
+    _canonical_checkpoint_path,
     _checkpoint_lock,
     _load_or_create_checkpoint,
     _save_checkpoint_atomic,
@@ -403,6 +404,80 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                         self.fail("a second writer acquired the same checkpoint")
                 self.assertEqual(path.read_bytes(), checkpoint_before)
 
+    def test_checkpoint_relative_and_parent_segment_paths_share_one_lock_identity(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "nested").mkdir()
+            canonical = root / "bootstrap.json"
+            canonical.write_bytes(b"stable checkpoint bytes")
+            previous_cwd = Path.cwd()
+            try:
+                os.chdir(root)
+                relative_alias = Path("nested") / ".." / "bootstrap.json"
+                absolute_alias = root / "nested" / ".." / "bootstrap.json"
+                self.assertEqual(_canonical_checkpoint_path(relative_alias), canonical.resolve())
+                self.assertEqual(_canonical_checkpoint_path(absolute_alias), canonical.resolve())
+                with _checkpoint_lock(relative_alias, _case()):
+                    with self.assertRaisesRegex(RuntimeError, "already locked"):
+                        with _checkpoint_lock(canonical, _case()):
+                            self.fail("absolute checkpoint path bypassed relative-path lock")
+                self.assertTrue(Path(str(canonical.resolve()) + ".lock").exists())
+                self.assertFalse(Path(str(absolute_alias) + ".lock").exists())
+            finally:
+                os.chdir(previous_cwd)
+
+    def test_checkpoint_final_symlink_alias_uses_target_lock_and_io_identity(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "bootstrap.json"
+            target.write_bytes(b"stable target bytes")
+            alias = root / "bootstrap-alias.json"
+            alias.symlink_to(target.name)
+            target_lock = Path(str(target.resolve()) + ".lock")
+            alias_lock = Path(str(alias) + ".lock")
+            self.assertEqual(_canonical_checkpoint_path(alias), target.resolve())
+            with _checkpoint_lock(alias, _case()):
+                self.assertTrue(target_lock.exists())
+                self.assertFalse(alias_lock.exists())
+                with self.assertRaisesRegex(RuntimeError, "already locked"):
+                    with _checkpoint_lock(target, _case()):
+                        self.fail("target path bypassed final-component symlink lock")
+            self.assertEqual(target.read_bytes(), b"stable target bytes")
+
+    def test_checkpoint_symlinked_parent_directory_uses_real_directory_lock(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            real_parent = root / "real"
+            real_parent.mkdir()
+            alias_parent = root / "alias"
+            alias_parent.symlink_to(real_parent, target_is_directory=True)
+            real_path = real_parent / "bootstrap.json"
+            alias_path = alias_parent / "bootstrap.json"
+            self.assertEqual(_canonical_checkpoint_path(alias_path), real_path.resolve())
+            with _checkpoint_lock(alias_path, _case()):
+                self.assertTrue(Path(str(real_path) + ".lock").exists())
+                self.assertFalse(Path(str(alias_path) + ".lock").exists())
+                with self.assertRaisesRegex(RuntimeError, "already locked"):
+                    with _checkpoint_lock(real_path, _case()):
+                        self.fail("real parent path bypassed symlinked-parent lock")
+
+    def test_checkpoint_lock_releases_after_exception_in_critical_section(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            with self.assertRaisesRegex(ValueError, "injected owner failure"):
+                with _checkpoint_lock(path, _case()):
+                    raise ValueError("injected owner failure")
+            with _checkpoint_lock(path, _case()):
+                self.assertTrue(Path(str(path.resolve()) + ".lock").exists())
+
     def test_checkpoint_lock_releases_on_scope_exit_without_unlinking_lockfile(self):
         if bootstrap_precision.fcntl is None:
             self.skipTest("POSIX flock is unavailable")
@@ -486,6 +561,8 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             root = Path(directory)
             input_path = root / "input.json"
             checkpoint_path = root / "shared-checkpoint.json"
+            checkpoint_alias_path = root / "shared-checkpoint-alias.json"
+            checkpoint_alias_path.symlink_to(checkpoint_path.name)
             owner_output = root / "owner-output.json"
             competitor_output = root / "competitor-output.json"
             competitor_sentinel = b"competitor output must remain untouched\n"
@@ -498,13 +575,17 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                 str(module_dir)
                 + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
             )
-            command = [
-                sys.executable, str(tool_path), str(input_path),
+            common_command = [sys.executable, str(tool_path), str(input_path)]
+            owner_command = common_command + [
+                "--checkpoint", str(checkpoint_alias_path),
+                "--checkpoint-every-replicates", "1",
+            ]
+            competitor_command = common_command + [
                 "--checkpoint", str(checkpoint_path),
                 "--checkpoint-every-replicates", "1",
             ]
             owner = subprocess.Popen(
-                command + ["--output", str(owner_output)],
+                owner_command + ["--output", str(owner_output)],
                 cwd=str(module_dir), env=environment,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
             )
@@ -554,7 +635,7 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
 
                 checkpoint_before = checkpoint_path.read_bytes()
                 competitor = subprocess.Popen(
-                    command + ["--output", str(competitor_output)],
+                    competitor_command + ["--output", str(competitor_output)],
                     cwd=str(module_dir), env=environment,
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                 )
@@ -583,6 +664,11 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                 self.assertTrue(owner_output.is_file())
                 owner_result = json.loads(owner_output.read_text(encoding="utf-8"))
                 self.assertTrue(owner_result["checkpointing"]["enabled"])
+                self.assertEqual(
+                    owner_result["checkpointing"]["checkpoint_path"],
+                    str(checkpoint_path.resolve()),
+                )
+                self.assertTrue(checkpoint_alias_path.is_symlink())
                 self.assertEqual(owner_result["checkpointing"]["status"], "COMPLETED")
                 completed_checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
                 self.assertEqual(completed_checkpoint["status"], "COMPLETED")

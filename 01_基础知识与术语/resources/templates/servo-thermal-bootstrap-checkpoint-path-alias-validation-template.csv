@@ -1,0 +1,7 @@
+case_id,path_form,owner_path,competitor_path,alias_kind,expected_canonical_checkpoint,expected_lock_path,expected_owner,expected_competitor,checkpoint_before_sha256,checkpoint_after_sha256,competitor_output_before_sha256,competitor_output_after_sha256,owner_exit_code,competitor_exit_code,checkpoint_final_status,result,evidence_ref,notes
+PATH-001,relative,,,,,,,,,,,,,,,,,
+PATH-002,absolute-with-parent-segments,,,,,,,,,,,,,,,,,
+PATH-003,final-file-symlink,,,,,,,,,,,,,,,,,
+PATH-004,symlinked-parent-directory,,,,,,,,,,,,,,,,,
+PATH-005,CLI-owner-symlink-competitor-target,,,,,,,,,,,,,,,,,
+PATH-006,exception-release,,,,,,,,,,,,,,,,,

@@ -628,3 +628,11 @@
 - diagrams/servo-thermal-bootstrap-dual-cli-contention.mmd：双CLI竞争与胜者恢复流程图。
 - templates/servo-thermal-bootstrap-dual-cli-contention-template.csv：owner/competitor进程、锁状态、checkpoint摘要、输出完整性和退出码记录模板。
 - 双CLI端到端测试位于tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py；复用SRC-01-1074～1075。
+
+
+## 2026-12-10 Bootstrap checkpoint路径规范化与别名竞争（56.226）
+- tools/servo_motor_thermal_profile_bootstrap_precision.py：规范化路径 helper，并将CLI锁/读/写统一到规范路径。
+- tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py：相对/绝对/..路径、文件与父目录符号链接、异常后锁释放及双CLI别名竞争测试。
+- specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：补充路径身份规范与未验证边界。
+- term-audits/2026-12-10-servo-thermal-bootstrap-checkpoint-path-alias-review.md：专项设计与证据边界。
+- diagrams/servo-thermal-bootstrap-checkpoint-path-alias-governance.mmd、templates/servo-thermal-bootstrap-checkpoint-path-alias-validation-template.csv：流程图源和验收记录模板。

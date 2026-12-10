@@ -1607,3 +1607,10 @@
 - FRACAS/Taxonomy Run [48508329370](https://github.com/rexyll/RobotServoSystem/actions/runs/48508329370) success：18个测试模块147/147通过，checkpoint专项19/19通过，21/21合成CLI smoke test通过，49/49工作流步骤成功。
 - 双CLI真实竞争测试通过：失败方未改checkpoint、不覆盖输出；owner恢复后完成并保存COMPLETED状态。
 - Servo safety timing audit Run [48508329372](https://github.com/rexyll/RobotServoSystem/actions/runs/48508329372) success。所有案例均为synthetic_calculation，不代表硬件或多主机验证。
+
+
+## 56.226 Bootstrap checkpoint路径规范化与别名竞争
+- 新增 _canonical_checkpoint_path，统一CLI参数、sidecar锁、checkpoint读取/写入及结果报告中的路径身份。
+- 验证相对/绝对路径、..段、文件符号链接、父目录符号链接以及临界区异常后的锁释放。
+- 双CLI测试中owner使用符号链接路径、competitor使用真实目标路径，验证二者不能取得不同锁。
+- checkpoint v2与lock metadata v1 schema不变；硬链接、bind mount、网络文件系统和多主机共享卷不在验证范围。内部研究游标56.226。

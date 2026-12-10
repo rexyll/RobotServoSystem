@@ -1,0 +1,14 @@
+flowchart TD
+    A["CLI receives --checkpoint path"] --> B["expanduser + resolve(strict=False)"]
+    B --> C["Create canonical parent directory"]
+    C --> D["Set args.checkpoint = canonical path"]
+    D --> E["Open canonical checkpoint.lock"]
+    E --> F{"flock LOCK_EX | LOCK_NB"}
+    F -- "busy" --> G["Fail before checkpoint read/write"]
+    F -- "acquired" --> H["Load/create canonical checkpoint"]
+    H --> I["Atomic saves use canonical path"]
+    I --> J["Write result with canonical checkpoint_path"]
+    J --> K["Unlock and close descriptor"]
+    L["Alias CLI path: relative / .. / symlink"] --> B
+    M["Other CLI path: canonical target"] --> B
+    N["Hardlink / bind mount / network FS"] -. "not guaranteed" .-> O["Out of scope"]
