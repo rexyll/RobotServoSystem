@@ -2322,3 +2322,10 @@
 - 关键边界：当前预测范围是确定性热模型均值/响应的点态置信集合，不包含模型形式误差或新观测噪声，不是完整观测prediction interval或同时全轨迹置信带；组合一维Profile-Wise集合只是完整似然预测集合的近似，二维区域为有限网格近似，优化器不保证多模态全局最优。
 - 所有案例为synthetic_calculation；没有目标电机实测参数Profile、真实预测区间、独立工况覆盖率、热台架/HIL/实机验证。CI仅验证程序和合成案例。
 - 56.216属于01.01内部研究增补，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。当前内部研究游标更新为56.216。
+
+
+### 56.216 CI验证与最终复验
+- GitHub Actions FRACAS/Taxonomy Validation Run [48486475564](https://github.com/rexyll/RobotServoSystem/actions/runs/48486475564) success；代码head SHA **a0e4f2376b6ef37f2b43b43073c6b11e46895b1c**；12套单元测试合计**93/93**通过，**13/13**条合成CLI smoke test全部通过，FRACAS/taxonomy/FMEA交叉引用验证成功。
+- 同一head SHA的Servo safety timing and arbitration audit Run [48486475382](https://github.com/rexyll/RobotServoSystem/actions/runs/48486475382) success。
+- 本轮新增7项Profile-Wise预测测试覆盖单节点/多节点LPTN、二维参数联合区域、校准/验证run隔离、验证值不反向影响参数拟合及非法输出键拒绝。
+- CI只证明代码、Schema/输入和synthetic_calculation案例的软件行为；没有真实电机预测覆盖率、profile参数置信域实测验证、热台架/HIL/实机数据。

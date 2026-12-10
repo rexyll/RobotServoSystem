@@ -522,3 +522,5 @@
 - `specifications/servo-motor-thermal-profile-wise-prediction-v1.md`、`webpages/servo-thermal-profile-prediction-sources-2026.md`；SRC-01-1060～1062已登记。
 - 当前只生成确定性模型响应的点态置信集合，不含观测噪声/模型形式误差，不是完整future observation prediction interval；组合profile-wise envelope为近似整体置信集合，二维区域受网格分辨率和局部优化影响。
 - 所有输入/验证案例为synthetic_calculation；无真实电机预测区间覆盖/HIL/实机证据。
+
+- 56.216 CI：Run 48486475564 success，7项新增测试、全部93项工作流单元测试和13条CLI smoke test通过；并行Servo safety timing and arbitration audit Run 48486475382 success。未执行目标电机预测覆盖实测。

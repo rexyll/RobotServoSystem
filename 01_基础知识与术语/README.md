@@ -1487,3 +1487,5 @@
 - 新增Schema、合成输入和三张CSV模板：预测工况、validation观测、二维联合profile区域。
 - 输出包括每个参数的一维profile预测范围、合并profile-wise预测置信集合、指定参数对二维联合置信域预测范围、独立validation coverage。
 - 边界：区间是确定性模型响应的点态置信集合，不含新观测噪声/模型形式误差；二维网格是近似；验证覆盖率是描述统计，不证明真实95%覆盖。全量案例为synthetic_calculation。
+
+- CI：FRACAS/Taxonomy Run [48486475564](https://github.com/rexyll/RobotServoSystem/actions/runs/48486475564) success；93/93单元测试、13/13合成CLI全部通过；并行安全时序审计Run [48486475382](https://github.com/rexyll/RobotServoSystem/actions/runs/48486475382) success。仅证明程序及合成数据流程。
