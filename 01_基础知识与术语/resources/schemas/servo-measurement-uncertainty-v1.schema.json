@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-measurement-uncertainty-v1.schema.json",
+  "title": "Scalar measurement uncertainty budget",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "measurand",
+    "unit",
+    "evidence_type",
+    "components"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "measurand": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_type": {
+      "enum": [
+        "synthetic_calculation",
+        "manufacturer_documentation",
+        "measured",
+        "estimated",
+        "identified"
+      ]
+    },
+    "measurement_result": {
+      "type": "number"
+    },
+    "coverage_factor": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "evaluation_type",
+          "distribution",
+          "input_unit",
+          "sensitivity_coefficient",
+          "standard_uncertainty"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "evaluation_type": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "distribution": {
+            "enum": [
+              "normal",
+              "rectangular",
+              "triangular",
+              "student_t",
+              "other"
+            ]
+          },
+          "input_unit": {
+            "type": "string"
+          },
+          "sensitivity_coefficient": {
+            "type": "number"
+          },
+          "standard_uncertainty": {
+            "type": "number",
+            "minimum": 0
+          },
+          "degrees_of_freedom": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "source_ref": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "correlations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "component_a",
+          "component_b",
+          "correlation_coefficient"
+        ],
+        "properties": {
+          "component_a": {
+            "type": "string"
+          },
+          "component_b": {
+            "type": "string"
+          },
+          "correlation_coefficient": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object"
+    }
+  }
+}
