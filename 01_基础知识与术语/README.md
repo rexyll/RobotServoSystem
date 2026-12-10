@@ -1530,3 +1530,10 @@
 - 工具与专项测试：resources/tools/servo_motor_thermal_profile_bootstrap_stability.py、test_servo_motor_thermal_profile_bootstrap_stability.py。
 - 新增Schema、合成示例、规范、流程图、两张CSV模板、来源摘要及SRC-01-1068～1069。
 - 采用网格点数×随机种子全因子矩阵，分离网格效应与seed效应；对同一基准配置另做完整JSON重复运行。稳定性检查分量拓扑、搜索边界标志、端点偏移、端点MC歧义与搜索预算。
+
+ 
+### 56.220 CI验证
+- FRACAS/Taxonomy Run [48495266456](https://github.com/rexyll/RobotServoSystem/actions/runs/48495266456) success；16个测试模块119/119通过，新增稳定性测试7/7通过，18/18条合成CLI smoke test通过；FRACAS/taxonomy/FMEA校验通过。
+- 安全时序审计Run [48495080957](https://github.com/rexyll/RobotServoSystem/actions/runs/48495080957) success。
+- 首轮专项测试矩阵用例将25组误作为超限，已改为30组输入复验通过；工具本身未变。
+- 以上只代表代码与synthetic_calculation验证，不代表真实电机实验或端点稳定性结论。

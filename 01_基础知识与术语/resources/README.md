@@ -568,3 +568,10 @@
 - 每对结果比较置信集合分量数、边界截断、端点偏移、端点Bootstrap分位数MC歧义和搜索预算；输出STABLE、SENSITIVE或INCONCLUSIVE状态。
 - 新增7项测试、Schema、synthetic示例、规范、专题报告、流程图、两张CSV模板及SRC-01-1068～1069来源摘要。
 - 注意：最密网格只是参考，可能仍漏掉窄置信分量；有限seed数不建立严格MC误差上界；不代表实测/台架/HIL/实机验证。
+
+ 
+### 56.220 CI验证
+- FRACAS/Taxonomy Run [48495266456](https://github.com/rexyll/RobotServoSystem/actions/runs/48495266456) success：119/119单元测试、18/18合成CLI smoke test、FRACAS/taxonomy/FMEA引用检查通过；56.220专项7/7。
+- 首轮矩阵超限测试使用5×5=25而未越过默认上限，已修正为6×5=30并最终通过；稳定性工具逻辑无需修改。
+- 安全时序审计Run [48495080957](https://github.com/rexyll/RobotServoSystem/actions/runs/48495080957) success。
+- CI仅代表软件行为和synthetic_calculation验证。

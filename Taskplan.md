@@ -2394,3 +2394,11 @@
 - 新增7项单元测试、Schema、合成示例、技术规范、专题报告、流程图、两张CSV模板和来源摘要；登记SRC-01-1068～1069。
 - 限制：最密网格不代表精确解；所有测试网格可能共同漏掉窄区间；有限seed样本不建立严格Monte Carlo误差上界；本轮不扫描Bootstrap复制数、优化器起点/预算及模型形式。
 - 所有示例均为synthetic_calculation；未执行真实电机测量、热台架、HIL或实机验证。56.220为01.01内部研究增补，不修改冻结V1.0任务基线；01.01继续进行中，01.02未启动。
+
+ 
+### 56.220 CI验证与最终复验
+- 首轮Run [48495081027](https://github.com/rexyll/RobotServoSystem/actions/runs/48495081027)因专项测试矩阵边界输入未真正超过默认25组而失败；将测试改为6个网格水平×5个seed（30组），只修正测试输入，不改变工具逻辑。
+- 修正后FRACAS/Taxonomy Validation Run [48495266456](https://github.com/rexyll/RobotServoSystem/actions/runs/48495266456) success；最终代码head SHA **81902c41eb8d079da81889ad8c81cee0346e01d1**。
+- 工作流16个测试模块**119/119**单元测试通过；56.220专项测试**7/7**通过；**18/18**条合成CLI smoke test通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
+- 并行 Servo safety timing and arbitration audit Run [48495080957](https://github.com/rexyll/RobotServoSystem/actions/runs/48495080957) success。
+- 以上仅为软件、算法实现和synthetic_calculation流程验证；不代表真实电机端点稳定性、统计覆盖率、热台架、HIL或实机验证。
