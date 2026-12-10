@@ -1,0 +1,9 @@
+case_id,platform,scenario,expected,observed,evidence,limits
+MACOS-001,macOS 26.7.2 arm64,Native directory open and fsync,Directory descriptor opens; S_ISDIR true; fsync success,Passed,Run 48555741897 probe,Runner temporary filesystem type not identified
+MACOS-002,macOS 26.7.2 arm64,Native O_DIRECTORY branch,Use O_RDONLY|O_DIRECTORY and fsync parent,Passed,O_DIRECTORY available true; checkpoint tests passed,One runner image only
+MACOS-003,macOS 26.7.2 arm64,No-O_DIRECTORY fallback,Force flag zero; O_RDONLY open; fstat directory; fsync success,Passed,test_checkpoint_directory_fsync_fallback_without_o_directory,Flag simulated absent; system still macOS
+MACOS-004,macOS 26.7.2 arm64,Non-directory descriptor rejection,Raise ENOTDIR and close descriptor,Passed,test_directory_fsync_fallback_rejects_non_directory_descriptor,Descriptor substitution is a software injection
+MACOS-005,macOS 26.7.2 arm64,Directory fsync EIO after replace,CLI fails; new checkpoint visible; lock released; retry resumes,Passed,test_checkpoint_directory_fsync_failure_leaves_visible_commit_and_cli_can_resume,Injected EIO not power loss
+MACOS-006,macOS 26.7.2 arm64,Checkpoint specialized suite,48 tests executed; Linux-only process tests skipped,45 passed 3 skipped in 6.919s,Run 48555741897 macOS job,Skipped tests require Linux SIGSTOP/SIGCONT/SIGKILL
+LINUX-001,ubuntu-latest,Full FRACAS/Taxonomy suite,18 modules/176 tests and CLI smoke tests pass,176/176; 21/21; 49/49,Run 48555741897 validate job,Hosted Linux runner only
+MACOS-007,macOS 26.7.2 arm64,Power loss/device cache behavior,Do not infer from syscall success,Not tested,macOS fsync(2) source SRC-01-1082,No physical power-cut test or F_FULLFSYNC validation

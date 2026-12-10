@@ -1643,3 +1643,8 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 ## 本轮新增来源（2026-12-10，56.232 Bootstrap checkpoint跨平台目录fsync回退）
 - **SRC-01-1080 — Python Software Foundation. Python Library Reference: `os.O_DIRECTORY` and `os.open`.** https://docs.python.org/3/library/os.html#os.O_DIRECTORY。访问日期2026-12-10。官方文档将`O_DIRECTORY`列为扩展常量，并说明扩展常量并非所有C库都提供；`os.open`使用平台打开标志返回文件描述符。用于确定O_DIRECTORY不是跨平台必备常量，以及无此标志时采用O_RDONLY回退。核验等级E1（Python官方文档）。摘要：resources/webpages/servo-thermal-bootstrap-directory-fsync-portability-sources-2026.md。
 - **SRC-01-1081 — Python Software Foundation. Python Library Reference: `os.fstat(fd)` and `stat.S_ISDIR(mode)`.** https://docs.python.org/3/library/stat.html#stat.S_ISDIR；相关API：https://docs.python.org/3/library/os.html#os.fstat。访问日期2026-12-10。`os.fstat`检查文件描述符关联对象的状态；`stat.S_ISDIR`判断mode是否对应目录。用于在无O_DIRECTORY标志的回退路径中核验实际打开的fd，避免对普通文件执行目录fsync。核验等级E1（Python官方文档）。摘要：同上。
+
+
+## 本轮新增来源（2026-12-10，56.233 Bootstrap checkpoint真实macOS目录fsync验证）
+- **SRC-01-1082 — macOS 26.7 System Calls Manual, `fsync(2)`.** https://man.freebsd.org/cgi/man.cgi?apropos=0&manpath=macOS+26.7&query=fsync&sektion=2。访问日期2026-12-10。macOS系统调用手册说明fsync同步文件描述符关联对象的修改数据和属性，同时提醒驱动器可能继续缓存或重排写入；对于更强设备刷新要求，macOS提供F_FULLFSYNC请求。用于界定本次目录fsync syscall成功与实际设备缓存/断电持久性之间的区别。核验等级E1（macOS系统调用手册，公开镜像）。摘要：resources/webpages/servo-thermal-bootstrap-macos-ci-sources-2026.md。
+- **SRC-01-1083 — GitHub, GitHub-hosted runners reference.** https://docs.github.com/en/actions/reference/runners/github-hosted-runners。访问日期2026-12-10。公开仓库标准runner表列出`macos-26`为Apple Silicon arm64 runner，并说明公开仓库标准runner可免费使用。用于选择真实Darwin CI runner；具体运行仍以Actions日志中的macOS 26.7.2/arm64/Python3.15.2实测信息为准。核验等级E1（GitHub官方文档）。摘要：同上。

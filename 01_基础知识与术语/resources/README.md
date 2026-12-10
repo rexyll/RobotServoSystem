@@ -700,3 +700,11 @@
 - term-audits/2026-12-10-servo-thermal-checkpoint-directory-fsync-portability-review.md、diagrams/servo-thermal-bootstrap-directory-fsync-portability.mmd、templates/servo-thermal-bootstrap-directory-fsync-portability-validation-template.csv：专项代码审查、流程图源及验证矩阵。
 - 代码提交e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc；Run [48554320893](https://github.com/rexyll/RobotServoSystem/actions/runs/48554320893) success：176/176测试、checkpoint48/48、21/21 smoke、49/49步骤。
 - 文档索引Run [48554710240](https://github.com/rexyll/RobotServoSystem/actions/runs/48554710240)亦success，复验以上结果。
+
+
+## 2026-12-10 Bootstrap checkpoint真实macOS目录fsync验证（56.233）
+- .github/workflows/servo-fracas-taxonomy-validation.yml：新增`checkpoint-directory-fsync-macos` job，真实macOS 26 arm64 runner执行平台探测及checkpoint专项测试；Linux全量job不变。
+- 专题报告：`01.01_补充研究_56.233_伺服电机热模型Bootstrap_checkpoint真实macOS目录fsync验证.md`。
+- webpages/servo-thermal-bootstrap-macos-ci-sources-2026.md：SRC-01-1082 macOS 26.7 fsync(2)设备缓存语义，SRC-01-1083 GitHub-hosted runner labels。
+- term-audits/2026-12-10-servo-thermal-checkpoint-macos-ci-review.md、diagrams/servo-thermal-bootstrap-macos-ci-validation.mmd、templates/servo-thermal-bootstrap-macos-ci-validation-template.csv：专项审查、CI拓扑及验收矩阵。
+- Run [48555741897](https://github.com/rexyll/RobotServoSystem/actions/runs/48555741897) overall success：macOS 8/8作业步骤、checkpoint 48项中45通过/3项Linux专用skip；Linux 176/176、checkpoint48/48、21/21 CLI smoke、49/49步骤。

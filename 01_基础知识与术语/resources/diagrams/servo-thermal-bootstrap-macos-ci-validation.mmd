@@ -1,0 +1,15 @@
+flowchart TD
+    A["GitHub Actions push on main"] --> B["Linux full FRACAS/Taxonomy validation"]
+    A --> C["macOS 26 arm64 checkpoint job"]
+    C --> D["Probe Darwin version, arch, Python, flock, O_DIRECTORY"]
+    D --> E["Open temporary parent directory"]
+    E --> F["fstat + S_ISDIR"]
+    F --> G["fsync directory descriptor"]
+    G --> H{"Directory fsync returns success?"}
+    H -- "No" --> I["Fail macOS portability job"]
+    H -- "Yes" --> J["Run 48 checkpoint tests"]
+    J --> K["45 pass; 3 Linux-only process-control tests skip"]
+    K --> L["EIO recovery, no-O_DIRECTORY fallback, non-directory rejection"]
+    B --> M["176/176 tests, 21 CLI smoke tests, 49 steps"]
+    L --> N["Record per-platform evidence and limitations"]
+    M --> N

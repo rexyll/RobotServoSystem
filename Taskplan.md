@@ -2616,3 +2616,14 @@
 - 技术报告与资源索引均已归档，当前01.01内部研究游标为56.232。
 - 限制：目前只在GitHub Linux runner模拟可选标志缺失；未在macOS/FreeBSD等Unix平台实测。文件系统若不支持目录fsync仍会显式失败；不代表掉电、网络文件系统、多主机或伺服硬件验证。
 - 01.01仍进行中；V1.0原始23个一级章节/269个二级任务保持冻结。
+
+
+## 56.233 伺服电机热模型 Bootstrap checkpoint真实macOS目录fsync验证
+- 在`.github/workflows/servo-fracas-taxonomy-validation.yml`增加独立macOS专项job，使用固定标签`macos-26`；原Linux FRACAS/Taxonomy全量job保持不变。
+- macOS作业先探测Darwin版本、架构、Python、fcntl与O_DIRECTORY，再实际打开临时目录、通过fstat/S_ISDIR核验并执行目录fsync；随后运行整个checkpoint专项测试模块。
+- 真实运行环境：macOS 26.7.2、arm64、Python 3.15.2，O_DIRECTORY和fcntl.flock均可用；原生目录打开、目录类型核验和目录fsync均成功。
+- macOS checkpoint专项48项，45项通过、3项Linux专用SIGSTOP/SIGCONT/SIGKILL测试跳过；目录EIO后可见提交与恢复、无O_DIRECTORY回退（模拟常量缺失）、非目录描述符拒绝等关键测试均通过。
+- 同一Run [48555741897](https://github.com/rexyll/RobotServoSystem/actions/runs/48555741897)的Linux validate job：18模块176/176、checkpoint48/48（21.369秒）、21/21 CLI smoke、49/49步骤成功；macOS job 8/8步骤成功，整个workflow success。
+- 来源新增SRC-01-1082（macOS 26.7 fsync(2)及设备缓存边界）和SRC-01-1083（GitHub-hosted macOS-26 arm64 runner）；报告/来源摘要/专项审查/流程图/CSV验证模板已归档。
+- 边界：本轮只测试一个GitHub-hosted macOS 26.7.2 arm64 runner，临时目录底层文件系统类型未采集；macOS普通fsync成功不代表设备缓存已物理刷新或断电保证，代码未使用F_FULLFSYNC；3项Linux专属进程控制测试跳过；FreeBSD和其他Unix尚未验证。
+- 01.01仍进行中；V1.0原始23个一级章节/269个二级任务保持冻结。

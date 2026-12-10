@@ -159,3 +159,13 @@
 - 来源：SRC-01-1080～1081（Python官方O_DIRECTORY/os.open与os.fstat/stat.S_ISDIR文档）；SRC-01-1078～1079继续支撑目录fsync职责和Python fsync API。尚未在macOS/FreeBSD等平台实测。
 
 - FRACAS/Taxonomy代码验证Run [48554320893](https://github.com/rexyll/RobotServoSystem/actions/runs/48554320893)与文档索引复验Run [48554710240](https://github.com/rexyll/RobotServoSystem/actions/runs/48554710240)均success：18模块176/176、checkpoint48/48、21/21 CLI smoke、49/49 workflow steps。
+
+
+## macOS目录fsync实测与设备缓存边界（56.233）
+
+- GitHub Actions `macos-26`真实runner实测：macOS 26.7.2、arm64、Python 3.15.2；`fcntl.flock`和`os.O_DIRECTORY`可用。
+- 目录fd以`O_RDONLY | O_DIRECTORY`打开后，`os.fstat`/`stat.S_ISDIR`确认类型，macOS runner上的`os.fsync(directory_fd)`返回成功。
+- checkpoint专项48项测试45项通过、3项Linux专属SIGSTOP/SIGCONT/SIGKILL测试跳过；56.231目录fsync EIO恢复、56.232无O_DIRECTORY模拟回退和非目录fd拒绝测试均通过。
+- 同一Run中的Linux全量FRACAS/Taxonomy job 18模块176/176、checkpoint48/48、21/21 CLI smoke、49/49步骤通过；Run [48555741897](https://github.com/rexyll/RobotServoSystem/actions/runs/48555741897) overall success。
+- macOS普通`fsync`成功不应扩大解释为掉电/驱动器缓存持久性。macOS fsync手册提醒设备可能继续缓存或重排写入；当前实现仍调用普通`os.fsync`，未实现/验证`F_FULLFSYNC`。来源SRC-01-1082。
+- 本测试只代表一个GitHub-hosted macOS 26.7.2 arm64 runner，未采集临时目录具体文件系统类型；不代表APFS外其他文件系统、FreeBSD、其他Unix或用户目标硬件已验证。
