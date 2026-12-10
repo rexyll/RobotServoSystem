@@ -466,3 +466,14 @@
 - templates/servo-motor-loss-separation-v1.csv、servo-motor-lptn-temperature-measurements-v1.csv、servo-motor-lptn-thermal-edges-v1.csv：损耗、温度测点及热边记录模板。
 - specifications/servo-motor-loss-separation-and-lptn-identification-v1.md、webpages/servo-motor-loss-separation-and-lptn-identification-sources-2026.md：方法边界与标准/论文资料摘要。
 - 来源登记SRC-01-1033～1037，复用SRC-01-1032。合成结果不代表真实电机损耗或温升。
+
+
+## 2026-12-10 伺服电机热试验设计与数据采集（56.212）
+- tools/servo_motor_thermal_test_validator.py、tools/test_servo_motor_thermal_test_validator.py：检查run配置、共同clock_id、通道/校准信息、时间戳/最大间隔、无效样本和原始文件SHA-256引用。
+- tools/servo_measurement_uncertainty.py、tools/test_servo_measurement_uncertainty.py：一阶GUM标量不确定度传播、相关系数与相关矩阵半正定检查、扩展不确定度计算。
+- schemas/servo-motor-thermal-test-dataset-v1.schema.json、examples/servo-motor-thermal-test-synthetic-dataset-v1.json：温度/扭矩/转速/电气趋势通道的合成同步数据契约。
+- schemas/servo-measurement-uncertainty-v1.schema.json、examples/servo-measurement-uncertainty-synthetic-input-v1.json：合成不确定度预算。
+- templates/servo-motor-thermal-test-plan-v1.csv、servo-motor-thermal-sensor-register-v1.csv、servo-motor-thermal-acquisition-channel-v1.csv、servo-motor-thermal-uncertainty-budget-v1.csv、servo-motor-thermal-test-matrix-v1.csv、servo-motor-thermal-raw-file-manifest-v1.csv：试验、传感器、采集、预算、矩阵和原始文件模板。
+- specifications/servo-motor-thermal-test-design-and-acquisition-v1.md：测温方法、功率边界、同步、多速率、试验流程、稳态判据及56.211数据准入要求。
+- webpages/servo-motor-thermal-test-design-sources-2026.md：新增SRC-01-1038～1046，其中1034和1033复用既有记录。
+- 示例数据全部synthetic_calculation；数据校验器只验证结构/采样完整性，不能替代传感器校准或试验验收；不确定度工具不能自动推断覆盖概率。
