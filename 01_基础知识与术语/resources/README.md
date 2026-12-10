@@ -511,3 +511,14 @@
 - `templates/servo-motor-thermal-joint-parameter-correlation-v1.csv`、`servo-motor-thermal-profile-calibration-observations-v1.csv`：联合相关和校准观测模板。
 - `specifications/servo-motor-thermal-joint-uncertainty-and-profile-likelihood-v1.md`、`webpages/servo-thermal-joint-inference-sources-2026.md`；SRC-01-1056～1059已登记。
 - 所有案例为synthetic_calculation；Copula依赖结构须有来源；Profile独立高斯误差假设和简化优化器限制见规范。
+
+
+## 2026-12-10 Profile-Wise热模型预测置信集合（56.216）
+- `tools/servo_motor_thermal_profile_prediction.py`：将56.215一维参数profile集合和二维参数联合置信域映射到56.210/56.211热模型预测输出；输出nominal prediction、单参数profile区间、合并一维profile-wise置信包络和二维interest parameter联合区域预测包络。
+- 支持held_out_validation_runs覆盖审查；验证run ID必须和校准run ID不重叠；validation只计算观测落入率，不拟合参数。测量标准不确定度扩展guard-band另行输出。
+- `tools/test_servo_motor_thermal_profile_prediction.py`：7项测试，覆盖一维/二维置信集合、多节点LPTN、validation隔离、覆盖检查与非法目标拒绝。
+- `schemas/servo-motor-thermal-profile-prediction-v1.schema.json`、`examples/servo-motor-thermal-profile-wise-prediction-synthetic-input-v1.json`：输入Schema和合成案例。
+- `templates/servo-motor-thermal-profile-wise-prediction-scenarios-v1.csv`、`servo-motor-thermal-profile-wise-validation-observations-v1.csv`、`servo-motor-thermal-joint-profile-region-v1.csv`：预测工况、验证数据及联合profile区域登记模板。
+- `specifications/servo-motor-thermal-profile-wise-prediction-v1.md`、`webpages/servo-thermal-profile-prediction-sources-2026.md`；SRC-01-1060～1062已登记。
+- 当前只生成确定性模型响应的点态置信集合，不含观测噪声/模型形式误差，不是完整future observation prediction interval；组合profile-wise envelope为近似整体置信集合，二维区域受网格分辨率和局部优化影响。
+- 所有输入/验证案例为synthetic_calculation；无真实电机预测区间覆盖/HIL/实机证据。

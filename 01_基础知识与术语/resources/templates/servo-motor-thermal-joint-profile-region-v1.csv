@@ -1,0 +1,1 @@
+region_id,parameter_id,parameter_order,lower_bound,upper_bound,grid_points,likelihood_ratio_df,delta_chi_square_threshold,profile_objective,accepted,calibration_dataset_ref,notes

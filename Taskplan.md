@@ -2312,3 +2312,13 @@
 - 为明确验证56.211 LPTN支持，再增加多节点热边Rth联合抽样测试；最终Run [48475403428](https://github.com/rexyll/RobotServoSystem/actions/runs/48475403428) success，head SHA **de9b976076346a582dd2cd7018a6b2d5451b55c5**，11套单元测试共**86/86**通过，**12/12**条合成CLI smoke test及FRACAS/taxonomy/FMEA交叉引用检查通过。
 - 同一head SHA的伺服安全时序与仲裁审计Run [48475403328](https://github.com/rexyll/RobotServoSystem/actions/runs/48475403328) success。
 - 上述CI均为软件/合成案例验证；没有真实电机联合相关性测量、实际参数Profile区间、热台架、HIL或实机验证。
+
+
+## 内部研究增补：56.216 伺服电机热模型 Profile-Wise 预测不确定度、参数联合置信域与预测区间验证
+- 承接56.213～56.215，增加参数profile置信集合到确定性温度模型响应的Profile-Wise传播；输出每个参数的一维profile预测范围、合并的一维Profile-Wise预测置信包络，以及指定两个interest parameters的二维似然置信域映射预测范围。
+- 二维置信域固定一对候选参数并重新优化其余参数，采用2自由度渐近95%似然比阈值；不把一维边际区间做简单笛卡尔积。
+- 新增可选held_out_validation_runs，验证run ID必须与calibration_runs分离；验证数据仅用于覆盖率审查，不能参与参数拟合或回调参数边界。分别报告combined profile-wise和二维联合区域预测集合的观察覆盖计数/比例，并把±1.96测量不确定度guard-band作为独立辅助字段。
+- 新增profile prediction工具、7项单元测试（单节点/多节点、二维区域、校准/验证隔离等）、Schema、synthetic案例、三张CSV模板、技术规范、专题报告及来源摘要；新增SRC-01-1060～1062。
+- 关键边界：当前预测范围是确定性热模型均值/响应的点态置信集合，不包含模型形式误差或新观测噪声，不是完整观测prediction interval或同时全轨迹置信带；组合一维Profile-Wise集合只是完整似然预测集合的近似，二维区域为有限网格近似，优化器不保证多模态全局最优。
+- 所有案例为synthetic_calculation；没有目标电机实测参数Profile、真实预测区间、独立工况覆盖率、热台架/HIL/实机验证。CI仅验证程序和合成案例。
+- 56.216属于01.01内部研究增补，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。当前内部研究游标更新为56.216。

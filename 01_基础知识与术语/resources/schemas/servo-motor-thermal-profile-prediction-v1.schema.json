@@ -1,0 +1,476 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-motor-thermal-profile-prediction-v1.schema.json",
+  "title": "Servo motor thermal profile-wise prediction confidence sets",
+  "description": "Calibration-only parameter profiling, 1D and 2D likelihood confidence sets, model-response prediction intervals and held-out validation coverage.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "operation",
+    "evidence_type",
+    "model_type",
+    "calibration_runs",
+    "fitted_parameters",
+    "joint_parameter_ids",
+    "prediction_scenarios"
+  ],
+  "properties": {
+    "operation": {
+      "const": "profile_wise_prediction"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_type": {
+      "enum": [
+        "synthetic_calculation",
+        "measured",
+        "estimated",
+        "identified",
+        "manufacturer_documentation"
+      ]
+    },
+    "model_type": {
+      "enum": [
+        "single_node_winding",
+        "multi_node_lptn"
+      ]
+    },
+    "confidence_level": {
+      "const": 0.95
+    },
+    "profile_grid_points": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 31
+    },
+    "joint_grid_points": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 15
+    },
+    "max_optimizer_sweeps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "calibration_runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_id",
+          "model_case",
+          "observations"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_case": {
+            "type": "object"
+          },
+          "observations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "output_key",
+                "measured_temperature_c",
+                "measurement_standard_uncertainty_c"
+              ],
+              "properties": {
+                "output_key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "measured_temperature_c": {
+                  "type": "number"
+                },
+                "measurement_standard_uncertainty_c": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "fitted_parameters": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "target",
+          "initial_value",
+          "lower_bound",
+          "upper_bound",
+          "characteristic_scale"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "field"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "case_parameter"
+                  },
+                  "field": {
+                    "enum": [
+                      "ambient_temperature_c",
+                      "initial_winding_temperature_c",
+                      "reference_temperature_c",
+                      "copper_temperature_coefficient_per_c",
+                      "thermal_resistance_winding_to_ambient_k_per_w",
+                      "thermal_capacitance_winding_equivalent_j_per_k"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "field",
+                  "node_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "node_parameter"
+                  },
+                  "field": {
+                    "enum": [
+                      "heat_capacity_j_per_k",
+                      "initial_temperature_c"
+                    ]
+                  },
+                  "node_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "field",
+                  "edge_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "edge_parameter"
+                  },
+                  "field": {
+                    "const": "thermal_resistance_k_per_w"
+                  },
+                  "edge_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "field",
+                  "segment",
+                  "component"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "loss_component_power"
+                  },
+                  "field": {
+                    "const": "power_w"
+                  },
+                  "segment": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "component": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "field",
+                  "segment"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "loss_segment"
+                  },
+                  "field": {
+                    "enum": [
+                      "copper_loss_ref_w",
+                      "other_loss_w"
+                    ]
+                  },
+                  "segment": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          },
+          "initial_value": {
+            "type": "number"
+          },
+          "lower_bound": {
+            "type": "number"
+          },
+          "upper_bound": {
+            "type": "number"
+          },
+          "characteristic_scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "joint_parameter_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "prediction_scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenario_id",
+          "model_case",
+          "output_keys"
+        ],
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_case": {
+            "type": "object"
+          },
+          "output_keys": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "held_out_validation_runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_id",
+          "model_case",
+          "observations"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_case": {
+            "type": "object"
+          },
+          "observations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "output_key",
+                "measured_temperature_c",
+                "measurement_standard_uncertainty_c"
+              ],
+              "properties": {
+                "output_key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "measured_temperature_c": {
+                  "type": "number"
+                },
+                "measurement_standard_uncertainty_c": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "target": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "field"
+          ],
+          "properties": {
+            "kind": {
+              "const": "case_parameter"
+            },
+            "field": {
+              "enum": [
+                "ambient_temperature_c",
+                "initial_winding_temperature_c",
+                "reference_temperature_c",
+                "copper_temperature_coefficient_per_c",
+                "thermal_resistance_winding_to_ambient_k_per_w",
+                "thermal_capacitance_winding_equivalent_j_per_k"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "field",
+            "node_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "node_parameter"
+            },
+            "field": {
+              "enum": [
+                "heat_capacity_j_per_k",
+                "initial_temperature_c"
+              ]
+            },
+            "node_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "field",
+            "edge_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "edge_parameter"
+            },
+            "field": {
+              "const": "thermal_resistance_k_per_w"
+            },
+            "edge_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "field",
+            "segment",
+            "component"
+          ],
+          "properties": {
+            "kind": {
+              "const": "loss_component_power"
+            },
+            "field": {
+              "const": "power_w"
+            },
+            "segment": {
+              "type": "string",
+              "minLength": 1
+            },
+            "component": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "field",
+            "segment"
+          ],
+          "properties": {
+            "kind": {
+              "const": "loss_segment"
+            },
+            "field": {
+              "enum": [
+                "copper_loss_ref_w",
+                "other_loss_w"
+              ]
+            },
+            "segment": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

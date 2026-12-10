@@ -1478,3 +1478,12 @@
 - 新增Schema、两个synthetic案例和两张CSV模板：Gaussian Copula参数相关输入、校准观测Profile输入。
 - 联合UQ保留独立边缘抽样兼容，Gaussian Copula矩阵进行半正定检查；Profile只使用calibration_runs，固定目标参数并重估干扰参数。
 - 限制：潜在正态相关不等于非正态边缘样本Pearson相关；程序不自动推断相关；Profile采用独立高斯观测误差及已知标准不确定度，优化器非全局保证。所有案例为synthetic_calculation，无真实电机热台架验证。
+
+
+## 56.216 伺服电机热模型 Profile-Wise 预测置信集合与独立验证覆盖
+- [专题报告](./01.01_补充研究_56.216_伺服电机热模型ProfileWise预测不确定度参数联合置信域与验证覆盖.md)
+- [技术规范](./resources/specifications/servo-motor-thermal-profile-wise-prediction-v1.md)；[来源摘要](./resources/webpages/servo-thermal-profile-prediction-sources-2026.md)，新增SRC-01-1060～1062。
+- [Profile-Wise预测工具](./resources/tools/servo_motor_thermal_profile_prediction.py)及[7项测试](./resources/tools/test_servo_motor_thermal_profile_prediction.py)，支持56.210单节点及56.211多节点LPTN。
+- 新增Schema、合成输入和三张CSV模板：预测工况、validation观测、二维联合profile区域。
+- 输出包括每个参数的一维profile预测范围、合并profile-wise预测置信集合、指定参数对二维联合置信域预测范围、独立validation coverage。
+- 边界：区间是确定性模型响应的点态置信集合，不含新观测噪声/模型形式误差；二维网格是近似；验证覆盖率是描述统计，不证明真实95%覆盖。全量案例为synthetic_calculation。
