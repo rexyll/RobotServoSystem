@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.236；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.237；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -83,4 +83,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.236 Bootstrap checkpoint F_FULLFSYNC不支持错误处理
 - 补充 EINVAL/ENOTSUP 失败关闭测试：文件同步失败时保留旧 checkpoint；替换后目录同步失败时明确区分新文件可见与持久性未确认。
 - 不允许在显式 macos-fullfsync 请求失败时静默回退普通 fsync；本轮未修改生产代码。
-- 专题报告和测试矩阵/来源摘要/流程图已归档；Run [#232](https://github.com/rexyll/RobotServoSystem/actions/runs/48570873604) 的 Linux `validate` job 已 success；macOS 专项 job queued，跨平台验证尚未结束。
+- Run [#232](https://github.com/rexyll/RobotServoSystem/actions/runs/48570873604) 首次尝试的 macOS job 被取消；单独重跑后 Linux `validate` 与 macOS `Checkpoint directory fsync portability` 两个 job 均 success。macOS 故障恢复测试、F_FULLFSYNC CLI smoke test、基准及artifact步骤全部成功。
+
+## 56.237 Bootstrap checkpoint F_FULLFSYNC目录ENOTSUP后的锁释放与重试
+- 新增锁生命周期专项测试：在 `_checkpoint_lock` 持锁期间，临时文件 F_FULLFSYNC 成功、`os.replace` 已发生，父目录 F_FULLFSYNC 注入 `ENOTSUP`。
+- 验收异常传播、无普通 `os.fsync` 回退、替换后 checkpoint 可见但目录持久性未确认、临时文件清理；异常退出后必须能重新获取同一 sidecar 的 flock，并在故障解除后重试成功。
+- 测试提交：ff2c36ea0ebf1c236586f794da2e62728cb7fbca。CI Run [#236](https://github.com/rexyll/RobotServoSystem/actions/runs/48574994367) 正在执行；生产代码与 checkpoint/lock schema 不变。
+- 专题报告、CSV 验收矩阵及 Mermaid 流程图归档于 01_基础知识与术语及其 resources/ 对应目录。
