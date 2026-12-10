@@ -1985,10 +1985,12 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
                         self.assertTrue(resumed)
                         loaded["status"] = "IN_PROGRESS"
                         with patch.object(bootstrap_precision.os, "fsync") as fsync_mock:
-                            _save_checkpoint_atomic(
-                                path, loaded, "macos-fullfsync"
-                            )
-                            fsync_mock.assert_not_called()
+                            try:
+                                _save_checkpoint_atomic(
+                                    path, loaded, "macos-fullfsync"
+                                )
+                            finally:
+                                fsync_mock.assert_not_called()
                 self.assertEqual(caught.exception.errno, errno.ENOTSUP)
 
             self.assertEqual(calls, [False, True])
