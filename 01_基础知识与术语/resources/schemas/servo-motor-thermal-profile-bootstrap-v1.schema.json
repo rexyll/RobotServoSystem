@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-motor-thermal-profile-bootstrap-v1.schema.json",
+  "title": "Servo motor thermal profile likelihood parametric bootstrap threshold calibration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["operation", "evidence_type", "model_type", "calibration_runs", "fitted_parameters", "parameter_id", "null_values"],
+  "properties": {
+    "operation": {"const": "parametric_bootstrap_profile_threshold"},
+    "case_id": {"type": "string", "minLength": 1},
+    "evidence_type": {"enum": ["synthetic_calculation", "measured", "estimated", "identified", "manufacturer_documentation"]},
+    "model_type": {"enum": ["single_node_winding", "multi_node_lptn"]},
+    "confidence_level": {"enum": [0.9, 0.95, 0.99]},
+    "bootstrap_replicates": {"type": "integer", "minimum": 20, "maximum": 500},
+    "random_seed": {"type": "integer"},
+    "max_optimizer_sweeps": {"type": "integer", "minimum": 1, "maximum": 30},
+    "max_optimizer_starts": {"type": "integer", "minimum": 2, "maximum": 4},
+    "calibration_runs": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["run_id", "model_case", "observations"],
+        "properties": {
+          "run_id": {"type": "string", "minLength": 1},
+          "model_case": {"type": "object"},
+          "observations": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["output_key", "measured_temperature_c", "measurement_standard_uncertainty_c"],
+              "properties": {
+                "output_key": {"type": "string", "minLength": 1},
+                "measured_temperature_c": {"type": "number"},
+                "measurement_standard_uncertainty_c": {"type": "number", "exclusiveMinimum": 0}
+              }
+            }
+          },
+          "measurement_covariance_c2": {
+            "type": "array", "minItems": 1,
+            "items": {"type": "array", "minItems": 1, "items": {"type": "number"}}
+          }
+        }
+      }
+    },
+    "fitted_parameters": {
+      "type": "array", "minItems": 1, "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "target", "initial_value", "lower_bound", "upper_bound", "characteristic_scale"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "target": {"type": "object"},
+          "initial_value": {"type": "number"},
+          "lower_bound": {"type": "number"},
+          "upper_bound": {"type": "number"},
+          "characteristic_scale": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    },
+    "parameter_id": {"type": "string", "minLength": 1},
+    "null_values": {"type": "array", "minItems": 1, "maxItems": 7, "items": {"type": "number"}}
+  }
+}

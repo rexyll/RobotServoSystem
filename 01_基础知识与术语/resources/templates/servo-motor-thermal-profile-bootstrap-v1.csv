@@ -1,0 +1,1 @@
+case_id,parameter_id,null_value,bootstrap_replicate,random_seed,lr_statistic,bootstrap_critical_value,confidence_level,asymptotic_chi_square_critical_value,bootstrap_accepts_null,asymptotic_accepts_null,optimizer_converged,run_id,covariance_model,notes
