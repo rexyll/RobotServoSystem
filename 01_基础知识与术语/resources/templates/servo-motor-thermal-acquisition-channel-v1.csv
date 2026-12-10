@@ -1,0 +1,1 @@
+test_case_id,channel_id,quantity,unit,instrument_id,input_channel,measurement_range,expected_sample_rate_hz,anti_alias_filter,filter_bandwidth_hz,clock_id,synchronization_method,max_alignment_uncertainty_s,raw_file_path,raw_file_sha256,derived_processing_ref,notes
