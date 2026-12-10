@@ -2643,8 +2643,9 @@
 
 
 ## 56.235 Bootstrap checkpoint F_FULLFSYNC失败恢复与延迟观测（追加研究）
-- 状态：进行中；不修改V1.0冻结的23个一级章节/269个二级任务。
-- 新增替换前文件F_FULLFSYNC EIO和替换后父目录F_FULLFSYNC EIO两类故障注入，验收checkpoint可见性、临时文件清理、flock释放及重新保存恢复。
-- 新增macOS临时卷延迟观测：交错执行普通fsync与F_FULLFSYNC，分别统计文件fd和父目录fd同步调用的p50/p95/p99；CI原始JSON作为artifact归档。
-- 研究报告、方法说明、流程图、审查记录和CSV模板归档在01.基础知识与术语/resources；本轮数值结论待CI实测补录。
-- 不把GitHub-hosted临时卷结果外推为用户设备、具体文件系统或物理掉电保证；不推断未采集的设备/文件系统身份。
+- 状态：本轮追加研究与验证完成；01.01基本概念与定义整体任务继续进行中；不修改V1.0冻结的23个一级章节/269个二级任务。
+- 新增替换前文件F_FULLFSYNC EIO与替换后父目录F_FULLFSYNC EIO两类故障注入：旧checkpoint保持不变/新checkpoint可见、临时文件清理、flock释放及重新保存恢复均通过。
+- macOS benchmark：macOS 26.7.2 arm64 / CPython 3.15.2；准确4 KiB payload；每策略每操作100个有效样本及8轮预热。文件fd p50：os.fsync 173.833 µs、F_FULLFSYNC 1,011.458 µs；父目录fd p50：os.fsync 2.875 µs、F_FULLFSYNC 880.938 µs。完整数据见研究报告。
+- Linux 18模块182/182、checkpoint54/54、21/21 CLI smoke通过；macOS checkpoint54项51通过/3项Linux专用进程控制skip，原生probe、强刷新CLI及基准artifact均成功。Run [48563582885](https://github.com/rexyll/RobotServoSystem/actions/runs/48563582885) overall success。
+- 专题报告：`01_基础知识与术语/01.01_补充研究_56.235_伺服电机热模型Bootstrap_checkpoint的macOS_F_FULLFSYNC失败恢复与延迟观测.md`；原始JSON：`01_基础知识与术语/resources/datasets/servo-checkpoint-durability-benchmark-run-227.json`；来源SRC-01-1087。
+- 不把GitHub-hosted临时卷数据外推为用户设备、具体文件系统或物理掉电保证；文件系统/设备身份未采集。故障注入不是实际硬件EIO。
