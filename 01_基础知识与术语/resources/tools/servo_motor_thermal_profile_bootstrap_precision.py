@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import copy
 import json
 import hashlib
@@ -10,10 +11,17 @@ import math
 import os
 import platform
 import random
+import socket
 import sys
 import tempfile
 import time
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - checkpoint persistence requires POSIX flock
+    fcntl = None
 
 try:
     from servo_motor_thermal_profile_bootstrap_validation import (
@@ -741,6 +749,72 @@ def _checkpoint_run_fingerprint(case):
     return _canonical_sha256(identity)
 
 
+@contextmanager
+def _checkpoint_lock(path, case):
+    """Hold an exclusive process lock for one checkpoint's full run lifecycle.
+
+    The sidecar file is intentionally persistent: deleting it after unlock can
+    split cooperating processes across different inodes. Kernel lock ownership,
+    not sidecar existence or its diagnostic JSON, is authoritative.
+    """
+    if fcntl is None:
+        raise RuntimeError(
+            "checkpoint locking requires POSIX fcntl.flock; "
+            "omit --checkpoint to run without persistent checkpointing"
+        )
+
+    checkpoint_path = Path(path).expanduser()
+    if not checkpoint_path.is_absolute():
+        checkpoint_path = Path.cwd() / checkpoint_path
+    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = checkpoint_path.with_name(checkpoint_path.name + ".lock")
+    flags = os.O_CREAT | os.O_RDWR
+    if hasattr(os, "O_CLOEXEC"):
+        flags |= os.O_CLOEXEC
+    fd = os.open(str(lock_path), flags, 0o600)
+    acquired = False
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if exc.errno in (errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK):
+                raise RuntimeError(
+                    f"checkpoint is already locked by another process: {lock_path}"
+                ) from exc
+            raise
+        acquired = True
+        os.fchmod(fd, 0o600)
+        metadata = {
+            "format": "robot-servo-bootstrap-checkpoint-lock",
+            "format_version": 1,
+            "pid": os.getpid(),
+            "hostname": socket.gethostname(),
+            "started_at_utc": time.strftime(
+                "%Y-%m-%dT%H:%M:%SZ", time.gmtime()
+            ),
+            "run_definition_sha256": _checkpoint_run_fingerprint(case),
+        }
+        payload = (
+            json.dumps(metadata, ensure_ascii=False, sort_keys=True) + "\n"
+        ).encode("utf-8")
+        os.ftruncate(fd, 0)
+        os.lseek(fd, 0, os.SEEK_SET)
+        view = memoryview(payload)
+        while view:
+            written = os.write(fd, view)
+            if written <= 0:
+                raise OSError("failed to write checkpoint lock metadata")
+            view = view[written:]
+        os.fsync(fd)
+        yield lock_path
+    finally:
+        try:
+            if acquired:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+
 def _load_or_create_checkpoint(path, case):
     schedule = list(case["bootstrap_replicate_schedule"])
     run_fingerprint = _checkpoint_run_fingerprint(case)
@@ -844,7 +918,7 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument(
         "--checkpoint", type=Path,
-        help="atomically persisted JSON checkpoint; an existing file is resumed",
+        help="atomically persisted JSON checkpoint; uses an exclusive sidecar process lock",
     )
     parser.add_argument(
         "--checkpoint-every-replicates", type=int, default=5,
@@ -861,69 +935,75 @@ def main():
             args.checkpoint_every_replicates,
             "checkpoint_every_replicates", 1, 100,
         )
-        cache = {}
-        progress_callback = None
-        if args.checkpoint is not None:
-            checkpoint, checkpoint_resumed = _load_or_create_checkpoint(
-                args.checkpoint, case
-            )
-            cache = checkpoint["replicate_cache"]
-            _save_checkpoint_atomic(args.checkpoint, checkpoint)
-            checkpoint_writes += 1
-
-            def _persist_progress(updated_cache):
-                nonlocal callback_count, checkpoint_writes
-                checkpoint["replicate_cache"] = updated_cache
-                callback_count += 1
-                if callback_count >= interval:
-                    _save_checkpoint_atomic(args.checkpoint, checkpoint)
-                    checkpoint_writes += 1
-                    callback_count = 0
-
-            progress_callback = _persist_progress
-
-        try:
-            result = assess_bootstrap_profile_precision(
-                case, cache, progress_callback
-            )
-        except Exception:
-            if checkpoint is not None:
-                checkpoint["replicate_cache"] = cache
+        lock_context = (
+            _checkpoint_lock(args.checkpoint, case)
+            if args.checkpoint is not None
+            else nullcontext()
+        )
+        with lock_context:
+            cache = {}
+            progress_callback = None
+            if args.checkpoint is not None:
+                checkpoint, checkpoint_resumed = _load_or_create_checkpoint(
+                    args.checkpoint, case
+                )
+                cache = checkpoint["replicate_cache"]
                 _save_checkpoint_atomic(args.checkpoint, checkpoint)
                 checkpoint_writes += 1
-            raise
-
-        if checkpoint is not None:
-            checkpoint["replicate_cache"] = cache
-            checkpoint["status"] = "COMPLETED"
-            checkpoint["completed_overall_status"] = result["overall_status"]
-            _save_checkpoint_atomic(args.checkpoint, checkpoint)
-            checkpoint_writes += 1
-            result["checkpointing"] = {
-                "enabled": True,
-                "resumed_existing_checkpoint": checkpoint_resumed,
-                "checkpoint_format_version": _CHECKPOINT_VERSION,
-                "checkpoint_path": str(args.checkpoint),
-                "checkpoint_every_new_replicates": interval,
-                "checkpoint_write_count": checkpoint_writes,
-                "resume_count": checkpoint["resume_count"],
-                "cache_entries": len(cache),
-                "status": checkpoint["status"],
-            }
-        else:
-            result["checkpointing"] = {
-                "enabled": False,
-                "in_memory_cache_only": True,
-                "cache_entries": len(cache),
-            }
-
-        rendered = json.dumps(
-            result, ensure_ascii=False, indent=2, allow_nan=False
-        ) + "\n"
-        if args.output:
-            args.output.write_text(rendered, encoding="utf-8")
-        else:
-            print(rendered, end="")
+    
+                def _persist_progress(updated_cache):
+                    nonlocal callback_count, checkpoint_writes
+                    checkpoint["replicate_cache"] = updated_cache
+                    callback_count += 1
+                    if callback_count >= interval:
+                        _save_checkpoint_atomic(args.checkpoint, checkpoint)
+                        checkpoint_writes += 1
+                        callback_count = 0
+    
+                progress_callback = _persist_progress
+    
+            try:
+                result = assess_bootstrap_profile_precision(
+                    case, cache, progress_callback
+                )
+            except Exception:
+                if checkpoint is not None:
+                    checkpoint["replicate_cache"] = cache
+                    _save_checkpoint_atomic(args.checkpoint, checkpoint)
+                    checkpoint_writes += 1
+                raise
+    
+            if checkpoint is not None:
+                checkpoint["replicate_cache"] = cache
+                checkpoint["status"] = "COMPLETED"
+                checkpoint["completed_overall_status"] = result["overall_status"]
+                _save_checkpoint_atomic(args.checkpoint, checkpoint)
+                checkpoint_writes += 1
+                result["checkpointing"] = {
+                    "enabled": True,
+                    "resumed_existing_checkpoint": checkpoint_resumed,
+                    "checkpoint_format_version": _CHECKPOINT_VERSION,
+                    "checkpoint_path": str(args.checkpoint),
+                    "checkpoint_every_new_replicates": interval,
+                    "checkpoint_write_count": checkpoint_writes,
+                    "resume_count": checkpoint["resume_count"],
+                    "cache_entries": len(cache),
+                    "status": checkpoint["status"],
+                }
+            else:
+                result["checkpointing"] = {
+                    "enabled": False,
+                    "in_memory_cache_only": True,
+                    "cache_entries": len(cache),
+                }
+    
+            rendered = json.dumps(
+                result, ensure_ascii=False, indent=2, allow_nan=False
+            ) + "\n"
+            if args.output:
+                args.output.write_text(rendered, encoding="utf-8")
+            else:
+                print(rendered, end="")
     except (OSError, json.JSONDecodeError, ValueError, KeyError, RuntimeError) as exc:
         parser.error(str(exc))
     return 0

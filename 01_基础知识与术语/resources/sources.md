@@ -1622,3 +1622,8 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 ## 本轮新增来源（2026-12-10，56.222 Bootstrap缓存与checkpoint实现）
 - **SRC-01-1072 — Python Software Foundation. Python 3.12 Library Reference: random — Generate pseudo-random numbers.** https://docs.python.org/3.12/library/random.html。访问日期2026-12-10。Random.getstate()返回捕获生成器当前内部状态的对象，Random.setstate()恢复该状态；文档同时说明random模块多数算法/seed方法可能跨Python版本改变。用于按复制保存/恢复PRNG状态，并限制checkpoint在相同Python实现/版本上续跑。核验等级E1（Python官方文档）。摘要：resources/webpages/servo-thermal-bootstrap-checkpoint-sources-2026.md。
 - **SRC-01-1073 — Python Software Foundation. Python 3.12 Library Reference: os — Miscellaneous operating system interfaces, os.replace().** https://docs.python.org/3.12/library/os.html#os.replace。访问日期2026-12-10。官方文档说明成功的replace操作在POSIX要求下为原子重命名；源和目标位于不同文件系统时可能失败。用于支持同目录临时文件写入后原子替换checkpoint的实现说明；不将其扩大解释为所有存储介质/掉电场景的持久性保证。核验等级E1（Python官方文档）。摘要：resources/webpages/servo-thermal-bootstrap-checkpoint-sources-2026.md。
+
+
+## 本轮新增来源（2026-12-10，56.224 Bootstrap checkpoint进程锁）
+- **SRC-01-1074 — Python Software Foundation, Python Library Reference: `fcntl` — The `fcntl` and `ioctl` system calls.** https://docs.python.org/3/library/fcntl.html。页面访问日期2026-12-10。官方文档声明模块适用于Unix；`flock(fd, operation)`作用于文件描述符，`LOCK_EX`申请排他锁，`LOCK_NB`非阻塞冲突通过OSError报告（EACCES/EAGAIN等）。用于checkpoint CLI的POSIX锁API依据。核验等级E1（Python官方文档）。摘要：resources/webpages/servo-thermal-bootstrap-process-lock-sources-2026.md。
+- **SRC-01-1075 — Linux man-pages 6.19, `flock(2)`.** https://man7.org/linux/man-pages/man2/flock.2.html。man-pages 6.19，页面标注日期2026-02-08，访问日期2026-12-10。说明LOCK_EX/LOCK_NB、advisory语义、锁与open file description关联及描述符关闭后的释放；并说明NFS/SMB锁行为存在协议/挂载/服务端差异。用于锁生命周期与适用边界论证，不据此声称分布式文件系统已验证。核验等级E1（Linux man-pages）。摘要：同上。

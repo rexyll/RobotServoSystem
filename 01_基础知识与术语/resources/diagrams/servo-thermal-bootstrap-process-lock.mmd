@@ -1,0 +1,17 @@
+flowchart TD
+    A[CLI启动并解析输入] --> B{是否启用checkpoint?}
+    B -- 否 --> C[内存缓存运行]
+    B -- 是 --> D[打开checkpoint.lock sidecar]
+    D --> E{LOCK_EX + LOCK_NB成功?}
+    E -- 否 --> F[立即失败，不读取或修改checkpoint]
+    E -- 是 --> G[写入诊断owner元数据并fsync]
+    G --> H[加载或创建checkpoint]
+    H --> I[Bootstrap / Profile计算]
+    I --> J[周期checkpoint原子保存]
+    J --> K{计算完成?}
+    K -- 否 --> I
+    K -- 是 --> L[保存COMPLETED状态和输出]
+    C --> M[输出结果]
+    L --> N[LOCK_UN并关闭fd]
+    N --> M
+    F --> O[退出]

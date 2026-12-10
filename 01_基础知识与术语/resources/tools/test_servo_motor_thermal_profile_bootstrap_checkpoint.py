@@ -1,4 +1,8 @@
 import json
+import os
+import select
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,7 +13,10 @@ from servo_motor_thermal_profile_bootstrap import (
     calibrate_profile_likelihood_thresholds,
     calibrate_profile_likelihood_thresholds_incremental,
 )
+import servo_motor_thermal_profile_bootstrap_precision as bootstrap_precision
+
 from servo_motor_thermal_profile_bootstrap_precision import (
+    _checkpoint_lock,
     _load_or_create_checkpoint,
     _save_checkpoint_atomic,
 )
@@ -369,6 +376,105 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             expected_reused_sweeps,
         )
         self.assertEqual(second_metrics["optimizer_sweeps_computed"], 0)
+
+
+    def test_checkpoint_lock_is_exclusive_and_records_owner_metadata(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            case = _case()
+            checkpoint, _ = _load_or_create_checkpoint(path, case)
+            _save_checkpoint_atomic(path, checkpoint)
+            checkpoint_before = path.read_bytes()
+            lock_path = Path(str(path) + ".lock")
+
+            with _checkpoint_lock(path, case):
+                metadata = json.loads(lock_path.read_text(encoding="utf-8"))
+                self.assertEqual(metadata["format"], "robot-servo-bootstrap-checkpoint-lock")
+                self.assertEqual(metadata["format_version"], 1)
+                self.assertEqual(metadata["pid"], os.getpid())
+                self.assertTrue(metadata["hostname"])
+                self.assertTrue(metadata["started_at_utc"].endswith("Z"))
+                self.assertEqual(metadata["run_definition_sha256"], checkpoint["run_definition_sha256"])
+                with self.assertRaisesRegex(RuntimeError, "already locked"):
+                    with _checkpoint_lock(path, case):
+                        self.fail("a second writer acquired the same checkpoint")
+                self.assertEqual(path.read_bytes(), checkpoint_before)
+
+    def test_checkpoint_lock_releases_on_scope_exit_without_unlinking_lockfile(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            case = _case()
+            lock_path = Path(str(path) + ".lock")
+            with _checkpoint_lock(path, case):
+                original_inode = lock_path.stat().st_ino
+            self.assertTrue(lock_path.exists())
+            self.assertEqual(lock_path.stat().st_ino, original_inode)
+            with _checkpoint_lock(path, case):
+                updated = json.loads(lock_path.read_text(encoding="utf-8"))
+                self.assertEqual(updated["pid"], os.getpid())
+
+    def test_checkpoint_lock_is_released_when_owner_process_exits(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            case = _case()
+            module_dir = Path(__file__).resolve().parent
+            child_code = (
+                "import json,sys,time\n"
+                "from pathlib import Path\n"
+                "from servo_motor_thermal_profile_bootstrap_precision import _checkpoint_lock\n"
+                "with _checkpoint_lock(Path(sys.argv[1]), json.loads(sys.argv[2])):\n"
+                " print('LOCKED', flush=True)\n"
+                " time.sleep(30)\n"
+            )
+            environment = dict(os.environ)
+            existing_pythonpath = environment.get("PYTHONPATH", "")
+            environment["PYTHONPATH"] = (
+                str(module_dir)
+                + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
+            )
+            process = subprocess.Popen(
+                [sys.executable, "-c", child_code, str(path), json.dumps(case)],
+                cwd=str(module_dir),
+                env=environment,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            try:
+                ready, _, _ = select.select([process.stdout], [], [], 8)
+                if not ready:
+                    process.terminate()
+                    _, stderr = process.communicate(timeout=5)
+                    self.fail(f"lock owner process did not start: {stderr}")
+                self.assertEqual(process.stdout.readline().strip(), "LOCKED")
+                process.terminate()
+                process.wait(timeout=5)
+                with _checkpoint_lock(path, case):
+                    self.assertTrue(Path(str(path) + ".lock").exists())
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait(timeout=5)
+
+    def test_checkpoint_lock_schema_declares_diagnostic_owner_fields(self):
+        schema_path = (
+            Path(__file__).resolve().parents[1]
+            / "schemas"
+            / "servo-motor-thermal-profile-bootstrap-lock-v1.schema.json"
+        )
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        self.assertEqual(schema["properties"]["format"]["const"], "robot-servo-bootstrap-checkpoint-lock")
+        self.assertEqual(schema["properties"]["format_version"]["const"], 1)
+        self.assertEqual(
+            schema["required"],
+            ["format","format_version","pid","hostname","started_at_utc","run_definition_sha256"],
+        )
 
 
 if __name__ == "__main__":

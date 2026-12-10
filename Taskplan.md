@@ -2468,3 +2468,13 @@
 - 并行 Servo safety timing and arbitration audit Run [48503977811](https://github.com/rexyll/RobotServoSystem/actions/runs/48503977811) success；test与collector-integration-smoke两个作业均通过。
 - 合成精度案例的实测程序计数：16次Profile参数点校准中8次miss、8次partial hit、0次full hit，cache hit rate **50.00%**；Bootstrap复制请求336次，其中复用160次、新增176次，replicate reuse rate **47.62%**；复用优化器fit invocation **336次**、新增执行368次，invocation reuse rate **47.73%**；复用sweep **590次**、新增执行646次，sweep reuse rate **47.73%**。这些是当前synthetic案例的函数调用/sweep计数，不是wall-clock加速比。
 - 所有运行均为synthetic_calculation；CI不代表真实电机统计覆盖率、热台架、HIL、实机或产品资格验证。
+
+
+## 56.224 伺服电机热模型 Bootstrap checkpoint 单写者锁与进程退出恢复验证
+- 承接56.223“单checkpoint只允许单写者”的限制，新增POSIX sidecar advisory exclusive lock，非阻塞申请；锁覆盖checkpoint加载、计算、异常/周期/最终保存和结果输出全生命周期。
+- 使用`<checkpoint>.lock`稳定sidecar，权限0600；持锁期间记录format/version、PID、hostname、UTC开始时间和run-definition SHA-256。元数据仅作诊断，不能代替内核锁状态；正常释放后不删除lock文件。
+- 未持锁时第二个遵守协议的writer立即失败，且不得读取或修改checkpoint；进程退出由操作系统释放描述符关联锁。
+- 新增4项专项测试：并发writer冲突与checkpoint字节不变、退出作用域后重新获取/lock inode保留、持锁子进程退出后可重新获取、lock metadata Schema。
+- 新增lock metadata Schema、锁协议规范、时序流程图、CSV验证矩阵和SRC-01-1074～1075来源摘要。
+- 边界：`fcntl.flock`仅用于Unix/POSIX路径；advisory lock只约束遵守协议的参与者；NFS/SMB/跨主机共享卷未验证；不同路径别名不统一。无checkpoint的内存运行不受限制。
+- 所有新增验证为本机POSIX单元/子进程测试；不代表实机电机、热台架、HIL或多主机文件系统验证。V1.0冻结基线23个一级章节/269个二级任务不变；01.01继续进行中，01.02未启动；内部研究游标更新为56.224。

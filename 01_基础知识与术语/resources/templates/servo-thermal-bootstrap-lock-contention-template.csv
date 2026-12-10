@@ -1,0 +1,6 @@
+test_id,scenario,expected_lock_result,expected_checkpoint_effect,verification_method,evidence_level,notes
+LCK-01,first writer acquires lock,acquired,checkpoint may be read or updated,inspect owner metadata and run lifecycle,unit_test,local POSIX filesystem
+LCK-02,second cooperating writer uses same path,fail fast,checkpoint bytes unchanged,second LOCK_EX|LOCK_NB attempt,unit_test,advisory lock only
+LCK-03,first writer exits lock scope,reacquirable,checkpoint unchanged by lock release,reopen sidecar and reacquire,unit_test,sidecar inode retained
+LCK-04,owner process terminates,reacquirable,checkpoint left at last durable state,terminate subprocess then reacquire,subprocess_test,not a power-loss test
+LCK-05,lock metadata inspection,metadata matches run identity,metadata write does not mutate checkpoint,parse JSON and compare run fingerprint,schema_test,metadata is diagnostic only

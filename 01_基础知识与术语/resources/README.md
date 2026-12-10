@@ -614,3 +614,11 @@
 - 故障注入恢复：checkpoint每5条保存，在第7条后模拟中断，从第5条恢复，仅重算2条（上界4），恢复LR序列与基线一致；fsync和replace异常均不破坏旧checkpoint。
 - 合成案例指标：cache point hit rate 50.00%；replicate reuse rate 47.62%；optimizer fit invocation reuse rate 47.73%；optimizer sweep reuse rate 47.73%；分别复用160条attempt、336次optimizer调用及590个sweep。不可将计数直接解释为固定时间提速。
 - 并行Servo safety timing and arbitration audit Run [48503977811](https://github.com/rexyll/RobotServoSystem/actions/runs/48503977811)的test和collector-integration-smoke作业均success。
+
+
+## 2026-12-10 Bootstrap checkpoint进程互斥（56.224）
+- `webpages/servo-thermal-bootstrap-process-lock-sources-2026.md`：Python官方fcntl API与Linux flock(2)锁语义摘要（SRC-01-1074～1075）。
+- `specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md`：checkpoint sidecar advisory lock协议、生命周期与不支持边界。
+- `schemas/servo-motor-thermal-profile-bootstrap-lock-v1.schema.json`：持锁owner诊断元数据Schema。
+- `diagrams/servo-thermal-bootstrap-process-lock.mmd`：从互斥获取到释放的流程图源。
+- `templates/servo-thermal-bootstrap-lock-contention-template.csv`：互斥、作用域退出及进程退出恢复验证矩阵。

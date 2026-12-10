@@ -24,7 +24,7 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.194「危险率与可修复系统失效发生率/失效强度边界及历史ID治理」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
+- 01.01 正文内部研究游标：56.224「危险率与可修复系统失效发生率/失效强度边界及历史ID治理」。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列，term_id唯一连续；历史映射状态63条、活动词条1,350条。仅RBS-TERM-1165、1181两个既有历史映射仍为空source_id，其他来源均可解析。
 - 本轮残差诊断直接资料：SRC-01-0088、SRC-01-0702、SRC-01-0703；摘要及2026-12-09出版记录复核位于`resources/webpages/servo-current-feedback-fault-diagnostics.md`。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。已于56.183完成核心48项定义适用范围/别名/来源质量深度复核；全局语义治理仍在继续，01.01尚未达到章节验收条件。
@@ -1583,3 +1583,9 @@
 - 合成案例cache hit 50.00%、复制reuse 47.62%、优化器调用reuse 47.73%、sweep reuse 47.73%；不代表wall-clock加速比。
 - 并行安全时序审计Run [48503977811](https://github.com/rexyll/RobotServoSystem/actions/runs/48503977811) success；两个作业均成功。
 - 所有输入均为synthetic_calculation，不代表真实电机热模型或硬件验证。
+
+
+## 56.224 Bootstrap checkpoint单写者锁
+- 新增`resources/tools/servo_motor_thermal_profile_bootstrap_precision.py`的sidecar进程锁：POSIX `flock(LOCK_EX | LOCK_NB)`覆盖从checkpoint读取到最终输出的完整生命周期。
+- 锁元数据Schema、技术规范、流程图和来源摘要见`resources/schemas/servo-motor-thermal-profile-bootstrap-lock-v1.schema.json`、`resources/specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md`、`resources/diagrams/servo-thermal-bootstrap-process-lock.mmd`及`resources/webpages/servo-thermal-bootstrap-process-lock-sources-2026.md`。
+- 新增4项锁并发/恢复专项测试；advisory语义与NFS/SMB边界明确保留，尚未开展跨主机共享卷验证。当前内部研究游标56.224，01.01仍进行中。
