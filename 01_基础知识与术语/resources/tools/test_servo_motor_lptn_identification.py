@@ -88,6 +88,12 @@ class LptnIdentificationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid endpoint"):
             identify_lptn_conductances(case)
 
+    def test_rejects_negative_interval_loss_power(self):
+        case = synthetic_identification_case()
+        case["interval_losses"][0]["losses_w"]["winding"] = -0.1
+        with self.assertRaisesRegex(ValueError, "loss power must be >= 0"):
+            identify_lptn_conductances(case)
+
     def test_rejects_nonmonotonic_time_and_interval_count_mismatch(self):
         case = synthetic_identification_case()
         case["measurements"][2]["time_s"] = case["measurements"][1]["time_s"]
