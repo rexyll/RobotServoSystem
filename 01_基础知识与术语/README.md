@@ -1678,3 +1678,5 @@
 - `resources/tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`：新增无O_DIRECTORY标志回退与非目录描述符拒绝测试；56.231 EIO端到端测试不再要求O_DIRECTORY属性存在。
 - 研究报告：`01.01_补充研究_56.232_伺服电机热模型Bootstrap_checkpoint跨平台目录fsync回退与能力边界.md`。
 - 来源登记：SRC-01-1080～1081；具体平台与文件系统目录fsync支持情况仍待实测。
+
+- FRACAS/Taxonomy Run [48554320893](https://github.com/rexyll/RobotServoSystem/actions/runs/48554320893) success：176/176测试、checkpoint48/48、21/21 CLI smoke、49/49 workflow steps；文档索引复验Run [48554710240](https://github.com/rexyll/RobotServoSystem/actions/runs/48554710240)同样成功。

@@ -698,4 +698,5 @@
 - 专题报告：`01.01_补充研究_56.232_伺服电机热模型Bootstrap_checkpoint跨平台目录fsync回退与能力边界.md`。
 - webpages/servo-thermal-bootstrap-directory-fsync-portability-sources-2026.md：SRC-01-1080～1081（Python官方O_DIRECTORY/os.open、os.fstat/stat.S_ISDIR资料）。
 - term-audits/2026-12-10-servo-thermal-checkpoint-directory-fsync-portability-review.md、diagrams/servo-thermal-bootstrap-directory-fsync-portability.mmd、templates/servo-thermal-bootstrap-directory-fsync-portability-validation-template.csv：专项代码审查、流程图源及验证矩阵。
-- 代码提交e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc；FRACAS/Taxonomy Run 48554320893最终状态待复核。
+- 代码提交e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc；Run [48554320893](https://github.com/rexyll/RobotServoSystem/actions/runs/48554320893) success：176/176测试、checkpoint48/48、21/21 smoke、49/49步骤。
+- 文档索引Run [48554710240](https://github.com/rexyll/RobotServoSystem/actions/runs/48554710240)亦success，复验以上结果。

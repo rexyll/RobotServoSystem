@@ -157,3 +157,5 @@
 - 该回退只消除对可选O_DIRECTORY标志的依赖，不证明所有Unix平台或所有文件系统都支持目录fsync。checkpoint持久模式仍依赖POSIX`fcntl.flock`；Windows不因此获得该模式支持。
 - 验证：新增无O_DIRECTORY标志回退测试，确认临时文件与父目录均被fsync；新增非目录fd注入，确认ENOTDIR拒绝和描述符关闭。测试运行环境与跨平台验证矩阵记录在56.232专题报告和resources/templates中。
 - 来源：SRC-01-1080～1081（Python官方O_DIRECTORY/os.open与os.fstat/stat.S_ISDIR文档）；SRC-01-1078～1079继续支撑目录fsync职责和Python fsync API。尚未在macOS/FreeBSD等平台实测。
+
+- FRACAS/Taxonomy代码验证Run [48554320893](https://github.com/rexyll/RobotServoSystem/actions/runs/48554320893)与文档索引复验Run [48554710240](https://github.com/rexyll/RobotServoSystem/actions/runs/48554710240)均success：18模块176/176、checkpoint48/48、21/21 CLI smoke、49/49 workflow steps。

@@ -56,4 +56,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.232 Bootstrap checkpoint跨平台目录fsync回退
 - 修复`O_DIRECTORY`扩展标志不可用时静默跳过父目录fsync的问题：回退到`O_RDONLY`打开父目录，再用`fstat`/`S_ISDIR`验证描述符类型。
 - 目录fsync无论是否有O_DIRECTORY常量都会执行；打开、类型检查或fsync失败均明确报错，不宣称静默降级成功。
-- 代码提交：e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc；FRACAS/Taxonomy Run [48554320893](https://github.com/rexyll/RobotServoSystem/actions/runs/48554320893) 结果待最终复核。
+- 代码提交：e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc；FRACAS/Taxonomy Run [48554320893](https://github.com/rexyll/RobotServoSystem/actions/runs/48554320893) success（176/176测试）。
+- 文档索引提交Run [48554710240](https://github.com/rexyll/RobotServoSystem/actions/runs/48554710240) success（176/176测试、48/48 checkpoint、21/21 CLI smoke、49/49工作流步骤）。

@@ -2610,6 +2610,9 @@
 - 新增2项测试：模拟无`O_DIRECTORY`标志时仍对临时文件及父目录依次fsync；将目录打开描述符注入为普通文件时以`ENOTDIR`拒绝并关闭描述符。56.231 EIO端到端测试移除对O_DIRECTORY存在性的跳过条件。
 - checkpoint v2、lock metadata v1、flock协议和原子替换顺序不变。来源新增SRC-01-1080～1081（Python官方os.O_DIRECTORY/os.open及os.fstat/stat.S_ISDIR文档）。
 - 专题报告：`01_基础知识与术语/01.01_补充研究_56.232_伺服电机热模型Bootstrap_checkpoint跨平台目录fsync回退与能力边界.md`；保存来源摘要、专项审查、流程图和CSV验收矩阵。
-- 代码提交：`e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc`；FRACAS/Taxonomy Run [48554320893](https://github.com/rexyll/RobotServoSystem/actions/runs/48554320893) 结果待复核。
+- 代码提交：`e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc`；FRACAS/Taxonomy Run [48554320893](https://github.com/rexyll/RobotServoSystem/actions/runs/48554320893) success：18模块176/176、checkpoint专项48/48（29.368秒）、21/21 CLI smoke、49/49工作流步骤。
+- 文档与索引提交：`80e9254745a1f01d1c31eed4b714f457a47bc706`；FRACAS/Taxonomy Run [48554710240](https://github.com/rexyll/RobotServoSystem/actions/runs/48554710240) success：同样18模块176/176、checkpoint专项48/48、21/21 CLI smoke、49/49工作流步骤。
+- Servo safety timing audit Run [48554710349](https://github.com/rexyll/RobotServoSystem/actions/runs/48554710349) success；由本轮文档路径触发，是独立安全时序审计，不作为目录fsync实现的直接验证。
+- 技术报告与资源索引均已归档，当前01.01内部研究游标为56.232。
 - 限制：目前只在GitHub Linux runner模拟可选标志缺失；未在macOS/FreeBSD等Unix平台实测。文件系统若不支持目录fsync仍会显式失败；不代表掉电、网络文件系统、多主机或伺服硬件验证。
 - 01.01仍进行中；V1.0原始23个一级章节/269个二级任务保持冻结。

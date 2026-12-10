@@ -42,4 +42,12 @@ if hasattr(os, "O_DIRECTORY"):
 
 ## 验证边界
 
-代码提交`e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc`。FRACAS/Taxonomy Run 48554320893在本文件初次归档时仍在运行，最终结果以Taskplan和当日日志复核记录为准。没有macOS/FreeBSD等实际平台测试，也没有掉电、硬件缓存或真实伺服轴验证。
+代码提交`e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc`。FRACAS/Taxonomy Run 48554320893 success：18模块176/176；checkpoint专项48/48（29.368秒）；21/21 CLI smoke tests；49/49 workflow steps。文档索引提交的Run 48554710240同样成功并复验176/176。没有macOS/FreeBSD等实际平台测试，也没有掉电、硬件缓存或真实伺服轴验证。
+
+
+## 最终复核
+
+- 代码测试提交`e33d6d7c94c9d4eb8921daa80ec99ba2c7be76bc`：Run 48554320893 success。
+- 文档索引提交`80e9254745a1f01d1c31eed4b714f457a47bc706`：Run 48554710240 success。
+- 两轮均18模块176/176、checkpoint48/48、21/21 CLI smoke、49/49工作流步骤。
+- 独立Servo safety timing audit Run 48554710349 success，但不作为目录fsync实现的直接证据。
