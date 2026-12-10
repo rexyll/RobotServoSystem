@@ -1,0 +1,17 @@
+flowchart TD
+    A["CLI parses input and checkpoint paths"] --> P["Normalize output/checkpoint paths"]
+    P --> Q{"Output aliases checkpoint or .lock?"}
+    Q -- "yes" --> R["Reject before sidecar open; no checkpoint mutation"]
+    Q -- "no" --> B["Open persistent sidecar and acquire flock"]
+    B --> C["Load/create checkpoint and persist IN_PROGRESS"]
+    C --> D["Run Bootstrap; persist replicate cache"]
+    D --> E["Persist checkpoint as COMPLETED"]
+    E --> F{"SIGKILL before result publish?"}
+    F -- "yes" --> G["Checkpoint stays COMPLETED; output absent or old"]
+    G --> H["Recovery CLI reacquires lock and validates checkpoint"]
+    H --> I["Reuse cache; rebuild result"]
+    I --> J["Persist COMPLETED and atomically publish output"]
+    F -- "no" --> K["Write same-directory temp and fsync"]
+    K --> L["os.replace + fsync output directory"]
+    J --> M["Unlock and close sidecar fd"]
+    L --> M

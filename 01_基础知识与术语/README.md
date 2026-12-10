@@ -1641,3 +1641,8 @@
 - FRACAS/Taxonomy Run [48522017756](https://github.com/rexyll/RobotServoSystem/actions/runs/48522017756) success：18个测试模块164/164通过，checkpoint/CLI专项36/36、21/21 CLI smoke test、49/49工作流步骤成功。
 - SIGKILL强杀后恢复结果与独立基线关键配置结果一致；输出失败后flock释放、完成checkpoint可重试。
 - Servo safety timing audit Run [48521901161](https://github.com/rexyll/RobotServoSystem/actions/runs/48521901161) success，test和collector-integration-smoke均通过。
+
+## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
+- CLI输出路径不得与checkpoint文件或`<checkpoint>.lock` sidecar重合；新增规范路径、符号链接及硬链接身份检查。
+- 验证完成checkpoint与输出文件发布之间的SIGKILL恢复窗口，重启CLI可利用已持久cache重新发布结果。
+- 专项报告：`01.01_补充研究_56.229_伺服电机热模型Bootstrap_checkpoint与CLI输出路径冲突及结果发布恢复.md`。内部研究游标56.229。

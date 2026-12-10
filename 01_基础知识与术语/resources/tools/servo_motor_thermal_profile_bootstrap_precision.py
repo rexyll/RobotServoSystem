@@ -949,6 +949,45 @@ def _save_checkpoint_atomic(path, checkpoint):
                 pass
 
 
+def _same_resolved_file_identity(left, right):
+    """Compare normalized pathnames and existing filesystem object identities."""
+    left_path = Path(left).expanduser().resolve(strict=False)
+    right_path = Path(right).expanduser().resolve(strict=False)
+    if left_path == right_path:
+        return True
+    try:
+        return os.path.samefile(str(left_path), str(right_path))
+    except FileNotFoundError:
+        return False
+
+
+def _validate_cli_checkpoint_output_paths(checkpoint_path, output_path):
+    """Reject result destinations that could replace checkpoint or lock objects.
+
+    resolve(strict=False) detects relative/absolute and symlink aliases. samefile
+    additionally detects existing hard-link aliases, which path resolution alone
+    cannot identify. This is a preflight guard, not protection against a hostile
+    process changing filesystem names after validation.
+    """
+    if checkpoint_path is None or output_path is None:
+        return
+    checkpoint = _canonical_checkpoint_path(checkpoint_path)
+    protected_paths = (
+        ("checkpoint", checkpoint),
+        (
+            "checkpoint lock sidecar",
+            checkpoint.with_name(checkpoint.name + ".lock"),
+        ),
+    )
+    for protected_kind, protected_path in protected_paths:
+        if _same_resolved_file_identity(output_path, protected_path):
+            raise ValueError(
+                "--output must not refer to the checkpoint file or its lock "
+                f"sidecar (including symlink/hard-link aliases); conflicts with "
+                f"{protected_kind}: {protected_path}"
+            )
+
+
 def _write_output_atomic(path, rendered):
     """Atomically replace a CLI result file after syncing its contents.
 
@@ -1022,6 +1061,12 @@ def main():
             # Use exactly the same canonical path for sidecar locking, every
             # checkpoint read/write, and the path reported in the CLI result.
             args.checkpoint = _canonical_checkpoint_path(args.checkpoint)
+            if args.output is not None:
+                # Validate before opening the sidecar: replacing either the
+                # checkpoint or its lock inode would destroy recovery/locking.
+                _validate_cli_checkpoint_output_paths(
+                    args.checkpoint, args.output
+                )
         lock_context = (
             _checkpoint_lock(args.checkpoint, case)
             if args.checkpoint is not None

@@ -2549,3 +2549,10 @@
 - 输出失败测试确认CLI在checkpoint COMPLETED后因非法目录输出目标非零退出，原目录内容不变、锁已释放；使用有效输出路径可重试并从完成checkpoint恢复结果。文件fsync/replace失败保留旧输出；目录fsync失败时新输出已可见但持久性不作保证。
 - Servo safety timing and arbitration audit Run [48521901161](https://github.com/rexyll/RobotServoSystem/actions/runs/48521901161) success，test与collector-integration-smoke两个作业均通过；该审计运行对应首个56.228生产实现提交2f4cd0a2678943bd4230cd1920a69e8ed07821fd。后续22c719ee仅修正输出newline参数与测试断言。
 - 软件测试基于synthetic_calculation和GitHub Linux runner；SIGKILL验证的是进程退出后内核释放flock，不等价于机器断电/设备写缓存持久性，也不代表NFS/SMB/多主机或真实电机/热台架/HIL/实机验证。
+
+## 56.229 伺服电机热模型 Bootstrap checkpoint与CLI输出路径冲突及结果发布恢复
+- 新增CLI输出路径预检：禁止`--output`指向checkpoint或`<checkpoint>.lock`，在打开sidecar之前完成检查。
+- 通过`resolve(strict=False)`识别相对/绝对和符号链接别名，通过`os.path.samefile`识别已存在硬链接别名；覆盖checkpoint与sidecar两类受保护文件。
+- 增加真实CLI冲突拒绝测试，确认不会创建/改写checkpoint，也不会改写锁sidecar；checkpoint v2与lock metadata v1保持不变。
+- 增加COMPLETED后、结果发布前的Linux SIGKILL窗口测试；强杀后输出仍缺失、checkpoint保持COMPLETED，重启正式CLI后从缓存恢复并重新发布结果。
+- 边界：路径预检不防御检查后外部改写目录项的竞态，也不使checkpoint硬链接路径获得统一锁身份；不代表掉电或网络文件系统验证。内部研究游标更新为56.229。

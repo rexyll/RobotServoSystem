@@ -1,0 +1,7 @@
+case_id,scenario,injection_point,checkpoint_path,output_path,output_alias_type,checkpoint_before_sha256,checkpoint_after_sha256,sidecar_before_sha256,sidecar_after_sha256,checkpoint_status_before,checkpoint_status_after,output_exists_after,owner_exit_code,recovery_exit_code,resumed_existing_checkpoint,resume_count,result,evidence_ref,notes
+PATH-001,output-equals-checkpoint,preflight,,,,,,,,,,,,,,,,
+PATH-002,output-symlink-alias-checkpoint,preflight,,,,,,,,,,,,,,,,
+PATH-003,output-hardlink-alias-checkpoint,samefile-preflight,,,,,,,,,,,,,,,,
+PATH-004,output-equals-lock-sidecar,preflight,,,,,,,,,,,,,,,,
+PATH-005,output-hardlink-alias-lock-sidecar,samefile-preflight,,,,,,,,,,,,,,,,
+CRASH-003,sigkill-after-completed-before-output-publish,before-output-atomic-replace,,,,,,,,,,,,,,,,

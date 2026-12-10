@@ -78,3 +78,21 @@
 - Servo safety timing and arbitration audit Run [48521901161](https://github.com/rexyll/RobotServoSystem/actions/runs/48521901161) success，test与collector-integration-smoke两个作业均成功。
 - 首轮CLI冒烟测试发现newline参数双重转义，已在提交22c719ee2b9008b00219a70a582a281b7e744527修正，修正后全套CI通过。
 - SIGKILL仅证明进程退出后本机POSIX内核释放flock；不等同于掉电持久性或多主机锁语义。
+
+## CLI输出路径身份冲突防护（56.229）
+- 启用checkpoint且指定--output时，必须在获取sidecar锁之前检查输出目标不得指向checkpoint文件本身，也不得指向对应的`<checkpoint>.lock` sidecar。
+- 比较路径时先对checkpoint与输出路径执行`expanduser().resolve(strict=False)`；该比较覆盖相对/绝对、`.`/`..`和可解析符号链接别名。
+- 对已存在对象进一步使用`os.path.samefile`比较文件身份，以识别checkpoint或sidecar的硬链接别名。不能只依赖字符串路径或`Path.resolve`。
+- 冲突必须失败关闭，不能创建/更新checkpoint，不能打开或截断sidecar，不能生成结果临时文件。拒绝输出覆盖sidecar尤其重要：原子替换lock文件会改变inode，使其他进程可能锁住新inode并绕过原持有者的锁。
+- 此校验是CLI参数的前置保护，不是对抗性目录写入者防护；验证之后外部主体仍可能更改目录项、符号链接或硬链接关系。checkpoint路径自身经硬链接别名启动的多进程锁互斥仍未因此获得保证。
+
+## COMPLETED checkpoint与结果发布之间的崩溃窗口（56.229）
+- 运行结果先完整保存为`COMPLETED` checkpoint，再执行原子结果文件发布；这两个文件不是同一个跨文件事务。
+- 若进程在checkpoint的`COMPLETED`持久化之后、结果文件`os.replace`之前退出，输出文件可能尚不存在或仍是旧版本，但checkpoint缓存应完整保留。
+- 重启CLI时，现有checkpoint会被校验并重新进入`IN_PROGRESS`恢复流程、增加`resume_count`；复用已持久化的replicate cache重新构造结果，再次执行原子输出。恢复成功后checkpoint重新标记`COMPLETED`。
+- Linux故障测试通过测试进程将`_write_output_atomic`替换为阻塞门，精确停在结果发布调用之前；确认checkpoint已经是`COMPLETED`后SIGKILL owner，再以正式CLI恢复并写出结果。此测试不代表两个文件的原子事务，也不证明掉电持久性。
+
+## 本轮格式与边界
+- checkpoint内容格式v2和lock sidecar metadata v1不变，不新增字段、不迁移数据。
+- 只防止CLI的结果输出路径与checkpoint/sidecar身份冲突；不把硬链接别名纳入checkpoint多进程锁身份协议。
+- 仅在Linux本机POSIX文件系统上执行符号链接/硬链接和SIGKILL端到端验证；不外推到NFS/SMB、多主机、bind mount、不同mount namespace或恶意并发目录项篡改。

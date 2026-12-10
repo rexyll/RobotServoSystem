@@ -24,6 +24,7 @@ from servo_motor_thermal_profile_bootstrap_precision import (
     _checkpoint_lock,
     _load_or_create_checkpoint,
     _save_checkpoint_atomic,
+    _validate_cli_checkpoint_output_paths,
     _write_output_atomic,
 )
 from servo_motor_thermal_profile_bootstrap_validation import (
@@ -1053,6 +1054,189 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             schema["required"],
             ["format","format_version","pid","hostname","started_at_utc","run_definition_sha256"],
         )
+
+
+    def test_output_guard_rejects_checkpoint_same_path_and_symlink_aliases(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "checkpoint.json"
+            with self.assertRaisesRegex(ValueError, "must not refer"):
+                _validate_cli_checkpoint_output_paths(checkpoint, checkpoint)
+
+            checkpoint.write_bytes(b"checkpoint sentinel\n")
+            symlink_alias = root / "output-symlink.json"
+            os.symlink(checkpoint.name, symlink_alias)
+            with self.assertRaisesRegex(ValueError, "symlink/hard-link aliases"):
+                _validate_cli_checkpoint_output_paths(checkpoint, symlink_alias)
+            self.assertEqual(checkpoint.read_bytes(), b"checkpoint sentinel\n")
+            self.assertTrue(symlink_alias.is_symlink())
+
+    def test_output_guard_rejects_checkpoint_and_lock_hardlink_aliases(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint = root / "checkpoint.json"
+            checkpoint.write_bytes(b"checkpoint sentinel\n")
+            checkpoint_hardlink = root / "checkpoint-hardlink.json"
+            os.link(checkpoint, checkpoint_hardlink)
+            with self.assertRaisesRegex(ValueError, "checkpoint file"):
+                _validate_cli_checkpoint_output_paths(
+                    checkpoint, checkpoint_hardlink
+                )
+            self.assertTrue(os.path.samefile(checkpoint, checkpoint_hardlink))
+            self.assertEqual(checkpoint.read_bytes(), b"checkpoint sentinel\n")
+
+            lock_path = Path(str(checkpoint) + ".lock")
+            lock_path.write_bytes(b"lock sentinel\n")
+            lock_hardlink = root / "lock-hardlink.json"
+            os.link(lock_path, lock_hardlink)
+            with self.assertRaisesRegex(ValueError, "lock sidecar"):
+                _validate_cli_checkpoint_output_paths(checkpoint, lock_hardlink)
+            self.assertTrue(os.path.samefile(lock_path, lock_hardlink))
+            self.assertEqual(lock_path.read_bytes(), b"lock sentinel\n")
+
+    def test_cli_rejects_output_checkpoint_or_lock_alias_before_lock_or_mutation(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+            environment = dict(os.environ)
+            pythonpath = environment.get("PYTHONPATH", "")
+            environment["PYTHONPATH"] = str(module_dir) + (
+                os.pathsep + pythonpath if pythonpath else ""
+            )
+            checkpoint_path = root / "checkpoint.json"
+            lock_path = Path(str(checkpoint_path) + ".lock")
+            command = [
+                sys.executable, str(tool_path), str(input_path),
+                "--checkpoint", str(checkpoint_path),
+                "--checkpoint-every-replicates", "1",
+            ]
+
+            same_path = subprocess.run(
+                command + ["--output", str(checkpoint_path)],
+                cwd=str(module_dir), env=environment, capture_output=True,
+                text=True, timeout=30,
+            )
+            self.assertNotEqual(same_path.returncode, 0)
+            self.assertIn("must not refer to the checkpoint file", same_path.stderr)
+            self.assertFalse(checkpoint_path.exists())
+            self.assertFalse(lock_path.exists())
+
+            lock_sentinel = b"protected lock sidecar bytes\n"
+            lock_path.write_bytes(lock_sentinel)
+            sidecar_output = subprocess.run(
+                command + ["--output", str(lock_path)],
+                cwd=str(module_dir), env=environment, capture_output=True,
+                text=True, timeout=30,
+            )
+            self.assertNotEqual(sidecar_output.returncode, 0)
+            self.assertIn("lock sidecar", sidecar_output.stderr)
+            self.assertFalse(checkpoint_path.exists())
+            self.assertEqual(lock_path.read_bytes(), lock_sentinel)
+
+    def test_sigkill_after_completed_checkpoint_before_output_publish_recovers(self):
+        if bootstrap_precision.fcntl is None or not sys.platform.startswith("linux"):
+            self.skipTest("requires Linux POSIX flock and SIGKILL")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            lock_path = Path(str(checkpoint_path) + ".lock")
+            output_path = root / "result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+            environment = dict(os.environ)
+            pythonpath = environment.get("PYTHONPATH", "")
+            environment["PYTHONPATH"] = str(module_dir) + (
+                os.pathsep + pythonpath if pythonpath else ""
+            )
+            wrapper = (
+                "import sys, time\n"
+                "import servo_motor_thermal_profile_bootstrap_precision as cli\n"
+                "def gate_before_publish(path, rendered):\n"
+                "    print('OUTPUT_PUBLISH_GATE_REACHED', flush=True)\n"
+                "    while True:\n"
+                "        time.sleep(1)\n"
+                "cli._write_output_atomic = gate_before_publish\n"
+                "sys.argv = ['servo_motor_thermal_profile_bootstrap_precision.py'] + sys.argv[1:]\n"
+                "raise SystemExit(cli.main())\n"
+            )
+            owner_args = [
+                sys.executable, "-c", wrapper,
+                str(input_path),
+                "--checkpoint", str(checkpoint_path),
+                "--checkpoint-every-replicates", "1",
+                "--output", str(output_path),
+            ]
+            owner = subprocess.Popen(
+                owner_args, cwd=str(module_dir), env=environment,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, bufsize=1,
+            )
+            try:
+                ready, _, _ = select.select([owner.stdout], [], [], 90)
+                self.assertTrue(
+                    ready,
+                    "CLI did not reach the result-publication gate; "
+                    f"returncode={owner.poll()}",
+                )
+                marker = owner.stdout.readline().strip()
+                self.assertEqual(marker, "OUTPUT_PUBLISH_GATE_REACHED")
+                self.assertIsNone(owner.poll())
+                self.assertFalse(output_path.exists())
+
+                checkpoint_before_kill = checkpoint_path.read_bytes()
+                checkpoint = json.loads(checkpoint_before_kill.decode("utf-8"))
+                lock_metadata = json.loads(lock_path.read_text(encoding="utf-8"))
+                self.assertEqual(checkpoint["status"], "COMPLETED")
+                self.assertEqual(lock_metadata["pid"], owner.pid)
+
+                os.kill(owner.pid, signal.SIGKILL)
+                owner_stdout, owner_stderr = owner.communicate(timeout=15)
+                self.assertEqual(owner.returncode, -signal.SIGKILL)
+                self.assertEqual(checkpoint_path.read_bytes(), checkpoint_before_kill)
+                self.assertFalse(output_path.exists())
+
+                with _checkpoint_lock(checkpoint_path, case):
+                    self.assertTrue(lock_path.exists())
+
+                resumed = subprocess.run(
+                    [
+                        sys.executable, str(tool_path), str(input_path),
+                        "--checkpoint", str(checkpoint_path),
+                        "--checkpoint-every-replicates", "1",
+                        "--output", str(output_path),
+                    ],
+                    cwd=str(module_dir), env=environment, capture_output=True,
+                    text=True, timeout=180,
+                )
+                self.assertEqual(resumed.returncode, 0, resumed.stderr)
+                result = json.loads(output_path.read_text(encoding="utf-8"))
+                self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
+                self.assertEqual(result["checkpointing"]["resume_count"], 1)
+                self.assertEqual(result["checkpointing"]["status"], "COMPLETED")
+                completed = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+                self.assertEqual(completed["status"], "COMPLETED")
+                self.assertEqual(completed["resume_count"], 1)
+            finally:
+                if owner.poll() is None:
+                    owner.kill()
+                    owner.communicate(timeout=15)
 
 
 if __name__ == "__main__":

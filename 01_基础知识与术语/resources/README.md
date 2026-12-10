@@ -653,3 +653,10 @@
 - term-audits/2026-12-10-servo-thermal-bootstrap-cli-output-and-crash-recovery-review.md：输出提交点和崩溃恢复专项分析。
 - diagrams/servo-thermal-bootstrap-cli-output-and-crash-recovery.mmd、templates/servo-thermal-bootstrap-cli-failure-and-crash-recovery-template.csv：流程图源和验证模板。
 - 56.228最终CI：FRACAS/Taxonomy Run 48522017756，164/164单元测试、checkpoint/CLI专项36/36、21/21 CLI smoke test、49/49步骤通过。
+
+## 2026-12-10 Bootstrap checkpoint输出路径冲突与结果发布恢复（56.229）
+- tools/servo_motor_thermal_profile_bootstrap_precision.py：新增checkpoint/sidecar输出路径身份预检，覆盖规范路径、符号链接和硬链接别名。
+- tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py：新增路径冲突拒绝与COMPLETED后、结果发布前SIGKILL恢复测试。
+- specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：记录路径冲突保护、结果发布窗口和格式兼容边界。
+- 01.01_补充研究_56.229_伺服电机热模型Bootstrap_checkpoint与CLI输出路径冲突及结果发布恢复.md：专项实现与验证记录。
+- diagrams/servo-thermal-bootstrap-output-path-conflicts-and-publish-recovery.mmd、templates/servo-thermal-bootstrap-output-path-and-publish-recovery-template.csv：流程图源及验证矩阵。

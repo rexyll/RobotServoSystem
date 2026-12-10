@@ -23,5 +23,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.228；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.229；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
+
+## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
+- CLI在获取锁前禁止结果输出覆盖checkpoint或锁sidecar；路径预检同时检查规范路径和现存文件身份，识别符号链接/硬链接别名。
+- 验证checkpoint已COMPLETED但结果文件尚未发布时的SIGKILL恢复；正式CLI重启后复用checkpoint cache并重新发布结果。
+- checkpoint v2与lock metadata v1保持不变；本轮不覆盖预检后外部路径篡改、网络文件系统或掉电持久性。
