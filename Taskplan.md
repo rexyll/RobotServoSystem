@@ -2428,3 +2428,21 @@
 - 工作流17个测试模块合计**128/128**单元测试通过；56.221专项测试**9/9**通过；**19/19**条合成CLI smoke test通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
 - 并行 Servo safety timing and arbitration audit Run [48498962933](https://github.com/rexyll/RobotServoSystem/actions/runs/48498962933) success（该安全审计运行对应前一代码提交0a622b8；56.221修复仅补足统计运行元数据，不修改安全/时序实现）。
 - 所有新增案例均为synthetic_calculation；未进行真实电机B值收敛试验、实际热参数覆盖率、热台架、HIL或实机验证。
+
+
+## 56.222 伺服电机热模型 Bootstrap 复制拟合缓存与断点续跑
+- 承接56.221中“各B阶段重算旧复制”的计算成本限制，新增Bootstrap单参数点增量校准接口；以规范化输入SHA-256为cache key，固定输入/参数点/seed身份，B阶梯扩展只补算未完成复制。
+- 每个attempt保存LR/失败与非收敛状态、观测约束/无约束拟合及random.Random内部状态；JSON序列化恢复后通过setstate从上次PRNG位置继续。
+- 56.219 Profile网格与端点搜索仍逐B阶段重放；精确参数点命中缓存才复用，不进行浮点坐标近似或跨点复用。
+- CLI增加--checkpoint和--checkpoint-every-replicates（默认5，1～100）；checkpoint使用同目录临时文件、flush/fsync、os.replace和目录fsync；添加完整性SHA-256、run定义/源码指纹/Python实现与版本/B阶梯前缀检查。
+- 不匹配或损坏的checkpoint拒绝恢复；单个checkpoint只允许单写者，不支持多进程并发写入。异常终止可能重算最后一次持久化后的少量replicate。
+- 新增增量校准与checkpoint工具测试8项，覆盖全量结果一致、B20→40仅生成20个新replicate、同B零新增模拟、不同输入/seed拒绝、PRNG状态损坏、原子保存、B schedule扩展/重排校验及checkpoint完整性校验。
+- 新增输入/缓存状态Schema、技术规范、专题报告、来源摘要、流程图和CSV运行记录模板；登记SRC-01-1072～1073（Python random内部状态接口、os.replace原子替换语义）。
+- 缓存复用不增加样本量，不改变56.221统计停止准则；profile grid/二分路径仍重放，缓存只复用相同精确null坐标。所有新增案例均为synthetic_calculation。
+- 56.222为01.01内部研究增补，不修改冻结V1.0任务基线23个一级章节/269个二级任务；01.01继续进行中，01.02尚未启动。
+
+### 56.222 CI验证与最终复验
+- GitHub Actions FRACAS/Taxonomy Validation Run [48501680773](https://github.com/rexyll/RobotServoSystem/actions/runs/48501680773) success；代码提交head SHA **0dfb7df7401be85e14f8ae8b32c3642881600b03**。
+- 18个测试模块合计**136/136**单元测试通过；56.221既有复制数精度专项**9/9**继续通过；新增增量缓存/断点续跑专项**8/8**通过；**21/21**条合成CLI smoke test通过，FRACAS/taxonomy/FMEA交叉引用校验通过。
+- 新增端到端CLI检查先创建checkpoint、再用相同输入重新启动并从已完成checkpoint恢复；B20→B40 JSON状态恢复测试确认只执行20个新增Bootstrap模拟/拟合，结果与全量B40相同。
+- 所有CI输入均为synthetic_calculation；该结果验证代码和断点一致性，不构成真实伺服电机统计覆盖率、热台架、HIL、实机或产品资格结论。

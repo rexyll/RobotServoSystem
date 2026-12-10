@@ -591,3 +591,12 @@
 - 首轮测试发现配置运行结果缺少run_id/B/seed元数据，已补齐并复验成功；算法统计判据未改变。
 - 并行安全时序审计Run [48498962933](https://github.com/rexyll/RobotServoSystem/actions/runs/48498962933) success。
 - CI仅代表软件行为和synthetic_calculation验证。
+
+
+## 2026-12-10 Bootstrap复制拟合缓存与checkpoint续跑（56.222）
+- tools/servo_motor_thermal_profile_bootstrap.py新增单null值增量Bootstrap校准器；validation.py按精确null值/派生seed缓存attempt记录；precision.py增加逐B缓存账本、PRNG状态恢复和checkpoint CLI。
+- 每个attempt持久化LR或失败状态、非收敛/嵌套异常统计与random.Random内部状态；同一参数点B从20增至40时复用已有20次，只拟合新增加的20次。
+- Checkpoint记录case/source/environment指纹、B阶梯、seed、缓存和完整性SHA-256；写入采用同目录临时文件+flush/fsync+os.replace。默认每5个新replicate保存一次。
+- 新增8项测试、Schema、规范、专题报告、流程图、CSV模板和SRC-01-1072～1073来源摘要；单文件checkpoint仅支持单写者，Profile网格仍逐B重放。
+- CI Run [48501680773](https://github.com/rexyll/RobotServoSystem/actions/runs/48501680773) success：18个模块136/136测试、56.221专项9/9、新增checkpoint专项8/8、21/21合成CLI smoke test通过；包括checkpoint创建和恢复两次端到端CLI测试。
+- 软件/合成输入通过不代表真实电机热模型、测量覆盖率、热台架、HIL或实机验证。

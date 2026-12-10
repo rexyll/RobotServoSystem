@@ -1552,3 +1552,18 @@
 - 首轮专项测试发现运行结果缓存漏附run_id/B/seed字段，已修正并完整复验通过。
 - 并行安全时序审计Run [48498962933](https://github.com/rexyll/RobotServoSystem/actions/runs/48498962933) success；该审计运行对应前一代码提交，当前修复仅补充分析结果标识元数据。
 - CI只验证软件及合成数据流程，不代表真实电机热模型/统计覆盖率或硬件验证。
+
+
+## 56.222 伺服电机热模型Bootstrap复制拟合缓存与断点续跑
+- 专题报告：01.01_补充研究_56.222_伺服电机热模型Bootstrap复制拟合缓存与断点续跑机制.md。
+- 工具：resources/tools/servo_motor_thermal_profile_bootstrap.py新增单null参数点增量Bootstrap校准；resources/tools/servo_motor_thermal_profile_bootstrap_validation.py接入逐点cache；resources/tools/servo_motor_thermal_profile_bootstrap_precision.py接入内存cache与持久checkpoint。
+- 新增8项checkpoint专项测试；新增checkpoint Schema、技术规范、来源摘要、状态流转图和CSV运行模板；登记SRC-01-1072～1073。
+- 对精确相同Profile坐标和seed复用已完成replicate LR/失败记录与PRNG state；B增加时只补算缺少的复制。Profile网格和二分搜索仍重新执行。
+- CLI可用--checkpoint保存/恢复状态、--checkpoint-every-replicates设置持久化间隔；恢复前校验数据、源码、Python环境、B阶梯前缀和完整性摘要。多进程不得共享同一checkpoint。
+- 不更改56.221端点稳定判据；所有新增测试均为synthetic_calculation，不代表真实电机热模型覆盖率或硬件验证。
+
+### 56.222 CI验证与最终复验
+- GitHub Actions FRACAS/Taxonomy Validation Run [48501680773](https://github.com/rexyll/RobotServoSystem/actions/runs/48501680773) success；代码提交head SHA **0dfb7df7401be85e14f8ae8b32c3642881600b03**。
+- 18个测试模块合计**136/136**单元测试通过；56.221既有复制数精度专项**9/9**继续通过；新增增量缓存/断点续跑专项**8/8**通过；**21/21**条合成CLI smoke test通过，FRACAS/taxonomy/FMEA交叉引用校验通过。
+- 新增端到端CLI检查先创建checkpoint、再用相同输入重新启动并从已完成checkpoint恢复；B20→B40 JSON状态恢复测试确认只执行20个新增Bootstrap模拟/拟合，结果与全量B40相同。
+- 所有CI输入均为synthetic_calculation；该结果验证代码和断点一致性，不构成真实伺服电机统计覆盖率、热台架、HIL、实机或产品资格结论。
