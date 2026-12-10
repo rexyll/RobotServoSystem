@@ -1,0 +1,1 @@
+case_id,segment_id,component,thermal_node_id,power_w,method,evidence_type,source_ref,uncertainty_percent,measurement_temperature_c,speed_rpm,torque_nm,dc_bus_voltage_v,notes
