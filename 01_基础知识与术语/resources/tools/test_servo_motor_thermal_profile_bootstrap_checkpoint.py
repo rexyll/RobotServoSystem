@@ -1824,5 +1824,120 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             )
 
 
+    def test_macos_fullfsync_unsupported_file_errors_fail_closed_without_fsync_fallback(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("fcntl is unavailable")
+        unsupported_errors = sorted({errno.EINVAL, errno.ENOTSUP})
+        for error_code in unsupported_errors:
+            with self.subTest(error_code=error_code):
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "checkpoint.json"
+                    _save_checkpoint_atomic(path, {"status": "OLD"}, "os-fsync")
+                    previous_bytes = path.read_bytes()
+                    calls = []
+
+                    def reject_unsupported_file_sync(fd, command, *args):
+                        self.assertEqual(command, 0x33)
+                        self.assertFalse(stat.S_ISDIR(os.fstat(fd).st_mode))
+                        calls.append(fd)
+                        raise OSError(
+                            error_code,
+                            "injected unsupported F_FULLFSYNC file operation",
+                        )
+
+                    with patch.object(
+                        bootstrap_precision.sys, "platform", "darwin"
+                    ), patch.object(
+                        bootstrap_precision.fcntl, "F_FULLFSYNC", 0x33, create=True
+                    ), patch.object(
+                        bootstrap_precision.fcntl,
+                        "fcntl",
+                        side_effect=reject_unsupported_file_sync,
+                    ), patch.object(
+                        bootstrap_precision.os, "fsync"
+                    ) as fsync_mock:
+                        with self.assertRaises(OSError) as caught:
+                            _save_checkpoint_atomic(
+                                path,
+                                {"status": "NEW"},
+                                "macos-fullfsync",
+                            )
+                        self.assertEqual(caught.exception.errno, error_code)
+                        fsync_mock.assert_not_called()
+
+                    self.assertEqual(len(calls), 1)
+                    self.assertEqual(path.read_bytes(), previous_bytes)
+                    self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
+
+    def test_macos_fullfsync_unsupported_parent_directory_error_is_visible_without_fallback(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("fcntl is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            _save_checkpoint_atomic(path, {"status": "OLD"}, "os-fsync")
+            calls = []
+
+            def reject_unsupported_directory_sync(fd, command, *args):
+                self.assertEqual(command, 0x33)
+                calls.append(stat.S_ISDIR(os.fstat(fd).st_mode))
+                if len(calls) == 1:
+                    self.assertFalse(calls[-1])
+                    return 0
+                self.assertEqual(len(calls), 2)
+                self.assertTrue(calls[-1])
+                raise OSError(
+                    errno.ENOTSUP,
+                    "injected unsupported F_FULLFSYNC directory operation",
+                )
+
+            with patch.object(
+                bootstrap_precision.sys, "platform", "darwin"
+            ), patch.object(
+                bootstrap_precision.fcntl, "F_FULLFSYNC", 0x33, create=True
+            ), patch.object(
+                bootstrap_precision.fcntl,
+                "fcntl",
+                side_effect=reject_unsupported_directory_sync,
+            ), patch.object(
+                bootstrap_precision.os, "fsync"
+            ) as fsync_mock:
+                with self.assertRaises(OSError) as caught:
+                    _save_checkpoint_atomic(
+                        path,
+                        {"status": "VISIBLE_AFTER_REPLACE"},
+                        "macos-fullfsync",
+                    )
+                self.assertEqual(caught.exception.errno, errno.ENOTSUP)
+                fsync_mock.assert_not_called()
+
+            self.assertEqual(calls, [False, True])
+            visible = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(visible["status"], "VISIBLE_AFTER_REPLACE")
+            self.assertEqual(
+                visible["durability_policy"]["requested_mode"],
+                "macos-fullfsync",
+            )
+            self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
+
+            # The failed directory flush is not a rollback. Once the injected
+            # unsupported result is removed, the visible checkpoint can be
+            # saved again with the explicitly requested policy.
+            with patch.object(
+                bootstrap_precision.sys, "platform", "darwin"
+            ), patch.object(
+                bootstrap_precision.fcntl, "F_FULLFSYNC", 0x33, create=True
+            ), patch.object(
+                bootstrap_precision.fcntl, "fcntl", return_value=0
+            ):
+                _save_checkpoint_atomic(path, visible, "macos-fullfsync")
+
+            recovered = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(recovered["status"], "VISIBLE_AFTER_REPLACE")
+            self.assertEqual(
+                recovered["durability_policy"]["requested_mode"],
+                "macos-fullfsync",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
