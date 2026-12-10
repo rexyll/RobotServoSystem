@@ -1,0 +1,47 @@
+{
+  "case_id": "SYN-UNC-TORQUE-001",
+  "measurand": "shaft_mechanical_power",
+  "unit": "W",
+  "evidence_type": "synthetic_calculation",
+  "measurement_result": 314.159,
+  "coverage_factor": 2,
+  "components": [
+    {
+      "id": "torque_sensor_calibration",
+      "evaluation_type": "B",
+      "distribution": "normal",
+      "input_unit": "N*m",
+      "sensitivity_coefficient": 104.72,
+      "standard_uncertainty": 0.002,
+      "source_ref": "SYNTHETIC"
+    },
+    {
+      "id": "speed_measurement",
+      "evaluation_type": "B",
+      "distribution": "rectangular",
+      "input_unit": "rpm",
+      "sensitivity_coefficient": 0.0329,
+      "standard_uncertainty": 0.5,
+      "source_ref": "SYNTHETIC"
+    },
+    {
+      "id": "repeatability",
+      "evaluation_type": "A",
+      "distribution": "normal",
+      "input_unit": "W",
+      "sensitivity_coefficient": 1,
+      "standard_uncertainty": 0.8,
+      "source_ref": "SYNTHETIC"
+    }
+  ],
+  "correlations": [
+    {
+      "component_a": "torque_sensor_calibration",
+      "component_b": "speed_measurement",
+      "correlation_coefficient": 0
+    }
+  ],
+  "provenance": {
+    "statement": "Purely illustrative uncertainty budget; no sensor datasheet or calibration certificate is represented."
+  }
+}
