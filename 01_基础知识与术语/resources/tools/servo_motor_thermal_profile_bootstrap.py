@@ -241,6 +241,18 @@ def _fit_unrestricted(objective, parameters, preferred, maximum_starts, max_swee
     for start_index, start in enumerate(
         _deterministic_starts(parameters, preferred, maximum_starts)
     ):
+        # Retain the exact start as a feasible candidate. This is important
+        # for nested LR fits: the constrained optimum is also feasible in the
+        # unrestricted model, so unrestricted fitting must never be worse
+        # merely because a coordinate sweep moved away from a good start.
+        start_score = objective(start)
+        if math.isfinite(start_score):
+            candidates.append({
+                "values": list(start), "score": start_score,
+                "converged": False, "sweeps": 0,
+                "start_index": start_index,
+                "retained_start_candidate": True,
+            })
         try:
             values, score, converged, sweeps = _coordinate_optimize(
                 objective, parameters, start, max_sweeps
@@ -252,6 +264,7 @@ def _fit_unrestricted(objective, parameters, preferred, maximum_starts, max_swee
                 "values": list(values), "score": score,
                 "converged": converged, "sweeps": sweeps,
                 "start_index": start_index,
+                "retained_start_candidate": False,
             })
     if not candidates:
         raise ValueError("unrestricted fit failed for every deterministic start")
@@ -448,13 +461,16 @@ def calibrate_profile_likelihood_thresholds(case: dict) -> dict:
                 model_type, data, parameters, vector
             )
             try:
-                full_fit = _fit_unrestricted(
-                    simulated_objective, parameters,
-                    unrestricted_fit["values"], max_starts, max_sweeps,
-                )
                 constrained_fit = _fit_constrained(
                     simulated_objective, parameters, interest_index, null_value,
                     constrained_observed["values"], max_sweeps,
+                )
+                # The constrained optimum is a feasible point of the full
+                # model. Seed the unrestricted fit from it so the nesting
+                # inequality is respected even with a local optimizer.
+                full_fit = _fit_unrestricted(
+                    simulated_objective, parameters,
+                    constrained_fit["values"], max_starts, max_sweeps,
                 )
             except (ValueError, KeyError, TypeError, OverflowError):
                 failed_replicates += 1
