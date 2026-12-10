@@ -962,6 +962,38 @@ def _validate_checkpoint_durability_mode(durability_mode):
             )
 
 
+def _resolve_checkpoint_durability_mode(requested_mode, checkpoint):
+    """Resolve an explicit CLI mode or inherit the mode persisted in a checkpoint.
+
+    Legacy v2 checkpoints without durability metadata retain the historical
+    os-fsync default. A malformed or unknown versioned policy fails closed.
+    """
+    stored_mode = None
+    if checkpoint is not None and "durability_policy" in checkpoint:
+        policy = checkpoint["durability_policy"]
+        if (
+            not isinstance(policy, dict)
+            or type(policy.get("policy_version")) is not int
+            or policy.get("policy_version") != 1
+        ):
+            raise ValueError(
+                "unsupported or malformed checkpoint durability policy metadata"
+            )
+        stored_mode = policy.get("requested_mode")
+        if stored_mode not in _CHECKPOINT_DURABILITY_MODES:
+            raise ValueError(
+                "checkpoint durability policy has an unknown requested_mode"
+            )
+
+    durability_mode = (
+        requested_mode
+        if requested_mode is not None
+        else (stored_mode if stored_mode is not None else "os-fsync")
+    )
+    _validate_checkpoint_durability_mode(durability_mode)
+    return durability_mode
+
+
 def _checkpoint_durability_policy(durability_mode):
     _validate_checkpoint_durability_mode(durability_mode)
     if durability_mode == "macos-fullfsync":
@@ -1142,10 +1174,11 @@ def main():
     parser.add_argument(
         "--checkpoint-durability",
         choices=_CHECKPOINT_DURABILITY_MODES,
-        default="os-fsync",
+        default=None,
         help=(
-            "checkpoint sync policy: os-fsync (default), or macos-fullfsync "
-            "(macOS-only device-cache flush request; may be slower)"
+            "checkpoint sync policy: os-fsync (default for new/legacy checkpoints), "
+            "or macos-fullfsync (macOS-only device-cache flush request; may be slower). "
+            "When resuming a checkpoint and omitted, reuse its recorded policy."
         ),
     )
     args = parser.parse_args()
@@ -1159,8 +1192,12 @@ def main():
             args.checkpoint_every_replicates,
             "checkpoint_every_replicates", 1, 100,
         )
-        _validate_checkpoint_durability_mode(args.checkpoint_durability)
-        if args.checkpoint is None and args.checkpoint_durability != "os-fsync":
+        if args.checkpoint_durability is not None:
+            _validate_checkpoint_durability_mode(args.checkpoint_durability)
+        if (
+            args.checkpoint is None
+            and args.checkpoint_durability not in (None, "os-fsync")
+        ):
             raise ValueError("--checkpoint-durability requires --checkpoint")
         if args.checkpoint is not None:
             # Use exactly the same canonical path for sidecar locking, every
@@ -1183,6 +1220,9 @@ def main():
             if args.checkpoint is not None:
                 checkpoint, checkpoint_resumed = _load_or_create_checkpoint(
                     args.checkpoint, case
+                )
+                args.checkpoint_durability = _resolve_checkpoint_durability_mode(
+                    args.checkpoint_durability, checkpoint
                 )
                 cache = checkpoint["replicate_cache"]
                 _save_checkpoint_atomic(args.checkpoint, checkpoint, args.checkpoint_durability)
