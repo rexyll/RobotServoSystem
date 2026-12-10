@@ -1,0 +1,16 @@
+flowchart TD
+    A["CLI / API checkpoint path"] --> B["Expand user and resolve path aliases"]
+    B --> C{"Checkpoint exists?"}
+    C -- "No" --> H["Open persistent sidecar and acquire flock"]
+    C -- "Yes" --> D["stat regular file and read st_nlink"]
+    D --> E{"Regular file and st_nlink = 1?"}
+    E -- "No" --> F["Fail closed before sidecar creation"]
+    E -- "Yes" --> H
+    H --> I{"flock acquired?"}
+    I -- "No" --> J["Return already-locked error"]
+    I -- "Yes" --> K["Recheck checkpoint link count"]
+    K --> L{"Still exactly one link?"}
+    L -- "No" --> M["Release flock and fail"]
+    L -- "Yes" --> N["Load / calculate / persist checkpoint"]
+    N --> O["Recheck immediately before atomic replace"]
+    O --> P["Publish checkpoint atomically"]

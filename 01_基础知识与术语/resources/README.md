@@ -670,3 +670,11 @@
 ### 56.229 stdout BrokenPipe扩展验证
 - stdout BrokenPipe后锁释放、COMPLETED checkpoint保留，并以文件输出路径恢复；专项41/41通过。
 - FRACAS/Taxonomy Run 48532646861：169/169测试、21/21 CLI smoke、49/49步骤；Servo safety timing audit Run 48532647273两个作业均success。
+
+## 2026-12-10 Bootstrap checkpoint硬链接身份约束（56.230）
+- tools/servo_motor_thermal_profile_bootstrap_precision.py：新增`_ensure_checkpoint_single_link`，在sidecar创建前、flock后、load/save和原子replace关键点拒绝多硬链接checkpoint。
+- tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py：新增静态硬链接拒绝、load/save保护、获取后硬链接故障注入及CLI无副作用验收4项测试。
+- specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：记录单链接约束、检查时机和并发路径篡改边界；checkpoint v2与lock metadata v1不变。
+- 新增研究报告`01.01_补充研究_56.230_伺服电机热模型Bootstrap_checkpoint硬链接别名拒绝.md`。
+- webpages/servo-thermal-bootstrap-hardlink-checkpoint-sources-2026.md：SRC-01-1076～1077来源摘要；diagrams/servo-thermal-bootstrap-hardlink-checkpoint-guard.mmd：流程图；templates/servo-thermal-bootstrap-hardlink-checkpoint-validation-template.csv：测试矩阵。
+- CI待main提交后复验，结果与限制记录在Taskplan和当日TaskplanRecords。

@@ -112,3 +112,17 @@
 - FRACAS/Taxonomy Run [48532646861](https://github.com/rexyll/RobotServoSystem/actions/runs/48532646861) success：18模块169/169；checkpoint/CLI专项41/41；21/21 CLI smoke test、49/49步骤通过。
 - Servo safety timing and arbitration audit Run [48532647273](https://github.com/rexyll/RobotServoSystem/actions/runs/48532647273) success，test与collector-integration-smoke均成功。
 - 41项专项覆盖输出目标冲突、checkpoint/sidecar身份、COMPLETED至结果发布中断恢复和stdout BrokenPipe失败后的锁释放与文件输出重试。
+
+
+## Checkpoint硬链接别名拒绝（56.230）
+
+- 现有设计使用 `<canonical-checkpoint-path>.lock` 作为每个路径身份的sidecar。两个硬链接路径虽然指向同一inode，却可能派生出不同sidecar，造成同一checkpoint被两个遵守协议的CLI进程并发写入。
+- 对已存在的checkpoint，`_ensure_checkpoint_single_link` 使用规范化路径后的 `os.stat(..., follow_symlinks=False)` 检查文件类型和 `st_nlink`；要求目标为普通文件且 `st_nlink == 1`。多硬链接目标fail closed，错误提示明确指出硬链接别名不受支持。
+- 检查点：创建/打开sidecar之前；flock成功获取之后；读取checkpoint之前；原子checkpoint替换开始之前。checkpoint不存在时允许首次创建；已有符号链接路径先经 `resolve(strict=False)` 解析到目标，目标只有一个硬链接名时继续允许。
+- 这是一项保守约束，不尝试枚举全机文件名或将所有硬链接映射到全局锁。用户应选择单一checkpoint路径，移除额外硬链接后重试。
+- 竞态边界：`st_nlink` 是检查时刻的文件系统快照。重复检查缩小了窗口，但不抵御恶意/并发主体在最后一次检查后继续创建硬链接、替换目录项或篡改路径。bind mount、reflink/复制文件、网络文件系统和跨主机锁语义仍不在承诺范围。
+- 格式兼容：checkpoint v2和lock metadata v1不变；不迁移checkpoint内容，也不改变单写者锁协议。
+
+### 依据与测试
+- Python官方文档将 `os.stat_result.st_nlink` 定义为硬链接数量；Linux `stat(3type)` 对该字段作相同定义。来源登记见SRC-01-1076～1077。
+- 自动化测试覆盖：已有硬链接在sidecar创建前拒绝；load与atomic-save直接入口拒绝；锁获取后注入新硬链接时二次检查失败并释放锁；真实CLI拒绝且不修改checkpoint、别名文件和输出文件。

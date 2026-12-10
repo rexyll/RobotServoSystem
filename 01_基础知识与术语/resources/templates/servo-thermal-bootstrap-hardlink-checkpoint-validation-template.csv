@@ -1,0 +1,7 @@
+case_id,scenario,setup,expected_result,observed_result,evidence,limitations
+HARDLINK-001,Existing checkpoint has two hard-link names,Create checkpoint then os.link to second path,Reject before sidecar creation,Pending CI,Unit test,Snapshot check; no hostile concurrent path mutation
+HARDLINK-002,Direct checkpoint load with hard-link alias,Create two names for one inode and call load helper,Reject before parsing checkpoint,Pending CI,Unit test,No data mutation expected
+HARDLINK-003,Direct atomic save with hard-link alias,Create two names for one inode and call save helper,Reject before replacing checkpoint,Pending CI,Unit test,No data mutation expected
+HARDLINK-004,Hard link added after lock acquisition,Inject os.link after flock succeeds,Second check rejects and releases flock,Pending CI,Fault injection,Narrows but does not eliminate post-check race
+HARDLINK-005,CLI with hard-linked checkpoint,Start CLI with checkpoint plus output path,Nonzero exit; no sidecar/checkpoint/output changes,Pending CI,Subprocess integration test,POSIX flock test environment
+HARDLINK-006,Single-link checkpoint remains supported,Use existing regular checkpoint with st_nlink=1,Proceed through normal checkpoint flow,Pending CI,Existing regression tests,Does not validate power-loss durability

@@ -1627,3 +1627,8 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 ## 本轮新增来源（2026-12-10，56.224 Bootstrap checkpoint进程锁）
 - **SRC-01-1074 — Python Software Foundation, Python Library Reference: `fcntl` — The `fcntl` and `ioctl` system calls.** https://docs.python.org/3/library/fcntl.html。页面访问日期2026-12-10。官方文档声明模块适用于Unix；`flock(fd, operation)`作用于文件描述符，`LOCK_EX`申请排他锁，`LOCK_NB`非阻塞冲突通过OSError报告（EACCES/EAGAIN等）。用于checkpoint CLI的POSIX锁API依据。核验等级E1（Python官方文档）。摘要：resources/webpages/servo-thermal-bootstrap-process-lock-sources-2026.md。
 - **SRC-01-1075 — Linux man-pages 6.19, `flock(2)`.** https://man7.org/linux/man-pages/man2/flock.2.html。man-pages 6.19，页面标注日期2026-02-08，访问日期2026-12-10。说明LOCK_EX/LOCK_NB、advisory语义、锁与open file description关联及描述符关闭后的释放；并说明NFS/SMB锁行为存在协议/挂载/服务端差异。用于锁生命周期与适用边界论证，不据此声称分布式文件系统已验证。核验等级E1（Linux man-pages）。摘要：同上。
+
+
+## 本轮新增来源（2026-12-10，56.230 Bootstrap checkpoint硬链接身份约束）
+- **SRC-01-1076 — Python Software Foundation. Python Library Reference: `os.stat_result.st_nlink`.** https://docs.python.org/3/library/os.html#os.stat_result.st_nlink。页面访问日期2026-12-10。官方定义 `st_nlink` 为文件的硬链接数量，并说明 `os.stat()` 返回 `stat_result`。用于识别一个checkpoint inode当前关联的目录项数量；本项目要求现存checkpoint的 `st_nlink == 1`。核验等级E1（Python官方文档）。摘要：resources/webpages/servo-thermal-bootstrap-hardlink-checkpoint-sources-2026.md。
+- **SRC-01-1077 — Linux man-pages project. `stat(3type)`.** https://man7.org/linux/man-pages/man3/stat.3type.html。页面访问日期2026-12-10。Linux手册定义 `.st_nlink` 为指向该文件的硬链接数量。用于解释POSIX/Linux文件状态字段；不作为NFS/SMB或跨主机行为已验证的依据。核验等级E1（Linux man-pages）。摘要：同上。
