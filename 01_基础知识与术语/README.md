@@ -1589,3 +1589,9 @@
 - 新增`resources/tools/servo_motor_thermal_profile_bootstrap_precision.py`的sidecar进程锁：POSIX `flock(LOCK_EX | LOCK_NB)`覆盖从checkpoint读取到最终输出的完整生命周期。
 - 锁元数据Schema、技术规范、流程图和来源摘要见`resources/schemas/servo-motor-thermal-profile-bootstrap-lock-v1.schema.json`、`resources/specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md`、`resources/diagrams/servo-thermal-bootstrap-process-lock.mmd`及`resources/webpages/servo-thermal-bootstrap-process-lock-sources-2026.md`。
 - 新增4项锁并发/恢复专项测试；advisory语义与NFS/SMB边界明确保留，尚未开展跨主机共享卷验证。当前内部研究游标56.224，01.01仍进行中。
+
+
+### 56.224 CI验证与最终复验
+- FRACAS/Taxonomy Run [48506963604](https://github.com/rexyll/RobotServoSystem/actions/runs/48506963604) success：18个测试模块146/146通过，checkpoint锁专项18/18通过，21/21合成CLI smoke test通过，49/49步骤成功。
+- 真实父进程与持锁子进程竞争断言、子进程终止后重新获取锁均通过；首轮测试夹具KeyError已修正，管道资源警告已清理。
+- Servo safety timing and arbitration audit Run [48506561510](https://github.com/rexyll/RobotServoSystem/actions/runs/48506561510) success。所有结果为软件/合成数据验证，不构成真实电机或多主机文件系统验证。

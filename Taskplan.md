@@ -2478,3 +2478,13 @@
 - 新增lock metadata Schema、锁协议规范、时序流程图、CSV验证矩阵和SRC-01-1074～1075来源摘要。
 - 边界：`fcntl.flock`仅用于Unix/POSIX路径；advisory lock只约束遵守协议的参与者；NFS/SMB/跨主机共享卷未验证；不同路径别名不统一。无checkpoint的内存运行不受限制。
 - 所有新增验证为本机POSIX单元/子进程测试；不代表实机电机、热台架、HIL或多主机文件系统验证。V1.0冻结基线23个一级章节/269个二级任务不变；01.01继续进行中，01.02未启动；内部研究游标更新为56.224。
+
+
+
+### 56.224 CI验证与最终复验
+- 首轮FRACAS/Taxonomy Run [48506561359](https://github.com/rexyll/RobotServoSystem/actions/runs/48506561359)因测试夹具使用的`_case()`缺少`bootstrap_replicate_schedule`而在测试准备阶段触发KeyError；这是测试夹具错误，不是生产锁代码失败。随后修正为独立checkpoint哨兵字节，并按运行定义指纹校验owner元数据；同时使用`communicate()`回收子进程管道。
+- 修正后中间Run [48506740211](https://github.com/rexyll/RobotServoSystem/actions/runs/48506740211)成功；随后进一步强化真实父/子进程并发争锁断言，最终FRACAS/Taxonomy Run [48506963604](https://github.com/rexyll/RobotServoSystem/actions/runs/48506963604)在最终HEAD **a7a70123d9229af0306bd9953dc98589b21d070f**上success。
+- 最终工作流18个测试模块合计**146/146**通过；checkpoint专题**18/18**通过；**21/21**合成CLI smoke test通过；49/49个工作流步骤成功。FRACAS、taxonomy、FMEA交叉引用及checkpoint/cache验证步骤均通过。
+- 锁验证覆盖同进程独立文件描述符竞争、真实父进程与持锁子进程竞争（父进程立即失败）、持锁子进程终止后父进程重新获取锁，以及lock sidecar保留与元数据字段检查。
+- Servo safety timing and arbitration audit Run [48506561510](https://github.com/rexyll/RobotServoSystem/actions/runs/48506561510) success，对应生产锁实现提交SHA **6be619d93e4adc02d773c6e53af4f95f4f56d504**；之后的提交只修正和加强专项测试。
+- 所有输入均为synthetic_calculation；验证仅证明当前GitHub Ubuntu runner上的POSIX软件行为，不代表NFS/SMB/跨主机一致性、掉电持久性、真实电机、热台架、HIL或实机验证。
