@@ -123,7 +123,7 @@ class ThermalExperimentDesignTests(unittest.TestCase):
         case["candidate_parameters"].append({
             "id": "duplicate_Rth_scale",
             "target": {"kind": "case_parameter", "field": "thermal_resistance_winding_to_ambient_k_per_w"},
-            "characteristic_scale": 0.9,
+            "characteristic_scale": 0.45,
             "relative_perturbation": 0.01
         })
         result = analyze_thermal_experiment_design(case)

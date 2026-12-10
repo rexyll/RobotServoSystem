@@ -360,7 +360,7 @@ def analyze_thermal_experiment_design(case: dict) -> dict:
     eigenvalues = _jacobi_eigenvalues(gram)
     max_eigen = max(eigenvalues, default=0.0)
     relative_tolerance = _number(case.get("rank_relative_tolerance", 1e-8), "rank_relative_tolerance", positive=True)
-    threshold = max_eigen * relative_tolerance * relative_tolerance
+    threshold = max_eigen * relative_tolerance
     positive = [max(0.0, value) for value in eigenvalues if value > threshold]
     rank = len(positive)
     singular_values = sorted((math.sqrt(max(0.0, value)) for value in eigenvalues), reverse=True)
