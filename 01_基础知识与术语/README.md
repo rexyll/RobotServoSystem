@@ -1614,3 +1614,8 @@
 - 验证相对/绝对路径、..段、文件符号链接、父目录符号链接以及临界区异常后的锁释放。
 - 双CLI测试中owner使用符号链接路径、competitor使用真实目标路径，验证二者不能取得不同锁。
 - checkpoint v2与lock metadata v1 schema不变；硬链接、bind mount、网络文件系统和多主机共享卷不在验证范围。内部研究游标56.226。
+
+### 56.226 CI验证与最终复验
+- FRACAS/Taxonomy Run [48510962460](https://github.com/rexyll/RobotServoSystem/actions/runs/48510962460) success：18个测试模块151/151通过，checkpoint专项23/23通过，21/21合成CLI smoke test通过，49/49步骤成功。
+- 相对/绝对路径、..、文件/父目录符号链接和异常释放测试通过；不同路径表达的双CLI竞争通过。
+- Servo safety timing audit Run [48510758593](https://github.com/rexyll/RobotServoSystem/actions/runs/48510758593) success，两个作业均成功。软件验证不代表硬链接、bind mount、网络文件系统或硬件验证。

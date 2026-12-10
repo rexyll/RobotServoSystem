@@ -46,3 +46,8 @@
 - 自动化测试覆盖相对/绝对/..路径、最终文件符号链接、父目录符号链接；异常退出后可重新获得锁。
 - 端到端双CLI测试由owner通过符号链接checkpoint路径、competitor通过真实目标路径启动。期望同一规范sidecar使competitor失败，且既有checkpoint和失败方输出不变。
 - 路径规范化只针对本机可解析路径名；硬链接、bind mount、NFS/SMB、多主机共享路径及运行过程中外部篡改目录拓扑不在承诺范围。
+
+## CI验证记录（56.226）
+- FRACAS/Taxonomy Run [48510962460](https://github.com/rexyll/RobotServoSystem/actions/runs/48510962460) success：checkpoint路径专项23/23通过；整体18个测试模块151/151、21/21 CLI smoke test、49/49步骤通过。
+- Servo safety timing and arbitration audit Run [48510758593](https://github.com/rexyll/RobotServoSystem/actions/runs/48510758593) success；test与collector-integration-smoke通过。
+- 首轮测试发现的两项失败是别名路径访问文件身份的断言错误，已改为os.path.samefile；未发现生产锁路径逻辑失败。

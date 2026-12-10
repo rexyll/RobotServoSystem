@@ -636,3 +636,4 @@
 - specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：补充路径身份规范与未验证边界。
 - term-audits/2026-12-10-servo-thermal-bootstrap-checkpoint-path-alias-review.md：专项设计与证据边界。
 - diagrams/servo-thermal-bootstrap-checkpoint-path-alias-governance.mmd、templates/servo-thermal-bootstrap-checkpoint-path-alias-validation-template.csv：流程图源和验收记录模板。
+- 56.226 CI最终复验：Run 48510962460，151/151测试、checkpoint专项23/23、21/21 CLI smoke test、49/49工作流步骤全部通过。首次断言问题及修正记录见Taskplan.md与TaskplanRecords/Taskplan-2026-12-10.md。

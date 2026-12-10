@@ -2512,4 +2512,10 @@
 - CLI在获取锁之前将 args.checkpoint 替换为规范路径；sidecar锁、checkpoint读取、原子写入和结果中的 checkpoint_path 都使用同一个路径身份。读/写辅助函数再次规范化，防止绕过CLI入口的调用产生不同身份。
 - 新增相对/绝对/父目录折叠、末端符号链接、父目录符号链接及临界区异常后的锁释放测试；将双CLI竞争升级为owner通过符号链接路径、competitor通过真实目标路径争锁。
 - checkpoint v2格式、锁元数据v1 Schema和原子写入协议不变；明确硬链接、bind mount、网络文件系统及路径在运行期间被外部改写的语义不在本轮保证范围。
-- 新增专项报告、流程图和路径别名验证CSV；复用SRC-01-1074～1075，不新增外部来源。当前验证状态：等待CI复验。
+- 新增专项报告、流程图和路径别名验证CSV；复用SRC-01-1074～1075，不新增外部来源。
+
+### 56.226 CI验证与最终复验
+- 首轮FRACAS/Taxonomy Run [48510758816](https://github.com/rexyll/RobotServoSystem/actions/runs/48510758816)发现2处测试断言把经别名访问同一sidecar误判为独立sidecar；修复为使用os.path.samefile比较文件身份。生产路径规范化逻辑和真实CLI最终文件符号链接竞争用例在首轮已通过。
+- 修正后的FRACAS/Taxonomy Run [48510962460](https://github.com/rexyll/RobotServoSystem/actions/runs/48510962460) success：18个测试模块合计151/151通过；checkpoint专项23/23通过（约7.87秒）；21/21合成CLI smoke test通过；49/49工作流步骤成功。FRACAS、taxonomy、FMEA交叉引用检查通过。
+- Servo safety timing and arbitration audit Run [48510758593](https://github.com/rexyll/RobotServoSystem/actions/runs/48510758593) success，test与collector-integration-smoke两个作业均通过；生产代码提交为ff8debb697be27167016e73aff368eefbdc71e86，后续b729e044仅修正测试断言。
+- 所有Bootstrap测试输入均为synthetic_calculation；CI仅证明本机POSIX和当前软件实现行为，不代表硬链接/bind mount/NFS/SMB/多主机锁验证，也不代表真实电机、热台架、HIL或实机验证。
