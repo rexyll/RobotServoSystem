@@ -73,6 +73,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 
 ## 56.235 Bootstrap checkpoint F_FULLFSYNC失败恢复与延迟观测
-- 增加文件强刷新失败（replace前）与父目录强刷新失败（replace后）恢复测试；失败均须释放锁，目录同步失败时新checkpoint可见但持久性未确认。
-- 增加macOS基准脚本，采集`os.fsync`/`F_FULLFSYNC`的文件与目录同步延迟；原始JSON由CI artifact归档。
-- 当前状态：实现与测试已推送，Run #218待完成；Run #217为heredoc标记排版错误导致的工作流启动失败，已修复，不计入测试结果。
+- 新增replace前文件强刷新EIO、replace后父目录强刷新EIO两类故障注入；旧/新checkpoint语义、临时文件清理、flock释放及重试恢复全部通过。
+- macOS 26.7.2 arm64 / Python 3.15.2，准确4 KiB payload，每种策略每种操作100个样本；文件同步p50：os.fsync 173.833 µs、F_FULLFSYNC 1,011.458 µs；父目录同步p50：os.fsync 2.875 µs、F_FULLFSYNC 880.938 µs。
+- Run [48563582885](https://github.com/rexyll/RobotServoSystem/actions/runs/48563582885) overall success：Linux 18模块182/182、checkpoint54/54、21/21 CLI smoke；macOS checkpoint54项51通过/3项Linux专用skip，原生F_FULLFSYNC探测、CLI smoke和基准artifact成功。
+- 完整统计及限制见`01_基础知识与术语/01.01_补充研究_56.235_伺服电机热模型Bootstrap_checkpoint的macOS_F_FULLFSYNC失败恢复与延迟观测.md`；原始JSON已保存到章节resources/datasets，来源SRC-01-1087。
+- 本结果仅代表一次GitHub-hosted macOS临时卷，非物理掉电或具体设备持久性证明；01.01仍进行中，V1.0冻结基线不变。
