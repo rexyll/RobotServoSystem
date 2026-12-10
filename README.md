@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.234；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.235；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -70,3 +70,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 保留默认`os-fsync`，新增macOS opt-in `--checkpoint-durability macos-fullfsync`，对checkpoint临时文件及父目录请求F_FULLFSYNC，并将请求策略记录到完整性保护的checkpoint metadata。
 - 历史checkpoint v2仍兼容；不对真实掉电、设备缓存及所有驱动器执行情况作绝对保证。
 - Run [48558731218](https://github.com/rexyll/RobotServoSystem/actions/runs/48558731218) success：Linux180/180，macOS强刷新与checkpoint测试成功。
+
+
+## 56.235 Bootstrap checkpoint F_FULLFSYNC失败恢复与延迟观测
+- 增加文件强刷新失败（replace前）与父目录强刷新失败（replace后）恢复测试；失败均须释放锁，目录同步失败时新checkpoint可见但持久性未确认。
+- 增加macOS基准脚本，采集`os.fsync`/`F_FULLFSYNC`的文件与目录同步延迟；原始JSON由CI artifact归档。
+- 当前状态：实现与测试已推送，Run #218待完成；Run #217为heredoc标记排版错误导致的工作流启动失败，已修复，不计入测试结果。
