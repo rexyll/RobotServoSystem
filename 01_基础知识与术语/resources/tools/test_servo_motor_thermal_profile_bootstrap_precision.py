@@ -107,7 +107,7 @@ class BootstrapProfilePrecisionTests(unittest.TestCase):
     def test_stops_after_two_consecutive_stable_increments(self):
         with patch(
             "servo_motor_thermal_profile_bootstrap_precision.adaptive_bootstrap_profile_interval",
-            side_effect=lambda value: _fake_interval(value),
+            side_effect=lambda value, *args: _fake_interval(value),
         ):
             result = assess_bootstrap_profile_precision(_case())
         self.assertEqual(result["overall_status"], "ADAPTIVE_STOP_CRITERIA_MET")
@@ -127,7 +127,7 @@ class BootstrapProfilePrecisionTests(unittest.TestCase):
     def test_does_not_stop_when_critical_value_mc_interval_is_too_wide(self):
         with patch(
             "servo_motor_thermal_profile_bootstrap_precision.adaptive_bootstrap_profile_interval",
-            side_effect=lambda value: _fake_interval(value, wide_mc_at_b=True),
+            side_effect=lambda value, *args: _fake_interval(value, wide_mc_at_b=True),
         ):
             result = assess_bootstrap_profile_precision(
                 _case(bootstrap_replicate_schedule=[20, 40])
@@ -141,7 +141,7 @@ class BootstrapProfilePrecisionTests(unittest.TestCase):
     def test_detects_endpoint_shift_above_parameter_tolerance(self):
         with patch(
             "servo_motor_thermal_profile_bootstrap_precision.adaptive_bootstrap_profile_interval",
-            side_effect=lambda value: _fake_interval(value, shift_by_b=True),
+            side_effect=lambda value, *args: _fake_interval(value, shift_by_b=True),
         ):
             result = assess_bootstrap_profile_precision(
                 _case(bootstrap_replicate_schedule=[20, 40])
@@ -158,7 +158,7 @@ class BootstrapProfilePrecisionTests(unittest.TestCase):
     def test_seed_topology_mismatch_prevents_stable_verdict(self):
         with patch(
             "servo_motor_thermal_profile_bootstrap_precision.adaptive_bootstrap_profile_interval",
-            side_effect=lambda value: _fake_interval(value, topology_by_seed=True),
+            side_effect=lambda value, *args: _fake_interval(value, topology_by_seed=True),
         ):
             result = assess_bootstrap_profile_precision(
                 _case(bootstrap_replicate_schedule=[20, 40])
@@ -173,7 +173,7 @@ class BootstrapProfilePrecisionTests(unittest.TestCase):
     def test_endpoint_quantile_ambiguity_prevents_adaptive_stop(self):
         with patch(
             "servo_motor_thermal_profile_bootstrap_precision.adaptive_bootstrap_profile_interval",
-            side_effect=lambda value: _fake_interval(value, ambiguous=True),
+            side_effect=lambda value, *args: _fake_interval(value, ambiguous=True),
         ):
             result = assess_bootstrap_profile_precision(
                 _case(bootstrap_replicate_schedule=[20, 40])
@@ -189,7 +189,7 @@ class BootstrapProfilePrecisionTests(unittest.TestCase):
             with self.subTest(options=options):
                 with patch(
                     "servo_motor_thermal_profile_bootstrap_precision.adaptive_bootstrap_profile_interval",
-                    side_effect=lambda value, options=options: _fake_interval(value, **options),
+                    side_effect=lambda value, *args, options=options: _fake_interval(value, **options),
                 ):
                     result = assess_bootstrap_profile_precision(
                         _case(bootstrap_replicate_schedule=[20, 40])

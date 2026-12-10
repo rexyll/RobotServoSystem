@@ -1,0 +1,22 @@
+flowchart TD
+    A[输入案例 + B阶梯 + Seeds] --> B[验证输入与运行指纹]
+    B --> C{Checkpoint存在?}
+    C -->|否| D[创建状态与空缓存]
+    C -->|是| E[校验完整性 / 源码 / Python环境 / B前缀]
+    E -->|不匹配| F[拒绝恢复]
+    E -->|通过| G[恢复逐参数点缓存与PRNG状态]
+    D --> H[执行一个B阶段的Profile搜索]
+    G --> H
+    H --> I[定位精确null参数点cache key]
+    I --> J{已缓存attempt数 >= B?}
+    J -->|是| M[复用已缓存LR记录]
+    J -->|否| K[生成下一Bootstrap复制并拟合]
+    K --> L[保存LR/失败状态/PRNG状态]
+    L --> N{达到checkpoint间隔?}
+    N -->|是| O[同目录临时文件 + fsync + os.replace]
+    N -->|否| J
+    O --> J
+    M --> P[按既有规则重算阈值/端点精度]
+    P --> Q{还有B阶段?}
+    Q -->|是| H
+    Q -->|否| R[保存完成状态与结果]

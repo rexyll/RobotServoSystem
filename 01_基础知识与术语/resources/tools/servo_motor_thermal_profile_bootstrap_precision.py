@@ -5,7 +5,13 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import hashlib
 import math
+import os
+import platform
+import random
+import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -301,7 +307,9 @@ def _run_id(replicates, seed):
     return f"B-{replicates}-seed-{seed}"
 
 
-def assess_bootstrap_profile_precision(case):
+def assess_bootstrap_profile_precision(
+    case, bootstrap_replicate_cache=None, checkpoint_callback=None
+):
     if not isinstance(case, dict) or case.get("operation") != "bootstrap_profile_precision_assessment":
         raise ValueError(
             "operation must be bootstrap_profile_precision_assessment"
@@ -372,6 +380,11 @@ def assess_bootstrap_profile_precision(case):
             "adaptive parameter_tolerance must not exceed endpoint_stability_tolerance"
         )
 
+    if bootstrap_replicate_cache is None:
+        bootstrap_replicate_cache = {}
+    if not isinstance(bootstrap_replicate_cache, dict):
+        raise ValueError("bootstrap_replicate_cache must be an object")
+
     run_results = {}
     run_records = []
     stage_records = []
@@ -391,7 +404,9 @@ def assess_bootstrap_profile_precision(case):
             candidate["bootstrap_case"]["random_seed"] = seed
 
             started = time.perf_counter()
-            result = adaptive_bootstrap_profile_interval(candidate)
+            result = adaptive_bootstrap_profile_interval(
+                candidate, bootstrap_replicate_cache, checkpoint_callback
+            )
             elapsed = time.perf_counter() - started
             result["run_id"] = run_id
             result["bootstrap_replicates"] = replicate_count
@@ -419,6 +434,9 @@ def assess_bootstrap_profile_precision(case):
                 "endpoint_precision_quality_reasons": quality["quality_reasons"],
                 "endpoint_precision_diagnostics": quality["components"],
                 "elapsed_seconds": elapsed,
+                "bootstrap_replicate_cache_metrics": result.get(
+                    "bootstrap_replicate_cache_metrics"
+                ),
             }
             run_records.append(record)
 
@@ -535,6 +553,10 @@ def assess_bootstrap_profile_precision(case):
             "configuration_runs_planned": configuration_count,
             "maximum_configuration_runs": max_runs,
             "same_random_seed_reuses_nested_pseudorandom_prefix_across_B": True,
+            "bootstrap_replicate_fit_cache_enabled": True,
+            "bootstrap_replicate_fit_cache_identity": (
+                "canonical null-value calibration input excluding B, with derived seed and code-version checks"
+            ),
             "fixed_across_runs": [
                 "thermal model type and case data",
                 "calibration observations and known covariance matrices",
@@ -554,6 +576,19 @@ def assess_bootstrap_profile_precision(case):
             ),
         },
         "configuration_results": run_records,
+        "bootstrap_replicate_cache_summary": {
+            "cache_entries": len(bootstrap_replicate_cache),
+            "attempt_records_retained": sum(
+                len(state.get("attempt_records", []))
+                for state in bootstrap_replicate_cache.values()
+                if isinstance(state, dict)
+            ),
+            "observed_fit_payloads_retained": sum(
+                isinstance(state.get("observed"), dict)
+                for state in bootstrap_replicate_cache.values()
+                if isinstance(state, dict)
+            ),
+        },
         "replicate_count_stages": stage_records,
         "adaptive_stopping": {
             "stopped_before_maximum_scheduled_B": stopped_early,
@@ -576,7 +611,9 @@ def assess_bootstrap_profile_precision(case):
             "coverage or model validity."
         ),
         "limitations": [
-            "Every B checkpoint reruns the interval procedure from its seed; the common random-number prefix is nested but earlier bootstrap fits are recomputed rather than resumed from cached optimizer results.",
+            "Profile search and endpoint evaluation are replayed from the configured grid on each B stage; exact-value null calibrations reuse prior bootstrap replicate fit records and continue the saved random generator state. Changed floating-point profile coordinates create distinct cache entries.",
+            "Checkpoint resume is restricted to the same run definition, source-code fingerprints, Python implementation/version and a bootstrap schedule that preserves the earlier schedule as an exact prefix.",
+            "The checkpoint file contains fitted optimizer outcomes and PRNG state; protect it as working research data, keep it with the corresponding case input, and do not treat a synthetically generated checkpoint as measured motor evidence.",
             "The endpoint shift compares finite-B estimates at adjacent scheduled B values; a small shift can occur by chance and is not a rigorous upper confidence bound on distance to the infinite-B endpoint.",
             "The critical-value Monte Carlo interval width is measured in likelihood-ratio units and is distinct from the endpoint shift measured in the fitted parameter's physical units.",
             "The exact order-statistic Monte Carlo interval can have an unbounded upper limit when B is small; such a checkpoint cannot satisfy the finite critical-value precision target.",
@@ -589,15 +626,238 @@ def assess_bootstrap_profile_precision(case):
     }
 
 
+
+_CHECKPOINT_FORMAT = "servo-motor-thermal-bootstrap-checkpoint"
+_CHECKPOINT_VERSION = 1
+
+
+def _canonical_sha256(value):
+    encoded = json.dumps(
+        value, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _checkpoint_source_fingerprint():
+    paths = [
+        Path(__file__).resolve(),
+        Path(__file__).with_name(
+            "servo_motor_thermal_profile_bootstrap_validation.py"
+        ).resolve(),
+        Path(__file__).with_name(
+            "servo_motor_thermal_profile_bootstrap.py"
+        ).resolve(),
+        Path(__file__).with_name(
+            "servo_motor_thermal_joint_inference.py"
+        ).resolve(),
+        Path(__file__).with_name(
+            "servo_motor_thermal_model.py"
+        ).resolve(),
+        Path(__file__).with_name(
+            "servo_motor_lptn.py"
+        ).resolve(),
+    ]
+    fingerprints = {}
+    for path in paths:
+        if not path.is_file():
+            raise ValueError(f"checkpoint source dependency is missing: {path.name}")
+        fingerprints[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return _canonical_sha256(fingerprints)
+
+
+def _checkpoint_environment():
+    return {
+        "python_implementation": platform.python_implementation(),
+        "python_version": list(sys.version_info[:3]),
+        "random_state_version": random.Random.VERSION,
+    }
+
+
+def _checkpoint_run_fingerprint(case):
+    identity = copy.deepcopy(case)
+    identity.pop("bootstrap_replicate_schedule", None)
+    return _canonical_sha256(identity)
+
+
+def _load_or_create_checkpoint(path, case):
+    schedule = list(case["bootstrap_replicate_schedule"])
+    run_fingerprint = _checkpoint_run_fingerprint(case)
+    source_fingerprint = _checkpoint_source_fingerprint()
+    environment = _checkpoint_environment()
+    if path.exists():
+        try:
+            checkpoint = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValueError(f"cannot read bootstrap checkpoint: {exc}") from exc
+        if (
+            not isinstance(checkpoint, dict)
+            or checkpoint.get("format") != _CHECKPOINT_FORMAT
+            or checkpoint.get("format_version") != _CHECKPOINT_VERSION
+        ):
+            raise ValueError("unsupported or malformed bootstrap checkpoint format")
+        stored_integrity = checkpoint.get("integrity_sha256")
+        integrity_payload = dict(checkpoint)
+        integrity_payload.pop("integrity_sha256", None)
+        if (
+            not isinstance(stored_integrity, str)
+            or stored_integrity != _canonical_sha256(integrity_payload)
+        ):
+            raise ValueError("bootstrap checkpoint integrity check failed")
+        if checkpoint.get("run_definition_sha256") != run_fingerprint:
+            raise ValueError("bootstrap checkpoint does not match the current run definition")
+        if checkpoint.get("source_fingerprint_sha256") != source_fingerprint:
+            raise ValueError("bootstrap checkpoint source-code fingerprint mismatch")
+        if checkpoint.get("environment") != environment:
+            raise ValueError("bootstrap checkpoint Python environment mismatch")
+        previous_schedule = checkpoint.get("bootstrap_replicate_schedule")
+        if (
+            not isinstance(previous_schedule, list)
+            or len(schedule) < len(previous_schedule)
+            or schedule[:len(previous_schedule)] != previous_schedule
+        ):
+            raise ValueError(
+                "resumed bootstrap schedule must preserve the checkpoint schedule as an exact prefix"
+            )
+        if not isinstance(checkpoint.get("replicate_cache"), dict):
+            raise ValueError("bootstrap checkpoint replicate_cache must be an object")
+        checkpoint["bootstrap_replicate_schedule"] = schedule
+        checkpoint["status"] = "IN_PROGRESS"
+        checkpoint["resume_count"] = int(checkpoint.get("resume_count", 0)) + 1
+        return checkpoint, True
+
+    checkpoint = {
+        "format": _CHECKPOINT_FORMAT,
+        "format_version": _CHECKPOINT_VERSION,
+        "run_definition_sha256": run_fingerprint,
+        "source_fingerprint_sha256": source_fingerprint,
+        "environment": environment,
+        "bootstrap_replicate_schedule": schedule,
+        "random_seeds": list(case["random_seeds"]),
+        "status": "IN_PROGRESS",
+        "resume_count": 0,
+        "replicate_cache": {},
+    }
+    return checkpoint, False
+
+
+def _save_checkpoint_atomic(path, checkpoint):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    integrity_payload = dict(checkpoint)
+    integrity_payload.pop("integrity_sha256", None)
+    checkpoint["integrity_sha256"] = _canonical_sha256(integrity_payload)
+    rendered = json.dumps(
+        checkpoint, ensure_ascii=False, indent=2, allow_nan=False
+    ) + "\n"
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\n",
+            dir=str(path.parent), prefix=f".{path.name}.",
+            suffix=".tmp", delete=False,
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+            temporary.write(rendered)
+            temporary.flush()
+            os.fsync(temporary.fileno())
+        os.replace(temporary_path, path)
+        temporary_path = None
+        if hasattr(os, "O_DIRECTORY"):
+            directory_fd = os.open(str(path.parent), os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
+    finally:
+        if temporary_path is not None:
+            try:
+                temporary_path.unlink()
+            except FileNotFoundError:
+                pass
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input_json", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--checkpoint", type=Path,
+        help="atomically persisted JSON checkpoint; an existing file is resumed",
+    )
+    parser.add_argument(
+        "--checkpoint-every-replicates", type=int, default=5,
+        help="persist after this many newly completed bootstrap replicates (1-100)",
+    )
     args = parser.parse_args()
+    checkpoint = None
+    checkpoint_resumed = False
+    checkpoint_writes = 0
+    callback_count = 0
     try:
         case = json.loads(args.input_json.read_text(encoding="utf-8"))
-        result = assess_bootstrap_profile_precision(case)
-        rendered = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+        interval = _integer(
+            args.checkpoint_every_replicates,
+            "checkpoint_every_replicates", 1, 100,
+        )
+        cache = {}
+        progress_callback = None
+        if args.checkpoint is not None:
+            checkpoint, checkpoint_resumed = _load_or_create_checkpoint(
+                args.checkpoint, case
+            )
+            cache = checkpoint["replicate_cache"]
+            _save_checkpoint_atomic(args.checkpoint, checkpoint)
+            checkpoint_writes += 1
+
+            def _persist_progress(updated_cache):
+                nonlocal callback_count, checkpoint_writes
+                checkpoint["replicate_cache"] = updated_cache
+                callback_count += 1
+                if callback_count >= interval:
+                    _save_checkpoint_atomic(args.checkpoint, checkpoint)
+                    checkpoint_writes += 1
+                    callback_count = 0
+
+            progress_callback = _persist_progress
+
+        try:
+            result = assess_bootstrap_profile_precision(
+                case, cache, progress_callback
+            )
+        except Exception:
+            if checkpoint is not None:
+                checkpoint["replicate_cache"] = cache
+                _save_checkpoint_atomic(args.checkpoint, checkpoint)
+                checkpoint_writes += 1
+            raise
+
+        if checkpoint is not None:
+            checkpoint["replicate_cache"] = cache
+            checkpoint["status"] = "COMPLETED"
+            checkpoint["completed_overall_status"] = result["overall_status"]
+            _save_checkpoint_atomic(args.checkpoint, checkpoint)
+            checkpoint_writes += 1
+            result["checkpointing"] = {
+                "enabled": True,
+                "resumed_existing_checkpoint": checkpoint_resumed,
+                "checkpoint_format_version": _CHECKPOINT_VERSION,
+                "checkpoint_path": str(args.checkpoint),
+                "checkpoint_every_new_replicates": interval,
+                "checkpoint_write_count": checkpoint_writes,
+                "resume_count": checkpoint["resume_count"],
+                "cache_entries": len(cache),
+                "status": checkpoint["status"],
+            }
+        else:
+            result["checkpointing"] = {
+                "enabled": False,
+                "in_memory_cache_only": True,
+                "cache_entries": len(cache),
+            }
+
+        rendered = json.dumps(
+            result, ensure_ascii=False, indent=2, allow_nan=False
+        ) + "\n"
         if args.output:
             args.output.write_text(rendered, encoding="utf-8")
         else:

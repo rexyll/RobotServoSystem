@@ -131,3 +131,13 @@ jobs:
 
       - name: Smoke-test synthetic thermal profile bootstrap precision schedule
         run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" --output /tmp/servo-thermal-bootstrap-precision.json
+
+      - name: Test resumable thermal profile bootstrap replicate cache and checkpoint
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_motor_thermal_profile_bootstrap_checkpoint.py
+
+      - name: Smoke-test bootstrap precision CLI with persistent checkpoint
+        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" --checkpoint /tmp/servo-thermal-bootstrap-checkpoint.json --output /tmp/servo-thermal-bootstrap-checkpoint-first.json
+
+      - name: Smoke-test resuming completed bootstrap precision checkpoint
+        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" --checkpoint /tmp/servo-thermal-bootstrap-checkpoint.json --output /tmp/servo-thermal-bootstrap-checkpoint-resumed.json

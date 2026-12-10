@@ -613,6 +613,383 @@ def calibrate_profile_likelihood_thresholds(case: dict) -> dict:
     }
 
 
+
+def _random_state_to_json(state):
+    """Convert random.Random state to a JSON-safe representation."""
+    return [state[0], list(state[1]), state[2]]
+
+
+def _random_state_from_json(state):
+    if (
+        not isinstance(state, list) or len(state) != 3
+        or not isinstance(state[0], int)
+        or not isinstance(state[1], list)
+        or any(isinstance(value, bool) or not isinstance(value, int)
+               for value in state[1])
+        or (state[2] is not None and not isinstance(state[2], (int, float)))
+    ):
+        raise ValueError("bootstrap checkpoint contains an invalid random generator state")
+    return (state[0], tuple(state[1]), state[2])
+
+
+def calibrate_profile_likelihood_thresholds_incremental(
+    case: dict, replicate_state: dict | None = None, progress_callback=None
+) -> dict:
+    """Calibrate one null value while reusing previously completed bootstrap fits.
+
+    The checkpoint stores one outcome per attempted replicate and the exact
+    random.Random state after the last committed attempt. It is intentionally
+    limited to one null value because the adaptive profile caller evaluates
+    one parameter value at a time.
+    """
+    import hashlib
+
+    if not isinstance(case, dict) or case.get("operation") != "parametric_bootstrap_profile_threshold":
+        raise ValueError("operation must be parametric_bootstrap_profile_threshold")
+    if case.get("evidence_type") not in _EVIDENCE_TYPES:
+        raise ValueError("evidence_type must identify the evidence class")
+    model_type = case.get("model_type")
+    _thermal_solver(model_type)
+    prepared_runs = _validate_runs(case.get("calibration_runs"))
+    parameters = case.get("fitted_parameters")
+    parameter_ids = _prepare_parameters(parameters, model_type, prepared_runs)
+    parameter_id = case.get("parameter_id")
+    if parameter_id not in parameter_ids:
+        raise ValueError("parameter_id must name one fitted_parameters entry")
+    interest_index = [item["id"] for item in parameters].index(parameter_id)
+    interest_parameter = parameters[interest_index]
+    null_values = case.get("null_values")
+    if not isinstance(null_values, list) or len(null_values) != 1:
+        raise ValueError("incremental bootstrap calibration requires exactly one null value")
+    null_value = _number(null_values[0], "null_values[]")
+    if null_value < interest_parameter["lower_bound"] or null_value > interest_parameter["upper_bound"]:
+        raise ValueError("null value must lie within the selected parameter search bounds")
+
+    confidence_level = case.get("confidence_level", 0.95)
+    if confidence_level not in _ASYMPTOTIC_THRESHOLDS:
+        raise ValueError("confidence_level must be one of 0.90, 0.95 or 0.99")
+    asymptotic_threshold = _ASYMPTOTIC_THRESHOLDS[confidence_level]
+    replicates = case.get("bootstrap_replicates", 100)
+    if isinstance(replicates, bool) or not isinstance(replicates, int) or not 20 <= replicates <= 500:
+        raise ValueError("bootstrap_replicates must be an integer from 20 through 500")
+    seed = case.get("random_seed", 20261210)
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError("random_seed must be an integer")
+    max_sweeps = case.get("max_optimizer_sweeps", 8)
+    if isinstance(max_sweeps, bool) or not isinstance(max_sweeps, int) or not 1 <= max_sweeps <= 30:
+        raise ValueError("max_optimizer_sweeps must be an integer from 1 through 30")
+    max_starts = case.get("max_optimizer_starts", 3)
+    if isinstance(max_starts, bool) or not isinstance(max_starts, int) or not 2 <= max_starts <= 4:
+        raise ValueError("max_optimizer_starts must be an integer from 2 through 4")
+
+    identity_case = copy.deepcopy(case)
+    identity_case.pop("bootstrap_replicates", None)
+    identity_json = json.dumps(
+        identity_case, sort_keys=True, separators=(",", ":"), allow_nan=False
+    )
+    case_fingerprint = hashlib.sha256(identity_json.encode("utf-8")).hexdigest()
+
+    if replicate_state is None:
+        replicate_state = {}
+    if not isinstance(replicate_state, dict):
+        raise ValueError("replicate_state must be an object")
+    if not replicate_state:
+        replicate_state.update({
+            "state_version": 1,
+            "case_fingerprint": case_fingerprint,
+            "seed": seed,
+            "null_value": null_value,
+            "attempt_records": [],
+            "rng_state": None,
+            "observed": None,
+        })
+    elif (
+        replicate_state.get("state_version") != 1
+        or replicate_state.get("case_fingerprint") != case_fingerprint
+        or replicate_state.get("seed") != seed
+        or replicate_state.get("null_value") != null_value
+    ):
+        raise ValueError("bootstrap replicate checkpoint does not match the current null-value input")
+    attempts = replicate_state.get("attempt_records")
+    if not isinstance(attempts, list):
+        raise ValueError("bootstrap replicate checkpoint has invalid attempt_records")
+    # A longer cached prefix is safe: only the requested prefix is reported.
+    if len(attempts) > 500:
+        raise ValueError("bootstrap replicate checkpoint exceeds the supported replicate limit")
+    if attempts and (
+        replicate_state.get("rng_state") is None
+        or replicate_state.get("observed") is None
+    ):
+        raise ValueError(
+            "bootstrap replicate checkpoint is missing observed-fit or random-generator state"
+        )
+    required_attempt_fields = {
+        "lr", "failed", "nonnested_numerical",
+        "unrestricted_nonconverged", "constrained_nonconverged",
+    }
+    for index, attempt in enumerate(attempts):
+        if (
+            not isinstance(attempt, dict)
+            or not required_attempt_fields.issubset(attempt)
+            or not isinstance(attempt["failed"], bool)
+        ):
+            raise ValueError(
+                f"bootstrap replicate checkpoint attempt {index} is malformed"
+            )
+        for counter_name in (
+            "nonnested_numerical",
+            "unrestricted_nonconverged",
+            "constrained_nonconverged",
+        ):
+            counter = attempt[counter_name]
+            if isinstance(counter, bool) or not isinstance(counter, int) or counter < 0:
+                raise ValueError(
+                    f"bootstrap replicate checkpoint attempt {index} has invalid {counter_name}"
+                )
+        lr = attempt["lr"]
+        if attempt["failed"]:
+            if lr is not None:
+                raise ValueError(
+                    f"failed bootstrap replicate checkpoint attempt {index} must not contain an LR value"
+                )
+        elif (
+            isinstance(lr, bool)
+            or not isinstance(lr, (int, float))
+            or not math.isfinite(float(lr))
+            or float(lr) < 0.0
+        ):
+            raise ValueError(
+                f"bootstrap replicate checkpoint attempt {index} has an invalid LR value"
+            )
+
+    initial_vector = [item["initial_value"] for item in parameters]
+    observed_objective = lambda vector: _objective(
+        model_type, prepared_runs, parameters, vector
+    )
+
+    observed = replicate_state.get("observed")
+    if observed is None:
+        unrestricted_fit = _fit_unrestricted(
+            observed_objective, parameters, initial_vector, max_starts, max_sweeps
+        )
+        _predict_means(model_type, prepared_runs, parameters, unrestricted_fit["values"])
+        constrained_observed = _fit_constrained(
+            observed_objective, parameters, interest_index, null_value,
+            unrestricted_fit["values"], max_sweeps,
+        )
+        observed_lr = max(
+            0.0, constrained_observed["score"] - unrestricted_fit["score"]
+        )
+        null_means = _predict_means(
+            model_type, prepared_runs, parameters, constrained_observed["values"]
+        )
+        observed = {
+            "unrestricted_fit": unrestricted_fit,
+            "constrained_observed_fit": constrained_observed,
+            "observed_lr": observed_lr,
+            "null_means": null_means,
+        }
+        replicate_state["observed"] = observed
+    else:
+        required_observed = {
+            "unrestricted_fit", "constrained_observed_fit", "observed_lr", "null_means"
+        }
+        if not isinstance(observed, dict) or not required_observed.issubset(observed):
+            raise ValueError("bootstrap replicate checkpoint has invalid observed-fit state")
+        unrestricted_fit = observed["unrestricted_fit"]
+        constrained_observed = observed["constrained_observed_fit"]
+        observed_lr = observed["observed_lr"]
+        null_means = observed["null_means"]
+
+    rng = random.Random(seed)
+    if replicate_state.get("rng_state") is not None:
+        rng.setstate(_random_state_from_json(replicate_state["rng_state"]))
+    else:
+        replicate_state["rng_state"] = _random_state_to_json(rng.getstate())
+
+    attempts = replicate_state["attempt_records"]
+    for _attempt_index in range(len(attempts), replicates):
+        simulated_runs = _simulate_runs(prepared_runs, null_means, rng)
+        simulated_objective = lambda vector, data=simulated_runs: _objective(
+            model_type, data, parameters, vector
+        )
+        attempt = {
+            "lr": None,
+            "failed": False,
+            "nonnested_numerical": 0,
+            "unrestricted_nonconverged": 0,
+            "constrained_nonconverged": 0,
+        }
+        try:
+            constrained_fit = _fit_constrained(
+                simulated_objective, parameters, interest_index, null_value,
+                constrained_observed["values"], max_sweeps,
+            )
+            # The constrained optimum is feasible for the full model; using it
+            # as the unrestricted start preserves the nested-model inequality.
+            full_fit = _fit_unrestricted(
+                simulated_objective, parameters,
+                constrained_fit["values"], max_starts, max_sweeps,
+            )
+        except (ValueError, KeyError, TypeError, OverflowError):
+            attempt["failed"] = True
+        else:
+            attempt["unrestricted_nonconverged"] = int(not full_fit["converged"])
+            attempt["constrained_nonconverged"] = int(not constrained_fit["converged"])
+            difference = constrained_fit["score"] - full_fit["score"]
+            if difference < -1e-7:
+                attempt["nonnested_numerical"] = 1
+                attempt["failed"] = True
+            else:
+                attempt["lr"] = max(0.0, difference)
+
+        attempts.append(attempt)
+        replicate_state["rng_state"] = _random_state_to_json(rng.getstate())
+        if progress_callback is not None:
+            progress_callback(replicate_state)
+
+    selected_attempts = attempts[:replicates]
+    lr_statistics = [
+        float(item["lr"]) for item in selected_attempts
+        if not item["failed"] and item["lr"] is not None
+    ]
+    failed_replicates = sum(int(item["failed"]) for item in selected_attempts)
+    nonnested_numerical_count = sum(
+        int(item["nonnested_numerical"]) for item in selected_attempts
+    )
+    unrestricted_nonconverged = sum(
+        int(item["unrestricted_nonconverged"]) for item in selected_attempts
+    )
+    constrained_nonconverged = sum(
+        int(item["constrained_nonconverged"]) for item in selected_attempts
+    )
+    minimum_valid = max(10, math.ceil(replicates * 0.9))
+    if len(lr_statistics) < minimum_valid:
+        raise ValueError(
+            f"null value {null_value} has only {len(lr_statistics)} valid bootstrap fits; "
+            f"at least {minimum_valid} are required"
+        )
+
+    ordered = sorted(lr_statistics)
+    rank = min(len(ordered), math.ceil((len(ordered) + 1) * confidence_level))
+    bootstrap_cutoff = ordered[rank - 1]
+    null_boundary = _boundary_flags([interest_parameter], [null_value])
+    return {
+        "case_id": case.get("case_id", "UNNAMED"),
+        "operation": "parametric_bootstrap_profile_threshold",
+        "model_type": model_type,
+        "evidence_type": case["evidence_type"],
+        "fitting_data_scope": "calibration_runs_only",
+        "parameter_of_interest": {
+            "parameter_id": parameter_id,
+            "target": interest_parameter["target"],
+            "search_bounds": {
+                "lower": interest_parameter["lower_bound"],
+                "upper": interest_parameter["upper_bound"],
+            },
+        },
+        "best_fit": {
+            "calibration_chi_square": unrestricted_fit["score"],
+            "parameter_estimates": {
+                item["id"]: value for item, value in zip(parameters, unrestricted_fit["values"])
+            },
+            "optimizer_converged": unrestricted_fit["converged"],
+            "optimizer_sweeps": unrestricted_fit["sweeps"],
+            "parameter_search_bound_flags": _boundary_flags(
+                parameters, unrestricted_fit["values"]
+            ),
+        },
+        "bootstrap_design": {
+            "method": "PARAMETRIC_BOOTSTRAP_UNDER_EACH_FIXED_NULL_VALUE",
+            "replicates_requested_per_null_value": replicates,
+            "random_seed": seed,
+            "confidence_level": confidence_level,
+            "critical_value_order_statistic": (
+                "sorted_LR[ceil((B_valid+1)*confidence_level)] with rank capped at B_valid"
+            ),
+            "minimum_valid_replicates": minimum_valid,
+            "optimizer": "bounded_coordinate_search_with_golden_section_and_deterministic_multistart",
+            "max_optimizer_starts": max_starts,
+            "max_optimizer_sweeps": max_sweeps,
+            "null_fit_generates_simulated_data": True,
+            "unrestricted_and_constrained_models_refitted_for_each_replicate": True,
+            "incremental_replicate_cache": True,
+            "cached_attempts_available": len(attempts),
+        },
+        "measurement_error_model": {
+            "distribution": "multivariate_gaussian",
+            "covariance_is_known_and_fixed": True,
+            "correlated_residuals_supported_when_full_covariance_is_supplied": True,
+            "covariance_is_not_estimated_from_bootstrap_data": True,
+            "run_covariance_summaries": [
+                {
+                    "run_id": prepared["run"]["run_id"],
+                    "observation_count": len(_correlation_matrix(prepared["covariance"])),
+                    "error_model": (
+                        "known_covariance_gaussian" if prepared["source"].startswith("caller")
+                        else "independent_gaussian"
+                    ),
+                    "correlation_matrix": _correlation_matrix(prepared["covariance"]),
+                    "maximum_absolute_off_diagonal_correlation": max(
+                        (
+                            abs(_correlation_matrix(prepared["covariance"])[row][column])
+                            for row in range(len(_correlation_matrix(prepared["covariance"])))
+                            for column in range(len(_correlation_matrix(prepared["covariance"])))
+                            if row != column
+                        ),
+                        default=0.0,
+                    ),
+                }
+                for prepared in prepared_runs
+            ],
+        },
+        "asymptotic_reference": {
+            "distribution": "chi_square",
+            "degrees_of_freedom": 1,
+            "critical_value": asymptotic_threshold,
+            "confidence_level": confidence_level,
+        },
+        "null_value_calibrations": [{
+            "null_value": null_value,
+            "observed_profile_chi_square": constrained_observed["score"],
+            "observed_likelihood_ratio_statistic": observed_lr,
+            "bootstrap_critical_value": bootstrap_cutoff,
+            "confidence_level": confidence_level,
+            "bootstrap_order_statistic_rank_1_based": rank,
+            "bootstrap_valid_replicates": len(lr_statistics),
+            "bootstrap_failed_replicates": failed_replicates,
+            "bootstrap_likelihood_ratio_summary": _summary(lr_statistics),
+            "bootstrap_likelihood_ratio_statistics": lr_statistics,
+            "bootstrap_accepts_null": observed_lr <= bootstrap_cutoff,
+            "asymptotic_chi_square_critical_value": asymptotic_threshold,
+            "asymptotic_accepts_null": observed_lr <= asymptotic_threshold,
+            "bootstrap_cutoff_minus_asymptotic": bootstrap_cutoff - asymptotic_threshold,
+            "null_value_at_parameter_search_boundary": null_boundary[parameter_id]["at_any_search_bound"],
+            "null_boundary_flags": null_boundary[parameter_id],
+            "constrained_null_parameter_estimates": {
+                item["id"]: value
+                for item, value in zip(parameters, constrained_observed["values"])
+            },
+            "constrained_null_nuisance_optimizer_converged": constrained_observed["converged"],
+            "constrained_null_nuisance_optimizer_sweeps": constrained_observed["sweeps"],
+            "bootstrap_unrestricted_nonconverged_fit_count": unrestricted_nonconverged,
+            "bootstrap_constrained_nonconverged_fit_count": constrained_nonconverged,
+            "bootstrap_nonnested_numerical_count": nonnested_numerical_count,
+        }],
+        "verdict": "PARAMETRIC_BOOTSTRAP_PROFILE_LR_CUTOFFS_CONDITIONAL_ON_DECLARED_MODEL_AND_KNOWN_ERROR_COVARIANCE",
+        "limitations": [
+            "Bootstrap cutoffs are conditional on the fitted constrained null model and specified experimental design; they do not protect against model-form discrepancy or omitted thermal paths.",
+            "The empirical upper quantile is discrete and imprecise for small replicate counts; use substantially more replicates for reporting-grade tail quantiles and assess Monte Carlo uncertainty.",
+            "The deterministic bounded coordinate optimizer is not a global optimizer; nonconverged fits and failed replicates are reported and can invalidate the calibration if frequent.",
+            "The covariance matrix must be supplied from an external measurement model or justified estimate; this tool checks positive definiteness but does not identify AR(1), sensor drift, shared bias or covariance parameters.",
+            "Only Gaussian known-covariance measurement errors are supported. Non-Gaussian errors, heteroscedastic model parameters, random effects and process noise require a different likelihood/simulator.",
+            "The method calibrates one-parameter profile likelihood-ratio statistics at supplied null values; it does not directly produce continuous confidence interval endpoints or simultaneous prediction bands.",
+            "Boundary-aware bootstrap samples are generated at the fixed null value, but bootstrap calibration does not guarantee nominal coverage under model misspecification or poor optimizer performance.",
+            "Synthetic examples and CI tests do not establish thermal accuracy, product duty rating, safety approval, HIL or real-motor validation.",
+        ],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input_json", type=Path)

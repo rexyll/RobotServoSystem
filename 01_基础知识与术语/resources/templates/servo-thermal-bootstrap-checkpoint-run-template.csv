@@ -1,0 +1,2 @@
+run_id,case_id,bootstrap_replicate_count,random_seed,profile_points_evaluated,cache_entries,reused_bootstrap_replicates,new_bootstrap_replicates,elapsed_seconds,checkpoint_path,checkpoint_write_count,resume_count,checkpoint_status,overall_status,evidence_type,notes
+SYN-CHECKPOINT-EXAMPLE,synthetic-checkpoint,40,101,0,0,20,20,0.0,./state/checkpoint.json,1,1,COMPLETED,NOT_EVALUATED,synthetic_calculation,示例占位；不代表实测运行

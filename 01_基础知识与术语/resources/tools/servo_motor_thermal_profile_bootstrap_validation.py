@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import binascii
 import copy
+import hashlib
 import json
 import math
 import random
@@ -147,13 +148,51 @@ def _point_seed(base_seed, value):
     return int(base_seed) + (binascii.crc32(encoded) & 0xFFFFFFFF)
 
 
-def _evaluate_bootstrap_point(bootstrap_case, value):
+def _evaluate_bootstrap_point(
+    bootstrap_case, value, bootstrap_replicate_cache=None,
+    checkpoint_callback=None, cache_metrics=None,
+):
     candidate = copy.deepcopy(bootstrap_case)
     candidate["null_values"] = [float(value)]
     candidate["random_seed"] = _point_seed(
         candidate.get("random_seed", 20261210), value
     )
-    calibrated = calibrate_profile_likelihood_thresholds(candidate)
+    if bootstrap_replicate_cache is None:
+        calibrated = calibrate_profile_likelihood_thresholds(candidate)
+    else:
+        identity = copy.deepcopy(candidate)
+        identity.pop("bootstrap_replicates", None)
+        cache_key = hashlib.sha256(json.dumps(
+            identity, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")).hexdigest()
+        is_new_key = cache_key not in bootstrap_replicate_cache
+        state = bootstrap_replicate_cache.setdefault(cache_key, {})
+        previous_attempts = len(state.get("attempt_records", []))
+        try:
+            from servo_motor_thermal_profile_bootstrap import (
+                calibrate_profile_likelihood_thresholds_incremental,
+            )
+        except ImportError:
+            from .servo_motor_thermal_profile_bootstrap import (
+                calibrate_profile_likelihood_thresholds_incremental,
+            )
+        def _record_progress(updated_state):
+            bootstrap_replicate_cache[cache_key] = updated_state
+            if checkpoint_callback is not None:
+                checkpoint_callback(bootstrap_replicate_cache)
+        calibrated = calibrate_profile_likelihood_thresholds_incremental(
+            candidate, state, _record_progress
+        )
+        requested = int(candidate["bootstrap_replicates"])
+        if cache_metrics is not None:
+            cache_metrics["profile_point_calibrations"] += 1
+            cache_metrics["profile_point_cache_entries_created"] += int(is_new_key)
+            cache_metrics["bootstrap_replicates_reused"] += min(
+                previous_attempts, requested
+            )
+            cache_metrics["bootstrap_replicates_computed"] += max(
+                0, requested - previous_attempts
+            )
     item = calibrated["null_value_calibrations"][0]
     mc_interval = quantile_monte_carlo_interval(
         item["bootstrap_likelihood_ratio_statistics"],
@@ -191,7 +230,9 @@ def _evaluate_bootstrap_point(bootstrap_case, value):
     }
 
 
-def adaptive_bootstrap_profile_interval(case):
+def adaptive_bootstrap_profile_interval(
+    case, bootstrap_replicate_cache=None, checkpoint_callback=None
+):
     if not isinstance(case, dict) or case.get("operation") != "adaptive_parametric_bootstrap_profile_interval":
         raise ValueError(
             "operation must be adaptive_parametric_bootstrap_profile_interval"
@@ -234,13 +275,23 @@ def adaptive_bootstrap_profile_interval(case):
         for index in range(initial_points)
     ]
     evaluations = {}
+    cache_metrics = {
+        "cache_enabled": bootstrap_replicate_cache is not None,
+        "profile_point_calibrations": 0,
+        "profile_point_cache_entries_created": 0,
+        "bootstrap_replicates_reused": 0,
+        "bootstrap_replicates_computed": 0,
+    }
 
     def evaluate(value):
         key = float(value)
         if key not in evaluations:
             if len(evaluations) >= max_total_points:
                 raise RuntimeError("max_total_profile_points budget reached")
-            evaluations[key] = _evaluate_bootstrap_point(bootstrap_case, key)
+            evaluations[key] = _evaluate_bootstrap_point(
+                bootstrap_case, key, bootstrap_replicate_cache,
+                checkpoint_callback, cache_metrics,
+            )
         return evaluations[key]
 
     for value in grid:
@@ -365,6 +416,7 @@ def adaptive_bootstrap_profile_interval(case):
         "profile_evaluations": [
             evaluations[value] for value in sorted(evaluations)
         ],
+        "bootstrap_replicate_cache_metrics": cache_metrics,
         "boundary_brackets": boundary_brackets,
         "confidence_set": {
             "connected_components_detected": len(components),
