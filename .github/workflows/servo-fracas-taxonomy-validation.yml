@@ -63,6 +63,9 @@ jobs:
       - name: Test profile-wise thermal prediction confidence sets
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_motor_thermal_profile_prediction.py
+      - name: Test servo motor prediction and validation profile likelihood
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_motor_thermal_prediction_profile.py
       - name: Smoke-test synthetic load matching CLI
         run: python "01_基础知识与术语/resources/tools/servo_load_matching_calculator.py" "01_基础知识与术语/resources/examples/servo-load-matching-synthetic-input-v1.json" --output /tmp/servo-load-matching-result.json
 
@@ -92,3 +95,6 @@ jobs:
         run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_joint_inference.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-synthetic-input-v1.json" --output /tmp/servo-thermal-profile.json
       - name: Smoke-test synthetic profile-wise thermal prediction CLI
         run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_prediction.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-wise-prediction-synthetic-input-v1.json" --output /tmp/servo-thermal-profile-wise-prediction.json
+
+      - name: Smoke-test synthetic prediction and validation profile likelihood CLI
+        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_prediction_profile.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-prediction-profile-synthetic-input-v1.json" --output /tmp/servo-thermal-ppl-vpl.json

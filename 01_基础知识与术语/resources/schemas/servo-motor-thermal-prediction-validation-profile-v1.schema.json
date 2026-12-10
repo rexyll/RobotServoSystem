@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-motor-thermal-prediction-validation-profile-v1.schema.json",
+  "title": "Servo motor prediction and validation profile likelihood",
+  "description": "Calibration-only thermal likelihood; PPL recovered from VPL optima; known-variance single-observation Gaussian validation profiles.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["operation", "evidence_type", "model_type", "calibration_runs", "fitted_parameters", "prediction_scenarios"],
+  "properties": {
+    "operation": {"const": "prediction_validation_profile_likelihood"},
+    "case_id": {"type": "string", "minLength": 1},
+    "evidence_type": {"enum": ["synthetic_calculation", "measured", "estimated", "identified", "manufacturer_documentation"]},
+    "model_type": {"enum": ["single_node_winding", "multi_node_lptn"]},
+    "confidence_level": {"const": 0.95},
+    "profile_grid_points": {"type": "integer", "minimum": 21, "maximum": 201},
+    "search_range_padding_standard_deviations": {"type": "number", "minimum": 2, "maximum": 10},
+    "max_optimizer_sweeps": {"type": "integer", "minimum": 1, "maximum": 30},
+    "max_optimizer_starts": {"type": "integer", "minimum": 2, "maximum": 5},
+    "calibration_runs": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["run_id", "model_case", "observations"],
+        "properties": {
+          "run_id": {"type": "string", "minLength": 1},
+          "model_case": {"type": "object"},
+          "observations": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["output_key", "measured_temperature_c", "measurement_standard_uncertainty_c"],
+              "properties": {
+                "output_key": {"type": "string", "minLength": 1},
+                "measured_temperature_c": {"type": "number"},
+                "measurement_standard_uncertainty_c": {"type": "number", "exclusiveMinimum": 0}
+              }
+            }
+          }
+        }
+      }
+    },
+    "fitted_parameters": {
+      "type": "array", "minItems": 1, "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "target", "initial_value", "lower_bound", "upper_bound", "characteristic_scale"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "target": {
+            "oneOf": [
+              {
+                "type": "object", "additionalProperties": false,
+                "required": ["kind", "field"],
+                "properties": {
+                  "kind": {"const": "case_parameter"},
+                  "field": {"enum": ["ambient_temperature_c", "initial_winding_temperature_c", "reference_temperature_c", "copper_temperature_coefficient_per_c", "thermal_resistance_winding_to_ambient_k_per_w", "thermal_capacitance_winding_equivalent_j_per_k"]}
+                }
+              },
+              {
+                "type": "object", "additionalProperties": false,
+                "required": ["kind", "field", "segment"],
+                "properties": {
+                  "kind": {"const": "loss_segment"},
+                  "field": {"enum": ["copper_loss_ref_w", "other_loss_w"]},
+                  "segment": {"type": "string", "minLength": 1}
+                }
+              },
+              {
+                "type": "object", "additionalProperties": false,
+                "required": ["kind", "field", "node_id"],
+                "properties": {
+                  "kind": {"const": "node_parameter"},
+                  "field": {"enum": ["heat_capacity_j_per_k", "initial_temperature_c"]},
+                  "node_id": {"type": "string", "minLength": 1}
+                }
+              },
+              {
+                "type": "object", "additionalProperties": false,
+                "required": ["kind", "field", "edge_id"],
+                "properties": {
+                  "kind": {"const": "edge_parameter"},
+                  "field": {"const": "thermal_resistance_k_per_w"},
+                  "edge_id": {"type": "string", "minLength": 1}
+                }
+              }
+            ]
+          },
+          "initial_value": {"type": "number"},
+          "lower_bound": {"type": "number"},
+          "upper_bound": {"type": "number"},
+          "characteristic_scale": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    },
+    "prediction_scenarios": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["scenario_id", "model_case", "output_key", "future_measurement_standard_uncertainty_c"],
+        "properties": {
+          "scenario_id": {"type": "string", "minLength": 1},
+          "model_case": {"type": "object"},
+          "output_key": {"type": "string", "minLength": 1},
+          "future_measurement_standard_uncertainty_c": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    }
+  }
+}
