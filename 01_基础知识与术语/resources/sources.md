@@ -1632,3 +1632,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 ## 本轮新增来源（2026-12-10，56.230 Bootstrap checkpoint硬链接身份约束）
 - **SRC-01-1076 — Python Software Foundation. Python Library Reference: `os.stat_result.st_nlink`.** https://docs.python.org/3/library/os.html#os.stat_result.st_nlink。页面访问日期2026-12-10。官方定义 `st_nlink` 为文件的硬链接数量，并说明 `os.stat()` 返回 `stat_result`。用于识别一个checkpoint inode当前关联的目录项数量；本项目要求现存checkpoint的 `st_nlink == 1`。核验等级E1（Python官方文档）。摘要：resources/webpages/servo-thermal-bootstrap-hardlink-checkpoint-sources-2026.md。
 - **SRC-01-1077 — Linux man-pages project. `stat(3type)`.** https://man7.org/linux/man-pages/man3/stat.3type.html。页面访问日期2026-12-10。Linux手册定义 `.st_nlink` 为指向该文件的硬链接数量。用于解释POSIX/Linux文件状态字段；不作为NFS/SMB或跨主机行为已验证的依据。核验等级E1（Linux man-pages）。摘要：同上。
+
+
+## 本轮新增来源（2026-12-10，56.231 Bootstrap checkpoint目录fsync与可见提交）
+- **SRC-01-1078 — Linux man-pages project. `fsync(2)`.** https://man7.org/linux/man-pages/man2/fsync.2.html。访问日期2026-12-10。手册说明`fsync()`同步指定文件的数据及元数据，但不一定同步包含该文件的目录项；若需同步目录项，应对目录文件描述符显式执行`fsync()`。用于解释checkpoint的文件fsync与父目录fsync是两个不同同步点，以及目录fsync失败后的持久性不确定性。核验等级E1（Linux man-pages）。摘要：resources/webpages/servo-thermal-bootstrap-directory-fsync-sources-2026.md。
+- **SRC-01-1079 — Python Software Foundation. Python Library Reference: `os.fsync(fd)`.** https://docs.python.org/3/library/os.html#os.fsync。访问日期2026-12-10。官方文档说明`os.fsync`强制将文件描述符关联文件写入磁盘，在Unix上调用native`fsync()`；缓冲文件对象须先`flush()`再调用。用于核验Python API与底层系统调用的关系。核验等级E1（Python官方文档）。摘要：同上。
+

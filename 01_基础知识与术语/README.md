@@ -1664,3 +1664,10 @@
 - FRACAS/Taxonomy Run [48548942908](https://github.com/rexyll/RobotServoSystem/actions/runs/48548942908) success：18模块173/173；checkpoint/CLI专项45/45；21/21 CLI smoke test；49/49工作流步骤全部通过。
 - 新增4项硬链接测试均通过；验证仅覆盖GitHub Linux runner本机POSIX和synthetic_calculation，不代表掉电、NFS/SMB/多主机、bind mount/reflink或真实伺服硬件。
 - 独立Servo safety timing audit未由本轮文件路径触发，不将其历史运行结果计入本轮验收。
+
+## 56.231 Bootstrap checkpoint父目录fsync失败恢复
+- 通过真实CLI子进程，在checkpoint COMPLETED且os.replace已完成后对父目录fsync注入EIO。
+- 验收当前文件可见、输出未发布、flock释放；关闭注入后正式CLI恢复缓存并重新发布。
+- FRACAS/Taxonomy Run [48553098767](https://github.com/rexyll/RobotServoSystem/actions/runs/48553098767)：18模块174/174、checkpoint 46/46、21/21 CLI smoke、49/49步骤通过。
+- 该测试不是掉电模拟；父目录fsync失败时持久性仍未确认。
+

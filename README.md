@@ -45,3 +45,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 在锁获取后、checkpoint读取前及原子替换前复查，新增4项专项测试。
 - 研究报告：`01_基础知识与术语/01.01_补充研究_56.230_伺服电机热模型Bootstrap_checkpoint硬链接别名拒绝.md`。
 - 代码提交：09dce787c8b274e0da13b056060bd508a4d5e23a；本轮CI仍待最终复核。
+
+## 56.231 Bootstrap checkpoint父目录fsync失败恢复
+- 新增子进程故障注入：在COMPLETED checkpoint经过os.replace后对父目录fsync注入EIO；确认新文件可见但持久性未确认、CLI退出并释放锁。
+- 同输入/同checkpoint重启正式CLI，复用缓存并完成输出发布，resume_count=1。
+- FRACAS/Taxonomy Run [48553098767](https://github.com/rexyll/RobotServoSystem/actions/runs/48553098767) success：174/174测试、checkpoint 46/46、21/21 smoke、49/49 workflow steps。
+

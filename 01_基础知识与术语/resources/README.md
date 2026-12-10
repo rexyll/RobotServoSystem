@@ -680,3 +680,12 @@
 - FRACAS/Taxonomy Run [48548942908](https://github.com/rexyll/RobotServoSystem/actions/runs/48548942908) success：18模块173/173；checkpoint/CLI专项45/45；21/21 CLI smoke test；49/49工作流步骤全部通过。
 - 新增4项硬链接测试均通过；验证仅覆盖GitHub Linux runner本机POSIX和synthetic_calculation，不代表掉电、NFS/SMB/多主机、bind mount/reflink或真实伺服硬件。
 - 独立Servo safety timing audit未由本轮文件路径触发，不将其历史运行结果计入本轮验收。
+
+## 2026-12-10 Bootstrap checkpoint父目录fsync失败与可见提交恢复（56.231）
+- tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py：新增真实CLI子进程故障注入；在COMPLETED checkpoint的os.replace之后对父目录fsync注入EIO，验证可见提交、锁释放及重启恢复。
+- specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：区分文件fsync、os.replace可见提交和父目录fsync持久性确认。
+- 专题报告：`01.01_补充研究_56.231_伺服电机热模型Bootstrap_checkpoint父目录fsync失败后的可见提交与恢复.md`。
+- 来源摘要：webpages/servo-thermal-bootstrap-directory-fsync-sources-2026.md；SRC-01-1078 Linux fsync(2)、SRC-01-1079 Python os.fsync。
+- 流程图：diagrams/servo-thermal-bootstrap-directory-fsync-recovery.mmd；验收模板：templates/servo-thermal-bootstrap-directory-fsync-validation-template.csv；专项审查：term-audits/2026-12-10-servo-thermal-checkpoint-directory-fsync-review.md。
+- FRACAS/Taxonomy Run [48553098767](https://github.com/rexyll/RobotServoSystem/actions/runs/48553098767) success：18模块174/174、checkpoint/CLI专项46/46、21/21 CLI smoke tests、49/49 workflow steps。
+

@@ -1,0 +1,16 @@
+flowchart TD
+    A["Build checkpoint JSON"] --> B["Write same-directory temporary file"]
+    B --> C["flush + fsync temporary file"]
+    C --> D["Recheck checkpoint identity"]
+    D --> E["os.replace(temp, checkpoint)"]
+    E --> F["New checkpoint path is visible"]
+    F --> G["fsync(parent directory)"]
+    G --> H{"Directory fsync succeeds?"}
+    H -- "Yes" --> I["Durability confirmation within tested OS/filesystem contract"]
+    H -- "No / EIO" --> J["Raise OSError; durability unconfirmed"]
+    J --> K["Exit lock context and release flock"]
+    K --> L["No result output yet; CLI exits nonzero"]
+    L --> M["Retry with same input and checkpoint"]
+    M --> N["Validate checkpoint and resume cache"]
+    N --> O["Increment resume_count; republish COMPLETED result"]
+    H -- "No" --> J

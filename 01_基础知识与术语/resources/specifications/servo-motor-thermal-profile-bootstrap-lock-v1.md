@@ -132,3 +132,16 @@
 - 新增硬链接保护4项测试通过；checkpoint v2与lock metadata v1保持不变。
 - 本轮未重新运行Servo safety timing audit；以上仅为Bootstrap checkpoint软件路径验证。
 
+## Checkpoint父目录fsync失败与可见提交恢复（56.231）
+
+- 保存顺序：同目录临时文件写入、flush、临时文件fsync、checkpoint identity复核、os.replace、父目录fsync。
+- 临时文件fsync失败或os.replace失败发生在路径替换前：旧checkpoint应保持不变，临时文件清理。
+- os.replace成功后，checkpoint新内容已经在当前运行的目录命名空间可见；随后父目录fsync若失败，保存函数应报告OSError。此时新checkpoint可见，但目录项崩溃/掉电持久性没有得到确认，不能把失败误报为“旧文件未变”或“新文件已可靠持久化”。
+- CLI收到该异常时非零退出并释放flock；结果输出尚未执行。重启使用相同输入和checkpoint，可对仍可见的checkpoint做完整性、run definition、source fingerprint、环境校验，加载cache并递增resume_count，再完成结果发布。
+- 56.231测试在子进程中用sitecustomize将EIO仅注入“checkpoint文件已显示COMPLETED”之后的目录fsync，确保故障发生在os.replace之后。测试确认checkpoint可见、结果未发布、锁可重新获得；移除注入后正式CLI恢复并输出，resume_count=1。
+- 依据SRC-01-1078 Linux fsync(2)：文件fsync不必然同步父目录项，需另行fsync目录描述符；SRC-01-1079 Python os.fsync说明Unix上调用native fsync。
+- 限制：该测试不是断电模拟，也不证明硬件缓存、具体文件系统挂载选项、NFS/SMB/CIFS或多主机卷的持久性/锁语义。
+
+### 56.231 CI验证
+- FRACAS/Taxonomy Run [48553098767](https://github.com/rexyll/RobotServoSystem/actions/runs/48553098767) success：18模块174/174、checkpoint/CLI 46/46、21/21 CLI smoke tests、49/49 workflow steps。
+

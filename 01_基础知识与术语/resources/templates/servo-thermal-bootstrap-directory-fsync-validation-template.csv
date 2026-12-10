@@ -1,0 +1,5 @@
+case_id,scenario,injection_point,expected_visible_state,expected_cli_state,recovery_expectation,observed,evidence,limits
+DIRFSYNC-001,Temporary file fsync fails,Before os.replace,Previous checkpoint unchanged,Nonzero exit and temp cleanup,Retry from old checkpoint,Pending CI,Unit test,Does not test directory entry
+DIRFSYNC-002,os.replace fails,At atomic replace,Previous checkpoint unchanged,Nonzero exit and temp cleanup,Retry from old checkpoint,Existing test,Unit test,Does not test directory fsync
+DIRFSYNC-003,Parent directory fsync fails,After os.replace on COMPLETED checkpoint,New COMPLETED checkpoint visible; durability unconfirmed,Nonzero exit and lock released,Formal CLI resumes and publishes output with resume_count=1,Passed in run 48553098767,Subprocess integration,Not power-loss simulation
+DIRFSYNC-004,Parent directory fsync succeeds,After os.replace,New checkpoint visible and fsync call returns,Normal CLI success,Normal restart path,Existing implementation,CI smoke test,Runner-local filesystem only
