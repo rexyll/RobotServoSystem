@@ -1,0 +1,4 @@
+test_case,descriptor_stage,injected_errno,replace_occurs,fsync_fallback_expected,old_checkpoint_after_failure,new_checkpoint_visible_after_failure,retry_after_fault_removed
+file_einval,temp_checkpoint_file,EINVAL,no,no,unchanged,no,yes
+file_enotsup,temp_checkpoint_file,ENOTSUP,no,no,unchanged,no,yes
+directory_enotsup,parent_directory_after_replace,ENOTSUP,yes,no,not_applicable,yes,yes
