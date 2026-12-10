@@ -2649,3 +2649,17 @@
 - Linux 18模块182/182、checkpoint54/54、21/21 CLI smoke通过；macOS checkpoint54项51通过/3项Linux专用进程控制skip，原生probe、强刷新CLI及基准artifact均成功。Run [48563582885](https://github.com/rexyll/RobotServoSystem/actions/runs/48563582885) overall success。
 - 专题报告：`01_基础知识与术语/01.01_补充研究_56.235_伺服电机热模型Bootstrap_checkpoint的macOS_F_FULLFSYNC失败恢复与延迟观测.md`；原始JSON：`01_基础知识与术语/resources/datasets/servo-checkpoint-durability-benchmark-run-227.json`；来源SRC-01-1087。
 - 不把GitHub-hosted临时卷数据外推为用户设备、具体文件系统或物理掉电保证；文件系统/设备身份未采集。故障注入不是实际硬件EIO。
+
+
+## 56.236 Bootstrap checkpoint 的 macOS F_FULLFSYNC 不支持错误处理与失败关闭
+- 状态：追加研究文档、测试和资源已落盘；FRACAS/Taxonomy CI Run #232（ID 48570873604）已触发，目前 queued，尚无测试结论。01.01 基本概念与定义仍为进行中；V1.0 原始 23 个一级章节/269 个二级任务冻结基线不变。
+- 研究问题：Darwin 平台和 Python `fcntl.F_FULLFSYNC` 常量预检仅证明调用入口存在，不保证实际卷/文件系统/设备接受该操作。显式请求 `macos-fullfsync` 后，目标描述符调用若返回不支持错误，必须维持失败关闭，不得静默降级为普通 `os.fsync`。
+- 新增测试 `test_macos_fullfsync_unsupported_file_errors_fail_closed_without_fsync_fallback`：针对临时 checkpoint 文件描述符分别注入 EINVAL、ENOTSUP，断言原始 OSError 传播、普通 fsync 未调用、os.replace 未发生、旧 checkpoint 字节不变且临时文件清理。
+- 新增测试 `test_macos_fullfsync_unsupported_parent_directory_error_is_visible_without_fallback`：临时文件强刷新成功并完成 os.replace 后，对父目录描述符注入 ENOTSUP；断言错误传播、普通 fsync 未调用、新 checkpoint 当前可见、临时文件清理；移除注入后可重试保存。
+- 生产代码未修改；checkpoint v2、lock metadata v1、默认 os-fsync 和 56.234 opt-in 模式保持不变。强刷新仍只覆盖 checkpoint 临时文件及父目录，不扩展到 lock sidecar metadata 或最终 CLI 输出文件。
+- 专题报告：`01_基础知识与术语/01.01_补充研究_56.236_伺服电机热模型Bootstrap_checkpoint的macOS_F_FULLFSYNC不支持错误处理与失败关闭.md`。
+- 资源：`resources/webpages/servo-checkpoint-fullfsync-unsupported-volume-sources-2026-12-10.md`、`resources/datasets/servo-checkpoint-fullfsync-unsupported-error-matrix-56-236.csv`、`resources/diagrams/servo-checkpoint-fullfsync-unsupported-failure-flow-56-236.mmd`。
+- 来源复用 SRC-01-1084（macOS 26.7 fcntl(2)）及 SRC-01-1085（Python fcntl）；无新来源编号，不修改来源登记编号序列。
+- 测试提交：`cdb2b0222674f4e92ba57780d807aa11a7ec97c0`。研究报告提交：`75dc11590e1781007762d5a915381c0cb4d92bcf`；来源摘要提交：`95a4a22253982d9621b125ab4c8975da6cb1773a`；CSV提交：`9b13cfb89598d2272b1f7c055bf228f7f9c39bf9`；流程图提交：`b48c8446577bdb83e342822540d1dec5ceb35c6d`。
+- CI：FRACAS/Taxonomy Run [#232](https://github.com/rexyll/RobotServoSystem/actions/runs/48570873604)，针对测试提交触发，当前 queued；完成前不得标记测试通过。
+- 限制：EINVAL/ENOTSUP 均为 Python 调用边界 mock，不是真实卷或设备返回；没有真实掉电、设备缓存、网络/虚拟卷、HIL 或伺服硬件验证。F_FULLFSYNC 成功返回也不得扩张为所有设备绝无数据丢失的承诺。
