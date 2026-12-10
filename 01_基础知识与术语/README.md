@@ -1430,3 +1430,12 @@
 - [输入Schema](./resources/schemas/servo-motor-thermal-case-v1.schema.json)及[合成示例](./resources/examples/servo-motor-thermal-synthetic-input-v1.json)
 - [资料摘要](./resources/webpages/servo-motor-thermal-modeling-sources-2026.md)，新增SRC-01-1029～1032。
 - 首版仅计算单节点绕组等效温度；每段铜耗与其他损耗由调用方提供，Rth/Cth须按具体电机、安装和冷却条件实测/辨识。转矩RMS不自动转换为铜耗；不代表额定工作制或连续运行选型通过。
+
+
+## 56.211 电机损耗分离与多节点热网络参数辨识
+- [专题报告](./01.01_补充研究_56.211_电机损耗分离与多节点热网络参数辨识.md)
+- [技术规范](./resources/specifications/servo-motor-loss-separation-and-lptn-identification-v1.md)和[资料摘要](./resources/webpages/servo-motor-loss-separation-and-lptn-identification-sources-2026.md)
+- 多节点LPTN仿真：resources/tools/servo_motor_lptn.py；热导辨识：resources/tools/servo_motor_lptn_identification.py；分别配套单元测试。
+- 输入Schema/合成数据：servo-motor-lptn-case-v1、servo-motor-lptn-identification-v1；CSV模板覆盖损耗分离、温度测量和热边参数。
+- 热容和拓扑固定，只辨识热导；秩亏/病态数据拒绝参数拟合。损耗必须逐项记录来源和热节点；驱动器/未分配损耗不自动注入电机热网络。
+- 本轮所有样本为合成数据，无目标电机损耗分离、温升台架或实测参数辨识。
