@@ -829,29 +829,29 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             output = root / "result.json"
-            output.write_bytes(b"previous committed output\\n")
+            output.write_bytes(b"previous committed output\n")
             with patch(
                 "servo_motor_thermal_profile_bootstrap_precision.os.fsync",
                 side_effect=OSError(errno.EIO, "injected output file fsync failure"),
             ):
                 with self.assertRaisesRegex(OSError, "injected output file fsync failure"):
-                    _write_output_atomic(output, '{"status":"new"}\\n')
-            self.assertEqual(output.read_bytes(), b"previous committed output\\n")
+                    _write_output_atomic(output, '{"status":"new"}\n')
+            self.assertEqual(output.read_bytes(), b"previous committed output\n")
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
     def test_atomic_output_replace_failure_preserves_previous_result_and_mode(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             output = root / "result.json"
-            output.write_bytes(b"previous committed output\\n")
+            output.write_bytes(b"previous committed output\n")
             os.chmod(output, 0o640)
             with patch(
                 "servo_motor_thermal_profile_bootstrap_precision.os.replace",
                 side_effect=OSError(errno.EIO, "injected output replace failure"),
             ):
                 with self.assertRaisesRegex(OSError, "injected output replace failure"):
-                    _write_output_atomic(output, '{"status":"new"}\\n')
-            self.assertEqual(output.read_bytes(), b"previous committed output\\n")
+                    _write_output_atomic(output, '{"status":"new"}\n')
+            self.assertEqual(output.read_bytes(), b"previous committed output\n")
             self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o640)
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
@@ -871,19 +871,19 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                 side_effect=fail_directory_sync,
             ):
                 with self.assertRaisesRegex(OSError, "injected output directory fsync failure"):
-                    _write_output_atomic(output, '{"status":"new"}\\n')
+                    _write_output_atomic(output, '{"status":"new"}\n')
             self.assertEqual(calls["count"], 2)
-            self.assertEqual(output.read_text(encoding="utf-8"), '{"status":"new"}\\n')
+            self.assertEqual(output.read_text(encoding="utf-8"), '{"status":"new"}\n')
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
     def test_atomic_output_new_file_is_owner_only_and_existing_mode_is_preserved(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             output = root / "result.json"
-            _write_output_atomic(output, '{"status":"created"}\\n')
+            _write_output_atomic(output, '{"status":"created"}\n')
             self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
             os.chmod(output, 0o640)
-            _write_output_atomic(output, '{"status":"replaced"}\\n')
+            _write_output_atomic(output, '{"status":"replaced"}\n')
             self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o640)
 
     def test_cli_output_target_failure_releases_lock_and_completed_checkpoint_can_retry(self):
@@ -903,7 +903,7 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             bad_output_path = root / "output-directory"
             bad_output_path.mkdir()
             sentinel = bad_output_path / "keep.txt"
-            sentinel.write_bytes(b"do not replace directory contents\\n")
+            sentinel.write_bytes(b"do not replace directory contents\n")
             good_output_path = root / "result.json"
             input_path.write_text(json.dumps(case), encoding="utf-8")
             environment = dict(os.environ)
@@ -921,13 +921,14 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             )
             self.assertNotEqual(failed.returncode, 0)
             self.assertIn("regular file", failed.stderr)
-            self.assertEqual(sentinel.read_bytes(), b"do not replace directory contents\\n")
-            checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(sentinel.read_bytes(), b"do not replace directory contents\n")
+            checkpoint_before_lock_probe = checkpoint_path.read_bytes()
+            checkpoint = json.loads(checkpoint_before_lock_probe.decode("utf-8"))
             self.assertEqual(checkpoint["status"], "COMPLETED")
             self.assertEqual(checkpoint["resume_count"], 0)
             self.assertEqual(list(root.glob(".output-directory.*.tmp")), [])
             with _checkpoint_lock(checkpoint_path, case):
-                self.assertEqual(checkpoint_path.read_bytes(), checkpoint_path.read_bytes())
+                self.assertEqual(checkpoint_path.read_bytes(), checkpoint_before_lock_probe)
             recovered = subprocess.run(
                 command + ["--output", str(good_output_path)],
                 cwd=str(module_dir), env=environment, capture_output=True,

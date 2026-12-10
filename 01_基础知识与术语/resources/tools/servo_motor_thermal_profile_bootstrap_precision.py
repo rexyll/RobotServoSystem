@@ -968,7 +968,7 @@ def _write_output_atomic(path, rendered):
     temporary_path = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", newline="\\n",
+            mode="w", encoding="utf-8", newline="\n",
             dir=str(output_path.parent), prefix=f".{output_path.name}.",
             suffix=".tmp", delete=False,
         ) as temporary:
