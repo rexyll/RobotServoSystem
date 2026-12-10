@@ -305,6 +305,71 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), original_bytes)
             self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
 
+    def test_macos_fullfsync_policy_requires_darwin_and_constant(self):
+        with patch.object(bootstrap_precision.sys, "platform", "linux"):
+            with self.assertRaisesRegex(ValueError, "only available on macOS"):
+                bootstrap_precision._validate_checkpoint_durability_mode(
+                    "macos-fullfsync"
+                )
+        with patch.object(bootstrap_precision.sys, "platform", "darwin"), patch.object(
+            bootstrap_precision.fcntl, "F_FULLFSYNC", None, create=True
+        ):
+            with self.assertRaisesRegex(ValueError, "F_FULLFSYNC support"):
+                bootstrap_precision._validate_checkpoint_durability_mode(
+                    "macos-fullfsync"
+                )
+
+    def test_macos_fullfsync_atomic_checkpoint_syncs_file_and_parent_directory(self):
+        descriptor_kinds = []
+        commands = []
+
+        def record_fullfsync(fd, command, *args):
+            descriptor_kinds.append(stat.S_ISDIR(os.fstat(fd).st_mode))
+            commands.append(command)
+            return 0
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            with patch.object(bootstrap_precision.sys, "platform", "darwin"), patch.object(
+                bootstrap_precision.fcntl, "F_FULLFSYNC", 0x33, create=True
+            ), patch.object(
+                bootstrap_precision.fcntl, "fcntl", side_effect=record_fullfsync
+            ):
+                _save_checkpoint_atomic(
+                    path, {"status": "IN_PROGRESS"}, "macos-fullfsync"
+                )
+
+            checkpoint = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(descriptor_kinds, [False, True])
+            self.assertEqual(commands, [0x33, 0x33])
+            self.assertEqual(
+                checkpoint["durability_policy"],
+                {
+                    "policy_version": 1,
+                    "requested_mode": "macos-fullfsync",
+                    "platform": "darwin",
+                    "file_sync_api": "fcntl.F_FULLFSYNC",
+                    "parent_directory_sync_api": "fcntl.F_FULLFSYNC",
+                },
+            )
+            self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
+
+    def test_checkpoint_default_durability_policy_is_recorded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            _save_checkpoint_atomic(path, {"status": "IN_PROGRESS"})
+            checkpoint = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                checkpoint["durability_policy"],
+                {
+                    "policy_version": 1,
+                    "requested_mode": "os-fsync",
+                    "platform": sys.platform,
+                    "file_sync_api": "os.fsync",
+                    "parent_directory_sync_api": "os.fsync",
+                },
+            )
+
     def test_checkpoint_directory_fsync_fallback_without_o_directory(self):
         original_fsync = os.fsync
         descriptor_kinds = []

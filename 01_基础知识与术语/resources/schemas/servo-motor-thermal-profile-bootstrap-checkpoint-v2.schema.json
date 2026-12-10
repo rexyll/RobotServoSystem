@@ -96,6 +96,44 @@
     },
     "integrity_sha256": {
       "$ref": "#/$defs/sha256"
+    },
+    "durability_policy": {
+      "type": "object",
+      "required": [
+        "policy_version",
+        "requested_mode",
+        "platform",
+        "file_sync_api",
+        "parent_directory_sync_api"
+      ],
+      "properties": {
+        "policy_version": {
+          "const": 1
+        },
+        "requested_mode": {
+          "enum": [
+            "os-fsync",
+            "macos-fullfsync"
+          ]
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file_sync_api": {
+          "enum": [
+            "os.fsync",
+            "fcntl.F_FULLFSYNC"
+          ]
+        },
+        "parent_directory_sync_api": {
+          "enum": [
+            "os.fsync",
+            "fcntl.F_FULLFSYNC"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "$defs": {

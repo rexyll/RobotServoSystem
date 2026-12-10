@@ -942,8 +942,53 @@ def _load_or_create_checkpoint(path, case):
     return checkpoint, False
 
 
-def _fsync_directory(directory_path):
-    """Fsync a directory without silently degrading when O_DIRECTORY is absent."""
+_CHECKPOINT_DURABILITY_MODES = ("os-fsync", "macos-fullfsync")
+
+
+def _validate_checkpoint_durability_mode(durability_mode):
+    if durability_mode not in _CHECKPOINT_DURABILITY_MODES:
+        raise ValueError(
+            "checkpoint durability must be one of: "
+            + ", ".join(_CHECKPOINT_DURABILITY_MODES)
+        )
+    if durability_mode == "macos-fullfsync":
+        if sys.platform != "darwin":
+            raise ValueError(
+                "macos-fullfsync checkpoint durability is only available on macOS"
+            )
+        if fcntl is None or getattr(fcntl, "F_FULLFSYNC", None) is None:
+            raise ValueError(
+                "macos-fullfsync requires CPython/platform fcntl.F_FULLFSYNC support"
+            )
+
+
+def _checkpoint_durability_policy(durability_mode):
+    _validate_checkpoint_durability_mode(durability_mode)
+    if durability_mode == "macos-fullfsync":
+        sync_api = "fcntl.F_FULLFSYNC"
+    else:
+        sync_api = "os.fsync"
+    return {
+        "policy_version": 1,
+        "requested_mode": durability_mode,
+        "platform": sys.platform,
+        "file_sync_api": sync_api,
+        "parent_directory_sync_api": sync_api,
+    }
+
+
+def _sync_checkpoint_descriptor(fd, durability_mode):
+    _validate_checkpoint_durability_mode(durability_mode)
+    if durability_mode == "macos-fullfsync":
+        # F_FULLFSYNC includes fsync semantics and requests a device-cache flush.
+        # It is intentionally opt-in because it can be substantially slower.
+        fcntl.fcntl(fd, fcntl.F_FULLFSYNC)
+    else:
+        os.fsync(fd)
+
+
+def _fsync_directory(directory_path, durability_mode="os-fsync"):
+    """Sync a directory, preserving explicit durability-mode failure semantics."""
     directory_path = Path(directory_path)
     # O_DIRECTORY is a non-portable extension. On platforms without it, open
     # read-only and verify the descriptor type before syncing it.
@@ -956,12 +1001,16 @@ def _fsync_directory(directory_path):
                 f"opened path is not a directory: {directory_path}",
                 str(directory_path),
             )
-        os.fsync(directory_fd)
+        _sync_checkpoint_descriptor(directory_fd, durability_mode)
     finally:
         os.close(directory_fd)
 
 
-def _save_checkpoint_atomic(path, checkpoint):
+def _save_checkpoint_atomic(path, checkpoint, durability_mode="os-fsync"):
+    _validate_checkpoint_durability_mode(durability_mode)
+    checkpoint["durability_policy"] = _checkpoint_durability_policy(
+        durability_mode
+    )
     path = _ensure_checkpoint_single_link(path)
     integrity_payload = dict(checkpoint)
     integrity_payload.pop("integrity_sha256", None)
@@ -979,12 +1028,12 @@ def _save_checkpoint_atomic(path, checkpoint):
             temporary_path = Path(temporary.name)
             temporary.write(rendered)
             temporary.flush()
-            os.fsync(temporary.fileno())
+            _sync_checkpoint_descriptor(temporary.fileno(), durability_mode)
         # Refuse a hard-link alias that appeared while the temporary file was written.
         _ensure_checkpoint_single_link(path)
         os.replace(temporary_path, path)
         temporary_path = None
-        _fsync_directory(path.parent)
+        _fsync_directory(path.parent, durability_mode)
     finally:
         if temporary_path is not None:
             try:
@@ -1090,6 +1139,15 @@ def main():
         "--checkpoint-every-replicates", type=int, default=5,
         help="persist after this many newly completed bootstrap replicates (1-100)",
     )
+    parser.add_argument(
+        "--checkpoint-durability",
+        choices=_CHECKPOINT_DURABILITY_MODES,
+        default="os-fsync",
+        help=(
+            "checkpoint sync policy: os-fsync (default), or macos-fullfsync "
+            "(macOS-only device-cache flush request; may be slower)"
+        ),
+    )
     args = parser.parse_args()
     checkpoint = None
     checkpoint_resumed = False
@@ -1101,6 +1159,9 @@ def main():
             args.checkpoint_every_replicates,
             "checkpoint_every_replicates", 1, 100,
         )
+        _validate_checkpoint_durability_mode(args.checkpoint_durability)
+        if args.checkpoint is None and args.checkpoint_durability != "os-fsync":
+            raise ValueError("--checkpoint-durability requires --checkpoint")
         if args.checkpoint is not None:
             # Use exactly the same canonical path for sidecar locking, every
             # checkpoint read/write, and the path reported in the CLI result.
@@ -1124,7 +1185,7 @@ def main():
                     args.checkpoint, case
                 )
                 cache = checkpoint["replicate_cache"]
-                _save_checkpoint_atomic(args.checkpoint, checkpoint)
+                _save_checkpoint_atomic(args.checkpoint, checkpoint, args.checkpoint_durability)
                 checkpoint_writes += 1
     
                 def _persist_progress(updated_cache):
@@ -1132,7 +1193,7 @@ def main():
                     checkpoint["replicate_cache"] = updated_cache
                     callback_count += 1
                     if callback_count >= interval:
-                        _save_checkpoint_atomic(args.checkpoint, checkpoint)
+                        _save_checkpoint_atomic(args.checkpoint, checkpoint, args.checkpoint_durability)
                         checkpoint_writes += 1
                         callback_count = 0
     
@@ -1145,7 +1206,7 @@ def main():
             except Exception:
                 if checkpoint is not None:
                     checkpoint["replicate_cache"] = cache
-                    _save_checkpoint_atomic(args.checkpoint, checkpoint)
+                    _save_checkpoint_atomic(args.checkpoint, checkpoint, args.checkpoint_durability)
                     checkpoint_writes += 1
                 raise
     
@@ -1153,13 +1214,14 @@ def main():
                 checkpoint["replicate_cache"] = cache
                 checkpoint["status"] = "COMPLETED"
                 checkpoint["completed_overall_status"] = result["overall_status"]
-                _save_checkpoint_atomic(args.checkpoint, checkpoint)
+                _save_checkpoint_atomic(args.checkpoint, checkpoint, args.checkpoint_durability)
                 checkpoint_writes += 1
                 result["checkpointing"] = {
                     "enabled": True,
                     "resumed_existing_checkpoint": checkpoint_resumed,
                     "checkpoint_format_version": _CHECKPOINT_VERSION,
                     "checkpoint_path": str(args.checkpoint),
+                    "durability_policy": checkpoint["durability_policy"],
                     "checkpoint_every_new_replicates": interval,
                     "checkpoint_write_count": checkpoint_writes,
                     "resume_count": checkpoint["resume_count"],
