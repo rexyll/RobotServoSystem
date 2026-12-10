@@ -305,9 +305,62 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), original_bytes)
             self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
 
+    def test_checkpoint_directory_fsync_fallback_without_o_directory(self):
+        original_fsync = os.fsync
+        descriptor_kinds = []
+
+        def record_fsync_descriptor(fd):
+            descriptor_kinds.append(stat.S_ISDIR(os.fstat(fd).st_mode))
+            return original_fsync(fd)
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            with patch.object(
+                bootstrap_precision.os, "O_DIRECTORY", 0, create=True
+            ), patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.fsync",
+                side_effect=record_fsync_descriptor,
+            ):
+                _save_checkpoint_atomic(path, {"status": "IN_PROGRESS"})
+
+            self.assertTrue(path.is_file())
+            self.assertEqual(descriptor_kinds, [False, True])
+            self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
+
+    def test_directory_fsync_fallback_rejects_non_directory_descriptor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            expected_directory = root / "expected-directory"
+            expected_directory.mkdir()
+            regular_file = root / "not-a-directory"
+            regular_file.write_bytes(b"sentinel")
+            real_open = os.open
+            redirected_fds = []
+
+            def redirect_directory_open(path, flags, *args, **kwargs):
+                if os.fspath(path) == str(expected_directory):
+                    fd = real_open(str(regular_file), flags, *args, **kwargs)
+                    redirected_fds.append(fd)
+                    return fd
+                return real_open(path, flags, *args, **kwargs)
+
+            with patch.object(
+                bootstrap_precision.os, "O_DIRECTORY", 0, create=True
+            ), patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.open",
+                side_effect=redirect_directory_open,
+            ):
+                with self.assertRaises(OSError) as caught:
+                    bootstrap_precision._fsync_directory(expected_directory)
+
+            self.assertEqual(caught.exception.errno, errno.ENOTDIR)
+            self.assertEqual(len(redirected_fds), 1)
+            with self.assertRaises(OSError):
+                os.fstat(redirected_fds[0])
+
     def test_checkpoint_directory_fsync_failure_leaves_visible_commit_and_cli_can_resume(self):
-        if bootstrap_precision.fcntl is None or not hasattr(os, "O_DIRECTORY"):
-            self.skipTest("POSIX directory fsync is unavailable")
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
         module_dir = Path(__file__).resolve().parent
         tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
         example_path = (

@@ -942,6 +942,25 @@ def _load_or_create_checkpoint(path, case):
     return checkpoint, False
 
 
+def _fsync_directory(directory_path):
+    """Fsync a directory without silently degrading when O_DIRECTORY is absent."""
+    directory_path = Path(directory_path)
+    # O_DIRECTORY is a non-portable extension. On platforms without it, open
+    # read-only and verify the descriptor type before syncing it.
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+    directory_fd = os.open(str(directory_path), flags)
+    try:
+        if not stat.S_ISDIR(os.fstat(directory_fd).st_mode):
+            raise OSError(
+                errno.ENOTDIR,
+                f"opened path is not a directory: {directory_path}",
+                str(directory_path),
+            )
+        os.fsync(directory_fd)
+    finally:
+        os.close(directory_fd)
+
+
 def _save_checkpoint_atomic(path, checkpoint):
     path = _ensure_checkpoint_single_link(path)
     integrity_payload = dict(checkpoint)
@@ -965,12 +984,7 @@ def _save_checkpoint_atomic(path, checkpoint):
         _ensure_checkpoint_single_link(path)
         os.replace(temporary_path, path)
         temporary_path = None
-        if hasattr(os, "O_DIRECTORY"):
-            directory_fd = os.open(str(path.parent), os.O_RDONLY | os.O_DIRECTORY)
-            try:
-                os.fsync(directory_fd)
-            finally:
-                os.close(directory_fd)
+        _fsync_directory(path.parent)
     finally:
         if temporary_path is not None:
             try:
