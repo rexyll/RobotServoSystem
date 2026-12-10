@@ -2556,3 +2556,10 @@
 - 增加真实CLI冲突拒绝测试，确认不会创建/改写checkpoint，也不会改写锁sidecar；checkpoint v2与lock metadata v1保持不变。
 - 增加COMPLETED后、结果发布前的Linux SIGKILL窗口测试；强杀后输出仍缺失、checkpoint保持COMPLETED，重启正式CLI后从缓存恢复并重新发布结果。
 - 边界：路径预检不防御检查后外部改写目录项的竞态，也不使checkpoint硬链接路径获得统一锁身份；不代表掉电或网络文件系统验证。内部研究游标更新为56.229。
+
+### 56.229 CI验证与最终复验
+- FRACAS/Taxonomy Run [48531827545](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827545) success：18个测试模块合计**168/168**通过；checkpoint/CLI专项**40/40**通过（约11.88秒）；**21/21**合成CLI smoke test步骤成功；工作流**49/49**步骤全部成功。
+- 新增路径身份测试覆盖checkpoint与sidecar同路径/符号链接/硬链接别名；真实CLI在锁打开前拒绝冲突输出，checkpoint与sidecar哨兵内容均未改变。
+- 新增COMPLETED checkpoint与输出发布之间的SIGKILL测试：在输出原子发布入口暂停并确认checkpoint已COMPLETED后强杀owner；确认结果文件未产生、checkpoint字节不变，重启CLI后以`resume_count=1`恢复并生成结果。
+- Servo safety timing and arbitration audit Run [48531827600](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827600) success：`test`与`collector-integration-smoke`两个作业均通过。
+- 验证基于synthetic_calculation和GitHub Linux runner本机POSIX文件系统；不构成掉电持久性、网络/多主机文件锁或真实伺服硬件验证。

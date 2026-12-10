@@ -96,3 +96,9 @@
 - checkpoint内容格式v2和lock sidecar metadata v1不变，不新增字段、不迁移数据。
 - 只防止CLI的结果输出路径与checkpoint/sidecar身份冲突；不把硬链接别名纳入checkpoint多进程锁身份协议。
 - 仅在Linux本机POSIX文件系统上执行符号链接/硬链接和SIGKILL端到端验证；不外推到NFS/SMB、多主机、bind mount、不同mount namespace或恶意并发目录项篡改。
+
+
+## CI验证记录（56.229）
+- FRACAS/Taxonomy Run [48531827545](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827545) success：18个测试模块168/168、checkpoint/CLI专项40/40、21/21 CLI smoke test、49/49工作流步骤通过。
+- Servo safety timing and arbitration audit Run [48531827600](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827600) success：test与collector-integration-smoke两个作业均通过。
+- 仅为synthetic_calculation与GitHub Linux runner本机POSIX软件验证，不代表掉电、NFS/SMB、多主机或真实伺服硬件验证。

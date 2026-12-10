@@ -1646,3 +1646,7 @@
 - CLI输出路径不得与checkpoint文件或`<checkpoint>.lock` sidecar重合；新增规范路径、符号链接及硬链接身份检查。
 - 验证完成checkpoint与输出文件发布之间的SIGKILL恢复窗口，重启CLI可利用已持久cache重新发布结果。
 - 专项报告：`01.01_补充研究_56.229_伺服电机热模型Bootstrap_checkpoint与CLI输出路径冲突及结果发布恢复.md`。内部研究游标56.229。
+
+### 56.229 CI验证与复验
+- FRACAS/Taxonomy Run [48531827545](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827545) success：168/168测试、checkpoint/CLI专项40/40、21/21 CLI smoke test、49/49工作流步骤通过。
+- Servo safety timing and arbitration audit Run [48531827600](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827600) success，test与collector-integration-smoke两个作业通过。

@@ -660,3 +660,8 @@
 - specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：记录路径冲突保护、结果发布窗口和格式兼容边界。
 - 01.01_补充研究_56.229_伺服电机热模型Bootstrap_checkpoint与CLI输出路径冲突及结果发布恢复.md：专项实现与验证记录。
 - diagrams/servo-thermal-bootstrap-output-path-conflicts-and-publish-recovery.mmd、templates/servo-thermal-bootstrap-output-path-and-publish-recovery-template.csv：流程图源及验证矩阵。
+
+
+### 56.229 CI最终复验
+- FRACAS/Taxonomy Run 48531827545 success：18模块168/168、checkpoint专项40/40、21/21 CLI smoke test、49/49步骤。
+- Servo safety timing audit Run 48531827600 success：两个作业通过。

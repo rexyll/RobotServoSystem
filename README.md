@@ -30,3 +30,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - CLI在获取锁前禁止结果输出覆盖checkpoint或锁sidecar；路径预检同时检查规范路径和现存文件身份，识别符号链接/硬链接别名。
 - 验证checkpoint已COMPLETED但结果文件尚未发布时的SIGKILL恢复；正式CLI重启后复用checkpoint cache并重新发布结果。
 - checkpoint v2与lock metadata v1保持不变；本轮不覆盖预检后外部路径篡改、网络文件系统或掉电持久性。
+
+### 56.229 CI复验
+- FRACAS/Taxonomy [48531827545](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827545)：168/168测试、checkpoint专项40/40、21/21 CLI smoke test、49/49工作流步骤通过。
+- Servo safety timing audit [48531827600](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827600)：test与collector-integration-smoke均success。
