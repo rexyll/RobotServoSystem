@@ -1598,3 +1598,6 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 ## 本轮新增来源（2026-12-10，56.217 Prediction / Validation Profile Likelihood）
 - **SRC-01-1063 — Fischer, A.; Lewis, M. (2021), A robust and efficient algorithm to find profile likelihood confidence intervals. Statistics and Computing 31, 38.** DOI：https://doi.org/10.1007/s11222-021-10012-y。访问日期2026-12-10。用于说明Profile Likelihood数值计算中的边界搜索、效率及置信区间定位问题。56.217只使用有限确定性多起点、有界坐标与黄金分割搜索，不声称复现该论文算法或保证多峰全局最优。核验等级E1（Springer出版页面/DOI元数据）。资源摘要：resources/webpages/servo-thermal-prediction-profile-sources-2026.md。
+
+## 本轮新增来源（2026-12-10，56.218 Profile Likelihood有限样本Bootstrap阈值校准）
+- **SRC-01-1064 — Tönsing, Christian; Steiert, Bernhard; Timmer, Jens; Kreutz, Clemens (2023). Likelihood-ratio test statistic for the finite-sample case in nonlinear ordinary differential equation models. PLOS Computational Biology, 19(9):e1011417.** DOI：https://doi.org/10.1371/journal.pcbi.1011417；开放全文：https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011417。发布日期2023-09-22，访问日期2026-12-10。研究对19个已发表非线性ODE benchmark采用参数化Bootstrap分析经验LR统计量，指出有限样本下渐近阈值可能导致反保守区间，需要评估经验分布并校准。用于56.218逐null参数化Bootstrap与渐近卡方阈值对照的理论动机。本项目只在伺服热模型synthetic_calculation案例上验证程序，不推广该论文在生化/感染动力学ODE中的实证结论。核验等级E1（PLOS同行评审开放论文/DOI）。资源摘要：resources/webpages/servo-thermal-profile-bootstrap-sources-2026.md。

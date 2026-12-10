@@ -1500,3 +1500,13 @@
 - 边界：PPL是有限VPL网格的映射近似，有限多起点不能保证全局最优；独立高斯已知SD假设及渐近χ²阈值可能不适用于相关/非高斯误差、小样本和模型错设。未包含模型形式误差/过程噪声。
 - 所有数据均为synthetic_calculation；无真实电机PPL/VPL实测覆盖率、热台架/HIL/实机验证。
 - CI：FRACAS/Taxonomy Run [48488791383](https://github.com/rexyll/RobotServoSystem/actions/runs/48488791383) success；13套单元测试99/99、14条合成CLI smoke test全部通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
+
+## 56.218 伺服电机热模型 Profile Likelihood 有限样本 Bootstrap 阈值校准
+- [专题报告](./01.01_补充研究_56.218_伺服电机热模型参数ProfileLikelihood有限样本Bootstrap阈值校准.md)
+- [技术规范](./resources/specifications/servo-motor-thermal-profile-bootstrap-v1.md)；[来源摘要](./resources/webpages/servo-thermal-profile-bootstrap-sources-2026.md)，新增SRC-01-1064。
+- [Bootstrap阈值校准工具](./resources/tools/servo_motor_thermal_profile_bootstrap.py)及[8项测试](./resources/tools/test_servo_motor_thermal_profile_bootstrap.py)，单节点与多节点LPTN共用现有热模型内核。
+- 对每个零假设参数值独立进行参数化Bootstrap；逐复制拟合完整模型和约束模型，计算经验Profile LR分布/临界值，与渐近卡方阈值对照。
+- 可选已知测量协方差矩阵支持相关高斯测量误差，Cholesky白化计算GLS并用于模拟相关误差；矩阵需正定且对角与各观测标准不确定度一致。
+- 数值边界：有限确定性起点不保证全局最优；无效复制/非收敛计数必须审查；Bootstrap阈值条件于模型、试验设计和已知误差分布。20次复制仅作CI冒烟，不作为报告级尾分位数；未知协方差/漂移/过程噪声未估计。
+- 全部案例为synthetic_calculation；没有真实目标电机Bootstrap覆盖率、热台架/HIL/实机验证。
+- CI：Run [48491348552](https://github.com/rexyll/RobotServoSystem/actions/runs/48491348552) success；14套单元测试107/107通过，Bootstrap专项8/8，15/15条合成CLI smoke test通过；FRACAS/taxonomy/FMEA交叉引用校验通过。

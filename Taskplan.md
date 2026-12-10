@@ -2340,10 +2340,47 @@
 - 与56.216的区别：PPL针对确定性模型响应；VPL针对未来带测量误差的单次观测。VPL加入测量噪声，不可与PPL模型响应置信区间混称。
 - 关键边界：PPL由有限VPL温度网格映射恢复，不是非线性等式约束的直接全局优化；有限确定性多起点不能保证多峰全局最优。校准及未来误差均假设独立高斯且标准不确定度已知；渐近χ²阈值对小样本、边界解、相关/非高斯残差和模型错设可能失效；不包含模型形式误差、遗漏热路径和未来载荷/损耗不确定度。
 - 所有案例均为synthetic_calculation；无真实目标电机热台架、未来温度实测覆盖率、HIL或实机验证。CI仅证明软件及合成案例行为。
-- 56.217仍属于01.01内部研究增补，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。当前内部研究游标更新为56.217。
+- 56.218仍属于01.01内部研究增补，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。当前内部研究游标更新为56.218。
 
 ### 56.217 CI验证与最终复验
 - GitHub Actions FRACAS/Taxonomy Validation Run [48488791383](https://github.com/rexyll/RobotServoSystem/actions/runs/48488791383) success；提交head SHA **146b57f1d0278f1ba60285607386758963952f20**。
 - 13套单元测试共**99/99**通过；**14/14**条合成CLI smoke test全部通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
 - 新增PPL/VPL测试**6/6**通过，覆盖PPL/VPL profile与论文恒等式、未来SD变化不影响校准拟合、未知输出键/无效SD拒绝、多节点LPTN和确定性重复性。
 - 新增合成CLI案例执行成功。测试结果只验证代码、数值关系和合成输入，不代表真实电机PPL/VPL覆盖保证或产品热性能验收。
+
+## 内部研究增补：56.218 伺服电机热模型 Profile Likelihood 有限样本 Bootstrap 阈值校准
+
+- 承接56.215～56.217的参数Profile、PPL/VPL工作流，新增逐候选零假设值的参数化Bootstrap LR阈值校准。对每个null value先在原始校准数据上估计约束零假设模型，再按原试验设计模拟数据；每个复制重新拟合无约束完整模型和同一固定参数值的约束模型，估计该null下经验LR分布。
+- 新工具：01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap.py；单节点热模型和多节点LPTN复用56.210/56.211求解内核。
+- 新增已知相关测量误差协方差支持：每个run可提供measurement_covariance_c2，采用Cholesky白化计算广义最小二乘并生成相关Gaussian Bootstrap误差；未提供时退化为各观测标准不确定度构成的对角协方差。协方差由外部声明，不由程序拟合。
+- 输出每个零假设值的原始Profile LR、Bootstrap LR分布、经验临界值、有限样本次序统计量rank、复制失败/非收敛数量、参数边界状态及与渐近卡方临界值的判定对照。
+- 新增8项单元测试、Schema、synthetic案例、CSV模板、技术规范、专题报告和来源摘要；新增SRC-01-1064（Tönsing et al., 2023）。
+- 首轮CI发现Bootstrap局部优化器的嵌套LR数值次序反转：无约束拟合没有必然从约束可行解启动。修正为每个Bootstrap复制先拟合约束模型，再把约束拟合参数作为无约束拟合起点，并保留起点本身作为可行候选解；明显负LR复制仍作为失败统计，不静默截断为有效复制。
+- 关键边界：Bootstrap阈值只在指定模型、试验设计、约束null拟合和已知高斯误差协方差条件下成立；20次复制仅用于CI冒烟，报告级95%尾分位数须显著增加复制数并评估Monte Carlo误差。未知协方差/AR(1)/传感器漂移/过程噪声未估计；有限多起点仍不保证全局优化；Bootstrap不保护模型形式错设。
+- 所有案例均为synthetic_calculation；没有真实电机Profile LR覆盖率、热台架、HIL或实机验证。CI只验证程序与合成数据流程。
+- 56.218属于01.01内部研究增补，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。当前内部研究游标更新为56.218。
+
+### 56.218 CI验证与最终复验
+- GitHub Actions FRACAS/Taxonomy Validation Run [48491348552](https://github.com/rexyll/RobotServoSystem/actions/runs/48491348552) success；最终代码head SHA **dea0efa53076200c250f2ea384e0cc29120256c8**。
+- 工作流14套单元测试共**107/107**通过；新增Bootstrap专项**8/8**通过；**15/15**条合成CLI smoke test全部通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
+- 新增测试覆盖边界null Bootstrap分布、同seed确定性、已知相关协方差、非正定协方差拒绝、协方差对角与测量标准不确定度一致性、null值越界/重复、复制数下限检查。
+- 本轮测试数据为synthetic_calculation；不能据此声称目标电机参数置信区间已具备95%真实覆盖率，也不代表热性能、额定工作制或产品认证。
+
+
+## 内部研究增补：56.218 伺服电机热模型 Profile Likelihood 有限样本 Bootstrap 阈值校准
+
+- 承接56.215～56.217的参数Profile、PPL/VPL工作流，新增逐候选零假设值的参数化Bootstrap LR阈值校准。对每个null value先在原始校准数据上估计约束零假设模型，再按原试验设计模拟数据；每个复制重新拟合无约束完整模型和同一固定参数值的约束模型，估计该null下经验LR分布。
+- 新工具：01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap.py；单节点热模型和多节点LPTN复用56.210/56.211求解内核。
+- 新增已知相关测量误差协方差支持：每个run可提供measurement_covariance_c2，采用Cholesky白化计算广义最小二乘并生成相关Gaussian Bootstrap误差；未提供时退化为各观测标准不确定度构成的对角协方差。协方差由外部声明，不由程序拟合。
+- 输出每个零假设值的原始Profile LR、Bootstrap LR分布、经验临界值、有限样本次序统计量rank、复制失败/非收敛数量、参数边界状态及与渐近卡方临界值的判定对照。
+- 新增8项单元测试、Schema、synthetic案例、CSV模板、技术规范、专题报告和来源摘要；新增SRC-01-1064（Tönsing et al., 2023）。
+- 首轮CI发现Bootstrap局部优化器的嵌套LR数值次序反转：无约束拟合没有必然从约束可行解启动。修正为每个Bootstrap复制先拟合约束模型，再把约束拟合参数作为无约束拟合起点，并保留起点本身作为可行候选解；明显负LR复制仍作为失败统计，不静默截断为有效复制。
+- 关键边界：Bootstrap阈值只在指定模型、试验设计、约束null拟合和已知高斯误差协方差条件下成立；20次复制仅用于CI冒烟，报告级95%尾分位数须显著增加复制数并评估Monte Carlo误差。未知协方差/AR(1)/传感器漂移/过程噪声未估计；有限多起点仍不保证全局优化；Bootstrap不保护模型形式错设。
+- 所有案例均为synthetic_calculation；没有真实电机Profile LR覆盖率、热台架、HIL或实机验证。CI只验证程序与合成数据流程。
+- 56.218属于01.01内部研究增补，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。当前内部研究游标更新为56.218。
+
+### 56.218 CI验证与最终复验
+- GitHub Actions FRACAS/Taxonomy Validation Run [48491348552](https://github.com/rexyll/RobotServoSystem/actions/runs/48491348552) success；最终代码head SHA **dea0efa53076200c250f2ea384e0cc29120256c8**。
+- 工作流14套单元测试共**107/107**通过；新增Bootstrap专项**8/8**通过；**15/15**条合成CLI smoke test全部通过；FRACAS/taxonomy/FMEA交叉引用校验通过。
+- 新增测试覆盖边界null Bootstrap分布、固定随机种子重复性、已知相关协方差、非正定协方差拒绝、协方差对角与测量标准不确定度一致性、null值越界/重复、复制数下限检查。
+- 本轮测试数据为synthetic_calculation；不能据此声称目标电机参数置信区间已具备95%真实覆盖率，也不代表热性能、额定工作制或产品认证。

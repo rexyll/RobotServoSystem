@@ -535,3 +535,14 @@
 - PPL针对确定性模型响应；VPL针对未来单次带测量噪声观测。有限网格/多起点不保证全局最优或全域覆盖；统计假设和模型形式误差边界详见技术规范。
 - 全部案例为synthetic_calculation；未执行真实目标电机温升试验、预测覆盖率验证、HIL或实机验证。
 - 56.217 CI：Run 48488791383 success；13套单元测试99/99通过，14/14条合成CLI smoke test通过。
+
+## 2026-12-10 热模型 Profile Likelihood Bootstrap 阈值校准（56.218）
+- tools/servo_motor_thermal_profile_bootstrap.py：逐null value做参数化Bootstrap，按约束零假设拟合生成数据，逐复制拟合无约束和约束模型，输出经验LR分布、经验阈值、原始Profile LR与渐近卡方阈值判定对比。
+- 支持单节点热模型、多节点LPTN；1～4个候选热参数，单参数兴趣值可提供一至七个null候选值。
+- 可选measurement_covariance_c2：已知正定协方差用Cholesky白化/相关Gaussian抽样；未提供则按各观测标准不确定度构造独立对角协方差。对角元素须与标准不确定度平方一致。
+- 首轮CI发现数值嵌套次序反转；修正为先完成约束拟合，再将约束解作为完整模型起点，且保留起点目标值为可行候选，避免局部优化移动到更差解后错误报告LR。
+- tools/test_servo_motor_thermal_profile_bootstrap.py：8项测试，覆盖boundary null、seed重复性、相关协方差、非正定矩阵、对角一致性、null边界/重复值和复制数校验。
+- 新增Schema、合成示例、CSV模板、规范、专题报告和网页来源摘要；SRC-01-1064登记Tönsing et al. (2023)有限样本非线性ODE likelihood-ratio统计量研究。
+- 边界：阈值条件于所声明模型、数据设计和已知误差协方差；不估计未知AR(1)、传感器漂移或过程噪声，不防护模型形式错误；20次复制只用于CI冒烟，不能作为精确95%尾分位。
+- 全部案例为synthetic_calculation；没有真实目标电机profile区间覆盖、热台架、HIL或实机验证。
+- 56.218 CI：Run 48491348552 success；14套单元测试107/107，15/15合成CLI smoke test通过。
