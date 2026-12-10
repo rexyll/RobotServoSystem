@@ -1,0 +1,11 @@
+case_id,failure_stage,injector,expected_exception,context_yielded,checkpoint_before_sha256,checkpoint_after_sha256,sidecar_type,sidecar_mode_before,sidecar_mode_after,fd_closed,flock_released,reacquire_succeeded,sidecar_dev_ino_before,sidecar_dev_ino_after,checkpoint_dev_ino_before,checkpoint_dev_ino_after,result,evidence_ref,notes
+LOCK-001,open-permission,PermissionError,,,,,,,,,,,,,,,
+LOCK-002,flock-eio,OSError-EIO,,,,,,,,,,,,,,,
+LOCK-003,fchmod,OSError-EIO,,,,,,,,,,,,,,,
+LOCK-004,metadata-write,OSError-EIO,,,,,,,,,,,,,,,
+LOCK-005,metadata-fsync,OSError-EIO,,,,,,,,,,,,,,,
+LOCK-006,existing-mode,chmod-0644,,,,,,,,,,,,,,,
+LOCK-007,sidecar-symlink,O_NOFOLLOW-or-inode-check,,,,,,,,,,,,,,,
+LOCK-008,sidecar-inode-replacement,unlink-and-recreate-during-acquire,,,,,,,,,,,,,,,
+LOCK-009,checkpoint-atomic-replace,os.replace,,,,,,,,,,,,,,,
+LOCK-010,flock-recovery,reacquire-after-injected-error,,,,,,,,,,,,,,,

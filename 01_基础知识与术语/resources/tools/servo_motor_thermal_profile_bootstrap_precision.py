@@ -12,6 +12,7 @@ import os
 import platform
 import random
 import socket
+import stat
 import sys
 import tempfile
 import time
@@ -761,6 +762,27 @@ def _canonical_checkpoint_path(path):
     return checkpoint_path
 
 
+def _verify_checkpoint_lock_identity(fd, lock_path):
+    """Fail closed if the sidecar path no longer names the locked regular file."""
+    descriptor_info = os.fstat(fd)
+    try:
+        path_info = os.stat(str(lock_path), follow_symlinks=False)
+    except OSError as exc:
+        raise RuntimeError(
+            f"checkpoint lock sidecar path changed during lock acquisition: {lock_path}"
+        ) from exc
+    if not stat.S_ISREG(descriptor_info.st_mode) or not stat.S_ISREG(path_info.st_mode):
+        raise RuntimeError(
+            f"checkpoint lock sidecar must remain a regular file: {lock_path}"
+        )
+    if (descriptor_info.st_dev, descriptor_info.st_ino) != (
+        path_info.st_dev, path_info.st_ino
+    ):
+        raise RuntimeError(
+            f"checkpoint lock sidecar path changed during lock acquisition: {lock_path}"
+        )
+
+
 @contextmanager
 def _checkpoint_lock(path, case):
     """Hold an exclusive process lock for one checkpoint's full run lifecycle.
@@ -780,9 +802,12 @@ def _checkpoint_lock(path, case):
     flags = os.O_CREAT | os.O_RDWR
     if hasattr(os, "O_CLOEXEC"):
         flags |= os.O_CLOEXEC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
     fd = os.open(str(lock_path), flags, 0o600)
     acquired = False
     try:
+        _verify_checkpoint_lock_identity(fd, lock_path)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
@@ -792,7 +817,9 @@ def _checkpoint_lock(path, case):
                 ) from exc
             raise
         acquired = True
+        _verify_checkpoint_lock_identity(fd, lock_path)
         os.fchmod(fd, 0o600)
+        _verify_checkpoint_lock_identity(fd, lock_path)
         metadata = {
             "format": "robot-servo-bootstrap-checkpoint-lock",
             "format_version": 1,
@@ -815,6 +842,7 @@ def _checkpoint_lock(path, case):
                 raise OSError("failed to write checkpoint lock metadata")
             view = view[written:]
         os.fsync(fd)
+        _verify_checkpoint_lock_identity(fd, lock_path)
         yield lock_path
     finally:
         try:

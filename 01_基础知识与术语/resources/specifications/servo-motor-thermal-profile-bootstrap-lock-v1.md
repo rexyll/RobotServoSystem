@@ -9,7 +9,8 @@
 - CLI在加锁前将checkpoint参数替换为 P_c；checkpoint load/save辅助函数也执行同样规范化。因此锁、读取、原子替换和结果中报告的checkpoint路径指向同一身份。
 - cooperating processes 即使使用相对/绝对路径、父目录折叠或符号链接别名，也会在稳定路径拓扑下竞争同一个 sidecar。
 - lock 文件以 `O_CREAT | O_RDWR` 创建，权限设置为 0600。
-- 不删除 lock 文件。文件存在不等于锁仍被持有；内核文件锁才是权威占用状态。
+- 不删除或替换 lock 文件。文件存在不等于锁仍被持有；内核文件锁才是权威占用状态。
+- 获取阶段比较已打开fd与路径的 `st_dev/st_ino`，并拒绝符号链接/非普通文件；在加锁前、加锁后和元数据fsync后做身份检查。
 
 ## 获取、持有和释放
 1. 在读取/创建 checkpoint 之前打开 sidecar。
@@ -51,3 +52,10 @@
 - FRACAS/Taxonomy Run [48510962460](https://github.com/rexyll/RobotServoSystem/actions/runs/48510962460) success：checkpoint路径专项23/23通过；整体18个测试模块151/151、21/21 CLI smoke test、49/49步骤通过。
 - Servo safety timing and arbitration audit Run [48510758593](https://github.com/rexyll/RobotServoSystem/actions/runs/48510758593) success；test与collector-integration-smoke通过。
 - 首轮测试发现的两项失败是别名路径访问文件身份的断言错误，已改为os.path.samefile；未发现生产锁路径逻辑失败。
+
+## Sidecar故障与文件系统身份验证（56.227）
+- `os.open`权限错误、`flock`非竞争性I/O错误、`fchmod`、元数据`write`或`fsync`失败时必须失败关闭：不进入context yield，因此CLI不会读取/创建/更新checkpoint或写入结果文件。
+- 获取阶段身份核验使用`fstat(fd)`与`stat(path, follow_symlinks=False)`比较设备号和inode；sidecar路径必须仍指向同一个普通文件。支持`O_NOFOLLOW`的平台拒绝最终sidecar符号链接。
+- 若 sidecar 在获取阶段被unlink并替换为另一inode，身份核验必须拒绝该次获取；描述符关闭后，新的sidecar可再次竞争。
+- 已存在sidecar权限在成功获取锁后被`fchmod`收敛为0600。诊断元数据写入失败可能留下空/不完整sidecar内容；其内容不是锁权威状态，后续成功获取会重写。checkpoint数据在这些失败路径上必须保持不变。
+- checkpoint原子替换会改变checkpoint inode；sidecar必须保持同一inode，不能随checkpoint替换。外部主体在context yield之后删除/替换sidecar仍可能让其他进程锁定新inode，无法由普通flock完全防止；此类操作违反本协议，当前不宣称具有恶意本地写入者防护能力。

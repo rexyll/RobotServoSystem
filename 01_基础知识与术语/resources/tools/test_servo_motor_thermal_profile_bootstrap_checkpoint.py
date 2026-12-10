@@ -1,5 +1,7 @@
+import errno
 import json
 import os
+import stat
 import select
 import signal
 import subprocess
@@ -472,6 +474,139 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "already locked"):
                     with _checkpoint_lock(real_path, _case()):
                         self.fail("real parent path bypassed symlinked-parent lock")
+
+    def test_checkpoint_lock_open_permission_failure_fails_closed(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            path.write_bytes(b"stable checkpoint bytes")
+            lock_path = Path(str(path) + ".lock")
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.open",
+                side_effect=PermissionError(errno.EACCES, "injected permission denial"),
+            ):
+                with self.assertRaises(PermissionError):
+                    with _checkpoint_lock(path, _case()):
+                        self.fail("lock context unexpectedly entered")
+            self.assertFalse(lock_path.exists())
+            self.assertEqual(path.read_bytes(), b"stable checkpoint bytes")
+
+    def test_checkpoint_lock_flock_io_error_closes_descriptor_and_releases_path(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            path.write_bytes(b"stable checkpoint bytes")
+            real_flock = bootstrap_precision.fcntl.flock
+            first_call = {"pending": True}
+            def fail_once(fd, operation):
+                if first_call["pending"] and operation == (
+                    bootstrap_precision.fcntl.LOCK_EX | bootstrap_precision.fcntl.LOCK_NB
+                ):
+                    first_call["pending"] = False
+                    raise OSError(errno.EIO, "injected flock I/O failure")
+                return real_flock(fd, operation)
+            with patch.object(bootstrap_precision.fcntl, "flock", side_effect=fail_once):
+                with self.assertRaisesRegex(OSError, "injected flock I/O failure"):
+                    with _checkpoint_lock(path, _case()):
+                        self.fail("lock context unexpectedly entered")
+            with _checkpoint_lock(path, _case()):
+                self.assertEqual(path.read_bytes(), b"stable checkpoint bytes")
+
+    def test_checkpoint_lock_metadata_stage_failures_release_lock_without_checkpoint_io(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        targets = (
+            "servo_motor_thermal_profile_bootstrap_precision.os.fchmod",
+            "servo_motor_thermal_profile_bootstrap_precision.os.write",
+            "servo_motor_thermal_profile_bootstrap_precision.os.fsync",
+        )
+        for target in targets:
+            with self.subTest(failure_stage=target.rsplit(".", 1)[-1]):
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "bootstrap.json"
+                    path.write_bytes(b"stable checkpoint bytes")
+                    entered = {"value": False}
+                    with patch(target, side_effect=OSError(errno.EIO, "injected metadata failure")):
+                        with self.assertRaisesRegex(OSError, "injected metadata failure"):
+                            with _checkpoint_lock(path, _case()):
+                                entered["value"] = True
+                    self.assertFalse(entered["value"])
+                    self.assertEqual(path.read_bytes(), b"stable checkpoint bytes")
+                    with _checkpoint_lock(path, _case()):
+                        self.assertEqual(path.read_bytes(), b"stable checkpoint bytes")
+
+    def test_checkpoint_lock_repairs_existing_sidecar_permissions_to_0600(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            lock_path = Path(str(path) + ".lock")
+            lock_path.write_bytes(b"stale diagnostic metadata")
+            os.chmod(lock_path, 0o644)
+            with _checkpoint_lock(path, _case()):
+                self.assertEqual(stat.S_IMODE(lock_path.stat().st_mode), 0o600)
+                metadata = json.loads(lock_path.read_text(encoding="utf-8"))
+                self.assertEqual(metadata["pid"], os.getpid())
+
+    def test_checkpoint_lock_refuses_symlinked_sidecar_without_touching_target(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "bootstrap.json"
+            path.write_bytes(b"stable checkpoint bytes")
+            victim = root / "do-not-truncate.txt"
+            victim.write_bytes(b"protected victim content")
+            lock_path = Path(str(path) + ".lock")
+            lock_path.symlink_to(victim.name)
+            with self.assertRaises((OSError, RuntimeError)):
+                with _checkpoint_lock(path, _case()):
+                    self.fail("symlinked sidecar unexpectedly accepted")
+            self.assertEqual(victim.read_bytes(), b"protected victim content")
+            self.assertEqual(path.read_bytes(), b"stable checkpoint bytes")
+
+    def test_checkpoint_lock_detects_sidecar_inode_replacement_during_acquisition(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            path.write_bytes(b"stable checkpoint bytes")
+            lock_path = Path(str(path) + ".lock")
+            real_fchmod = os.fchmod
+            def replace_sidecar_after_chmod(fd, mode):
+                real_fchmod(fd, mode)
+                lock_path.unlink()
+                lock_path.write_bytes(b"replacement inode")
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.fchmod",
+                side_effect=replace_sidecar_after_chmod,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "path changed during lock acquisition"):
+                    with _checkpoint_lock(path, _case()):
+                        self.fail("replaced sidecar inode was accepted")
+            self.assertEqual(lock_path.read_bytes(), b"replacement inode")
+            self.assertEqual(path.read_bytes(), b"stable checkpoint bytes")
+            with _checkpoint_lock(path, _case()):
+                self.assertEqual(path.read_bytes(), b"stable checkpoint bytes")
+
+    def test_checkpoint_atomic_replace_changes_checkpoint_inode_but_not_sidecar_inode(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            path.write_text("old checkpoint", encoding="utf-8")
+            lock_path = Path(str(path) + ".lock")
+            checkpoint_inode_before = (path.stat().st_dev, path.stat().st_ino)
+            with _checkpoint_lock(path, _case()):
+                lock_inode_before = (lock_path.stat().st_dev, lock_path.stat().st_ino)
+                _save_checkpoint_atomic(path, {"status": "IN_PROGRESS"})
+                checkpoint_inode_after = (path.stat().st_dev, path.stat().st_ino)
+                lock_inode_after = (lock_path.stat().st_dev, lock_path.stat().st_ino)
+                self.assertNotEqual(checkpoint_inode_before, checkpoint_inode_after)
+                self.assertEqual(lock_inode_before, lock_inode_after)
+                self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["status"], "IN_PROGRESS")
 
     def test_checkpoint_lock_releases_after_exception_in_critical_section(self):
         if bootstrap_precision.fcntl is None:

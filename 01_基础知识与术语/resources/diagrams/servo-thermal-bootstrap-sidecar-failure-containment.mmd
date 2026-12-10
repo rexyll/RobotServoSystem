@@ -1,0 +1,20 @@
+flowchart TD
+    A["Open canonical sidecar"] --> B{"O_NOFOLLOW available?"}
+    B -- yes --> C["Open with O_NOFOLLOW"]
+    B -- no --> D["Open regular flags"]
+    C --> E["fstat(fd) + lstat(path)"]
+    D --> E
+    E --> F{"Same regular-file dev/inode?"}
+    F -- no --> X["Fail closed; close descriptor"]
+    F -- yes --> G["flock LOCK_EX | LOCK_NB"]
+    G --> H["Verify sidecar identity"]
+    H --> I["fchmod 0600"]
+    I --> J["Write diagnostic metadata"]
+    J --> K["fsync metadata"]
+    K --> L["Verify sidecar identity again"]
+    L --> M["Yield lock context; checkpoint I/O allowed"]
+    M --> N["Unlock + close descriptor"]
+    J -. "write/fsync failure" .-> X
+    G -. "flock failure" .-> X
+    I -. "permission failure" .-> X
+    F -. "sidecar symlink/replacement" .-> X

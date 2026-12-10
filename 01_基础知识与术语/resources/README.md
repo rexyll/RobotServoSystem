@@ -637,3 +637,10 @@
 - term-audits/2026-12-10-servo-thermal-bootstrap-checkpoint-path-alias-review.md：专项设计与证据边界。
 - diagrams/servo-thermal-bootstrap-checkpoint-path-alias-governance.mmd、templates/servo-thermal-bootstrap-checkpoint-path-alias-validation-template.csv：流程图源和验收记录模板。
 - 56.226 CI最终复验：Run 48510962460，151/151测试、checkpoint专项23/23、21/21 CLI smoke test、49/49工作流步骤全部通过。首次断言问题及修正记录见Taskplan.md与TaskplanRecords/Taskplan-2026-12-10.md。
+
+## 2026-12-10 Bootstrap checkpoint sidecar故障注入与身份校验（56.227）
+- tools/servo_motor_thermal_profile_bootstrap_precision.py：sidecar O_NOFOLLOW（支持时）、普通文件校验、fd/path st_dev与st_ino一致性核验。
+- tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py：open/flock/fchmod/write/fsync故障注入、权限0600、拒绝symlink sidecar、inode替换和checkpoint/sidecar inode变化测试。
+- specifications/servo-motor-thermal-profile-bootstrap-lock-v1.md：补充失败关闭语义、身份检查时点和外部unlink/替换限制。
+- term-audits/2026-12-10-servo-thermal-bootstrap-sidecar-failure-review.md：锁获取异常和文件系统身份专项审查。
+- diagrams/servo-thermal-bootstrap-sidecar-failure-containment.mmd、templates/servo-thermal-bootstrap-sidecar-failure-validation-template.csv：故障处理流程和验收模板。

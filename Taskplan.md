@@ -2519,3 +2519,10 @@
 - 修正后的FRACAS/Taxonomy Run [48510962460](https://github.com/rexyll/RobotServoSystem/actions/runs/48510962460) success：18个测试模块合计151/151通过；checkpoint专项23/23通过（约7.87秒）；21/21合成CLI smoke test通过；49/49工作流步骤成功。FRACAS、taxonomy、FMEA交叉引用检查通过。
 - Servo safety timing and arbitration audit Run [48510758593](https://github.com/rexyll/RobotServoSystem/actions/runs/48510758593) success，test与collector-integration-smoke两个作业均通过；生产代码提交为ff8debb697be27167016e73aff368eefbdc71e86，后续b729e044仅修正测试断言。
 - 所有Bootstrap测试输入均为synthetic_calculation；CI仅证明本机POSIX和当前软件实现行为，不代表硬链接/bind mount/NFS/SMB/多主机锁验证，也不代表真实电机、热台架、HIL或实机验证。
+
+## 56.227 伺服电机热模型 Bootstrap checkpoint sidecar 故障与文件系统身份边界
+- 加强sidecar打开与身份核验：支持时增加 O_NOFOLLOW；校验已打开描述符和路径均为普通文件，并比较 st_dev/st_ino，分别在加锁前、加锁后、元数据fsync后验证。
+- 验证sidecar创建/打开权限拒绝、flock非竞争性I/O错误、fchmod/元数据write/fsync失败时失败关闭；失败不得进入checkpoint读取/计算，且文件描述符/内核锁可恢复。
+- 验证已有sidecar权限会被收敛为0600、符号链接sidecar拒绝且目标文件不被截断、加锁期间sidecar路径被替换时检测到inode不一致。
+- 验证checkpoint原子替换允许checkpoint inode变化，但锁sidecar inode保持稳定；保留checkpoint v2与lock metadata v1 Schema。
+- 记录边界：外部主体在锁context已yield后主动unlink/替换sidecar仍可破坏flock路径身份；参与者必须遵循sidecar不得删除/替换规则。该协议不是抵御恶意本地管理员/目录写入者的锁机制。

@@ -1619,3 +1619,9 @@
 - FRACAS/Taxonomy Run [48510962460](https://github.com/rexyll/RobotServoSystem/actions/runs/48510962460) success：18个测试模块151/151通过，checkpoint专项23/23通过，21/21合成CLI smoke test通过，49/49步骤成功。
 - 相对/绝对路径、..、文件/父目录符号链接和异常释放测试通过；不同路径表达的双CLI竞争通过。
 - Servo safety timing audit Run [48510758593](https://github.com/rexyll/RobotServoSystem/actions/runs/48510758593) success，两个作业均成功。软件验证不代表硬链接、bind mount、网络文件系统或硬件验证。
+
+## 56.227 Bootstrap checkpoint sidecar故障与文件系统身份
+- 增强sidecar普通文件、权限和inode核验；平台支持时使用O_NOFOLLOW，读取和写入checkpoint前完成sidecar身份核对。
+- 故障注入覆盖open权限拒绝、flock EIO、fchmod/write/fsync失败、sidecar符号链接与inode替换。
+- 验证失败后没有进入checkpoint业务逻辑、没有改变既有checkpoint，锁资源可重新获取；确认checkpoint原子替换不更换sidecar inode。
+- 仅覆盖持锁获取阶段和本机POSIX；context持有期间外部unlink/替换sidecar属于协议违例。内部研究游标56.227。
