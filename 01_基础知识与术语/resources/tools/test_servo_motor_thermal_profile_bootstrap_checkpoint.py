@@ -2179,5 +2179,163 @@ fcntl.fcntl = _inject_fullfsync_directory_enotsup
 
 
 
+    def test_checkpoint_durability_resume_inherits_persisted_policy_and_allows_explicit_override(self):
+        checkpoint = {
+            "durability_policy": {
+                "policy_version": 1,
+                "requested_mode": "macos-fullfsync",
+                "platform": "darwin",
+                "file_sync_api": "fcntl.F_FULLFSYNC",
+                "parent_directory_sync_api": "fcntl.F_FULLFSYNC",
+            }
+        }
+        with patch.object(
+            bootstrap_precision.sys, "platform", "darwin"
+        ), patch.object(
+            bootstrap_precision.fcntl, "F_FULLFSYNC", 0x33, create=True
+        ):
+            self.assertEqual(
+                bootstrap_precision._resolve_checkpoint_durability_mode(
+                    None, checkpoint
+                ),
+                "macos-fullfsync",
+            )
+            self.assertEqual(
+                bootstrap_precision._resolve_checkpoint_durability_mode(
+                    "os-fsync", checkpoint
+                ),
+                "os-fsync",
+            )
+
+        legacy_checkpoint = {"status": "IN_PROGRESS"}
+        self.assertEqual(
+            bootstrap_precision._resolve_checkpoint_durability_mode(
+                None, legacy_checkpoint
+            ),
+            "os-fsync",
+        )
+        with self.assertRaisesRegex(
+            ValueError, "durability policy metadata"
+        ):
+            bootstrap_precision._resolve_checkpoint_durability_mode(
+                None,
+                {
+                    "durability_policy": {
+                        "policy_version": 2,
+                        "requested_mode": "macos-fullfsync",
+                    }
+                },
+            )
+
+    def test_cli_resume_inherits_persisted_macos_fullfsync_when_option_is_omitted(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX fcntl is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inject_dir = root / "fullfsync-trace"
+            inject_dir.mkdir()
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            first_output_path = root / "first-result.json"
+            resumed_output_path = root / "resumed-result.json"
+            trace_path = root / "fullfsync-calls.txt"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            sitecustomize = """import fcntl
+import os
+import stat
+import sys
+
+sys.platform = "darwin"
+fcntl.F_FULLFSYNC = 0x33
+_real_fcntl = fcntl.fcntl
+
+def _record_fullfsync(fd, command, *args):
+    if command == fcntl.F_FULLFSYNC:
+        trace_path = os.environ["SERVO_TEST_FULLFSYNC_TRACE_PATH"]
+        kind = "directory" if stat.S_ISDIR(os.fstat(fd).st_mode) else "file"
+        with open(trace_path, "a", encoding="utf-8") as stream:
+            stream.write(kind + "\\n")
+        return 0
+    return _real_fcntl(fd, command, *args)
+
+fcntl.fcntl = _record_fullfsync
+"""
+            (inject_dir / "sitecustomize.py").write_text(
+                sitecustomize, encoding="utf-8"
+            )
+
+            environment = dict(os.environ)
+            existing_pythonpath = environment.get("PYTHONPATH", "")
+            environment["PYTHONPATH"] = (
+                str(inject_dir) + os.pathsep + str(module_dir)
+                + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
+            )
+            environment["SERVO_TEST_FULLFSYNC_TRACE_PATH"] = str(trace_path)
+            base_command = [
+                sys.executable,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+            ]
+
+            first = subprocess.run(
+                base_command + [
+                    "--checkpoint-durability", "macos-fullfsync",
+                    "--output", str(first_output_path),
+                ],
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(first.returncode, 0, first.stderr)
+            first_result = json.loads(first_output_path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                first_result["checkpointing"]["durability_policy"]["requested_mode"],
+                "macos-fullfsync",
+            )
+
+            trace_path.write_text("", encoding="utf-8")
+            resumed = subprocess.run(
+                base_command + ["--output", str(resumed_output_path)],
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(resumed.returncode, 0, resumed.stderr)
+            resumed_result = json.loads(
+                resumed_output_path.read_text(encoding="utf-8")
+            )
+            self.assertTrue(resumed_result["checkpointing"]["resumed_existing_checkpoint"])
+            self.assertEqual(resumed_result["checkpointing"]["resume_count"], 1)
+            self.assertEqual(
+                resumed_result["checkpointing"]["durability_policy"]["requested_mode"],
+                "macos-fullfsync",
+            )
+
+            resumed_calls = trace_path.read_text(encoding="utf-8").splitlines()
+            self.assertIn("file", resumed_calls)
+            self.assertIn("directory", resumed_calls)
+            persisted = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                persisted["durability_policy"]["requested_mode"],
+                "macos-fullfsync",
+            )
+
+
+
 if __name__ == "__main__":
     unittest.main()
