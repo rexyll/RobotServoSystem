@@ -2640,3 +2640,11 @@
 - 来源新增SRC-01-1084～1086（macOS 26.7 fcntl(2)、Python fcntl API、CPython F_FULLFSYNC条件编译暴露）；研究报告、来源摘要、审查、流程图及CSV矩阵已归档。
 - 限制：没有物理断电/设备缓存实验；macOS runner底层临时目录卷类型未采集；某些硬件可能忽略flush；不做强刷新延迟统计；强刷新模式仅覆盖checkpoint文件与目录，不覆盖lock metadata和最终结果文件；不代表其他Unix或设备平台。
 - 01.01仍进行中；V1.0冻结基线23个一级章节/269个二级任务未变化。
+
+
+## 56.235 Bootstrap checkpoint F_FULLFSYNC失败恢复与延迟观测（追加研究）
+- 状态：进行中；不修改V1.0冻结的23个一级章节/269个二级任务。
+- 新增替换前文件F_FULLFSYNC EIO和替换后父目录F_FULLFSYNC EIO两类故障注入，验收checkpoint可见性、临时文件清理、flock释放及重新保存恢复。
+- 新增macOS临时卷延迟观测：交错执行普通fsync与F_FULLFSYNC，分别统计文件fd和父目录fd同步调用的p50/p95/p99；CI原始JSON作为artifact归档。
+- 研究报告、方法说明、流程图、审查记录和CSV模板归档在01.基础知识与术语/resources；本轮数值结论待CI实测补录。
+- 不把GitHub-hosted临时卷结果外推为用户设备、具体文件系统或物理掉电保证；不推断未采集的设备/文件系统身份。
