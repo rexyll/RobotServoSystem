@@ -2028,5 +2028,154 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             )
 
 
+    def test_cli_macos_fullfsync_unsupported_parent_directory_error_releases_lock_and_resumes_completed_checkpoint(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock/fcntl is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inject_dir = root / "fullfsync-injection"
+            inject_dir.mkdir()
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            output_path = root / "result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            # The child process simulates the opt-in macOS F_FULLFSYNC API on
+            # every host. It succeeds for file descriptors and non-final
+            # checkpoint snapshots, then injects ENOTSUP only after the
+            # COMPLETED checkpoint has been atomically replaced.
+            sitecustomize = """import errno
+import fcntl
+import json
+import os
+import stat
+import sys
+
+sys.platform = "darwin"
+fcntl.F_FULLFSYNC = 0x33
+_real_fcntl = fcntl.fcntl
+
+def _inject_fullfsync_directory_enotsup(fd, command, *args):
+    if command == fcntl.F_FULLFSYNC:
+        if os.environ.get("SERVO_TEST_FAIL_COMPLETED_CHECKPOINT_FULLFSYNC_DIR") == "1":
+            try:
+                is_directory = stat.S_ISDIR(os.fstat(fd).st_mode)
+            except OSError:
+                is_directory = False
+            if is_directory:
+                checkpoint_path = os.environ.get("SERVO_TEST_CHECKPOINT_PATH")
+                try:
+                    with open(checkpoint_path, encoding="utf-8") as stream:
+                        checkpoint = json.load(stream)
+                except (OSError, ValueError, TypeError):
+                    checkpoint = {}
+                if checkpoint.get("status") == "COMPLETED":
+                    raise OSError(
+                        errno.ENOTSUP,
+                        "injected unsupported F_FULLFSYNC parent directory operation",
+                    )
+        return 0
+    return _real_fcntl(fd, command, *args)
+
+fcntl.fcntl = _inject_fullfsync_directory_enotsup
+"""
+            (inject_dir / "sitecustomize.py").write_text(
+                sitecustomize, encoding="utf-8"
+            )
+
+            environment = dict(os.environ)
+            existing_pythonpath = environment.get("PYTHONPATH", "")
+            environment["PYTHONPATH"] = (
+                str(inject_dir) + os.pathsep + str(module_dir)
+                + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
+            )
+            environment["SERVO_TEST_FAIL_COMPLETED_CHECKPOINT_FULLFSYNC_DIR"] = "1"
+            environment["SERVO_TEST_CHECKPOINT_PATH"] = str(checkpoint_path)
+            command = [
+                sys.executable,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+                "--checkpoint-every-replicates",
+                "1",
+                "--checkpoint-durability",
+                "macos-fullfsync",
+                "--output",
+                str(output_path),
+            ]
+
+            failed = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn(
+                "injected unsupported F_FULLFSYNC parent directory operation",
+                failed.stderr,
+            )
+            self.assertTrue(checkpoint_path.is_file())
+            self.assertFalse(output_path.exists())
+
+            visible_bytes = checkpoint_path.read_bytes()
+            visible = json.loads(visible_bytes.decode("utf-8"))
+            self.assertEqual(visible["status"], "COMPLETED")
+            self.assertEqual(
+                visible["durability_policy"]["requested_mode"],
+                "macos-fullfsync",
+            )
+            self.assertEqual(list(root.glob(".checkpoint.json.*.tmp")), [])
+
+            # A failed CLI invocation must leave the persistent sidecar
+            # available while releasing its kernel flock for the next owner.
+            with _checkpoint_lock(checkpoint_path, case):
+                resumed, was_resumed = _load_or_create_checkpoint(
+                    checkpoint_path, case
+                )
+                self.assertTrue(was_resumed)
+                self.assertEqual(resumed["status"], "COMPLETED")
+                self.assertEqual(checkpoint_path.read_bytes(), visible_bytes)
+
+            # Keep the same durability request, remove only the injected
+            # unsupported result, and let the normal CLI publish its output.
+            environment.pop("SERVO_TEST_FAIL_COMPLETED_CHECKPOINT_FULLFSYNC_DIR")
+            recovered = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(recovered.returncode, 0, recovered.stderr)
+            result = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
+            self.assertEqual(result["checkpointing"]["resume_count"], 1)
+            self.assertEqual(result["checkpointing"]["status"], "COMPLETED")
+
+            final_checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            self.assertEqual(final_checkpoint["status"], "COMPLETED")
+            self.assertEqual(final_checkpoint["resume_count"], 1)
+            self.assertEqual(
+                final_checkpoint["durability_policy"]["requested_mode"],
+                "macos-fullfsync",
+            )
+
+
+
 if __name__ == "__main__":
     unittest.main()
