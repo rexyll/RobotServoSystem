@@ -1,0 +1,10 @@
+flowchart TD
+    A[Request macos-fullfsync] --> B{Darwin and F_FULLFSYNC symbol available?}
+    B -- No --> C[Reject before checkpoint I/O]
+    B -- Yes --> D[Write checkpoint temporary file]
+    D --> E[F_FULLFSYNC temporary file descriptor]
+    E -- Error --> F[Keep old checkpoint; remove temp; release lock; fail]
+    E -- Success --> G[Atomic os.replace]
+    G --> H[F_FULLFSYNC parent directory descriptor]
+    H -- Error --> I[New checkpoint visible; persistence unconfirmed; release lock; fail]
+    H -- Success --> J[Requested checkpoint sync calls returned successfully]
