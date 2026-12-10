@@ -384,8 +384,7 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bootstrap.json"
             case = _case()
-            checkpoint, _ = _load_or_create_checkpoint(path, case)
-            _save_checkpoint_atomic(path, checkpoint)
+            path.write_bytes(b"stable checkpoint bytes")
             checkpoint_before = path.read_bytes()
             lock_path = Path(str(path) + ".lock")
 
@@ -396,7 +395,7 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                 self.assertEqual(metadata["pid"], os.getpid())
                 self.assertTrue(metadata["hostname"])
                 self.assertTrue(metadata["started_at_utc"].endswith("Z"))
-                self.assertEqual(metadata["run_definition_sha256"], checkpoint["run_definition_sha256"])
+                self.assertEqual(metadata["run_definition_sha256"], bootstrap_precision._checkpoint_run_fingerprint(case))
                 with self.assertRaisesRegex(RuntimeError, "already locked"):
                     with _checkpoint_lock(path, case):
                         self.fail("a second writer acquired the same checkpoint")
@@ -454,13 +453,13 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                     self.fail(f"lock owner process did not start: {stderr}")
                 self.assertEqual(process.stdout.readline().strip(), "LOCKED")
                 process.terminate()
-                process.wait(timeout=5)
+                process.communicate(timeout=5)
                 with _checkpoint_lock(path, case):
                     self.assertTrue(Path(str(path) + ".lock").exists())
             finally:
                 if process.poll() is None:
                     process.kill()
-                    process.wait(timeout=5)
+                    process.communicate(timeout=5)
 
     def test_checkpoint_lock_schema_declares_diagnostic_owner_fields(self):
         schema_path = (
