@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.238（CLI进程恢复用例待CI验收）；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.239；56.238已完成双平台CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -95,5 +95,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.238 Bootstrap checkpoint F_FULLFSYNC目录ENOTSUP后的CLI进程恢复
 - 将56.237的锁内单元测试扩展到正式CLI子进程：模拟macos-fullfsync下临时文件强刷新成功、COMPLETED checkpoint原子替换后父目录F_FULLFSYNC返回ENOTSUP。
 - 验收目标：CLI非零退出；已替换的COMPLETED checkpoint保持可见、结果文件尚未发布、临时文件清理；父进程重新获取flock；移除故障后以相同同步策略重启CLI并发布结果。
-- 初版测试提交7cac3a8747a418a4d3204b358e4dbf415e4290a5在Run #239/#240暴露断言错误：加载函数把恢复后的内存对象转为IN_PROGRESS，而磁盘checkpoint仍保持COMPLETED。修正提交2890cf93ab73db6aa3a11b67dfdfa5981085e0d5改为检查内存IN_PROGRESS及磁盘字节不变。Run [#241](https://github.com/rexyll/RobotServoSystem/actions/runs/48587787122)：Linux validate job 149298986479 success，checkpoint专项58/58通过且新增CLI恢复测试为ok，后续CLI smoke/schema/resume检查全部success。macOS首次job 149298987054 cancelled（无runner/steps/logs）；已单独重跑，当前attempt=2，新job 149311452997 queued。跨平台验收未完成。
+- 初版测试提交7cac3a8747a418a4d3204b358e4dbf415e4290a5在Run #239/#240暴露断言错误：加载函数把恢复后的内存对象转为IN_PROGRESS，而磁盘checkpoint仍保持COMPLETED。修正提交2890cf93ab73db6aa3a11b67dfdfa5981085e0d5改为检查内存IN_PROGRESS及磁盘字节不变。FRACAS/Taxonomy Run [#241](https://github.com/rexyll/RobotServoSystem/actions/runs/48587787122)最终success（run_attempt=2）：Linux validate job 149311455957 success，checkpoint专项58/58；新增CLI恢复测试ok，后续smoke/schema/resume检查均成功。macOS job 149311452997 success，macOS 26.7.2 arm64/Python3.15.2；checkpoint专项58项中55项通过、3项Linux进程控制测试按设计skip；原生目录/文件/replace后目录F_FULLFSYNC、CLI smoke、benchmark及artifact上传全部成功。Artifact [16425869302](https://github.com/rexyll/RobotServoSystem/actions/runs/48587787122/artifacts/16425869302)，SHA-256 `6cfb5512fe84eb87d1b31ae86b1be1224dc9d3d821ce0279a12a70a46d1ec41e`。
 - 本轮通过子进程sitecustomize模拟Darwin/F_FULLFSYNC与ENOTSUP，仅验证CLI控制流和checkpoint恢复，不证明真实卷/设备行为；未修改生产实现、checkpoint v2、lock metadata v1、默认同步模式或V1.0任务基线。
