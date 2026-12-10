@@ -2497,3 +2497,11 @@
 - 使用40/42次合成Bootstrap复制数阶梯延长winner临界区；测试只在Linux/POSIX环境运行，其他平台显式skip。该信号暂停仅用于测试调度，不属于生产CLI行为。
 - 新增1项真实双CLI端到端测试；checkpoint专项累计19项。复用SRC-01-1074～1075的fcntl/flock语义来源，不新增外部资料。
 - 边界：只验证单机本地Linux文件系统和遵守协议的两个进程；不代表NFS/SMB/多主机锁一致性、掉电持久性或真实电机/HIL/实机验证。V1.0冻结基线23个一级章节/269个二级任务不变；01.01继续进行中，01.02未启动；内部研究游标更新为56.225。
+
+
+### 56.225 CI验证与最终复验
+- FRACAS/Taxonomy Validation Run [48508329370](https://github.com/rexyll/RobotServoSystem/actions/runs/48508329370) success，最终HEAD **605b414f846b7055e1fc0735f4afef90d4b21c28**；18个测试模块合计**147/147**单元测试通过，checkpoint专项**19/19**通过，**21/21**合成CLI smoke test通过，49/49工作流步骤成功。
+- 新增真实双CLI竞争用例通过：owner在持有flock、checkpoint处于IN_PROGRESS时由测试SIGSTOP暂停；competitor使用相同checkpoint立即非零退出，stderr包含locked诊断；暂停期间checkpoint字节逐字节不变、competitor预置输出哨兵未变；SIGCONT恢复owner后，owner退出0、输出JSON有效、checkpoint变为COMPLETED。
+- 新增双CLI用例在CI中执行约8.2秒；仅在Linux/POSIX环境运行。测试通过并不代表NFS/SMB/跨主机锁语义或真实机器人硬件验证。
+- Servo safety timing and arbitration audit Run [48508329372](https://github.com/rexyll/RobotServoSystem/actions/runs/48508329372) success；两个作业均通过。
+- 全部输入属于synthetic_calculation；无真实热台架、HIL、实机或多主机共享文件系统验证。

@@ -1601,3 +1601,9 @@
 - 新增测试resources/tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py中的真实双CLI端到端竞争测试。
 - 测试暂停持锁owner，启动竞争CLI，验证失败方不改checkpoint、不覆盖输出；恢复owner后完成运行。
 - 使用合成输入和Linux SIGSTOP/SIGCONT，仅证明单机POSIX协作行为；NFS/SMB及多主机验证未开展。当前内部研究游标56.225。
+
+
+### 56.225 CI验证与最终复验
+- FRACAS/Taxonomy Run [48508329370](https://github.com/rexyll/RobotServoSystem/actions/runs/48508329370) success：18个测试模块147/147通过，checkpoint专项19/19通过，21/21合成CLI smoke test通过，49/49工作流步骤成功。
+- 双CLI真实竞争测试通过：失败方未改checkpoint、不覆盖输出；owner恢复后完成并保存COMPLETED状态。
+- Servo safety timing audit Run [48508329372](https://github.com/rexyll/RobotServoSystem/actions/runs/48508329372) success。所有案例均为synthetic_calculation，不代表硬件或多主机验证。
