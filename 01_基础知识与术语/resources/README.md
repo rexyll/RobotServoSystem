@@ -727,3 +727,6 @@
 - `term-audits/2026-12-10-servo-checkpoint-fullfsync-failure-and-latency-review.md`：replace前/后故障窗口审查与验收清单。
 - `diagrams/servo-checkpoint-fsync-failure-and-benchmark-flow.mmd`、`templates/servo-checkpoint-fsync-latency-observation-template.csv`：流程图源与观测台账模板。
 - 结果JSON由GitHub Actions artifact归档；文件系统/设备身份不作推断。
+
+- `datasets/servo-checkpoint-durability-benchmark-run-227.json`：Run #227 macOS 26.7.2 arm64 / CPython 3.15.2基准原始JSON，普通fsync与F_FULLFSYNC各100个文件fd/目录fd计时样本；Artifact ID 16414285521。
+- 专题报告：`01.01_补充研究_56.235_伺服电机热模型Bootstrap_checkpoint的macOS_F_FULLFSYNC失败恢复与延迟观测.md`；来源登记SRC-01-1087。
