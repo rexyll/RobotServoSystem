@@ -268,4 +268,18 @@ jobs:
           checkpoint = json.load(open("/tmp/servo-macos-fullfsync-checkpoint.json", encoding="utf-8"))
           assert checkpoint["durability_policy"] == policy
           print(json.dumps(policy, sort_keys=True))
+      - name: Benchmark checkpoint fsync policies on macOS
+        working-directory: 01_基础知识与术语/resources/tools
+        run: >-
+          python benchmark_servo_checkpoint_durability.py
+          --sample-count 100
+          --warmup-count 8
+          --output /tmp/servo-checkpoint-durability-benchmark.json
+      - name: Upload checkpoint durability benchmark observations
+        uses: actions/upload-artifact@v4
+        with:
+          name: servo-checkpoint-durability-benchmark
+          path: /tmp/servo-checkpoint-durability-benchmark.json
+          if-no-files-found: error
+          retention-days: 30
           PY
