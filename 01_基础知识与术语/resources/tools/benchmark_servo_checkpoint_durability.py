@@ -21,7 +21,7 @@ from pathlib import Path
 
 
 _MODES = ("os-fsync", "macos-fullfsync")
-_PAYLOAD = b"servo-bootstrap-checkpoint-durability-benchmark\n" + (b"x" * 4096)
+_PAYLOAD = b"x" * 4096
 
 
 def _sync_descriptor(fd, mode):
