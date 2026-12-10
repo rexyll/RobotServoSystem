@@ -1,0 +1,22 @@
+flowchart TD
+    A[Prepare checkpoint temp file] --> B[Write 4 KiB payload]
+    B --> C{Durability policy}
+    C -->|os-fsync| D[os.fsync file]
+    C -->|macos-fullfsync| E[fcntl F_FULLFSYNC file]
+    D --> F[os.replace]
+    E --> F
+    F --> G{Parent directory sync}
+    G -->|os-fsync| H[os.fsync directory]
+    G -->|macos-fullfsync| I[fcntl F_FULLFSYNC directory]
+    H --> J[Checkpoint commit path returns]
+    I --> J
+    E -->|EIO before replace| K[Old checkpoint retained; temp cleaned; lock released]
+    I -->|EIO after replace| L[New checkpoint visible; durability unconfirmed; lock released]
+    K --> M[Retry after fault removal]
+    L --> M
+    N[Benchmark runner] --> O[Alternate policies + warmup]
+    O --> P[Measure file sync syscall]
+    O --> Q[Replace then measure directory sync syscall]
+    P --> R[p50 / p95 / p99 + sample count]
+    Q --> R
+    R --> S[Archive JSON artifact; runner-specific only]
