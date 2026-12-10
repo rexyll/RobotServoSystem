@@ -2567,3 +2567,9 @@
 ### 56.229 stdout输出故障补充验证
 - 未指定`--output`时，若stdout写入抛出`BrokenPipeError`，CLI应非零退出并通过lock context释放flock；在此之前已保存的`COMPLETED` checkpoint保持不变。
 - 新增确定性BrokenPipe注入测试：验证锁可重新获取、checkpoint保持COMPLETED，并通过指定有效文件输出路径重启CLI；恢复结果`resume_count=1`。
+
+### 56.229 最终扩展CI验证（stdout BrokenPipe）
+- FRACAS/Taxonomy Run [48532646861](https://github.com/rexyll/RobotServoSystem/actions/runs/48532646861) success：18个测试模块合计**169/169**通过；checkpoint/CLI专项**41/41**通过（17.073秒）；**21/21**合成CLI smoke test步骤成功；工作流**49/49**步骤全部成功。
+- 新增stdout `BrokenPipeError`故障注入测试通过：CLI非零退出、释放flock并保留`COMPLETED` checkpoint；重启时指定文件输出路径，缓存恢复成功、`resume_count=1`。
+- Servo safety timing and arbitration audit Run [48532647273](https://github.com/rexyll/RobotServoSystem/actions/runs/48532647273) success：`test`与`collector-integration-smoke`两个作业均通过。
+- 18模块覆盖总数为169项；checkpoint专项41项，包含路径冲突、COMPLETED至结果发布的SIGKILL窗口及stdout BrokenPipe故障恢复。本轮输入为synthetic_calculation，环境为GitHub Linux runner本机POSIX文件系统。

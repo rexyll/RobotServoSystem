@@ -666,3 +666,7 @@
 - FRACAS/Taxonomy Run 48531827545 success：18模块168/168、checkpoint专项40/40、21/21 CLI smoke test、49/49步骤。
 - Servo safety timing audit Run 48531827600 success：两个作业通过。
 - tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py：增加stdout BrokenPipe注入、锁释放及完成checkpoint文件输出重试测试。
+
+### 56.229 stdout BrokenPipe扩展验证
+- stdout BrokenPipe后锁释放、COMPLETED checkpoint保留，并以文件输出路径恢复；专项41/41通过。
+- FRACAS/Taxonomy Run 48532646861：169/169测试、21/21 CLI smoke、49/49步骤；Servo safety timing audit Run 48532647273两个作业均success。

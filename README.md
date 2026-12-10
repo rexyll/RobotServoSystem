@@ -35,3 +35,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - FRACAS/Taxonomy [48531827545](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827545)：168/168测试、checkpoint专项40/40、21/21 CLI smoke test、49/49工作流步骤通过。
 - Servo safety timing audit [48531827600](https://github.com/rexyll/RobotServoSystem/actions/runs/48531827600)：test与collector-integration-smoke均success。
 - 补充验证stdout的BrokenPipeError：失败退出后锁释放、完成checkpoint保留，可重启CLI并将结果发布到有效文件路径。
+
+### 56.229 最终扩展CI复验（169/169）
+- FRACAS/Taxonomy [48532646861](https://github.com/rexyll/RobotServoSystem/actions/runs/48532646861)：18模块169/169、checkpoint专项41/41、21/21 CLI smoke、49/49步骤成功。
+- Servo safety timing audit [48532647273](https://github.com/rexyll/RobotServoSystem/actions/runs/48532647273)：两个作业均成功。
