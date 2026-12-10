@@ -1,0 +1,1 @@
+case_id,sample_id,time_s,node_id,temperature_c,ambient_temperature_c,sensor_type,sensor_id,calibration_ref,measurement_uncertainty_c,load_profile_id,notes
