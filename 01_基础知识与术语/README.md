@@ -1696,7 +1696,9 @@
 
 
 ## 56.235 Bootstrap checkpoint F_FULLFSYNC失败恢复与延迟观测
-- 测试替换前文件F_FULLFSYNC EIO：旧checkpoint字节保持不变、临时文件清理、锁释放，移除故障后重新保存成功。
+- 测试替换前文件F_FULLFSYNC EIO：旧checkpoint字节保持不变、临时文件清理、锁释放；移除故障后重新保存成功。
 - 测试替换后父目录F_FULLFSYNC EIO：新checkpoint可见且完整性有效，但目录持久性未确认；锁释放后可重新读取并重试。
-- macOS基准分别报告文件同步和父目录同步的p50/p95/p99；采样数、环境和计时区间随JSON结果归档。实测数值待Run #218补录。
-- 01.01仍进行中；V1.0冻结基线未改变。
+- macOS benchmark（100个样本/策略/操作、8轮预热、4 KiB payload）：文件fd p50为os.fsync 173.833 µs、F_FULLFSYNC 1,011.458 µs；父目录fd p50为os.fsync 2.875 µs、F_FULLFSYNC 880.938 µs。完整p95/p99与范围见专题报告。
+- 报告：`01.01_补充研究_56.235_伺服电机热模型Bootstrap_checkpoint的macOS_F_FULLFSYNC失败恢复与延迟观测.md`；原始数据：`resources/datasets/servo-checkpoint-durability-benchmark-run-227.json`。
+- Run [48563582885](https://github.com/rexyll/RobotServoSystem/actions/runs/48563582885) success：Linux182/182、checkpoint54/54、21/21 CLI smoke；macOS checkpoint54项51通过/3项Linux专用skip，强刷新CLI smoke和benchmark artifact均成功。
+- 01.01仍进行中；V1.0冻结基线未改变。结果只代表一次GitHub-hosted macOS临时卷，不是硬件掉电保证。
