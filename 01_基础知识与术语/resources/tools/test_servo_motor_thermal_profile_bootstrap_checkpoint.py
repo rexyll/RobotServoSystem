@@ -371,7 +371,7 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                 legacy
             )
             path.write_text(
-                json.dumps(legacy, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(legacy, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
 
@@ -386,7 +386,7 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             )
             upgraded["durability_policy"]["requested_mode"] = "macos-fullfsync"
             path.write_text(
-                json.dumps(upgraded, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(upgraded, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(ValueError, "integrity check failed"):
