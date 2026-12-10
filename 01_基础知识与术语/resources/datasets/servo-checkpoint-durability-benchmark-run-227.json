@@ -1,0 +1,66 @@
+{
+  "benchmark_version": 1,
+  "environment": {
+    "machine": "arm64",
+    "macos_version": "26.7.2",
+    "platform": "darwin",
+    "python_version": "3.15.2",
+    "storage_identity": "not captured; no filesystem/device identity is inferred",
+    "temporary_directory_root": "/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T"
+  },
+  "generated_at_utc": "2026-12-10T14:05:37.751488Z",
+  "method": {
+    "not_a_proof": "does not simulate power loss or verify drive/controller cache behavior",
+    "payload_bytes": 4096,
+    "policy_order": "alternating per iteration",
+    "sample_count_per_mode_and_operation": 100,
+    "scope": "ephemeral temporary volume of this GitHub-hosted macOS runner and this run only",
+    "timed_regions": {
+      "file_sync": "only the fsync/F_FULLFSYNC call after a 4 KiB temporary-file write",
+      "parent_directory_sync": "only the fsync/F_FULLFSYNC call after os.replace"
+    },
+    "warmup_count_per_mode": 8
+  },
+  "results": {
+    "macos-fullfsync": {
+      "file_sync": {
+        "max_us": 2808.792,
+        "mean_us": 1102.573,
+        "min_us": 686.042,
+        "p50_us": 1011.458,
+        "p95_us": 1673.219,
+        "p99_us": 2674.523,
+        "sample_count": 100
+      },
+      "parent_directory_sync": {
+        "max_us": 4455.833,
+        "mean_us": 1047.751,
+        "min_us": 632.583,
+        "p50_us": 880.938,
+        "p95_us": 1943.271,
+        "p99_us": 3630.627,
+        "sample_count": 100
+      }
+    },
+    "os-fsync": {
+      "file_sync": {
+        "max_us": 601.5,
+        "mean_us": 197.342,
+        "min_us": 69.958,
+        "p50_us": 173.833,
+        "p95_us": 370.106,
+        "p99_us": 455.805,
+        "sample_count": 100
+      },
+      "parent_directory_sync": {
+        "max_us": 52.375,
+        "mean_us": 4.115,
+        "min_us": 1.375,
+        "p50_us": 2.875,
+        "p95_us": 8.509,
+        "p99_us": 17.065,
+        "sample_count": 100
+      }
+    }
+  }
+}
