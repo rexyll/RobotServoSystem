@@ -1,0 +1,13 @@
+flowchart TD
+    A[开始B=20 Bootstrap] --> B[计算attempt 1-5]
+    B --> C[原子保存checkpoint: 5条attempt]
+    C --> D[继续计算attempt 6-7]
+    D --> E[注入进程中断，丢弃内存态]
+    E --> F[从磁盘恢复5条attempt和PRNG状态]
+    F --> G[重算attempt 6-7]
+    G --> H[继续计算attempt 8-20]
+    H --> I[比较完整LR序列与不中断基线]
+    I --> J[应完全一致；重算数=2 <= N-1=4]
+    K[注入临时文件fsync/replace失败] --> L[旧checkpoint字节保持不变]
+    L --> M[清理临时文件]
+    M --> N[恢复旧checkpoint成功]

@@ -513,6 +513,67 @@ def assess_bootstrap_profile_precision(
             stopped_early = replicate_count < replicate_counts[-1]
             break
 
+    cache_metric_keys = (
+        "profile_point_calibrations",
+        "profile_point_cache_entries_created",
+        "profile_points_cache_misses",
+        "profile_points_cache_partial_hits",
+        "profile_points_cache_full_hits",
+        "bootstrap_replicates_requested",
+        "bootstrap_replicates_reused",
+        "bootstrap_replicates_computed",
+        "optimizer_fit_invocations_reused",
+        "optimizer_fit_invocations_computed",
+        "optimizer_sweeps_reused",
+        "optimizer_sweeps_computed",
+    )
+    cache_metric_totals = {
+        key: sum(
+            (record.get("bootstrap_replicate_cache_metrics") or {}).get(key, 0)
+            for record in run_records
+        )
+        for key in cache_metric_keys
+    }
+    profile_points_total = (
+        cache_metric_totals["profile_points_cache_misses"]
+        + cache_metric_totals["profile_points_cache_partial_hits"]
+        + cache_metric_totals["profile_points_cache_full_hits"]
+    )
+    optimizer_fit_invocations_total = (
+        cache_metric_totals["optimizer_fit_invocations_reused"]
+        + cache_metric_totals["optimizer_fit_invocations_computed"]
+    )
+    optimizer_sweeps_total = (
+        cache_metric_totals["optimizer_sweeps_reused"]
+        + cache_metric_totals["optimizer_sweeps_computed"]
+    )
+    cache_metric_totals.update({
+        "profile_point_cache_hit_rate": (
+            (
+                cache_metric_totals["profile_points_cache_partial_hits"]
+                + cache_metric_totals["profile_points_cache_full_hits"]
+            ) / max(1, profile_points_total)
+        ),
+        "bootstrap_replicate_reuse_rate": (
+            cache_metric_totals["bootstrap_replicates_reused"]
+            / max(1, cache_metric_totals["bootstrap_replicates_requested"])
+        ),
+        "optimizer_fit_invocation_reuse_rate": (
+            cache_metric_totals["optimizer_fit_invocations_reused"]
+            / max(1, optimizer_fit_invocations_total)
+        ),
+        "optimizer_sweep_reuse_rate": (
+            cache_metric_totals["optimizer_sweeps_reused"]
+            / max(1, optimizer_sweeps_total)
+        ),
+        "estimated_optimizer_fit_invocations_avoided": (
+            cache_metric_totals["optimizer_fit_invocations_reused"]
+        ),
+        "estimated_optimizer_sweeps_avoided": (
+            cache_metric_totals["optimizer_sweeps_reused"]
+        ),
+    })
+
     evaluated_counts = [item["bootstrap_replicates"] for item in stage_records]
     last_stage = stage_records[-1]
     if last_stage["adaptive_stop_condition_met_at_this_stage"]:
@@ -588,6 +649,7 @@ def assess_bootstrap_profile_precision(
                 for state in bootstrap_replicate_cache.values()
                 if isinstance(state, dict)
             ),
+            "work_and_reuse_metrics": cache_metric_totals,
         },
         "replicate_count_stages": stage_records,
         "adaptive_stopping": {
@@ -628,7 +690,7 @@ def assess_bootstrap_profile_precision(
 
 
 _CHECKPOINT_FORMAT = "servo-motor-thermal-bootstrap-checkpoint"
-_CHECKPOINT_VERSION = 1
+_CHECKPOINT_VERSION = 2
 
 
 def _canonical_sha256(value):

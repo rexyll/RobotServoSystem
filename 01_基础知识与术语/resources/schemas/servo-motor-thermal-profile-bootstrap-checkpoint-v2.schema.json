@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json",
+  "title": "Servo thermal profile bootstrap incremental checkpoint v1",
+  "type": "object",
+  "required": [
+    "format",
+    "format_version",
+    "run_definition_sha256",
+    "source_fingerprint_sha256",
+    "environment",
+    "bootstrap_replicate_schedule",
+    "random_seeds",
+    "status",
+    "resume_count",
+    "replicate_cache",
+    "integrity_sha256"
+  ],
+  "properties": {
+    "format": {
+      "const": "servo-motor-thermal-bootstrap-checkpoint"
+    },
+    "format_version": {
+      "const": 2
+    },
+    "run_definition_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "source_fingerprint_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "python_implementation",
+        "python_version",
+        "random_state_version"
+      ],
+      "properties": {
+        "python_implementation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "python_version": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "random_state_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "bootstrap_replicate_schedule": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 8,
+      "items": {
+        "type": "integer",
+        "minimum": 20,
+        "maximum": 500
+      }
+    },
+    "random_seeds": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": {
+        "type": "integer"
+      }
+    },
+    "status": {
+      "enum": [
+        "IN_PROGRESS",
+        "COMPLETED"
+      ]
+    },
+    "resume_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "completed_overall_status": {
+      "type": "string"
+    },
+    "replicate_cache": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/replicateState"
+      }
+    },
+    "integrity_sha256": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "replicateState": {
+      "type": "object",
+      "required": [
+        "state_version",
+        "case_fingerprint",
+        "seed",
+        "null_value",
+        "attempt_records",
+        "rng_state",
+        "observed"
+      ],
+      "properties": {
+        "state_version": {
+          "const": 2
+        },
+        "case_fingerprint": {
+          "$ref": "#/$defs/sha256"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "null_value": {
+          "type": "number"
+        },
+        "attempt_records": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/attempt"
+          }
+        },
+        "rng_state": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          ]
+        },
+        "observed": {
+          "type": "object",
+          "required": [
+            "unrestricted_fit",
+            "constrained_observed_fit",
+            "observed_lr",
+            "null_means"
+          ],
+          "properties": {
+            "unrestricted_fit": {
+              "type": "object"
+            },
+            "constrained_observed_fit": {
+              "type": "object"
+            },
+            "observed_lr": {
+              "type": "number",
+              "minimum": 0
+            },
+            "null_means": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "attempt": {
+      "type": "object",
+      "required": [
+        "lr",
+        "failed",
+        "nonnested_numerical",
+        "unrestricted_nonconverged",
+        "constrained_nonconverged",
+        "optimizer_fit_invocations",
+        "optimizer_sweeps_completed"
+      ],
+      "properties": {
+        "lr": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "failed": {
+          "type": "boolean"
+        },
+        "nonnested_numerical": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unrestricted_nonconverged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "constrained_nonconverged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "optimizer_fit_invocations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "optimizer_sweeps_completed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

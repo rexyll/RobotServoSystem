@@ -695,7 +695,7 @@ def calibrate_profile_likelihood_thresholds_incremental(
         raise ValueError("replicate_state must be an object")
     if not replicate_state:
         replicate_state.update({
-            "state_version": 1,
+            "state_version": 2,
             "case_fingerprint": case_fingerprint,
             "seed": seed,
             "null_value": null_value,
@@ -704,7 +704,7 @@ def calibrate_profile_likelihood_thresholds_incremental(
             "observed": None,
         })
     elif (
-        replicate_state.get("state_version") != 1
+        replicate_state.get("state_version") != 2
         or replicate_state.get("case_fingerprint") != case_fingerprint
         or replicate_state.get("seed") != seed
         or replicate_state.get("null_value") != null_value
@@ -726,6 +726,7 @@ def calibrate_profile_likelihood_thresholds_incremental(
     required_attempt_fields = {
         "lr", "failed", "nonnested_numerical",
         "unrestricted_nonconverged", "constrained_nonconverged",
+        "optimizer_fit_invocations", "optimizer_sweeps_completed",
     }
     for index, attempt in enumerate(attempts):
         if (
@@ -740,6 +741,8 @@ def calibrate_profile_likelihood_thresholds_incremental(
             "nonnested_numerical",
             "unrestricted_nonconverged",
             "constrained_nonconverged",
+            "optimizer_fit_invocations",
+            "optimizer_sweeps_completed",
         ):
             counter = attempt[counter_name]
             if isinstance(counter, bool) or not isinstance(counter, int) or counter < 0:
@@ -784,6 +787,9 @@ def calibrate_profile_likelihood_thresholds_incremental(
             model_type, prepared_runs, parameters, constrained_observed["values"]
         )
         observed = {
+            "optimizer_fit_invocations": 2,
+            "optimizer_sweeps_completed": int(unrestricted_fit.get("sweeps", 0))
+            + int(constrained_observed.get("sweeps", 0)),
             "unrestricted_fit": unrestricted_fit,
             "constrained_observed_fit": constrained_observed,
             "observed_lr": observed_lr,
@@ -792,10 +798,17 @@ def calibrate_profile_likelihood_thresholds_incremental(
         replicate_state["observed"] = observed
     else:
         required_observed = {
-            "unrestricted_fit", "constrained_observed_fit", "observed_lr", "null_means"
+            "unrestricted_fit", "constrained_observed_fit", "observed_lr", "null_means",
+            "optimizer_fit_invocations", "optimizer_sweeps_completed",
         }
         if not isinstance(observed, dict) or not required_observed.issubset(observed):
             raise ValueError("bootstrap replicate checkpoint has invalid observed-fit state")
+        for counter_name in ("optimizer_fit_invocations", "optimizer_sweeps_completed"):
+            counter = observed[counter_name]
+            if isinstance(counter, bool) or not isinstance(counter, int) or counter < 0:
+                raise ValueError(
+                    f"bootstrap replicate checkpoint has invalid observed {counter_name}"
+                )
         unrestricted_fit = observed["unrestricted_fit"]
         constrained_observed = observed["constrained_observed_fit"]
         observed_lr = observed["observed_lr"]
@@ -819,18 +832,24 @@ def calibrate_profile_likelihood_thresholds_incremental(
             "nonnested_numerical": 0,
             "unrestricted_nonconverged": 0,
             "constrained_nonconverged": 0,
+            "optimizer_fit_invocations": 0,
+            "optimizer_sweeps_completed": 0,
         }
         try:
+            attempt["optimizer_fit_invocations"] += 1
             constrained_fit = _fit_constrained(
                 simulated_objective, parameters, interest_index, null_value,
                 constrained_observed["values"], max_sweeps,
             )
+            attempt["optimizer_sweeps_completed"] += int(constrained_fit.get("sweeps", 0))
             # The constrained optimum is feasible for the full model; using it
             # as the unrestricted start preserves the nested-model inequality.
+            attempt["optimizer_fit_invocations"] += 1
             full_fit = _fit_unrestricted(
                 simulated_objective, parameters,
                 constrained_fit["values"], max_starts, max_sweeps,
             )
+            attempt["optimizer_sweeps_completed"] += int(full_fit.get("sweeps", 0))
         except (ValueError, KeyError, TypeError, OverflowError):
             attempt["failed"] = True
         else:
@@ -915,6 +934,14 @@ def calibrate_profile_likelihood_thresholds_incremental(
             "unrestricted_and_constrained_models_refitted_for_each_replicate": True,
             "incremental_replicate_cache": True,
             "cached_attempts_available": len(attempts),
+            "observed_optimizer_fit_invocations": observed["optimizer_fit_invocations"],
+            "observed_optimizer_sweeps_completed": observed["optimizer_sweeps_completed"],
+            "bootstrap_optimizer_fit_invocations": sum(
+                int(item["optimizer_fit_invocations"]) for item in selected_attempts
+            ),
+            "bootstrap_optimizer_sweeps_completed": sum(
+                int(item["optimizer_sweeps_completed"]) for item in selected_attempts
+            ),
         },
         "measurement_error_model": {
             "distribution": "multivariate_gaussian",

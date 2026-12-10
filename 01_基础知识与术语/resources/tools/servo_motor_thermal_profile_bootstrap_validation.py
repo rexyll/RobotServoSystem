@@ -165,9 +165,11 @@ def _evaluate_bootstrap_point(
         cache_key = hashlib.sha256(json.dumps(
             identity, sort_keys=True, separators=(",", ":"), allow_nan=False
         ).encode("utf-8")).hexdigest()
-        is_new_key = cache_key not in bootstrap_replicate_cache
+        cache_key_existed = cache_key in bootstrap_replicate_cache
         state = bootstrap_replicate_cache.setdefault(cache_key, {})
         previous_attempts = len(state.get("attempt_records", []))
+        previous_observed = isinstance(state.get("observed"), dict)
+        cache_payload_reusable = previous_observed or previous_attempts > 0
         try:
             from servo_motor_thermal_profile_bootstrap import (
                 calibrate_profile_likelihood_thresholds_incremental,
@@ -185,14 +187,58 @@ def _evaluate_bootstrap_point(
         )
         requested = int(candidate["bootstrap_replicates"])
         if cache_metrics is not None:
+            reused_count = min(previous_attempts, requested)
+            requested_attempts = state["attempt_records"][:requested]
+            reused_attempts = requested_attempts[:reused_count]
+            newly_computed_attempts = requested_attempts[reused_count:]
+            observed_work = state.get("observed", {})
+            reused_observed_fits = (
+                int(observed_work.get("optimizer_fit_invocations", 0))
+                if previous_observed else 0
+            )
+            computed_observed_fits = (
+                0 if previous_observed
+                else int(observed_work.get("optimizer_fit_invocations", 0))
+            )
+            reused_observed_sweeps = (
+                int(observed_work.get("optimizer_sweeps_completed", 0))
+                if previous_observed else 0
+            )
+            computed_observed_sweeps = (
+                0 if previous_observed
+                else int(observed_work.get("optimizer_sweeps_completed", 0))
+            )
+            reused_fit_invocations = sum(
+                int(item["optimizer_fit_invocations"]) for item in reused_attempts
+            ) + reused_observed_fits
+            computed_fit_invocations = sum(
+                int(item["optimizer_fit_invocations"])
+                for item in newly_computed_attempts
+            ) + computed_observed_fits
+            reused_sweeps = sum(
+                int(item["optimizer_sweeps_completed"]) for item in reused_attempts
+            ) + reused_observed_sweeps
+            computed_sweeps = sum(
+                int(item["optimizer_sweeps_completed"])
+                for item in newly_computed_attempts
+            ) + computed_observed_sweeps
+
             cache_metrics["profile_point_calibrations"] += 1
-            cache_metrics["profile_point_cache_entries_created"] += int(is_new_key)
-            cache_metrics["bootstrap_replicates_reused"] += min(
-                previous_attempts, requested
+            cache_metrics["profile_points_cache_misses"] += int(not cache_payload_reusable)
+            cache_metrics["profile_points_cache_full_hits"] += int(
+                cache_payload_reusable and previous_attempts >= requested
             )
-            cache_metrics["bootstrap_replicates_computed"] += max(
-                0, requested - previous_attempts
+            cache_metrics["profile_points_cache_partial_hits"] += int(
+                cache_payload_reusable and previous_attempts < requested
             )
+            cache_metrics["profile_point_cache_entries_created"] += int(not cache_key_existed)
+            cache_metrics["bootstrap_replicates_requested"] += requested
+            cache_metrics["bootstrap_replicates_reused"] += reused_count
+            cache_metrics["bootstrap_replicates_computed"] += len(newly_computed_attempts)
+            cache_metrics["optimizer_fit_invocations_reused"] += reused_fit_invocations
+            cache_metrics["optimizer_fit_invocations_computed"] += computed_fit_invocations
+            cache_metrics["optimizer_sweeps_reused"] += reused_sweeps
+            cache_metrics["optimizer_sweeps_computed"] += computed_sweeps
     item = calibrated["null_value_calibrations"][0]
     mc_interval = quantile_monte_carlo_interval(
         item["bootstrap_likelihood_ratio_statistics"],
@@ -279,8 +325,16 @@ def adaptive_bootstrap_profile_interval(
         "cache_enabled": bootstrap_replicate_cache is not None,
         "profile_point_calibrations": 0,
         "profile_point_cache_entries_created": 0,
+        "profile_points_cache_misses": 0,
+        "profile_points_cache_partial_hits": 0,
+        "profile_points_cache_full_hits": 0,
+        "bootstrap_replicates_requested": 0,
         "bootstrap_replicates_reused": 0,
         "bootstrap_replicates_computed": 0,
+        "optimizer_fit_invocations_reused": 0,
+        "optimizer_fit_invocations_computed": 0,
+        "optimizer_sweeps_reused": 0,
+        "optimizer_sweeps_computed": 0,
     }
 
     def evaluate(value):
@@ -416,7 +470,29 @@ def adaptive_bootstrap_profile_interval(
         "profile_evaluations": [
             evaluations[value] for value in sorted(evaluations)
         ],
-        "bootstrap_replicate_cache_metrics": cache_metrics,
+        "bootstrap_replicate_cache_metrics": {
+            **cache_metrics,
+            "bootstrap_replicate_reuse_rate": (
+                cache_metrics["bootstrap_replicates_reused"]
+                / max(1, cache_metrics["bootstrap_replicates_requested"])
+            ),
+            "optimizer_fit_invocation_reuse_rate": (
+                cache_metrics["optimizer_fit_invocations_reused"]
+                / max(
+                    1,
+                    cache_metrics["optimizer_fit_invocations_reused"]
+                    + cache_metrics["optimizer_fit_invocations_computed"],
+                )
+            ),
+            "optimizer_sweep_reuse_rate": (
+                cache_metrics["optimizer_sweeps_reused"]
+                / max(
+                    1,
+                    cache_metrics["optimizer_sweeps_reused"]
+                    + cache_metrics["optimizer_sweeps_computed"],
+                )
+            ),
+        },
         "boundary_brackets": boundary_brackets,
         "confidence_set": {
             "connected_components_detected": len(components),

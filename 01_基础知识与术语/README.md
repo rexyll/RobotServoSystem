@@ -1567,3 +1567,15 @@
 - 18个测试模块合计**136/136**单元测试通过；56.221既有复制数精度专项**9/9**继续通过；新增增量缓存/断点续跑专项**8/8**通过；**21/21**条合成CLI smoke test通过，FRACAS/taxonomy/FMEA交叉引用校验通过。
 - 新增端到端CLI检查先创建checkpoint、再用相同输入重新启动并从已完成checkpoint恢复；B20→B40 JSON状态恢复测试确认只执行20个新增Bootstrap模拟/拟合，结果与全量B40相同。
 - 所有CI输入均为synthetic_calculation；该结果验证代码和断点一致性，不构成真实伺服电机统计覆盖率、热台架、HIL、实机或产品资格结论。
+
+
+## 56.223 伺服电机热模型Bootstrap缓存效率与断点恢复可靠性
+- 专题报告：01.01_补充研究_56.223_伺服电机热模型Bootstrap缓存效率与断点恢复可靠性评估.md。
+- 技术规范：resources/specifications/servo-motor-thermal-profile-bootstrap-cache-efficiency-and-recovery-v1.md。
+- 新增checkpoint v2 Schema、故障注入流程图、缓存效率CSV、故障注入CSV；56.222的v1 Schema保留。
+- 增加Profile cache miss/partial hit/full hit、Bootstrap replicate复用率、实际优化器函数调用复用率和优化器sweep复用率。
+- 故障注入覆盖持久化间隔后的进程中断、临时文件fsync失败、os.replace失败；恢复后核对LR序列和旧checkpoint完整性。
+- state_version/checkpoint format_version升级至2；旧v1 checkpoint不自动迁移。
+
+### 56.223 CI验证与最终复验
+- 待CI运行完成后补充真实运行结果；本轮所有案例仍标记synthetic_calculation。

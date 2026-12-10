@@ -138,6 +138,34 @@ jobs:
 
       - name: Smoke-test bootstrap precision CLI with persistent checkpoint
         run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" --checkpoint /tmp/servo-thermal-bootstrap-checkpoint.json --output /tmp/servo-thermal-bootstrap-checkpoint-first.json
+      
+      - name: Validate versioned checkpoint schema
+        run: python -m json.tool "01_基础知识与术语/resources/schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json" > /tmp/servo-bootstrap-checkpoint-schema.json
+
+      - name: Assert bootstrap cache-hit and optimizer-work metrics
+        run: |
+          python - <<'PY'
+          import json
+          import math
+          result = json.load(open("/tmp/servo-thermal-bootstrap-checkpoint-first.json", encoding="utf-8"))
+          metrics = result["bootstrap_replicate_cache_summary"]["work_and_reuse_metrics"]
+          rates = (
+              "profile_point_cache_hit_rate",
+              "bootstrap_replicate_reuse_rate",
+              "optimizer_fit_invocation_reuse_rate",
+              "optimizer_sweep_reuse_rate",
+          )
+          assert all(math.isfinite(metrics[key]) and 0.0 <= metrics[key] <= 1.0 for key in rates)
+          assert metrics["bootstrap_replicates_reused"] + metrics["bootstrap_replicates_computed"] == metrics["bootstrap_replicates_requested"]
+          assert metrics["profile_points_cache_partial_hits"] + metrics["profile_points_cache_full_hits"] > 0
+          assert metrics["optimizer_fit_invocations_reused"] + metrics["optimizer_fit_invocations_computed"] > 0
+          assert metrics["estimated_optimizer_fit_invocations_avoided"] == metrics["optimizer_fit_invocations_reused"]
+          print(json.dumps(metrics, ensure_ascii=False, sort_keys=True))
+          PY
 
       - name: Smoke-test resuming completed bootstrap precision checkpoint
         run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" --checkpoint /tmp/servo-thermal-bootstrap-checkpoint.json --output /tmp/servo-thermal-bootstrap-checkpoint-resumed.json
+
+      - name: Assert checkpoint resume metadata
+        run: |
+          python -c "import json; d=json.load(open('/tmp/servo-thermal-bootstrap-checkpoint-resumed.json', encoding='utf-8')); c=d['checkpointing']; assert c['enabled'] and c['resumed_existing_checkpoint'] and c['status']=='COMPLETED' and c['resume_count'] >= 1"

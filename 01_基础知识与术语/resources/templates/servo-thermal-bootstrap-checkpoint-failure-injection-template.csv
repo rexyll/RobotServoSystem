@@ -1,0 +1,4 @@
+scenario_id,checkpoint_interval,attempts_completed_before_interruption,last_durable_attempt_count,attempts_replayed_after_resume,expected_replay_upper_bound,old_checkpoint_preserved,temporary_file_cleaned,restored_lr_sequence_matches_baseline,overall_status,evidence_type,notes
+SYN-CRASH-AFTER-7,5,7,5,2,4,NA,NA,true,PASS,synthetic_calculation,快照模拟进程中断；不代表操作系统掉电测试
+SYN-REPLACE-FAIL,5,0,0,0,4,true,true,NA,PASS,synthetic_calculation,注入os.replace OSError
+SYN-FSYNC-FAIL,5,0,0,0,4,true,true,NA,PASS,synthetic_calculation,注入临时文件fsync OSError

@@ -13,6 +13,9 @@ from servo_motor_thermal_profile_bootstrap_precision import (
     _load_or_create_checkpoint,
     _save_checkpoint_atomic,
 )
+from servo_motor_thermal_profile_bootstrap_validation import (
+    _evaluate_bootstrap_point,
+)
 from test_servo_motor_thermal_profile_bootstrap import _input
 
 
@@ -185,6 +188,187 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             changed = dict(base_case, endpoint_stability_tolerance=0.02)
             with self.assertRaisesRegex(ValueError, "run definition"):
                 _load_or_create_checkpoint(path, changed)
+
+
+    def test_injected_crash_after_checkpoint_interval_replays_only_uncommitted_attempts(self):
+        baseline = calibrate_profile_likelihood_thresholds(_case(20))
+        live_state = {}
+        persisted_state = {}
+        completed_since_snapshot = 0
+        attempted_before_crash = 0
+
+        def crash_after_seven(updated_state):
+            nonlocal persisted_state, completed_since_snapshot
+            nonlocal attempted_before_crash
+            attempted_before_crash = len(updated_state["attempt_records"])
+            completed_since_snapshot += 1
+            if completed_since_snapshot % 5 == 0:
+                persisted_state = json.loads(json.dumps(updated_state))
+            if completed_since_snapshot == 7:
+                raise RuntimeError("injected process interruption")
+
+        with self.assertRaisesRegex(RuntimeError, "injected process interruption"):
+            calibrate_profile_likelihood_thresholds_incremental(
+                _case(20), live_state, crash_after_seven
+            )
+
+        self.assertEqual(attempted_before_crash, 7)
+        self.assertEqual(len(persisted_state["attempt_records"]), 5)
+        restored = json.loads(json.dumps(persisted_state))
+        with patch(
+            "servo_motor_thermal_profile_bootstrap._simulate_runs",
+            wraps=bootstrap._simulate_runs,
+        ) as simulate:
+            resumed = calibrate_profile_likelihood_thresholds_incremental(
+                _case(20), restored
+            )
+        # Five attempts were durable; attempts 6 and 7 are replayed, then
+        # the remaining 13 attempts are newly evaluated.
+        self.assertEqual(simulate.call_count, 15)
+        self.assertEqual(len(restored["attempt_records"]), 20)
+        self.assertEqual(
+            resumed["null_value_calibrations"][0][
+                "bootstrap_likelihood_ratio_statistics"
+            ],
+            baseline["null_value_calibrations"][0][
+                "bootstrap_likelihood_ratio_statistics"
+            ],
+        )
+
+    def test_atomic_replace_failure_preserves_previous_checkpoint(self):
+        base_case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-ATOMIC-TEST",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap-checkpoint.json"
+            checkpoint, _ = _load_or_create_checkpoint(path, base_case)
+            _save_checkpoint_atomic(path, checkpoint)
+            original_bytes = path.read_bytes()
+
+            changed = dict(checkpoint)
+            changed["resume_count"] = 99
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.replace",
+                side_effect=OSError("injected atomic replace failure"),
+            ):
+                with self.assertRaisesRegex(OSError, "injected atomic replace failure"):
+                    _save_checkpoint_atomic(path, changed)
+
+            self.assertEqual(path.read_bytes(), original_bytes)
+            self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
+            recovered, resumed = _load_or_create_checkpoint(path, base_case)
+            self.assertTrue(resumed)
+            self.assertEqual(recovered["resume_count"], 1)
+
+    def test_atomic_fsync_failure_before_replace_preserves_previous_checkpoint(self):
+        base_case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-FSYNC-TEST",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap-checkpoint.json"
+            checkpoint, _ = _load_or_create_checkpoint(path, base_case)
+            _save_checkpoint_atomic(path, checkpoint)
+            original_bytes = path.read_bytes()
+
+            changed = dict(checkpoint)
+            changed["resume_count"] = 77
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.fsync",
+                side_effect=OSError("injected fsync failure"),
+            ):
+                with self.assertRaisesRegex(OSError, "injected fsync failure"):
+                    _save_checkpoint_atomic(path, changed)
+
+            self.assertEqual(path.read_bytes(), original_bytes)
+            self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
+
+    def test_optimizer_work_counters_match_actual_fit_function_invocations(self):
+        state = {}
+        with patch(
+            "servo_motor_thermal_profile_bootstrap._fit_constrained",
+            wraps=bootstrap._fit_constrained,
+        ) as constrained, patch(
+            "servo_motor_thermal_profile_bootstrap._fit_unrestricted",
+            wraps=bootstrap._fit_unrestricted,
+        ) as unrestricted:
+            result = calibrate_profile_likelihood_thresholds_incremental(
+                _case(20), state
+            )
+        actual_calls = constrained.call_count + unrestricted.call_count
+        observed_calls = state["observed"]["optimizer_fit_invocations"]
+        attempt_calls = sum(
+            item["optimizer_fit_invocations"]
+            for item in state["attempt_records"]
+        )
+        self.assertEqual(actual_calls, observed_calls + attempt_calls)
+        self.assertEqual(result["bootstrap_design"]["bootstrap_optimizer_fit_invocations"], attempt_calls)
+        self.assertEqual(result["bootstrap_design"]["observed_optimizer_fit_invocations"], observed_calls)
+
+    def test_checkpoint_v2_schema_declares_optimizer_work_counters(self):
+        schema_path = (
+            Path(__file__).resolve().parents[1]
+            / "schemas"
+            / "servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json"
+        )
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        self.assertEqual(schema["properties"]["format_version"]["const"], 2)
+        attempt = schema["$defs"]["attempt"]
+        self.assertEqual(attempt["required"][-2:], [
+            "optimizer_fit_invocations",
+            "optimizer_sweeps_completed",
+        ])
+        self.assertIn("optimizer_fit_invocations", attempt["properties"])
+        self.assertIn("optimizer_sweeps_completed", attempt["properties"])
+
+    def test_full_cache_hit_reports_zero_computed_optimizer_work(self):
+        cache = {}
+        metric_keys = (
+            "profile_point_calibrations", "profile_point_cache_entries_created",
+            "profile_points_cache_misses", "profile_points_cache_partial_hits",
+            "profile_points_cache_full_hits", "bootstrap_replicates_requested",
+            "bootstrap_replicates_reused", "bootstrap_replicates_computed",
+            "optimizer_fit_invocations_reused", "optimizer_fit_invocations_computed",
+            "optimizer_sweeps_reused", "optimizer_sweeps_computed",
+        )
+        first_metrics = dict.fromkeys(metric_keys, 0)
+        _evaluate_bootstrap_point(
+            _case(20), 0.5, cache, cache_metrics=first_metrics
+        )
+        state = next(iter(cache.values()))
+        expected_reused_fits = (
+            state["observed"]["optimizer_fit_invocations"]
+            + sum(item["optimizer_fit_invocations"] for item in state["attempt_records"])
+        )
+        expected_reused_sweeps = (
+            state["observed"]["optimizer_sweeps_completed"]
+            + sum(item["optimizer_sweeps_completed"] for item in state["attempt_records"])
+        )
+        second_metrics = dict.fromkeys(metric_keys, 0)
+        _evaluate_bootstrap_point(
+            _case(20), 0.5, cache, cache_metrics=second_metrics
+        )
+        self.assertEqual(second_metrics["profile_points_cache_full_hits"], 1)
+        self.assertEqual(second_metrics["profile_points_cache_misses"], 0)
+        self.assertEqual(second_metrics["bootstrap_replicates_reused"], 20)
+        self.assertEqual(second_metrics["bootstrap_replicates_computed"], 0)
+        self.assertEqual(
+            second_metrics["optimizer_fit_invocations_reused"],
+            expected_reused_fits,
+        )
+        self.assertEqual(second_metrics["optimizer_fit_invocations_computed"], 0)
+        self.assertEqual(
+            second_metrics["optimizer_sweeps_reused"],
+            expected_reused_sweeps,
+        )
+        self.assertEqual(second_metrics["optimizer_sweeps_computed"], 0)
 
 
 if __name__ == "__main__":

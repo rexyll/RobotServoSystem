@@ -600,3 +600,12 @@
 - 新增8项测试、Schema、规范、专题报告、流程图、CSV模板和SRC-01-1072～1073来源摘要；单文件checkpoint仅支持单写者，Profile网格仍逐B重放。
 - CI Run [48501680773](https://github.com/rexyll/RobotServoSystem/actions/runs/48501680773) success：18个模块136/136测试、56.221专项9/9、新增checkpoint专项8/8、21/21合成CLI smoke test通过；包括checkpoint创建和恢复两次端到端CLI测试。
 - 软件/合成输入通过不代表真实电机热模型、测量覆盖率、热台架、HIL或实机验证。
+
+
+## 2026-12-10 Bootstrap缓存效率与checkpoint故障注入（56.223）
+- 增加Profile参数点缓存命中率、Bootstrap复制复用率、优化器fit invocation复用率及sweep复用率；缓存空壳不计命中。
+- 新增优化器函数实际调用计数和已完成sweep计数，重用的observed fit和Bootstrap attempts对应的工作量单独计为reused。
+- 进程中断快照：checkpoint间隔5，在第5次保存、第7次attempt后丢弃内存，恢复时应重做2次、不超过N-1=4次，最后LR序列逐项等于未中断结果。
+- 原子写入故障注入：临时文件fsync失败、os.replace失败均须保持旧checkpoint字节不变并清理临时文件。
+- attempt记录新增优化器工作量字段，state与checkpoint升级至v2；新增v2 Schema，保留原v1 Schema，不执行隐式迁移。
+- 新增6项专项测试，CI计划运行checkpoint专项14/14；同时检查CLI work metrics及checkpoint创建/恢复。

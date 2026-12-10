@@ -2446,3 +2446,19 @@
 - 18个测试模块合计**136/136**单元测试通过；56.221既有复制数精度专项**9/9**继续通过；新增增量缓存/断点续跑专项**8/8**通过；**21/21**条合成CLI smoke test通过，FRACAS/taxonomy/FMEA交叉引用校验通过。
 - 新增端到端CLI检查先创建checkpoint、再用相同输入重新启动并从已完成checkpoint恢复；B20→B40 JSON状态恢复测试确认只执行20个新增Bootstrap模拟/拟合，结果与全量B40相同。
 - 所有CI输入均为synthetic_calculation；该结果验证代码和断点一致性，不构成真实伺服电机统计覆盖率、热台架、HIL、实机或产品资格结论。
+
+
+## 56.223 伺服电机热模型 Bootstrap 缓存效率与断点恢复可靠性评估
+- 在56.222增量缓存基础上增加Profile参数点cache miss/partial hit/full hit、Bootstrap复制复用率和优化器工作量统计。
+- 对每个observed fit与Bootstrap attempt记录实际调用的约束/无约束优化器函数次数，以及已返回fit对象中的sweep数量；分别报告reused/computed、reuse rates与避免的优化器调用/sweep。
+- 缓存命中定义要求cache entry已有可复用observed fit或attempt记录；空壳entry不得计hit。Profile hit rate、replicate reuse rate和optimizer reuse rate分母不同，不合并为单一效率指标。
+- 注入checkpoint间隔5时的进程中断：保存第5条attempt，在第7条后丢弃内存状态；恢复预计重做第6、7条共2条（上界N-1=4），继续至B=20；验证LR序列与无中断基线逐项一致。
+- 注入临时文件fsync和os.replace失败：旧checkpoint必须字节不变、临时文件清理、旧文件仍可恢复。
+- attempt/state结构增加optimizer_fit_invocations和optimizer_sweeps_completed；state_version及checkpoint format_version升级为2。新增v2 Schema；v1 checkpoint不自动迁移。
+- 新增6项故障注入/工作量专项测试，checkpoint专项累计14项；更新FRACAS/Taxonomy workflow校验v2 schema并断言CLI缓存命中率、复制复用率、优化器调用/迭代sweep复用率。
+- 新增专题报告、技术规范、故障注入流程图和两张CSV模板；复用SRC-01-1072～1073解释PRNG状态恢复与原子替换语义，不新增来源编号。
+- 所有测试和样例均为synthetic_calculation；不将函数调用节省量直接解释为wall-clock提速或真实电机性能结论。
+- 56.223为01.01内部研究增补，不修改冻结V1.0任务基线23个一级章节/269个二级任务；01.01继续进行中，01.02尚未启动。
+
+### 56.223 CI验证与最终复验
+- 待最终代码提交触发GitHub Actions后补充运行编号、测试统计和最终HEAD。
