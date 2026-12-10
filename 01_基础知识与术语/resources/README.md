@@ -560,3 +560,11 @@
 - Run [48493243780](https://github.com/rexyll/RobotServoSystem/actions/runs/48493243780) success：112/112单元测试、17/17合成CLI smoke test、FRACAS/taxonomy/FMEA引用检查通过；Bootstrap验证专项5/5。
 - 安全审计与Collector软件集成冒烟Run [48493243806](https://github.com/rexyll/RobotServoSystem/actions/runs/48493243806) success。
 - 软件CI不构成真实电机数据覆盖率、热台架、HIL或实机验证。
+
+ 
+## 2026-12-10 Bootstrap置信集合网格/随机种子稳定性（56.220）
+- tools/servo_motor_thermal_profile_bootstrap_stability.py：执行初始网格点数×随机种子全因子敏感性矩阵；共享seed跨网格配对，比较网格效应与seed效应。
+- 默认对最小网格/第一个seed基准配置做完整重复运行，比较整个JSON结果；记录Python实现、版本和标准库random生成器。
+- 每对结果比较置信集合分量数、边界截断、端点偏移、端点Bootstrap分位数MC歧义和搜索预算；输出STABLE、SENSITIVE或INCONCLUSIVE状态。
+- 新增7项测试、Schema、synthetic示例、规范、专题报告、流程图、两张CSV模板及SRC-01-1068～1069来源摘要。
+- 注意：最密网格只是参考，可能仍漏掉窄置信分量；有限seed数不建立严格MC误差上界；不代表实测/台架/HIL/实机验证。

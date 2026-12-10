@@ -1,0 +1,17 @@
+flowchart TD
+    A[56.219 adaptive interval input] --> B[Choose grid point counts]
+    A --> C[Choose random seeds]
+    B --> D[Full factorial grid x seed runs]
+    C --> D
+    D --> E[Run adaptive bootstrap interval]
+    E --> F[Store components, endpoints, MC flags and budgets]
+    F --> G[Compare grid densities at matched seed]
+    F --> H[Compare seeds at fixed grid density]
+    D --> I[Repeat baseline configuration]
+    I --> J{Full JSON identical?}
+    G --> K[Topology, boundary and endpoint shift checks]
+    H --> K
+    J --> L[Reproducibility status]
+    K --> M[Stable / Sensitive / Inconclusive]
+    L --> N[Overall stability verdict]
+    M --> N

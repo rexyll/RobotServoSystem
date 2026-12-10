@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-motor-thermal-profile-bootstrap-stability-v1.schema.json",
+  "title": "Servo motor thermal bootstrap profile interval grid and random-seed stability",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "operation",
+    "adaptive_interval_case",
+    "grid_point_counts",
+    "random_seeds"
+  ],
+  "properties": {
+    "operation": {
+      "const": "bootstrap_profile_interval_stability_assessment"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adaptive_interval_case": {
+      "$ref": "servo-motor-thermal-profile-bootstrap-validation-v1.schema.json"
+    },
+    "grid_point_counts": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 3,
+        "maximum": 25
+      }
+    },
+    "random_seeds": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": -2147483648,
+        "maximum": 2147483647
+      }
+    },
+    "endpoint_stability_tolerance": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "maximum_configuration_runs": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 35
+    },
+    "repeat_baseline_for_reproducibility": {
+      "type": "boolean"
+    }
+  }
+}

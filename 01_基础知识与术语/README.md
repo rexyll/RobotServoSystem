@@ -1523,3 +1523,10 @@
 - FRACAS/Taxonomy Run [48493243780](https://github.com/rexyll/RobotServoSystem/actions/runs/48493243780) success；14个测试模块112/112通过，56.219专项5/5通过，17/17合成CLI smoke test通过，FRACAS/taxonomy/FMEA校验通过。
 - 并行安全时序审计Run [48493243806](https://github.com/rexyll/RobotServoSystem/actions/runs/48493243806) success。
 - 以上仅为synthetic_calculation和软件行为验证，不代表真实电机Profile覆盖或硬件验证。
+
+ 
+## 56.220 伺服电机热模型Bootstrap置信集合网格密度与随机种子稳定性评估
+- 专题报告：01.01_补充研究_56.220_伺服电机热模型Bootstrap置信集合网格密度与随机种子稳定性评估.md。
+- 工具与专项测试：resources/tools/servo_motor_thermal_profile_bootstrap_stability.py、test_servo_motor_thermal_profile_bootstrap_stability.py。
+- 新增Schema、合成示例、规范、流程图、两张CSV模板、来源摘要及SRC-01-1068～1069。
+- 采用网格点数×随机种子全因子矩阵，分离网格效应与seed效应；对同一基准配置另做完整JSON重复运行。稳定性检查分量拓扑、搜索边界标志、端点偏移、端点MC歧义与搜索预算。

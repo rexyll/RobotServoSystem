@@ -2383,3 +2383,14 @@
 - 并行 Servo safety timing and arbitration audit Run [48493243806](https://github.com/rexyll/RobotServoSystem/actions/runs/48493243806) success；安全审计作业与Collector软件集成冒烟作业均成功。
 - 新测试覆盖两个不连通Bootstrap接受分量的端点二分、小样本95%尾分位数Monte Carlo区间无穷上限、网格/预算输入拒绝、完整真实参数向量校验及外层点态覆盖率Wilson区间。
 - 上述CI结果仅为代码、数据契约及synthetic_calculation流程验证；不代表真实目标电机的统计覆盖率、热台架、HIL、实机或产品资格。
+
+ 
+## 56.220 伺服电机热模型 Bootstrap 置信集合网格密度与随机种子稳定性评估
+- 新增 tools/servo_motor_thermal_profile_bootstrap_stability.py，执行56.219 adaptive interval的“初始网格点数×随机种子”全因子配置矩阵。
+- 网格密度敏感性：对每个相同seed，以本次给定配置中最大网格点数为参考，与其他网格点数比较；最大网格仅为本次比较参考，不代表全局精确结果。
+- 随机种子敏感性：对每个固定网格，以用户提供的第一个seed为参考，与其他seed比较；相同seed跨网格复用，56.219按参数值派生点位seed，匹配参数点使用共同随机数以降低网格对照中的随机噪声混杂。
+- 默认重复运行“最小网格+第一个seed”配置，比较完整JSON结果，检查同配置精确复现；输出Python实现/版本和随机生成器信息。
+- 稳定性判据检查置信集合连通分量数、端点搜索边界截断状态、有限端点绝对偏移、端点Bootstrap分位数Monte Carlo歧义和搜索点预算；超出容差报告敏感，拓扑/预算/MC问题报告需复核。
+- 新增7项单元测试、Schema、合成示例、技术规范、专题报告、流程图、两张CSV模板和来源摘要；登记SRC-01-1068～1069。
+- 限制：最密网格不代表精确解；所有测试网格可能共同漏掉窄区间；有限seed样本不建立严格Monte Carlo误差上界；本轮不扫描Bootstrap复制数、优化器起点/预算及模型形式。
+- 所有示例均为synthetic_calculation；未执行真实电机测量、热台架、HIL或实机验证。56.220为01.01内部研究增补，不修改冻结V1.0任务基线；01.01继续进行中，01.02未启动。

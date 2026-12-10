@@ -1,0 +1,166 @@
+{
+  "operation": "bootstrap_profile_interval_stability_assessment",
+  "case_id": "SYN-THERMAL-BOOTSTRAP-INTERVAL-STABILITY-001",
+  "adaptive_interval_case": {
+    "operation": "adaptive_parametric_bootstrap_profile_interval",
+    "case_id": "SYN-THERMAL-BOOTSTRAP-ADAPTIVE-INTERVAL-001",
+    "bootstrap_case": {
+      "operation": "parametric_bootstrap_profile_threshold",
+      "case_id": "SYN-PROFILE-BOOTSTRAP-THERMAL-001",
+      "evidence_type": "synthetic_calculation",
+      "model_type": "single_node_winding",
+      "confidence_level": 0.95,
+      "bootstrap_replicates": 20,
+      "random_seed": 20261210,
+      "max_optimizer_sweeps": 2,
+      "max_optimizer_starts": 2,
+      "calibration_runs": [
+        {
+          "run_id": "cal-a",
+          "model_case": {
+            "case_id": "SYN-CAL-A",
+            "evidence_type": "synthetic_calculation",
+            "ambient_temperature_c": 25,
+            "initial_winding_temperature_c": 25,
+            "reference_temperature_c": 25,
+            "copper_temperature_coefficient_per_c": 0,
+            "thermal_resistance_winding_to_ambient_k_per_w": 0.5,
+            "thermal_capacitance_winding_equivalent_j_per_k": 50,
+            "max_cycle_count": 1,
+            "periodic_convergence_tolerance_c": 5,
+            "loss_segments": [
+              {
+                "segment": "warmup",
+                "duration_s": 5,
+                "copper_loss_ref_w": 5,
+                "other_loss_w": 0
+              },
+              {
+                "segment": "loaded",
+                "duration_s": 10,
+                "copper_loss_ref_w": 9,
+                "other_loss_w": 0
+              }
+            ]
+          },
+          "observations": [
+            {
+              "output_key": "segment_end_temperature_c/warmup/winding",
+              "measured_temperature_c": 25.45,
+              "measurement_standard_uncertainty_c": 0.1
+            },
+            {
+              "output_key": "segment_end_temperature_c/loaded/winding",
+              "measured_temperature_c": 26.95,
+              "measurement_standard_uncertainty_c": 0.1
+            }
+          ],
+          "measurement_covariance_c2": [
+            [
+              0.01,
+              0.004
+            ],
+            [
+              0.004,
+              0.01
+            ]
+          ]
+        },
+        {
+          "run_id": "cal-b",
+          "model_case": {
+            "case_id": "SYN-CAL-B",
+            "evidence_type": "synthetic_calculation",
+            "ambient_temperature_c": 25,
+            "initial_winding_temperature_c": 25,
+            "reference_temperature_c": 25,
+            "copper_temperature_coefficient_per_c": 0,
+            "thermal_resistance_winding_to_ambient_k_per_w": 0.5,
+            "thermal_capacitance_winding_equivalent_j_per_k": 50,
+            "max_cycle_count": 1,
+            "periodic_convergence_tolerance_c": 5,
+            "loss_segments": [
+              {
+                "segment": "warmup",
+                "duration_s": 8,
+                "copper_loss_ref_w": 12,
+                "other_loss_w": 0
+              },
+              {
+                "segment": "loaded",
+                "duration_s": 15,
+                "copper_loss_ref_w": 4,
+                "other_loss_w": 0
+              }
+            ]
+          },
+          "observations": [
+            {
+              "output_key": "segment_end_temperature_c/warmup/winding",
+              "measured_temperature_c": 26.3,
+              "measurement_standard_uncertainty_c": 0.1
+            },
+            {
+              "output_key": "segment_end_temperature_c/loaded/winding",
+              "measured_temperature_c": 27.1,
+              "measurement_standard_uncertainty_c": 0.1
+            }
+          ],
+          "measurement_covariance_c2": [
+            [
+              0.01,
+              0.004
+            ],
+            [
+              0.004,
+              0.01
+            ]
+          ]
+        }
+      ],
+      "fitted_parameters": [
+        {
+          "id": "Rth",
+          "target": {
+            "kind": "case_parameter",
+            "field": "thermal_resistance_winding_to_ambient_k_per_w"
+          },
+          "initial_value": 0.55,
+          "lower_bound": 0.2,
+          "upper_bound": 0.8,
+          "characteristic_scale": 0.3
+        },
+        {
+          "id": "Cth",
+          "target": {
+            "kind": "case_parameter",
+            "field": "thermal_capacitance_winding_equivalent_j_per_k"
+          },
+          "initial_value": 55,
+          "lower_bound": 20,
+          "upper_bound": 100,
+          "characteristic_scale": 40
+        }
+      ],
+      "parameter_id": "Rth",
+      "null_values": [
+        0.5
+      ]
+    },
+    "initial_grid_points": 5,
+    "max_refinement_iterations": 3,
+    "max_total_profile_points": 17,
+    "parameter_tolerance": 0.01
+  },
+  "grid_point_counts": [
+    3,
+    5
+  ],
+  "random_seeds": [
+    101,
+    202
+  ],
+  "endpoint_stability_tolerance": 0.01,
+  "maximum_configuration_runs": 4,
+  "repeat_baseline_for_reproducibility": true
+}

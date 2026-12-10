@@ -115,3 +115,11 @@ jobs:
 
       - name: Smoke-test synthetic pointwise bootstrap coverage assessment
         run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_validation.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-coverage-synthetic-input-v1.json" --output /tmp/servo-thermal-bootstrap-pointwise-coverage.json
+
+
+      - name: Test thermal profile bootstrap grid and random-seed stability
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_motor_thermal_profile_bootstrap_stability.py
+
+      - name: Smoke-test synthetic thermal profile bootstrap stability matrix
+        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_stability.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-stability-synthetic-input-v1.json" --output /tmp/servo-thermal-bootstrap-stability.json
