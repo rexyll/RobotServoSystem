@@ -1469,3 +1469,12 @@
 - 新增两个Schema、两个合成案例、四张CSV模板，覆盖残差观测、实验矩阵、参数尺度和设计空间。
 - 关键边界：本项目残差采用predicted-minus-measured；DW/自相关/runs test为描述性筛查；有限差分满秩仅为给定模型与实验点附近的局部数值条件，不是结构可辨识/全局唯一证明；网格覆盖不是连续运行域覆盖。
 - 所有算例均为synthetic_calculation；没有真实电机的残差实测、热参数实际可辨识性试验、HIL或实机验证。
+
+
+## 56.215 伺服电机热模型联合参数不确定度与 Profile Likelihood
+- [专题报告](./01.01_补充研究_56.215_伺服电机热模型参数联合不确定度和ProfileLikelihood分析.md)
+- [技术规范](./resources/specifications/servo-motor-thermal-joint-uncertainty-and-profile-likelihood-v1.md)；[来源摘要](./resources/webpages/servo-thermal-joint-inference-sources-2026.md)，新增SRC-01-1056～1059。
+- [联合不确定度与Profile Likelihood工具](./resources/tools/servo_motor_thermal_joint_inference.py)及[7项测试](./resources/tools/test_servo_motor_thermal_joint_inference.py)，同时支持56.210单节点和56.211多节点LPTN模型。
+- 新增Schema、两个synthetic案例和两张CSV模板：Gaussian Copula参数相关输入、校准观测Profile输入。
+- 联合UQ保留独立边缘抽样兼容，Gaussian Copula矩阵进行半正定检查；Profile只使用calibration_runs，固定目标参数并重估干扰参数。
+- 限制：潜在正态相关不等于非正态边缘样本Pearson相关；程序不自动推断相关；Profile采用独立高斯观测误差及已知标准不确定度，优化器非全局保证。所有案例为synthetic_calculation，无真实电机热台架验证。

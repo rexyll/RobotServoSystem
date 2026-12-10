@@ -1,0 +1,66 @@
+{
+  "case_id": "SYN-THERMAL-JOINT-UQ-001",
+  "operation": "joint_uncertainty",
+  "evidence_type": "synthetic_calculation",
+  "model_type": "single_node_winding",
+  "dependence_model": "gaussian_copula",
+  "latent_normal_correlation_matrix": [
+    [
+      1,
+      0.7
+    ],
+    [
+      0.7,
+      1
+    ]
+  ],
+  "draw_count": 100,
+  "random_seed": 20261210,
+  "nominal_case": {
+    "case_id": "SYN-THERMAL-SINGLE-001",
+    "evidence_type": "synthetic_calculation",
+    "ambient_temperature_c": 25,
+    "initial_winding_temperature_c": 25,
+    "reference_temperature_c": 25,
+    "copper_temperature_coefficient_per_c": 0.00393,
+    "thermal_resistance_winding_to_ambient_k_per_w": 0.5,
+    "thermal_capacitance_winding_equivalent_j_per_k": 50,
+    "max_cycle_count": 300,
+    "periodic_convergence_tolerance_c": 0.000001,
+    "loss_segments": [
+      {
+        "segment": "loaded",
+        "duration_s": 10,
+        "copper_loss_ref_w": 8,
+        "other_loss_w": 1
+      }
+    ]
+  },
+  "uncertainty_inputs": [
+    {
+      "id": "ambient_temperature",
+      "target": {
+        "kind": "case_parameter",
+        "field": "ambient_temperature_c"
+      },
+      "distribution": {
+        "type": "normal",
+        "mean": 25,
+        "standard_deviation": 0.3
+      }
+    },
+    {
+      "id": "copper_loss_reference",
+      "target": {
+        "kind": "loss_segment",
+        "field": "copper_loss_ref_w",
+        "segment": "loaded"
+      },
+      "distribution": {
+        "type": "lognormal",
+        "median": 8,
+        "log_standard_deviation": 0.05
+      }
+    }
+  ]
+}

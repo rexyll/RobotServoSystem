@@ -499,3 +499,15 @@
 - specifications/servo-motor-thermal-residual-and-identifiability-v1.md：残差符号、运行隔离、图形诊断、局部敏感度/FIM、数值秩、条件数和有限网格覆盖边界。
 - webpages/servo-thermal-residual-and-identifiability-sources-2026.md：新增SRC-01-1051～1055（NIST残差诊断、参数敏感度奇异值、实际可辨识性综述及热试验设计研究）。
 - 本轮案例全部为synthetic_calculation；不宣称结构可辨识证明、全局参数唯一、自动最优试验或真实电机验证。
+
+
+## 2026-12-10 联合参数不确定度与Profile Likelihood（56.215）
+- `tools/servo_motor_thermal_joint_inference.py`：联合不确定度与Profile Likelihood入口，调用56.210单节点/56.211多节点模型。
+- 联合Monte Carlo支持独立边缘和Gaussian Copula；验证潜在正态相关矩阵，分别报告潜在矩阵、样本Pearson矩阵和温度经验分位数。
+- Profile Likelihood逐个固定目标参数并重新优化其他候选热参数；仅从校准run拟合，不接收validation数据。
+- `tools/test_servo_motor_thermal_joint_inference.py`：7项单元测试；CI增加2条合成CLI smoke test。
+- `schemas/servo-motor-thermal-joint-inference-v1.schema.json`：联合UQ/Profile输入契约。
+- `examples/servo-motor-thermal-joint-uq-synthetic-input-v1.json`、`servo-motor-thermal-profile-synthetic-input-v1.json`：Gaussian Copula与双参数Profile合成案例。
+- `templates/servo-motor-thermal-joint-parameter-correlation-v1.csv`、`servo-motor-thermal-profile-calibration-observations-v1.csv`：联合相关和校准观测模板。
+- `specifications/servo-motor-thermal-joint-uncertainty-and-profile-likelihood-v1.md`、`webpages/servo-thermal-joint-inference-sources-2026.md`；SRC-01-1056～1059已登记。
+- 所有案例为synthetic_calculation；Copula依赖结构须有来源；Profile独立高斯误差假设和简化优化器限制见规范。

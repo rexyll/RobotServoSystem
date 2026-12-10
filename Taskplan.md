@@ -2295,3 +2295,12 @@
 - 第二轮Run [48472472658](https://github.com/rexyll/RobotServoSystem/actions/runs/48472472658)发现局部FIM秩阈值对退化列过松；改为最大FIM特征值的相对阈值（rank_relative_tolerance直接作用于特征值比），并使用相同characteristic_scale构造完全重复的敏感度列回归用例。
 - 最终Run [48472719382](https://github.com/rexyll/RobotServoSystem/actions/runs/48472719382)整体success，head SHA为3e9c74e4bc5d7a54bcd6879bfb18de9d276824b0。工作流10套单元测试共78项全部通过；10条合成CLI smoke test和FRACAS/taxonomy/FMEA交叉引用校验均成功。
 - 最终56.214工具/Schema/测试均通过程序级CI；该结果不构成真实电机残差验证、热参数结构/全局可辨识证明、连续工况域覆盖或产品热性能验收。当前研究游标56.214，01.01保持进行中，01.02未启动。
+
+
+## 内部研究增补：56.215 伺服电机热模型参数联合不确定度与 Profile Likelihood 分析
+- 承接56.210～56.214，扩展56.213 Monte Carlo输入不确定度传播，增加Gaussian Copula依赖模型；保留independent_marginals兼容模式，分别输出潜在正态相关矩阵和样本Pearson相关矩阵。
+- 新增Profile Likelihood参数拟合：固定目标参数、重新优化其他候选热参数，输出profile曲线、Delta chi-square和单参数渐近95%似然比区间；只接收calibration_runs，验证集继续由56.213独立评估。
+- 新增联合推断工具和7项单元测试、Schema、两个synthetic案例、两张CSV模板、规范、专题报告和来源摘要；新增SRC-01-1056～1059。
+- 关键边界：Gaussian Copula潜在相关矩阵须有数据/来源依据，程序不自动推断相关；Profile目标假设观测误差独立高斯且标准不确定度已知；当前有界坐标搜索非全局优化器，有限网格/插值可能遗漏复杂或分离区间；名义95%渐近阈值受小样本、参数边界、误差错设和残差相关影响。
+- 所有案例为synthetic_calculation；无真实电机联合参数相关性估计、热参数Profile置信区间、温升台架、HIL或实机验证。CI仅用于程序/合成数据验证。
+- 56.215属于01.01内部研究增补，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。当前内部研究游标更新为56.215。
