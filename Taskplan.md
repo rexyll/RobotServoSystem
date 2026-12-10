@@ -2582,5 +2582,11 @@
 - checkpoint v2及lock metadata v1不变；单链接路径和现有符号链接规范化路径保持兼容。
 - 新增研究报告、来源摘要、流程图和CSV验证模板；新增来源SRC-01-1076～1077，分别为Python官方`st_nlink`文档和Linux`stat(3type)`。
 - 边界：多次检查不能抵御最后一次检查之后恶意并发改动路径；不覆盖bind mount、reflink、NFS/SMB、多主机锁或硬件验证。
-- 本轮代码与测试提交：09dce787c8b274e0da13b056060bd508a4d5e23a；CI状态以该提交及本次文档提交触发的GitHub Actions为准。56.230完成条件为新测试与FRACAS/Taxonomy、Servo safety timing audit均通过；当前一级章节01与子任务01.01仍为进行中，不修改V1.0冻结基线（23个一级章节/269个二级任务）。
+- 本轮代码与测试提交：09dce787c8b274e0da13b056060bd508a4d5e23a；FRACAS/Taxonomy Run 48548942908最终success。独立Servo safety timing audit未由本轮文件路径触发，本轮不宣称已重新执行安全时序审计。当前一级章节01与子任务01.01仍为进行中，不修改V1.0冻结基线（23个一级章节/269个二级任务）。
 
+### 56.230 FRACAS/Taxonomy CI最终复验
+- GitHub Actions Run [48548942908](https://github.com/rexyll/RobotServoSystem/actions/runs/48548942908) success（run #198），对应代码提交`09dce787c8b274e0da13b056060bd508a4d5e23a`。
+- 18个测试模块共**173/173**项通过；checkpoint/CLI专项**45/45**通过（25.958秒）；21/21 CLI smoke test和49/49工作流步骤全部成功。
+- 四项新增硬链接测试均通过：锁创建前拒绝、load/save直接拒绝、锁获取后注入别名触发二次检查并释放锁、正式CLI拒绝且不修改checkpoint/别名/既有输出。
+- CI使用GitHub-hosted Linux runner与synthetic_calculation；不证明掉电持久性、NFS/SMB/多主机锁、bind mount/reflink或真实电机/热台架/HIL/实机。
+- 本轮未触发独立Servo safety timing and arbitration audit；本次代码改动属于Bootstrap checkpoint文件身份/恢复路径，不修改安全时序或仲裁实现，因此不将既有安全审计结果冒充本轮验证。

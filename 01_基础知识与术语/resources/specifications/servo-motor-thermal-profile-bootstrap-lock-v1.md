@@ -126,3 +126,9 @@
 ### 依据与测试
 - Python官方文档将 `os.stat_result.st_nlink` 定义为硬链接数量；Linux `stat(3type)` 对该字段作相同定义。来源登记见SRC-01-1076～1077。
 - 自动化测试覆盖：已有硬链接在sidecar创建前拒绝；load与atomic-save直接入口拒绝；锁获取后注入新硬链接时二次检查失败并释放锁；真实CLI拒绝且不修改checkpoint、别名文件和输出文件。
+
+## CI验证记录（56.230）
+- FRACAS/Taxonomy Run [48548942908](https://github.com/rexyll/RobotServoSystem/actions/runs/48548942908) success：18模块173/173；checkpoint/CLI专项45/45；21/21 CLI smoke test；49/49 workflow steps。
+- 新增硬链接保护4项测试通过；checkpoint v2与lock metadata v1保持不变。
+- 本轮未重新运行Servo safety timing audit；以上仅为Bootstrap checkpoint软件路径验证。
+
