@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.235；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.236；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -78,3 +78,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - Run [48563582885](https://github.com/rexyll/RobotServoSystem/actions/runs/48563582885) overall success：Linux 18模块182/182、checkpoint54/54、21/21 CLI smoke；macOS checkpoint54项51通过/3项Linux专用skip，原生F_FULLFSYNC探测、CLI smoke和基准artifact成功。
 - 完整统计及限制见`01_基础知识与术语/01.01_补充研究_56.235_伺服电机热模型Bootstrap_checkpoint的macOS_F_FULLFSYNC失败恢复与延迟观测.md`；原始JSON已保存到章节resources/datasets，来源SRC-01-1087。
 - 本结果仅代表一次GitHub-hosted macOS临时卷，非物理掉电或具体设备持久性证明；01.01仍进行中，V1.0冻结基线不变。
+
+
+## 56.236 Bootstrap checkpoint F_FULLFSYNC不支持错误处理
+- 补充 EINVAL/ENOTSUP 失败关闭测试：文件同步失败时保留旧 checkpoint；替换后目录同步失败时明确区分新文件可见与持久性未确认。
+- 不允许在显式 macos-fullfsync 请求失败时静默回退普通 fsync；本轮未修改生产代码。
+- 专题报告和测试矩阵/来源摘要/流程图已归档；FRACAS/Taxonomy Run [#232](https://github.com/rexyll/RobotServoSystem/actions/runs/48570873604) 当前 queued，尚待 CI 结论。
