@@ -1,0 +1,398 @@
+{
+  "case_id": "SYN-THERMAL-TEST-RUN-001",
+  "evidence_type": "synthetic_calculation",
+  "test_date": "2026-12-10",
+  "run_configuration": {
+    "motor_identity": "SYNTHETIC_MOTOR_CONFIGURATION_ONLY",
+    "drive_identity": "SYNTHETIC_DRIVE_CONFIGURATION_ONLY",
+    "drive_firmware": "NOT_A_REAL_FIRMWARE",
+    "mounting_configuration": "synthetic_test_fixture",
+    "cooling_configuration": "synthetic_natural_convection",
+    "load_profile_id": "SYN-MISSION-PROFILE-01",
+    "ambient_temperature_c": 25
+  },
+  "timebase": {
+    "clock_id": "DAQ-MASTER-SYN",
+    "synchronization_method": "shared_hardware_clock_synthetic",
+    "maximum_alignment_uncertainty_s": 0.001
+  },
+  "maximum_allowed_channel_skew_s": 0.01,
+  "channels": [
+    {
+      "channel_id": "T_WINDING",
+      "quantity": "temperature",
+      "unit": "degC",
+      "instrument_or_sensor_id": "TC-SYN-01",
+      "measurement_location": "embedded_winding_proxy",
+      "expected_period_s": 1,
+      "maximum_valid_sample_gap_s": 2,
+      "clock_id": "DAQ-MASTER-SYN",
+      "calibration_status": "not_required_synthetic"
+    },
+    {
+      "channel_id": "T_STATOR",
+      "quantity": "temperature",
+      "unit": "degC",
+      "instrument_or_sensor_id": "TC-SYN-02",
+      "measurement_location": "stator_core_surface_proxy",
+      "expected_period_s": 1,
+      "maximum_valid_sample_gap_s": 2,
+      "clock_id": "DAQ-MASTER-SYN",
+      "calibration_status": "not_required_synthetic"
+    },
+    {
+      "channel_id": "T_ROTOR_PROXY",
+      "quantity": "temperature",
+      "unit": "degC",
+      "instrument_or_sensor_id": "IR-SYN-01",
+      "measurement_location": "rotor_proxy_estimate",
+      "expected_period_s": 1,
+      "maximum_valid_sample_gap_s": 2,
+      "clock_id": "DAQ-MASTER-SYN",
+      "calibration_status": "not_required_synthetic"
+    },
+    {
+      "channel_id": "T_HOUSING",
+      "quantity": "temperature",
+      "unit": "degC",
+      "instrument_or_sensor_id": "RTD-SYN-01",
+      "measurement_location": "housing_surface",
+      "expected_period_s": 1,
+      "maximum_valid_sample_gap_s": 2,
+      "clock_id": "DAQ-MASTER-SYN",
+      "calibration_status": "not_required_synthetic"
+    },
+    {
+      "channel_id": "T_AMBIENT",
+      "quantity": "temperature",
+      "unit": "degC",
+      "instrument_or_sensor_id": "RTD-SYN-02",
+      "measurement_location": "ambient_inlet",
+      "expected_period_s": 1,
+      "maximum_valid_sample_gap_s": 2,
+      "clock_id": "DAQ-MASTER-SYN",
+      "calibration_status": "not_required_synthetic"
+    },
+    {
+      "channel_id": "TORQUE",
+      "quantity": "torque",
+      "unit": "N*m",
+      "instrument_or_sensor_id": "TORQUE-SYN-01",
+      "measurement_location": "motor_output_shaft",
+      "expected_period_s": 1,
+      "maximum_valid_sample_gap_s": 2,
+      "clock_id": "DAQ-MASTER-SYN",
+      "calibration_status": "not_required_synthetic"
+    },
+    {
+      "channel_id": "SPEED",
+      "quantity": "rotational_speed",
+      "unit": "rpm",
+      "instrument_or_sensor_id": "ENC-SYN-01",
+      "measurement_location": "motor_shaft",
+      "expected_period_s": 1,
+      "maximum_valid_sample_gap_s": 2,
+      "clock_id": "DAQ-MASTER-SYN",
+      "calibration_status": "not_required_synthetic"
+    },
+    {
+      "channel_id": "PHASE_CURRENT_RMS",
+      "quantity": "current",
+      "unit": "A",
+      "instrument_or_sensor_id": "PA-SYN-01",
+      "measurement_location": "three_phase_motor_terminal",
+      "expected_period_s": 1,
+      "maximum_valid_sample_gap_s": 2,
+      "clock_id": "DAQ-MASTER-SYN",
+      "calibration_status": "not_required_synthetic"
+    },
+    {
+      "channel_id": "MOTOR_INPUT_POWER",
+      "quantity": "active_power",
+      "unit": "W",
+      "instrument_or_sensor_id": "PA-SYN-01",
+      "measurement_location": "motor_electrical_input",
+      "expected_period_s": 1,
+      "maximum_valid_sample_gap_s": 2,
+      "clock_id": "DAQ-MASTER-SYN",
+      "calibration_status": "not_required_synthetic"
+    }
+  ],
+  "samples": [
+    {
+      "channel_id": "T_WINDING",
+      "time_s": 0,
+      "value": 25,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_WINDING",
+      "time_s": 1,
+      "value": 27,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_WINDING",
+      "time_s": 2,
+      "value": 30,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_WINDING",
+      "time_s": 3,
+      "value": 32,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_WINDING",
+      "time_s": 4,
+      "value": 34,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_STATOR",
+      "time_s": 0,
+      "value": 25,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_STATOR",
+      "time_s": 1,
+      "value": 26,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_STATOR",
+      "time_s": 2,
+      "value": 28,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_STATOR",
+      "time_s": 3,
+      "value": 29,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_STATOR",
+      "time_s": 4,
+      "value": 30,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_ROTOR_PROXY",
+      "time_s": 0,
+      "value": 25,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_ROTOR_PROXY",
+      "time_s": 1,
+      "value": 25.5,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_ROTOR_PROXY",
+      "time_s": 2,
+      "value": 26,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_ROTOR_PROXY",
+      "time_s": 3,
+      "value": 27,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_ROTOR_PROXY",
+      "time_s": 4,
+      "value": 28,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_HOUSING",
+      "time_s": 0,
+      "value": 25,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_HOUSING",
+      "time_s": 1,
+      "value": 25.3,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_HOUSING",
+      "time_s": 2,
+      "value": 26,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_HOUSING",
+      "time_s": 3,
+      "value": 26.5,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_HOUSING",
+      "time_s": 4,
+      "value": 27,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_AMBIENT",
+      "time_s": 0,
+      "value": 25,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_AMBIENT",
+      "time_s": 1,
+      "value": 25,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_AMBIENT",
+      "time_s": 2,
+      "value": 25.1,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_AMBIENT",
+      "time_s": 3,
+      "value": 25.1,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "T_AMBIENT",
+      "time_s": 4,
+      "value": 25.1,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "TORQUE",
+      "time_s": 0,
+      "value": 0,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "TORQUE",
+      "time_s": 1,
+      "value": 1.2,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "TORQUE",
+      "time_s": 2,
+      "value": 1.4,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "TORQUE",
+      "time_s": 3,
+      "value": 0.5,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "TORQUE",
+      "time_s": 4,
+      "value": 0,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "SPEED",
+      "time_s": 0,
+      "value": 0,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "SPEED",
+      "time_s": 1,
+      "value": 800,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "SPEED",
+      "time_s": 2,
+      "value": 1200,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "SPEED",
+      "time_s": 3,
+      "value": 400,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "SPEED",
+      "time_s": 4,
+      "value": 0,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "PHASE_CURRENT_RMS",
+      "time_s": 0,
+      "value": 0,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "PHASE_CURRENT_RMS",
+      "time_s": 1,
+      "value": 2.1,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "PHASE_CURRENT_RMS",
+      "time_s": 2,
+      "value": 2.8,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "PHASE_CURRENT_RMS",
+      "time_s": 3,
+      "value": 1,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "PHASE_CURRENT_RMS",
+      "time_s": 4,
+      "value": 0,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "MOTOR_INPUT_POWER",
+      "time_s": 0,
+      "value": 0,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "MOTOR_INPUT_POWER",
+      "time_s": 1,
+      "value": 180,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "MOTOR_INPUT_POWER",
+      "time_s": 2,
+      "value": 300,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "MOTOR_INPUT_POWER",
+      "time_s": 3,
+      "value": 45,
+      "sample_state": "valid"
+    },
+    {
+      "channel_id": "MOTOR_INPUT_POWER",
+      "time_s": 4,
+      "value": 0,
+      "sample_state": "valid"
+    }
+  ],
+  "raw_data_files": [],
+  "provenance": {
+    "statement": "All values are fabricated for schema and validator tests. They are not motor measurements.",
+    "data_rates": "Illustrative slow trend channels only. High-bandwidth voltage/current waveforms require separate native-rate raw files and instrument configuration records."
+  }
+}
