@@ -494,7 +494,7 @@
 
 - 当前进行中章节：01 基础知识与术语。
 - 当前进行中小章节：01.01 基本概念与定义。
-- 当前研究推进位置：01.01第56.239节「Bootstrap checkpoint恢复时的持久化同步策略继承与显式降级边界」（章节内部研究进度，不新增二级任务编号）。
+- 当前研究推进位置：01.01第56.240节「Bootstrap checkpoint跨平台恢复策略失败关闭与显式覆盖验证」（章节内部研究进度，不新增二级任务编号）。
 - 当前目标：继续完善机器人伺服系统基础术语的概念边界、跨批次重复项治理、性能指标定义和来源质量；所有同名候选均须人工核对定义、scope、来源及上下位关系，禁止自动合并。01.01未验收前不进入01.02。
 - 核心术语治理：RBS-TERM-0001～0048共48项已完成初审与跨批次深度复核，报告见`01_基础知识与术语/resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`。
 - 全局术语索引：`01_基础知识与术语/resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列；term_id唯一连续。全库source_id仅1165、1181两条既有历史映射为空；其他来源均可解析。
@@ -2678,3 +2678,11 @@
 - 新增策略解析单元测试与CLI跨进程继承测试，未知或损坏policy metadata fail closed；生产提交21cde2cb8d86907a4deb537e61c16d9294b87dea，测试提交cf8d93bbf5371c960a917c620229fbbbea9b411c。
 - Run [#243](https://github.com/rexyll/RobotServoSystem/actions/runs/48594898439)最终success（attempt=2）：Linux checkpoint 60/60；macOS checkpoint 60项中57通过、3项Linux-only skip；macOS 26.7.3 arm64 / Python3.15.2，原生F_FULLFSYNC探测、CLI smoke、benchmark和artifact上传成功。
 - 研究报告、CSV验收矩阵和Mermaid流程图归档于01_基础知识与术语及其resources；01.01仍进行中，V1.0冻结基线23/269不变。
+
+
+## 56.240 伺服电机热模型 Bootstrap checkpoint跨平台恢复策略失败关闭与显式覆盖验证（进行中）
+- 研究缺口：56.239已验证Darwin运行时恢复继承macos-fullfsync；需要补足当checkpoint记录macos-fullfsync、运行时不支持该模式时的CLI失败关闭行为，避免静默降级。
+- 同时验证显式指定os-fsync属于用户授权覆盖：拒绝的省略参数恢复必须不改写checkpoint字节、不发布结果并释放flock；显式覆盖后应以os-fsync恢复并更新checkpoint policy metadata。
+- 新增策略解析测试：非Darwin平台拒绝继承的macos-fullfsync；缺少fcntl.F_FULLFSYNC时失败关闭；显式os-fsync覆盖可用；未知requested_mode拒绝。
+- 新增CLI子进程测试：先模拟Darwin创建macos-fullfsync checkpoint，再模拟Linux运行时省略参数并验证失败关闭/数据不变/锁可重获，最后显式指定os-fsync并完成恢复。
+- 当前仅新增测试和研究跟踪记录；结果以GitHub Actions Linux/macOS双平台CI为准，尚未验收。V1.0冻结基线23个一级章节/269个二级任务不变。

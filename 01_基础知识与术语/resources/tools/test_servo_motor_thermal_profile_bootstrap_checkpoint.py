@@ -2336,6 +2336,190 @@ fcntl.fcntl = _record_fullfsync
             )
 
 
+    def test_checkpoint_durability_resolution_fails_closed_for_unsupported_runtime_and_unknown_policy(self):
+        checkpoint = {
+            "durability_policy": {
+                "policy_version": 1,
+                "requested_mode": "macos-fullfsync",
+                "platform": "darwin",
+                "file_sync_api": "fcntl.F_FULLFSYNC",
+                "parent_directory_sync_api": "fcntl.F_FULLFSYNC",
+            }
+        }
+        with patch.object(bootstrap_precision.sys, "platform", "linux"):
+            with self.assertRaisesRegex(
+                ValueError, "only available on macOS"
+            ):
+                bootstrap_precision._resolve_checkpoint_durability_mode(
+                    None, checkpoint
+                )
+            self.assertEqual(
+                bootstrap_precision._resolve_checkpoint_durability_mode(
+                    "os-fsync", checkpoint
+                ),
+                "os-fsync",
+            )
+
+        with patch.object(
+            bootstrap_precision.sys, "platform", "darwin"
+        ), patch.object(bootstrap_precision, "fcntl", None):
+            with self.assertRaisesRegex(
+                ValueError, "requires CPython/platform fcntl.F_FULLFSYNC support"
+            ):
+                bootstrap_precision._resolve_checkpoint_durability_mode(
+                    None, checkpoint
+                )
+
+        with self.assertRaisesRegex(
+            ValueError, "unknown requested_mode"
+        ):
+            bootstrap_precision._resolve_checkpoint_durability_mode(
+                None,
+                {
+                    "durability_policy": {
+                        "policy_version": 1,
+                        "requested_mode": "future-sync-policy",
+                    }
+                },
+            )
+
+    def test_cli_resume_inherited_macos_fullfsync_fails_closed_off_darwin_and_allows_explicit_override(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX fcntl is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            darwin_dir = root / "darwin-runtime"
+            unsupported_dir = root / "unsupported-runtime"
+            darwin_dir.mkdir()
+            unsupported_dir.mkdir()
+
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            first_output_path = root / "first-result.json"
+            rejected_output_path = root / "rejected-result.json"
+            override_output_path = root / "override-result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            darwin_sitecustomize = """import fcntl
+import os
+import stat
+import sys
+
+sys.platform = "darwin"
+fcntl.F_FULLFSYNC = 0x33
+_real_fcntl = fcntl.fcntl
+
+def _record_fullfsync(fd, command, *args):
+    if command == fcntl.F_FULLFSYNC:
+        return 0
+    return _real_fcntl(fd, command, *args)
+
+fcntl.fcntl = _record_fullfsync
+"""
+            unsupported_sitecustomize = """import sys
+
+sys.platform = "linux"
+"""
+            (darwin_dir / "sitecustomize.py").write_text(
+                darwin_sitecustomize, encoding="utf-8"
+            )
+            (unsupported_dir / "sitecustomize.py").write_text(
+                unsupported_sitecustomize, encoding="utf-8"
+            )
+
+            def environment_with(site_dir):
+                environment = dict(os.environ)
+                existing_pythonpath = environment.get("PYTHONPATH", "")
+                environment["PYTHONPATH"] = (
+                    str(site_dir) + os.pathsep + str(module_dir)
+                    + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
+                )
+                return environment
+
+            base_command = [
+                sys.executable,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+            ]
+
+            created = subprocess.run(
+                base_command + [
+                    "--checkpoint-durability", "macos-fullfsync",
+                    "--output", str(first_output_path),
+                ],
+                cwd=str(module_dir),
+                env=environment_with(darwin_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(created.returncode, 0, created.stderr)
+            initial_result = json.loads(
+                first_output_path.read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                initial_result["checkpointing"]["durability_policy"]["requested_mode"],
+                "macos-fullfsync",
+            )
+            stored_bytes = checkpoint_path.read_bytes()
+
+            rejected = subprocess.run(
+                base_command + ["--output", str(rejected_output_path)],
+                cwd=str(module_dir),
+                env=environment_with(unsupported_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertNotEqual(rejected.returncode, 0, rejected.stdout)
+            self.assertIn("only available on macOS", rejected.stderr)
+            self.assertFalse(rejected_output_path.exists())
+            self.assertEqual(checkpoint_path.read_bytes(), stored_bytes)
+
+            with bootstrap_precision._checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), stored_bytes)
+
+            overridden = subprocess.run(
+                base_command + [
+                    "--checkpoint-durability", "os-fsync",
+                    "--output", str(override_output_path),
+                ],
+                cwd=str(module_dir),
+                env=environment_with(unsupported_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(overridden.returncode, 0, overridden.stderr)
+            override_result = json.loads(
+                override_output_path.read_text(encoding="utf-8")
+            )
+            self.assertTrue(
+                override_result["checkpointing"]["resumed_existing_checkpoint"]
+            )
+            self.assertEqual(
+                override_result["checkpointing"]["resume_count"], 1
+            )
+            self.assertEqual(
+                override_result["checkpointing"]["durability_policy"]["requested_mode"],
+                "os-fsync",
+            )
+            persisted = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                persisted["durability_policy"]["requested_mode"], "os-fsync"
+            )
+
+
 
 if __name__ == "__main__":
     unittest.main()
