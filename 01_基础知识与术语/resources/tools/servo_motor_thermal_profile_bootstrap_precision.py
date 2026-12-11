@@ -1189,6 +1189,20 @@ def _load_or_create_checkpoint(path, case):
             raise ValueError(
                 "unsupported or malformed bootstrap checkpoint status"
             )
+        if (
+            "completed_overall_status" in checkpoint
+            and type(checkpoint["completed_overall_status"]) is not str
+        ):
+            raise ValueError(
+                "bootstrap checkpoint completed_overall_status must be a string"
+            )
+        if (
+            previous_status == "COMPLETED"
+            and "completed_overall_status" not in checkpoint
+        ):
+            raise ValueError(
+                "bootstrap checkpoint completed_overall_status is required for COMPLETED status"
+            )
         if "bootstrap_replicate_schedule" not in checkpoint:
             raise ValueError("bootstrap checkpoint bootstrap_replicate_schedule is required")
         previous_schedule = _checkpoint_integer_list(
