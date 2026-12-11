@@ -1008,10 +1008,9 @@ def _checkpoint_replicate_cache(value):
             not isinstance(fingerprint, str)
             or len(fingerprint) != 64
             or any(character not in "0123456789abcdef" for character in fingerprint)
-            or fingerprint != cache_key
         ):
             raise ValueError(
-                f"{prefix}.case_fingerprint must match its SHA-256 cache key"
+                f"{prefix}.case_fingerprint must be a 64-character lowercase SHA-256 digest"
             )
         state["seed"] = _checkpoint_unbounded_integer(
             state["seed"], f"{prefix}.seed"
