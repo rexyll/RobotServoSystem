@@ -2947,3 +2947,17 @@
 - 报告：01_基础知识与术语/01.01_补充研究_56.262_checkpoint临时文件写入期间出现硬链接别名时的原子保存拒绝与清理.md；CSV：resources/datasets/servo-checkpoint-late-hardlink-race-56-262.csv；Mermaid：resources/diagrams/servo-checkpoint-late-hardlink-race-56-262.mmd。
 - 测试提交：c614b396119b41d05a317ce641bbe4693fa002f2；仅增加测试和证据，不修改生产运行时、checkpoint Schema、durability policy、flock或算法。CI待确认。
 - V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+
+## 56.261–56.262 CI结果确认
+- FRACAS/Taxonomy Run #48824771328：Linux checkpoint专项93/93通过；macOS专项93项中90项通过、3项Linux专用进程控制测试按设计skip；两个job均success。
+- FRACAS/Taxonomy Run #48824566828：Linux checkpoint专项93/93通过；macOS专项93项中90项通过、3项Linux专用进程控制测试按设计skip；两个job均success。
+- 56.261清理异常链测试与56.262临时写入期间硬链接竞态测试均在双平台实际执行通过；macOS跳过项与本轮新增测试无关。
+
+## 56.263 checkpoint原子保存期间目标inode替换检测
+- 保存开始时记录目标文件的设备号/inode；临时文件同步后，在二次单链接检查之后、os.replace之前重新读取身份。若目标路径已被替换或原本不存在的目标突然出现，则失败关闭并清理临时文件。
+- 新增测试：test_atomic_checkpoint_rejects_target_inode_replacement_during_temporary_sync。注入将原目标移至旁路文件并在原路径写入外部替换内容，验证旧文件与替换文件均保留、替换内容未被覆盖、临时文件清理。
+- 报告：01_基础知识与术语/01.01_补充研究_56.263_checkpoint原子保存期间目标inode替换检测与旧文件保全.md；CSV：resources/datasets/servo-checkpoint-target-inode-replacement-56-263.csv；Mermaid：resources/diagrams/servo-checkpoint-target-inode-replacement-flow-56-263.mmd。
+- 生产代码提交：ff97822addfc691c9a05c01e204893d3d456a1a8；测试提交：75294c93283ab91976b7e031d85e926328a83de3；报告/数据/流程图分别提交于main。
+- CI待确认；该身份比较只能检测比较前已发生的inode变化，不能消除比较与os.replace之间的剩余TOCTOU窗口。测试为同进程确定性注入，不代表恶意多进程压力测试、文件系统崩溃/掉电、HIL或伺服实机验证。
+- V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
