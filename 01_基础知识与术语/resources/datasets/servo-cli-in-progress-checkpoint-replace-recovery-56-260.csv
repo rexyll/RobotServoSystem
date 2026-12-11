@@ -1,0 +1,12 @@
+case_id,stage,injection_or_condition,expected_outcome,assertion,evidence_boundary
+56.260-01,initial checkpoint,checkpoint status IN_PROGRESS and replicate_cache empty,no fault is injected,initial checkpoint temporary file is atomically replaced,subprocess fault-injection test
+56.260-02,bootstrap attempt,first attempt_record is appended to cache,checkpoint callback starts writing progress snapshot,attempt count becomes positive,subprocess fault-injection test
+56.260-03,temporary checkpoint file,source path is a real .checkpoint.json.*.tmp in checkpoint parent,parse source JSON and require IN_PROGRESS with non-empty attempt_records,marker identifies the exact source temp file before replace,subprocess fault-injection test
+56.260-04,atomic replace boundary,os.replace source and destination match checkpoint temp and checkpoint target,inject EIO before calling real os.replace,old checkpoint is not replaced,deterministic wrapper around os.replace
+56.260-05,temporary cleanup,failed _save_checkpoint_atomic unwinds its finally block,source temporary file is removed,checkpoint directory has no leftover .tmp files,filesystem assertion
+56.260-06,exception checkpoint rewrite,CLI exception handler calls _save_checkpoint_atomic again,one-shot replace fault is spent,IN_PROGRESS checkpoint retains the exact attempt record,subprocess fault-injection test
+56.260-07,lock and output,first CLI exits nonzero after replace error,flock releases and result remains unpublished,checkpoint bytes stable during lock probe,process-level assertion
+56.260-08,recovery,restart with replace fault disabled,IN_PROGRESS checkpoint is reused and computation completes,resumed_existing_checkpoint true and resume_count one,process-level recovery test
+56.260-09,cache reuse,final output exposes cache metrics,bootstrap_replicates_reused greater than zero,first-run attempt is identical in final checkpoint,process-level assertion
+56.260-10,cleanup,post-failure and post-retry filesystem audit,no checkpoint or result temp files remain,both directories checked,filesystem assertion
+56.260-11,macOS path identity,temp directory may be addressed through /var or /private/var,compare realpath identities,replace injection matches canonical target,macOS portability CI
