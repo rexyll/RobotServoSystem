@@ -972,14 +972,14 @@ sys.path.insert(0, os.path.dirname(tool_path))
 sys.argv = [tool_path] + cli_arguments
 
 _real_replace = os.replace
-expected_checkpoint = os.path.abspath(os.environ["SERVO_TEST_CHECKPOINT_PATH"])
+expected_checkpoint = os.path.realpath(os.environ["SERVO_TEST_CHECKPOINT_PATH"])
 expected_parent = os.path.dirname(expected_checkpoint)
 _injected_replace_failure = False
 
 def _inject_progress_checkpoint_replace_failure(source, destination):
     global _injected_replace_failure
-    source_path = os.path.abspath(os.fspath(source))
-    destination_path = os.path.abspath(os.fspath(destination))
+    source_path = os.path.realpath(os.fspath(source))
+    destination_path = os.path.realpath(os.fspath(destination))
     basename = os.path.basename(source_path)
     if (
         os.environ.get("SERVO_TEST_FAIL_PROGRESS_CHECKPOINT_REPLACE") == "1"
