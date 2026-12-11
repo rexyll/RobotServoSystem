@@ -1,0 +1,11 @@
+flowchart TD
+ A[Open parent directory FD] --> B[Create temp relative to FD]
+ B --> C{Parent directory path renamed?}
+ C -->|Yes| D[Create replacement directory at old path]
+ D --> E[unlink temp using original FD]
+ E --> F[Old directory temp removed; new directory untouched]
+ C -->|No| E
+ F --> G[Target basename race remains]
+ G --> H[Competing writer installs new target]
+ H --> I[dirfd replace overwrites current target]
+ I --> J[No compare-and-swap guarantee]
