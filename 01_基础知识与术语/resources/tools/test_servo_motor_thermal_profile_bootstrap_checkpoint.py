@@ -1,6 +1,7 @@
 import errno
 import json
 import os
+import random
 import stat
 import select
 import signal
@@ -3625,6 +3626,223 @@ sys.platform = "linux"
             self.assertTrue(
                 all(type(value) is int for value in persisted["bootstrap_replicate_schedule"])
             )
+
+
+    def test_checkpoint_replicate_cache_entries_match_schema_and_normalize_json_integers(self):
+        case = {
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [9319, 9320],
+            "case_id": "CHECKPOINT-REPLICATE-CACHE-SCHEMA",
+        }
+        cache_key = "a" * 64
+
+        def valid_state():
+            random_state = random.Random(101).getstate()
+            return {
+                "state_version": 2.0,
+                "case_fingerprint": cache_key,
+                "seed": 101.0,
+                "null_value": 0.5,
+                "attempt_records": [{
+                    "lr": 0.75,
+                    "failed": False,
+                    "nonnested_numerical": 0.0,
+                    "unrestricted_nonconverged": 0.0,
+                    "constrained_nonconverged": 0.0,
+                    "optimizer_fit_invocations": 2.0,
+                    "optimizer_sweeps_completed": 3.0,
+                }],
+                "rng_state": [
+                    float(random_state[0]),
+                    [float(value) for value in random_state[1]],
+                    random_state[2],
+                ],
+                "observed": {
+                    "unrestricted_fit": {},
+                    "constrained_observed_fit": {},
+                    "observed_lr": 0.5,
+                    "null_means": [[1.0, 2.0]],
+                    "optimizer_fit_invocations": 2.0,
+                    "optimizer_sweeps_completed": 3.0,
+                },
+            }
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            checkpoint, _ = _load_or_create_checkpoint(path, case)
+            checkpoint["replicate_cache"] = {cache_key: valid_state()}
+            _save_checkpoint_atomic(path, checkpoint)
+
+            restored, resumed = _load_or_create_checkpoint(path, case)
+            self.assertTrue(resumed)
+            restored_state = restored["replicate_cache"][cache_key]
+            self.assertEqual(restored_state["state_version"], 2)
+            self.assertIs(type(restored_state["state_version"]), int)
+            self.assertEqual(restored_state["seed"], 101)
+            self.assertIs(type(restored_state["seed"]), int)
+            self.assertTrue(all(
+                type(value) is int
+                for value in restored_state["rng_state"][0:1]
+            ))
+            self.assertTrue(all(
+                type(value) is int
+                for value in restored_state["rng_state"][1]
+            ))
+            for field in (
+                "nonnested_numerical",
+                "unrestricted_nonconverged",
+                "constrained_nonconverged",
+                "optimizer_fit_invocations",
+                "optimizer_sweeps_completed",
+            ):
+                self.assertIs(
+                    type(restored_state["attempt_records"][0][field]), int
+                )
+            self.assertIs(
+                type(restored_state["observed"]["optimizer_fit_invocations"]), int
+            )
+            self.assertIs(
+                type(restored_state["observed"]["optimizer_sweeps_completed"]), int
+            )
+
+        invalid_mutations = (
+            ("missing state property", lambda state: state.pop("attempt_records")),
+            ("extra state property", lambda state: state.update(unexpected=True)),
+            (
+                "extra attempt property",
+                lambda state: state["attempt_records"][0].update(unexpected=True),
+            ),
+            (
+                "boolean counter",
+                lambda state: state["attempt_records"][0].update(
+                    optimizer_fit_invocations=True
+                ),
+            ),
+            (
+                "fractional counter",
+                lambda state: state["attempt_records"][0].update(
+                    optimizer_fit_invocations=1.5
+                ),
+            ),
+            (
+                "negative counter",
+                lambda state: state["attempt_records"][0].update(
+                    optimizer_fit_invocations=-1
+                ),
+            ),
+            (
+                "negative likelihood ratio",
+                lambda state: state["attempt_records"][0].update(lr=-0.1),
+            ),
+            ("invalid RNG shape", lambda state: state.update(rng_state=[3, []])),
+            (
+                "boolean RNG word",
+                lambda state: state["rng_state"][1].__setitem__(0, True),
+            ),
+            ("null observed object", lambda state: state.update(observed=None)),
+            (
+                "boolean observed LR",
+                lambda state: state["observed"].update(observed_lr=True),
+            ),
+            (
+                "malformed null means",
+                lambda state: state["observed"].update(null_means=[1.0]),
+            ),
+            (
+                "missing observed counter",
+                lambda state: state["observed"].pop("optimizer_sweeps_completed"),
+            ),
+            ("boolean seed", lambda state: state.update(seed=True)),
+            ("boolean null value", lambda state: state.update(null_value=True)),
+            (
+                "fingerprint mismatch",
+                lambda state: state.update(case_fingerprint="b" * 64),
+            ),
+        )
+        for label, mutate in invalid_mutations:
+            with self.subTest(label=label):
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "checkpoint.json"
+                    checkpoint, _ = _load_or_create_checkpoint(path, case)
+                    invalid_state = valid_state()
+                    mutate(invalid_state)
+                    checkpoint["replicate_cache"] = {cache_key: invalid_state}
+                    _save_checkpoint_atomic(path, checkpoint)
+                    invalid_bytes = path.read_bytes()
+                    with self.assertRaisesRegex(
+                        ValueError, "bootstrap checkpoint replicate_cache"
+                    ):
+                        _load_or_create_checkpoint(path, case)
+                    self.assertEqual(path.read_bytes(), invalid_bytes)
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            checkpoint, _ = _load_or_create_checkpoint(path, case)
+            checkpoint["replicate_cache"] = {"not-a-sha256-cache-key": valid_state()}
+            _save_checkpoint_atomic(path, checkpoint)
+            with self.assertRaisesRegex(ValueError, "invalid SHA-256 cache key"):
+                _load_or_create_checkpoint(path, case)
+
+
+    def test_cli_resume_rejects_malformed_unreferenced_replicate_cache_entry(self):
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            initial_output_path = root / "initial-result.json"
+            rejected_output_path = root / "rejected-result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+            command = [
+                sys.executable, str(tool_path), str(input_path),
+                "--checkpoint", str(checkpoint_path),
+            ]
+            initial = subprocess.run(
+                command + ["--output", str(initial_output_path)],
+                cwd=str(module_dir), capture_output=True, text=True, timeout=120,
+            )
+            self.assertEqual(initial.returncode, 0, initial.stderr)
+            self.assertTrue(initial_output_path.is_file())
+
+            checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertTrue(checkpoint["replicate_cache"])
+            orphan_key = "f" * 64
+            while orphan_key in checkpoint["replicate_cache"]:
+                orphan_key = "e" * 64 if orphan_key[0] == "f" else "d" * 64
+            template = next(iter(checkpoint["replicate_cache"].values()))
+            orphan = json.loads(json.dumps(template))
+            orphan["case_fingerprint"] = orphan_key
+            orphan["attempt_records"][0]["unexpected"] = "unreferenced-invalid-entry"
+            checkpoint["replicate_cache"][orphan_key] = orphan
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = bootstrap_precision._canonical_sha256(
+                checkpoint
+            )
+            checkpoint_path.write_text(
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            invalid_bytes = checkpoint_path.read_bytes()
+
+            rejected = subprocess.run(
+                command + ["--output", str(rejected_output_path)],
+                cwd=str(module_dir), capture_output=True, text=True, timeout=120,
+            )
+            self.assertNotEqual(rejected.returncode, 0, rejected.stdout)
+            self.assertIn(
+                "attempt_records[0] has malformed fields", rejected.stderr
+            )
+            self.assertFalse(rejected_output_path.exists())
+            self.assertEqual(checkpoint_path.read_bytes(), invalid_bytes)
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), invalid_bytes)
 
 
 if __name__ == "__main__":
