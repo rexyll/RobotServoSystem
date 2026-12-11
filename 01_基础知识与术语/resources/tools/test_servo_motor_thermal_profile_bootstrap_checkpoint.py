@@ -3662,6 +3662,15 @@ sys.platform = "linux"
             "optimizer_sweeps_completed",
             replicate_state_schema["properties"]["observed"]["required"],
         )
+        for counter_name in (
+            "optimizer_fit_invocations",
+            "optimizer_sweeps_completed",
+        ):
+            counter_schema = replicate_state_schema["properties"]["observed"]["properties"][counter_name]
+            self.assertEqual(counter_schema["type"], "integer")
+            self.assertEqual(counter_schema["minimum"], 0)
+        self.assertEqual(schema["$defs"]["sha256"]["minLength"], 64)
+        self.assertEqual(schema["$defs"]["sha256"]["maxLength"], 64)
 
         def valid_state():
             random_state = random.Random(101).getstate()
