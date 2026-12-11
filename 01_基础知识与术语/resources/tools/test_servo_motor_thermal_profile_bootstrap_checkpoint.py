@@ -3635,6 +3635,28 @@ sys.platform = "linux"
             "case_id": "CHECKPOINT-REPLICATE-CACHE-SCHEMA",
         }
         cache_key = "a" * 64
+        schema_path = (
+            Path(__file__).resolve().parent.parent
+            / "schemas"
+            / "servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json"
+        )
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        cache_schema = schema["properties"]["replicate_cache"]
+        self.assertEqual(
+            cache_schema["propertyNames"]["pattern"], "^[a-f0-9]{64}$"
+        )
+        replicate_state_schema = schema["$defs"]["replicateState"]
+        self.assertEqual(
+            replicate_state_schema["properties"]["attempt_records"]["minItems"], 1
+        )
+        self.assertIn(
+            "optimizer_fit_invocations",
+            replicate_state_schema["properties"]["observed"]["required"],
+        )
+        self.assertIn(
+            "optimizer_sweeps_completed",
+            replicate_state_schema["properties"]["observed"]["required"],
+        )
 
         def valid_state():
             random_state = random.Random(101).getstate()
@@ -3708,6 +3730,9 @@ sys.platform = "linux"
         invalid_mutations = (
             ("missing state property", lambda state: state.pop("attempt_records")),
             ("extra state property", lambda state: state.update(unexpected=True)),
+            ("unsupported state version", lambda state: state.update(state_version=3)),
+            ("empty attempt list", lambda state: state.update(attempt_records=[])),
+            ("numeric seed string", lambda state: state.update(seed="101")),
             (
                 "extra attempt property",
                 lambda state: state["attempt_records"][0].update(unexpected=True),
