@@ -2865,3 +2865,14 @@
 - FRACAS/Taxonomy Run [#48739854297](https://github.com/rexyll/RobotServoSystem/actions/runs/48739854297) success：Linux validate job 149829141227与macOS portability job 149829141017均success；checkpoint/CLI专项两平台均运行85项，Linux 85/85通过，macOS 82通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增fstat失败、描述符关闭、checkpoint保留、flock释放及重试恢复测试两平台均通过。
 - macOS原生目录/文件同步探测、checkpoint与F_FULLFSYNC故障恢复、opt-in F_FULLFSYNC smoke及4 KiB durability benchmark成功；artifact [16497639578](https://github.com/rexyll/RobotServoSystem/actions/runs/48739854297/artifacts/16497639578)上传成功。
 - 本轮证明的是GitHub-hosted Linux/macOS软件故障注入和跨进程恢复控制流；EIO由测试夹具注入，不代表真实底层文件系统元数据错误、物理掉电、设备缓存持久性、文件系统崩溃一致性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+
+## 56.255 CLI结果父目录close边界错误后的checkpoint恢复闭环
+- 沿56.251～56.254的POSIX目录同步链路，继续覆盖_fsync_directory finally阶段的目录描述符关闭边界。
+- 新增正式CLI跨进程测试：确认目标结果父目录fd的os.fsync已成功后，包装os.close；先执行真实close释放fd，再在close边界注入EIO。此测试是确定性关闭后错误模拟，不将真实OS close失败时描述符状态假设为跨平台一致。
+- 验证CLI非零退出、结果文件已发布且可读、checkpoint保持COMPLETED且resume_count=0、目录fd关闭后raw fstat返回EBADF、flock释放；关闭注入后重启同一CLI，复用完成态checkpoint并成功发布，resume_count=1。
+- 报告：01_基础知识与术语/01.01_补充研究_56.255_CLI结果父目录close失败后的checkpoint恢复闭环.md；CSV：resources/datasets/servo-cli-output-parent-close-recovery-56-255.csv；Mermaid：resources/diagrams/servo-cli-output-parent-close-recovery-56-255.mmd。
+- 测试提交：e5b10d346770683ce26f589f760f17a9ecc583aa；只增加测试与CSV/Mermaid产物，不改生产运行时、checkpoint v2 Schema、durability policy、flock实现或算法；无新增外部来源。
+- FRACAS/Taxonomy Run [#48741403277](https://github.com/rexyll/RobotServoSystem/actions/runs/48741403277) success：Linux validate job 149834286202与macOS portability job 149834285774均success；checkpoint/CLI专项两平台均运行86项，Linux 86/86通过，macOS 83通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增close边界错误和CLI恢复测试两平台均通过。
+- macOS原生目录/文件同步探测、checkpoint与F_FULLFSYNC故障恢复、opt-in F_FULLFSYNC smoke及4 KiB durability benchmark成功；artifact [16498931835](https://github.com/rexyll/RobotServoSystem/actions/runs/48741403277/artifacts/16498931835)上传成功。
+- 本轮close错误由测试包装器在真实close成功之后注入，验证close边界异常传播与恢复；不代表真实OS/文件系统close系统调用返回EIO时的fd状态、真实存储故障、物理掉电、设备缓存持久性、文件系统崩溃一致性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。

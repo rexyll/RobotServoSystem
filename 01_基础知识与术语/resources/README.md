@@ -820,3 +820,12 @@
 - 测试：tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py（本轮未修改生产运行时）。
 - FRACAS/Taxonomy Run [#48739854297](https://github.com/rexyll/RobotServoSystem/actions/runs/48739854297) success：Linux 85/85；macOS 82通过/3项Linux专用skip。
 - macOS benchmark artifact [16497639578]；无新增外部来源；不代表真实文件系统元数据故障、掉电、HIL或伺服实机验证。
+
+
+## 56.255 CLI结果父目录close边界错误后的恢复闭环
+- 研究报告：../01.01_补充研究_56.255_CLI结果父目录close失败后的checkpoint恢复闭环.md
+- 数据矩阵：datasets/servo-cli-output-parent-close-recovery-56-255.csv
+- 流程图：diagrams/servo-cli-output-parent-close-recovery-56-255.mmd
+- 测试：tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py（本轮未修改生产运行时）。
+- FRACAS/Taxonomy Run [#48741403277](https://github.com/rexyll/RobotServoSystem/actions/runs/48741403277) success：Linux 86/86；macOS 83通过/3项Linux专用skip。
+- macOS benchmark artifact [16498931835]；本轮无新增外部来源；测试模拟close成功后报告EIO，不代表真实close syscall失败、掉电、HIL或伺服实机验证。
