@@ -2777,7 +2777,7 @@
 - 新增cache state单元矩阵与CLI orphan条目闭环：即使当前运行未引用该条目，额外attempt属性在完整性摘要重算后仍必须触发恢复失败；验证结果不发布、checkpoint字节不变、flock释放。
 - 专题报告：`01_基础知识与术语/01.01_补充研究_56.248_Bootstrap_checkpoint缓存条目全量Schema与运行时语义校验.md`；CSV矩阵、Mermaid流程图和官方来源摘要归档于resources。
 - 来源SRC-01-1093（JSON Schema Draft 2020-12 Validation/Core）与SRC-01-1094（Python random.getstate/setstate），摘要位于`resources/webpages/servo-checkpoint-replicate-cache-sources-2026-12-11.md`。
-- 当前软件测试与跨平台恢复CI待最终验收；不代表跨Python实现的任意PRNG状态兼容、物理掉电、存储设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。
+- FRACAS/Taxonomy Run #286 与 Servo safety audit Run #504 均已通过；CI不代表跨Python实现的任意PRNG状态兼容、物理掉电、存储设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。
 - 本轮不改变V1.0冻结基线23/269；01.01仍进行中，01.02未启动。
 
 
