@@ -1,0 +1,10 @@
+flowchart TD
+    A[打开父目录并取得 directory FD] --> B{平台支持 dir_fd 相对操作?}
+    B -->|Linux/macOS 已实测| C[相对创建临时文件]
+    B -->|Windows 标准库不可用| W[保留路径实现并标注较弱保证]
+    C --> D[相对 stat 检查目标与临时文件]
+    D --> E[同步临时文件]
+    E --> F[通过同一目录 FD 执行 replace]
+    F --> G[通过同一目录 FD 清理临时文件]
+    G --> H[仍需审查目标 basename TOCTOU]
+    W --> I[评估 Win32 原生句柄方案]
