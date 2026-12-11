@@ -1,0 +1,10 @@
+field,schema_constraint,instance_test,expected
+root,object; additionalProperties=false,exact key set equals required fields,no extra or missing properties
+format,const=robot-servo-bootstrap-checkpoint-lock,exact value equality,pass
+format_version,const=1,exact built-in int and value equality,pass
+pid,integer; minimum=1,exact built-in int; >= minimum; equals current PID,pass
+hostname,string; minLength=1,exact built-in str; length >= minLength,pass
+started_at_utc,string; format=date-time,parse full UTC-Z timestamp and round-trip exact text,pass
+run_definition_sha256,string; pattern=^[0-9a-f]{64}$,64 lowercase hexadecimal characters and equals current run fingerprint,pass
+lock_exclusivity,kernel flock exclusive nonblocking lock,second acquisition raises already-locked error,pass
+checkpoint_side_effect,checkpoint is not modified by lock metadata,checkpoint bytes before/inside lock remain identical,pass
