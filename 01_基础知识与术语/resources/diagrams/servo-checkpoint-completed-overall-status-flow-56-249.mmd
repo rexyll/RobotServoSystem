@@ -1,0 +1,16 @@
+flowchart TD
+    A[Read checkpoint and verify integrity] --> B[Validate required format and run identity]
+    B --> C[Validate status enum]
+    C --> D{completed_overall_status present?}
+    D -- Yes --> E{Value is a JSON string?}
+    D -- No --> F{Previous status is COMPLETED?}
+    E -- No --> X[Reject without checkpoint mutation]
+    E -- Yes --> G[Continue metadata validation]
+    F -- Yes --> X
+    F -- No --> G
+    G --> H[Validate schedule cache seeds and resume_count]
+    H --> I[Set in-memory status to IN_PROGRESS]
+    I --> J[Increment resume_count and persist]
+    J --> K[Recompute assessment]
+    K --> L[Write final overall status]
+    L --> M[Save status COMPLETED]
