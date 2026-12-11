@@ -2314,7 +2314,7 @@ def _record_fullfsync(fd, command, *args):
         trace_path = os.environ["SERVO_TEST_FULLFSYNC_TRACE_PATH"]
         kind = "directory" if stat.S_ISDIR(os.fstat(fd).st_mode) else "file"
         with open(trace_path, "a", encoding="utf-8") as stream:
-            stream.write(kind + "\n")
+            stream.write(kind + "\\n")
         return 0
     return _real_fcntl(fd, command, *args)
 
