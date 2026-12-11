@@ -750,3 +750,13 @@
 - 运行时与测试：`tools/servo_motor_thermal_profile_bootstrap_precision.py`、`tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`
 - Schema：`schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json`
 - 来源复用：SRC-01-1092。
+
+
+## 56.248 checkpoint replicate_cache全量校验
+- 研究报告：`../01.01_补充研究_56.248_Bootstrap_checkpoint缓存条目全量Schema与运行时语义校验.md`
+- 数据矩阵：`datasets/servo-checkpoint-replicate-cache-validation-56-248.csv`
+- 恢复流程：`diagrams/servo-checkpoint-replicate-cache-validation-flow-56-248.mmd`
+- 来源摘要：`webpages/servo-checkpoint-replicate-cache-sources-2026-12-11.md`
+- 运行时与测试：`tools/servo_motor_thermal_profile_bootstrap_precision.py`、`tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`
+- Schema：`schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json`
+- 来源登记：SRC-01-1093、SRC-01-1094。
