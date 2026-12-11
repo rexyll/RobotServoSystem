@@ -1,0 +1,27 @@
+name: Checkpoint POSIX dir_fd prototype
+on:
+  push:
+    branches: [main]
+    paths:
+      - "01_基础知识与术语/resources/tools/test_servo_checkpoint_dirfd_prototype.py"
+      - ".github/workflows/servo-checkpoint-dirfd-prototype.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  posix-dirfd-prototype:
+    name: POSIX dir_fd prototype (\${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: \${{ matrix.os }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run deterministic directory descriptor prototype tests
+        run: python "01_基础知识与术语/resources/tools/test_servo_checkpoint_dirfd_prototype.py"
