@@ -811,3 +811,12 @@
 - 测试：tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py（本轮未修改生产运行时）。
 - FRACAS/Taxonomy Run [#48735871940](https://github.com/rexyll/RobotServoSystem/actions/runs/48735871940) success：Linux 84/84；macOS 81通过/3项Linux专用skip。
 - macOS benchmark artifact [16496861013]；本轮无新增外部来源，不代表实物掉电、HIL或伺服实机验证。
+
+
+## 56.254 CLI结果父目录fstat失败后的恢复闭环
+- 研究报告：../01.01_补充研究_56.254_CLI结果父目录fstat失败后的checkpoint恢复闭环.md
+- 数据矩阵：datasets/servo-cli-output-parent-fstat-recovery-56-254.csv
+- 流程图：diagrams/servo-cli-output-parent-fstat-recovery-56-254.mmd
+- 测试：tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py（本轮未修改生产运行时）。
+- FRACAS/Taxonomy Run [#48739854297](https://github.com/rexyll/RobotServoSystem/actions/runs/48739854297) success：Linux 85/85；macOS 82通过/3项Linux专用skip。
+- macOS benchmark artifact [16497639578]；无新增外部来源；不代表真实文件系统元数据故障、掉电、HIL或伺服实机验证。

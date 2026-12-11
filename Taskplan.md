@@ -2854,3 +2854,14 @@
 - FRACAS/Taxonomy Run [#48735871940](https://github.com/rexyll/RobotServoSystem/actions/runs/48735871940) success：Linux checkpoint/CLI专项84/84；macOS专项84项中81通过、3项Linux专用进程控制测试按设计skip，两个job均success。
 - macOS原生目录/文件同步探测、checkpoint故障恢复、opt-in F_FULLFSYNC smoke及4 KiB benchmark成功；artifact [16496861013](https://github.com/rexyll/RobotServoSystem/actions/runs/48735871940/artifacts/16496861013)上传。
 - 本轮为软件故障注入，不代表真实权限变更、存储介质故障、物理掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+
+## 56.254 CLI结果父目录fstat失败后的checkpoint恢复闭环
+- 沿56.251～56.253细分POSIX结果父目录同步边界，补齐目录已成功打开、但对目录描述符执行os.fstat时发生错误的独立故障分支。
+- 新增正式CLI跨进程测试：当结果os.replace已成功、输出文件可见且目录描述符的设备号/inode匹配目标父目录时，对os.fstat注入EIO；同时在finally执行os.close后用原始fstat确认该描述符已关闭（EBADF）。
+- 验证首次CLI非零退出、结果JSON仍可见、checkpoint为COMPLETED且resume_count=0、临时文件清理；重新获取flock且checkpoint字节不变；关闭注入后重启同一CLI，复用完成态checkpoint并成功发布结果，resume_count=1。
+- 报告：01_基础知识与术语/01.01_补充研究_56.254_CLI结果父目录fstat失败后的checkpoint恢复闭环.md；CSV：resources/datasets/servo-cli-output-parent-fstat-recovery-56-254.csv；Mermaid：resources/diagrams/servo-cli-output-parent-fstat-recovery-56-254.mmd。
+- 测试提交：6f638274de6e9c101c425512fbd0bfdbdd2604a5；只增加测试与CSV/Mermaid证据，不改生产运行时、checkpoint v2 Schema、durability policy、flock实现或算法；无新增外部来源。
+- FRACAS/Taxonomy Run [#48739854297](https://github.com/rexyll/RobotServoSystem/actions/runs/48739854297) success：Linux validate job 149829141227与macOS portability job 149829141017均success；checkpoint/CLI专项两平台均运行85项，Linux 85/85通过，macOS 82通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增fstat失败、描述符关闭、checkpoint保留、flock释放及重试恢复测试两平台均通过。
+- macOS原生目录/文件同步探测、checkpoint与F_FULLFSYNC故障恢复、opt-in F_FULLFSYNC smoke及4 KiB durability benchmark成功；artifact [16497639578](https://github.com/rexyll/RobotServoSystem/actions/runs/48739854297/artifacts/16497639578)上传成功。
+- 本轮证明的是GitHub-hosted Linux/macOS软件故障注入和跨进程恢复控制流；EIO由测试夹具注入，不代表真实底层文件系统元数据错误、物理掉电、设备缓存持久性、文件系统崩溃一致性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。

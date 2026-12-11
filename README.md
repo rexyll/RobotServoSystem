@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.253；56.239～56.253相关checkpoint/结果发布补充研究均已完成CI验收；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.254；56.239～56.254相关checkpoint/结果发布补充研究均已完成CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -208,3 +208,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 测试提交：ba1c7614ae1d11b6c27afa8f7f0e151ee64feb6d。
 - FRACAS/Taxonomy Run [#48735871940](https://github.com/rexyll/RobotServoSystem/actions/runs/48735871940) success：Linux 84/84；macOS 81通过/3项Linux专用skip，两个job均success。
 - 研究游标56.253；01.01继续进行中，V1.0冻结基线23/269不变。
+
+
+## 56.254 Bootstrap结果父目录fstat失败恢复
+- 新增正式CLI故障注入：结果已由os.replace发布、父目录已打开后，目录描述符os.fstat抛出EIO；同时确认finally关闭fd。
+- 验证结果仍可见、checkpoint保持COMPLETED、flock释放；关闭故障重启后复用checkpoint并成功发布，resume_count=1。
+- FRACAS/Taxonomy Run [#48739854297](https://github.com/rexyll/RobotServoSystem/actions/runs/48739854297) success：Linux 85/85；macOS 82通过/3项Linux专用skip，两个job均成功。
+- 研究游标56.254；V1.0冻结基线23/269不变，01.01进行中。
