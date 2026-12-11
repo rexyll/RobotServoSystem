@@ -1504,6 +1504,126 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             self.assertEqual(completed["status"], "COMPLETED")
             self.assertEqual(completed["resume_count"], 1)
 
+    def test_cli_output_directory_fsync_failure_releases_lock_and_completed_checkpoint_can_retry(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inject_dir = root / "fsync-injection"
+            inject_dir.mkdir()
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            output_path = root / "result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            # Inject only after the result pathname is visible. This proves the
+            # failure is in the parent-directory fsync after os.replace(), not
+            # during checkpoint persistence or result-file content fsync.
+            sitecustomize = """import errno
+import os
+import stat
+
+_real_fsync = os.fsync
+
+def _inject_output_parent_fsync_failure(fd):
+    if os.environ.get("SERVO_TEST_FAIL_OUTPUT_PARENT_FSYNC") == "1":
+        try:
+            is_directory = stat.S_ISDIR(os.fstat(fd).st_mode)
+        except OSError:
+            is_directory = False
+        output_path = os.environ.get("SERVO_TEST_OUTPUT_PATH")
+        if is_directory and output_path and os.path.isfile(output_path):
+            raise OSError(
+                errno.EIO,
+                "injected CLI output parent directory fsync failure",
+            )
+    return _real_fsync(fd)
+
+os.fsync = _inject_output_parent_fsync
+"""
+            (inject_dir / "sitecustomize.py").write_text(
+                sitecustomize, encoding="utf-8"
+            )
+
+            environment = dict(os.environ)
+            existing_pythonpath = environment.get("PYTHONPATH", "")
+            environment["PYTHONPATH"] = (
+                str(inject_dir) + os.pathsep + str(module_dir)
+                + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
+            )
+            environment["SERVO_TEST_FAIL_OUTPUT_PARENT_FSYNC"] = "1"
+            environment["SERVO_TEST_OUTPUT_PATH"] = str(output_path)
+            command = [
+                sys.executable,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+                "--checkpoint-every-replicates",
+                "1",
+                "--output",
+                str(output_path),
+            ]
+
+            failed = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn(
+                "injected CLI output parent directory fsync failure",
+                failed.stderr,
+            )
+
+            # os.replace() has already published the output, but the directory
+            # sync is unconfirmed. The completed checkpoint remains resumable.
+            self.assertTrue(output_path.is_file())
+            failed_result = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(failed_result["checkpointing"]["status"], "COMPLETED")
+            checkpoint_bytes = checkpoint_path.read_bytes()
+            failed_checkpoint = json.loads(checkpoint_bytes.decode("utf-8"))
+            self.assertEqual(failed_checkpoint["status"], "COMPLETED")
+            self.assertEqual(failed_checkpoint["resume_count"], 0)
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
+            # A new process can acquire the same lock: the failed CLI released it.
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), checkpoint_bytes)
+
+            environment.pop("SERVO_TEST_FAIL_OUTPUT_PARENT_FSYNC")
+            recovered = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            self.assertEqual(recovered.returncode, 0, recovered.stderr)
+            recovered_result = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertTrue(
+                recovered_result["checkpointing"]["resumed_existing_checkpoint"]
+            )
+            self.assertEqual(recovered_result["checkpointing"]["resume_count"], 1)
+            self.assertEqual(recovered_result["checkpointing"]["status"], "COMPLETED")
+            completed_checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            self.assertEqual(completed_checkpoint["status"], "COMPLETED")
+            self.assertEqual(completed_checkpoint["resume_count"], 1)
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
     def test_killed_cli_releases_lock_and_resumes_last_durable_checkpoint(self):
         if bootstrap_precision.fcntl is None or not sys.platform.startswith("linux"):
             self.skipTest("requires Linux POSIX flock and SIGKILL")

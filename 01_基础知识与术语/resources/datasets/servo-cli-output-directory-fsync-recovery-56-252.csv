@@ -1,0 +1,7 @@
+case_id,stage,injection_or_condition,expected_outcome,assertion,evidence_boundary
+56.252-01,checkpoint persistence,output path does not yet exist,checkpoint fsync succeeds,checkpoint reaches COMPLETED before output publication,subprocess fault injection
+56.252-02,result content sync,temporary result file descriptor,regular-file fsync succeeds,only parent-directory fsync is faulted,subprocess fault injection
+56.252-03,result publication,os.replace has made output path visible,inject EIO on parent-directory fsync,CLI exits nonzero and output remains visible,process-level control-flow test
+56.252-04,lock lifecycle,CLI exits after post-replace fsync failure,flock is released,another process/context reacquires the same checkpoint lock,POSIX flock test
+56.252-05,recovery,re-run with fault disabled and same input/checkpoint/output,completed checkpoint is reused and result is published,resumed_existing_checkpoint=true and resume_count increments to 1,process-level recovery test
+56.252-06,cleanup,temporary-file and checkpoint state audit,no temporary result files remain,completed checkpoint survives and retry remains successful,process-level filesystem assertions
