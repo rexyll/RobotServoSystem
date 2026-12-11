@@ -1,0 +1,12 @@
+case_id,stage,injection_or_condition,expected_outcome,assertion,evidence_boundary
+56.259-01,initial checkpoint,checkpoint status IN_PROGRESS and replicate_cache empty,no fault is injected,initial checkpoint temporary file closes and is atomically replaced,subprocess fault-injection test
+56.259-02,bootstrap attempt,first attempt_record is appended to cache,checkpoint callback starts writing progress snapshot,attempt count becomes positive,subprocess fault-injection test
+56.259-03,temporary checkpoint file,NamedTemporaryFile is under checkpoint parent and JSON contains IN_PROGRESS attempt cache,match exact .checkpoint.json.*.tmp pathname and parse snapshot,marker identifies target temp file before os.replace,subprocess fault-injection test
+56.259-04,file close boundary,original NamedTemporaryFile __exit__ completes real close,real os.fstat on saved fd returns EBADF,descriptor is closed before wrapper reports error,deterministic close-boundary wrapper
+56.259-05,close error report,wrapper raises EIO after real close and before context manager returns,os.replace is not reached,CLI reports close-boundary error,subprocess fault-injection test
+56.259-06,temporary cleanup,failed _save_checkpoint_atomic unwinds its finally block,temp file is removed,checkpoint directory has no leftover .tmp files,filesystem assertion
+56.259-07,exception checkpoint rewrite,CLI exception handler invokes _save_checkpoint_atomic again,one-shot fault switch is disabled for subsequent saves,IN_PROGRESS checkpoint retains the exact attempt record,subprocess fault-injection test
+56.259-08,lock and output,first CLI exits nonzero after callback close error,flock releases and result remains unpublished,checkpoint bytes stable during lock probe,process-level assertion
+56.259-09,recovery,restart with close fault disabled,IN_PROGRESS checkpoint is reused and computation completes,resumed_existing_checkpoint true and resume_count one,process-level recovery test
+56.259-10,cache reuse,final output exposes cache metrics,bootstrap_replicates_reused greater than zero,first-run attempt is identical in final checkpoint,process-level assertion
+56.259-11,cleanup,post-failure and post-retry filesystem audit,no checkpoint or result temp files remain,both directories checked,filesystem assertion
