@@ -1,0 +1,11 @@
+case_id,stage,injection_or_condition,expected_outcome,assertion,evidence_boundary
+56.258-01,initial checkpoint,checkpoint status IN_PROGRESS and replicate_cache empty,no fault is injected,initial checkpoint temp file fsync and replace succeed,subprocess fault-injection test
+56.258-02,bootstrap attempt,first attempt_record is appended to cache,checkpoint callback begins writing a progress snapshot,attempt count becomes positive,subprocess fault-injection test
+56.258-03,temporary checkpoint file,NamedTemporaryFile exists in checkpoint parent and contains IN_PROGRESS cache with attempt,fd device/inode matches the actual temp file,marker identifies the exact temp file before os.replace,subprocess fault-injection test
+56.258-04,file fsync,os.fsync on that temp file raises EIO before the real fsync call,progress snapshot is not replaced,prior checkpoint remains the previous snapshot,subprocess fault-injection test
+56.258-05,temporary cleanup,failed _save_checkpoint_atomic unwinds its finally block,temp file is removed,checkpoint directory has no leftover .tmp files,filesystem assertion
+56.258-06,exception checkpoint rewrite,CLI exception handler calls _save_checkpoint_atomic again,fault is one-shot and follow-up temp file fsync succeeds,checkpoint now contains the completed attempt,subprocess fault-injection test
+56.258-07,lock and output,CLI exits nonzero after callback fsync error,flock releases and result remains unpublished,checkpoint bytes stable during lock probe,process-level assertion
+56.258-08,recovery,restart with fsync fault disabled,IN_PROGRESS checkpoint is reused and computation completes,resumed_existing_checkpoint true and resume_count one,process-level recovery test
+56.258-09,cache reuse,final output exposes cache metrics,bootstrap_replicates_reused greater than zero,first failed-run attempt is identical in final checkpoint,process-level assertion
+56.258-10,cleanup,post-failure and post-retry filesystem audit,no checkpoint or result temp files remain,both directories checked,filesystem assertion

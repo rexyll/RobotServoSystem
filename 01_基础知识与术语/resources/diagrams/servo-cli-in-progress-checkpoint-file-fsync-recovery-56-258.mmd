@@ -1,0 +1,23 @@
+flowchart TD
+    A[Start CLI with IN_PROGRESS checkpoint] --> B[Acquire checkpoint flock]
+    B --> C[Complete first bootstrap replicate]
+    C --> D[Append attempt record to cache]
+    D --> E[Write checkpoint temporary file]
+    E --> F[Identify exact temp fd by device and inode]
+    F --> G[Inject EIO before file fsync]
+    G --> H[Atomic replace does not occur]
+    H --> I[Temporary file is removed]
+    I --> J[CLI exception handler retries checkpoint save]
+    J --> K[One-shot fault is spent; follow-up save succeeds]
+    K --> L[CLI exits nonzero; IN_PROGRESS checkpoint retains attempt]
+    L --> M[Lock releases; result remains unpublished]
+    M --> N[Reacquire lock and verify checkpoint bytes]
+    N --> O[Disable fault and restart CLI]
+    O --> P[Reuse persisted attempt record]
+    P --> Q[Complete remaining bootstrap work]
+    Q --> R[Publish result and COMPLETED checkpoint]
+
+    classDef success fill:#d9ead3,stroke:#38761d,color:#000
+    classDef fault fill:#fce5cd,stroke:#b45f06,color:#000
+    class G,H,L fault
+    class J,K,O,P,Q,R success
