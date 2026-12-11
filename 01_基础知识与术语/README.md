@@ -24,7 +24,7 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.249「Bootstrap checkpoint完成态结果元数据与状态一致性」（本轮实现、Schema和测试已提交，CI待验收；01.01整体仍进行中）。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
+- 01.01 正文内部研究游标：56.249「Bootstrap checkpoint完成态结果元数据与状态一致性」（本轮研究、实现、测试及双平台CI验收已完成；01.01整体仍进行中）。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列，term_id唯一连续；历史映射状态63条、活动词条1,350条。仅RBS-TERM-1165、1181两个既有历史映射仍为空source_id，其他来源均可解析。
 - 本轮残差诊断直接资料：SRC-01-0088、SRC-01-0702、SRC-01-0703；摘要及2026-12-09出版记录复核位于`resources/webpages/servo-current-feedback-fault-diagnostics.md`。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。已于56.183完成核心48项定义适用范围/别名/来源质量深度复核；全局语义治理仍在继续，01.01尚未达到章节验收条件。
@@ -1814,4 +1814,5 @@
 - checkpoint status=COMPLETED必须有completed_overall_status；字段存在时始终必须是string。
 - IN_PROGRESS阶段仍允许该字段缺失，也允许保留上次完成态的string结果。Schema条件约束与运行时失败关闭一致。
 - 报告：`01.01_补充研究_56.249_Bootstrap_checkpoint完成态结果元数据与状态一致性.md`；CSV矩阵、Mermaid流程图位于resources。
-- CI待最终验收。
+- FRACAS/Taxonomy Run [#290](https://github.com/rexyll/RobotServoSystem/actions/runs/48728371685)：Linux checkpoint专项80/80；macOS 77通过、3项Linux专用进程控制测试按设计skip。
+- Servo safety audit Run [#510](https://github.com/rexyll/RobotServoSystem/actions/runs/48728465570)：test与collector-integration-smoke成功。
