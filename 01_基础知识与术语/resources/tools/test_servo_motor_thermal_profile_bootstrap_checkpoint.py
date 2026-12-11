@@ -417,6 +417,57 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             self.assertEqual(recovered["resume_count"], 1)
             self.assertEqual(path.read_bytes(), original_bytes)
 
+    def test_atomic_checkpoint_parent_directory_rename_during_sync_can_orphan_temp_file(self):
+        base_case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-PARENT-DIRECTORY-RENAMED",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent = root / "checkpoint-dir"
+            parent.mkdir()
+            displaced_parent = root / "displaced-checkpoint-dir"
+            path = parent / "bootstrap-checkpoint.json"
+            checkpoint, _ = _load_or_create_checkpoint(path, base_case)
+            _save_checkpoint_atomic(path, checkpoint)
+            original_bytes = path.read_bytes()
+            changed = dict(checkpoint)
+            changed["resume_count"] = 31
+            real_sync = bootstrap_precision._sync_checkpoint_descriptor
+
+            def rename_parent_after_temp_sync(fd, durability_mode):
+                result = real_sync(fd, durability_mode)
+                if displaced_parent.exists():
+                    return result
+                os.rename(parent, displaced_parent)
+                parent.mkdir()
+                return result
+
+            with patch.object(
+                bootstrap_precision,
+                "_sync_checkpoint_descriptor",
+                side_effect=rename_parent_after_temp_sync,
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "target inode changed during atomic save"
+                ):
+                    _save_checkpoint_atomic(path, changed)
+
+            # The path-based finally cleanup resolves through the replacement
+            # directory. The original temporary entry is still in the renamed
+            # directory and is therefore observable as an orphan.
+            self.assertEqual(
+                (displaced_parent / path.name).read_bytes(), original_bytes
+            )
+            leftovers = list(
+                displaced_parent.glob(".bootstrap-checkpoint.json.*.tmp")
+            )
+            self.assertEqual(len(leftovers), 1)
+            self.assertFalse(list(parent.glob(".bootstrap-checkpoint.json.*.tmp")))
+
     def test_atomic_checkpoint_rejects_target_inode_replacement_during_temporary_sync(self):
         base_case = {
             "operation": "bootstrap_profile_precision_assessment",
