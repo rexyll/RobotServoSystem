@@ -1,0 +1,10 @@
+case_id,stage,injection_or_condition,expected_outcome,assertion,evidence_boundary
+56.255-01,checkpoint persistence,checkpoint reaches COMPLETED before output publication,close fault is not injected,checkpoint remains reusable,subprocess fault-injection test
+56.255-02,result publication,temporary result fsync and os.replace succeed,result is visible before output parent sync,result JSON parses as COMPLETED,subprocess fault-injection test
+56.255-03,result parent sync,os.fsync succeeds on directory fd matching output parent,sync-success flag is recorded before close,close injection is restricted to the final descriptor release,subprocess fault-injection test
+56.255-04,result parent close,real os.close releases directory fd then wrapper raises EIO,CLI exits nonzero with injected close error,deterministic close-boundary simulation rather than an actual filesystem close failure
+56.255-05,descriptor cleanup,raw fstat after real close,descriptor returns EBADF,close marker confirms fd release,subprocess fault-injection test
+56.255-06,checkpoint preservation,close-boundary error after result publication,checkpoint remains COMPLETED with resume_count zero,checkpoint bytes remain readable and unchanged,process-level assertion
+56.255-07,lock lifecycle,CLI exits after injected close error,flock is released,second context reacquires same checkpoint lock,POSIX flock test
+56.255-08,recovery,retry after disabling close injection,completed checkpoint is reused and output publication succeeds,resumed_existing_checkpoint true and resume_count one,process-level recovery test
+56.255-09,cleanup,post-failure and post-retry directory audit,no temporary output artifacts remain,temporary output file cleanup confirmed,process-level filesystem assertions

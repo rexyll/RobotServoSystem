@@ -1629,6 +1629,188 @@ runpy.run_path(tool_path, run_name="__main__")
             self.assertEqual(completed_checkpoint["resume_count"], 1)
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
+    def test_cli_output_parent_directory_close_failure_releases_lock_and_completed_checkpoint_can_retry(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            output_path = root / "result.json"
+            close_marker = root / "directory-close-failure.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            # Model a close call that releases the target directory fd and
+            # then reports EIO. This keeps descriptor state deterministic
+            # across Linux/macOS while exercising _fsync_directory's finally.
+            launcher = """import errno
+import json
+import os
+import runpy
+import stat
+import sys
+
+tool_path = sys.argv[1]
+cli_arguments = sys.argv[2:]
+sys.path.insert(0, os.path.dirname(tool_path))
+sys.argv = [tool_path] + cli_arguments
+
+_real_fstat = os.fstat
+_real_fsync = os.fsync
+_real_close = os.close
+expected_parent_stat = os.stat(os.environ["SERVO_TEST_OUTPUT_PARENT"])
+_directory_fsync_succeeded = False
+_close_failure_injected = False
+
+def _track_output_parent_fsync(fd):
+    global _directory_fsync_succeeded
+    info = _real_fstat(fd)
+    output_path = os.environ.get("SERVO_TEST_OUTPUT_PATH")
+    is_output_parent = (
+        output_path
+        and os.path.isfile(output_path)
+        and stat.S_ISDIR(info.st_mode)
+        and info.st_dev == expected_parent_stat.st_dev
+        and info.st_ino == expected_parent_stat.st_ino
+    )
+    result = _real_fsync(fd)
+    if is_output_parent:
+        _directory_fsync_succeeded = True
+    return result
+
+def _inject_output_parent_close_failure(fd):
+    global _close_failure_injected
+    info = _real_fstat(fd)
+    output_path = os.environ.get("SERVO_TEST_OUTPUT_PATH")
+    is_output_parent = (
+        output_path
+        and os.path.isfile(output_path)
+        and stat.S_ISDIR(info.st_mode)
+        and info.st_dev == expected_parent_stat.st_dev
+        and info.st_ino == expected_parent_stat.st_ino
+    )
+    if (
+        os.environ.get("SERVO_TEST_FAIL_OUTPUT_PARENT_CLOSE") == "1"
+        and _directory_fsync_succeeded
+        and is_output_parent
+        and not _close_failure_injected
+    ):
+        # Close successfully first so the test can deterministically assert
+        # cleanup; then inject the error reported by the close boundary.
+        result = _real_close(fd)
+        try:
+            _real_fstat(fd)
+            descriptor_closed = False
+        except OSError as error:
+            descriptor_closed = error.errno == errno.EBADF
+        _close_failure_injected = True
+        with open(
+            os.environ["SERVO_TEST_CLOSE_MARKER"],
+            "w",
+            encoding="utf-8",
+        ) as stream:
+            json.dump(
+                {
+                    "directory_fsync_succeeded": _directory_fsync_succeeded,
+                    "close_reported_error": True,
+                    "closed_after_close": descriptor_closed,
+                },
+                stream,
+            )
+        raise OSError(
+            errno.EIO,
+            "injected CLI output parent directory close failure",
+        )
+    return _real_close(fd)
+
+os.fsync = _track_output_parent_fsync
+os.close = _inject_output_parent_close_failure
+runpy.run_path(tool_path, run_name="__main__")
+"""
+            environment = dict(os.environ)
+            environment["SERVO_TEST_FAIL_OUTPUT_PARENT_CLOSE"] = "1"
+            environment["SERVO_TEST_OUTPUT_PATH"] = str(output_path)
+            environment["SERVO_TEST_OUTPUT_PARENT"] = str(root.resolve())
+            environment["SERVO_TEST_CLOSE_MARKER"] = str(close_marker)
+            command = [
+                sys.executable,
+                "-c",
+                launcher,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+                "--checkpoint-every-replicates",
+                "1",
+                "--output",
+                str(output_path),
+            ]
+
+            failed = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            self.assertNotEqual(failed.returncode, 0, failed.stdout + failed.stderr)
+            self.assertIn(
+                "injected CLI output parent directory close failure",
+                failed.stderr,
+            )
+
+            # The directory fsync already succeeded and the real close ran,
+            # but the injected close-boundary error still fails the CLI call.
+            self.assertTrue(output_path.is_file())
+            failed_result = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(failed_result["checkpointing"]["status"], "COMPLETED")
+            self.assertTrue(close_marker.is_file())
+            close_record = json.loads(close_marker.read_text(encoding="utf-8"))
+            self.assertTrue(close_record["directory_fsync_succeeded"])
+            self.assertTrue(close_record["close_reported_error"])
+            self.assertTrue(close_record["closed_after_close"])
+
+            checkpoint_bytes = checkpoint_path.read_bytes()
+            failed_checkpoint = json.loads(checkpoint_bytes.decode("utf-8"))
+            self.assertEqual(failed_checkpoint["status"], "COMPLETED")
+            self.assertEqual(failed_checkpoint["resume_count"], 0)
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
+            # The CLI unwinds its lock context despite the final close error.
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), checkpoint_bytes)
+
+            environment.pop("SERVO_TEST_FAIL_OUTPUT_PARENT_CLOSE")
+            recovered = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            self.assertEqual(recovered.returncode, 0, recovered.stderr)
+            recovered_result = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertTrue(
+                recovered_result["checkpointing"]["resumed_existing_checkpoint"]
+            )
+            self.assertEqual(recovered_result["checkpointing"]["resume_count"], 1)
+            self.assertEqual(recovered_result["checkpointing"]["status"], "COMPLETED")
+            completed_checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            self.assertEqual(completed_checkpoint["status"], "COMPLETED")
+            self.assertEqual(completed_checkpoint["resume_count"], 1)
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
     def test_cli_output_parent_directory_fstat_failure_releases_lock_and_completed_checkpoint_can_retry(self):
         if bootstrap_precision.fcntl is None:
             self.skipTest("POSIX flock is unavailable")
