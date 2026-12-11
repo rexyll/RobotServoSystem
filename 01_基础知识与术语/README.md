@@ -1831,3 +1831,11 @@
 - 关闭注入并重启CLI，复用完成态checkpoint成功发布结果，resume_count递增到1。仅修改测试，不改变生产运行时或checkpoint格式。
 - 报告：01.01_补充研究_56.252_CLI结果父目录fsync失败后的checkpoint恢复闭环.md；CSV和Mermaid位于resources。
 - FRACAS/Taxonomy Run [#48734773007](https://github.com/rexyll/RobotServoSystem/actions/runs/48734773007) success：Linux 83/83；macOS 80通过/3项Linux专用skip，两个job均success。
+
+
+## 56.253 CLI结果父目录打开失败后的checkpoint恢复闭环
+- 新增正式CLI子进程故障注入：结果os.replace已完成且输出文件可见时，使父目录os.open返回EACCES。
+- 验证checkpoint仍为COMPLETED、resume_count=0、锁释放且没有临时文件；关闭注入重启CLI，复用checkpoint并发布成功，resume_count=1。
+- 报告：01.01_补充研究_56.253_CLI结果父目录打开失败后的checkpoint恢复闭环.md；CSV与Mermaid流程图位于resources。
+- FRACAS/Taxonomy Run [#48735871940](https://github.com/rexyll/RobotServoSystem/actions/runs/48735871940) success：Linux 84/84；macOS 81通过/3项Linux专用skip。新增测试两平台均通过。
+- 本轮只修改测试及知识库文档，不改生产运行时、checkpoint schema或锁实现；不代表实物存储/掉电/HIL验证。

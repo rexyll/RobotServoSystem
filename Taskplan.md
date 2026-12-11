@@ -2843,3 +2843,14 @@
 - 首次Run #48734500137因sitecustomize故障注入未进入CLI子进程而失败，属于测试夹具问题；改为启动器直接包装os.fsync后，FRACAS/Taxonomy Run [#48734773007](https://github.com/rexyll/RobotServoSystem/actions/runs/48734773007) success：Linux checkpoint/CLI 83/83；macOS 83项中80通过、3项Linux专用进程控制测试按设计skip，两个job均success。
 - macOS原生目录/文件同步探测、checkpoint恢复、opt-in F_FULLFSYNC smoke及4 KiB benchmark成功；artifact [16496690517](https://github.com/rexyll/RobotServoSystem/actions/runs/48734773007/artifacts/16496690517)上传。
 - 本轮为软件故障注入和跨进程恢复测试，不代表真实掉电、设备缓存持久性、文件系统崩溃一致性、网络文件系统、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+
+## 56.253 CLI结果父目录打开失败后的checkpoint恢复闭环
+- 沿56.251/56.252结果发布持久性链路，新增父目录同步的更早失败分支：结果os.replace已成功，但打开结果父目录的os.open直接返回EACCES。
+- 仅当目标输出已可见且被打开路径为其规范父目录时注入故障，避免影响checkpoint保存及临时结果文件创建。
+- 验证CLI失败退出后结果可见、checkpoint保持COMPLETED且resume_count=0、临时文件无残留、flock释放；关闭故障重启同一CLI后复用checkpoint并成功发布，resume_count=1。
+- 报告：01_基础知识与术语/01.01_补充研究_56.253_CLI结果父目录打开失败后的checkpoint恢复闭环.md；CSV与Mermaid位于resources/datasets、resources/diagrams。
+- 测试提交ba1c7614ae1d11b6c27afa8f7f0e151ee64feb6d；只修改测试与验收产物，不改生产运行时、checkpoint v2 Schema、durability policy、锁实现或算法；无新增外部来源。
+- FRACAS/Taxonomy Run [#48735871940](https://github.com/rexyll/RobotServoSystem/actions/runs/48735871940) success：Linux checkpoint/CLI专项84/84；macOS专项84项中81通过、3项Linux专用进程控制测试按设计skip，两个job均success。
+- macOS原生目录/文件同步探测、checkpoint故障恢复、opt-in F_FULLFSYNC smoke及4 KiB benchmark成功；artifact [16496861013](https://github.com/rexyll/RobotServoSystem/actions/runs/48735871940/artifacts/16496861013)上传。
+- 本轮为软件故障注入，不代表真实权限变更、存储介质故障、物理掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
