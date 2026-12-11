@@ -2797,7 +2797,7 @@
 - 新增状态/类型矩阵：IN_PROGRESS缺失/字符串、COMPLETED字符串、以及非string JSON值；新增CLI闭环验证缺失元数据时恢复失败、无输出发布、checkpoint字节不变、flock释放，修复后恢复成功。
 - 专题报告：`01_基础知识与术语/01.01_补充研究_56.249_Bootstrap_checkpoint完成态结果元数据与状态一致性.md`；CSV矩阵与Mermaid流程图归档于resources。
 - 复用SRC-01-1092（JSON Schema Draft 2020-12），不新增外部来源。
-- CI待最终验收；软件恢复测试不代表物理掉电、设备缓存持久性、HIL或伺服实机验证。V1.0冻结基线23/269不变，01.01继续进行中，01.02未启动。
+- FRACAS/Taxonomy Run #290 与 Servo safety audit Run #510 均已通过；软件恢复测试不代表物理掉电、设备缓存持久性、HIL或伺服实机验证。V1.0冻结基线23/269不变，01.01继续进行中，01.02未启动。
 
 
 ### 56.249 最终CI验收
