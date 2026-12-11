@@ -1816,3 +1816,18 @@
 - 报告：`01.01_补充研究_56.249_Bootstrap_checkpoint完成态结果元数据与状态一致性.md`；CSV矩阵、Mermaid流程图位于resources。
 - FRACAS/Taxonomy Run [#290](https://github.com/rexyll/RobotServoSystem/actions/runs/48728371685)：Linux checkpoint专项80/80；macOS 77通过、3项Linux专用进程控制测试按设计skip。
 - Servo safety audit Run [#510](https://github.com/rexyll/RobotServoSystem/actions/runs/48728465570)：test与collector-integration-smoke成功。
+
+
+## 56.250 Bootstrap checkpoint锁sidecar Schema实例验证
+- 扩展真实.lock sidecar测试，核验必需字段、额外字段禁用、字段类型/常量、PID、hostname、UTC-Z时间戳和SHA-256格式；保留内核flock排他性断言。
+- FRACAS/Taxonomy Run [#48730113047](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113047) 与 Servo safety audit Run [#48730113108](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113108)成功。
+
+## 56.251 CLI结果原子发布POSIX目录同步回退
+- POSIX结果发布统一复用_fsync_directory，缺少O_DIRECTORY时回退到O_RDONLY + fstat/S_ISDIR；非POSIX行为保持不变。
+- 新增正常回退、非目录拒绝和replace后可见提交测试。FRACAS/Taxonomy Run [#48733096956](https://github.com/rexyll/RobotServoSystem/actions/runs/48733096956) Linux 82/82；macOS 79通过/3项Linux专用skip。
+
+## 56.252 CLI结果父目录fsync失败后的checkpoint恢复闭环
+- 新增正式CLI子进程故障注入：在结果路径已可见且目录描述符同步时注入EIO，验证结果可见、checkpoint保持COMPLETED、锁释放和无临时文件。
+- 关闭注入并重启CLI，复用完成态checkpoint成功发布结果，resume_count递增到1。仅修改测试，不改变生产运行时或checkpoint格式。
+- 报告：01.01_补充研究_56.252_CLI结果父目录fsync失败后的checkpoint恢复闭环.md；CSV和Mermaid位于resources。
+- FRACAS/Taxonomy Run [#48734773007](https://github.com/rexyll/RobotServoSystem/actions/runs/48734773007) success：Linux 83/83；macOS 80通过/3项Linux专用skip，两个job均success。

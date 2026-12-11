@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.251；56.239～56.251相关checkpoint/结果发布补充研究均已完成CI验收；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.252；56.239～56.252相关checkpoint/结果发布补充研究均已完成CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -192,3 +192,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.251 CLI结果原子发布的POSIX父目录fsync回退
 - POSIX CLI输出发布统一复用`_fsync_directory`，补齐缺少`O_DIRECTORY`时的`O_RDONLY + fstat`回退；非POSIX平台行为不变。
 - 新增正常回退、非目录描述符拒绝及replace后可见提交测试。FRACAS/Taxonomy Run [#48733096956](https://github.com/rexyll/RobotServoSystem/actions/runs/48733096956) Linux 82/82；macOS 79通过/3项Linux专用skip，两个job均success。
+
+
+## 56.252 CLI结果父目录fsync失败后的checkpoint恢复闭环
+- 新增正式CLI跨进程故障测试：仅在结果文件完成os.replace并可见后，对父目录fsync注入EIO。
+- 验证首次CLI失败退出后checkpoint仍为COMPLETED、结果可见、flock释放且无临时文件；关闭故障后重新启动CLI可恢复并完成结果发布，resume_count=1。
+- 测试提交：25d747f01e1f9339dfbc6cd005003aecb0c247e2；跨平台注入修正：f5390b972404afe2dea25fedf9338555f6297fc6。
+- FRACAS/Taxonomy Run [#48734773007](https://github.com/rexyll/RobotServoSystem/actions/runs/48734773007) success：Linux 83/83；macOS 80通过/3项Linux专用skip，两个job均success。
+- 研究游标56.252；01.01继续进行中，V1.0冻结基线23/269不变。测试不代表真实掉电、设备缓存持久性、HIL或伺服实机验证。

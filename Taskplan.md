@@ -2832,3 +2832,14 @@
 - 测试过程：Run #48732893590的macOS测试因`/var`与`/private/var`路径别名导致故障注入重定向未命中；比较规范化路径身份后，最终Run #48733096956双平台成功。该失败是测试夹具跨平台路径假设，不是生产代码回归。
 - 父目录同步发生在replace之后；失败时新结果可能已可见但崩溃持久性未确认，异常向调用方传播。本轮不代表实际设备缓存刷新、物理掉电、网络文件系统、多主机锁、HIL或伺服实机验证。
 - V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+
+## 56.252 CLI结果父目录fsync失败后的checkpoint恢复闭环
+- 沿56.251的POSIX目录同步修正，补齐正式CLI在结果os.replace成功、父目录fsync随后返回EIO时的跨进程恢复闭环。
+- 以子进程启动器在生产CLI入口执行前包装os.fsync，仅当输出路径已经可见且描述符是目录时注入故障；避免依赖sitecustomize自动发现。
+- 首次CLI必须非零退出，输出文件已可见、checkpoint保持COMPLETED且resume_count=0、临时文件清理；随后重新获取flock证明释放。关闭注入后重启CLI，要求复用完成态checkpoint并成功发布，resume_count=1。
+- 报告：01_基础知识与术语/01.01_补充研究_56.252_CLI结果父目录fsync失败后的checkpoint恢复闭环.md；CSV与Mermaid流程图位于resources/datasets、resources/diagrams。
+- 测试提交25d747f01e1f9339dfbc6cd005003aecb0c247e2；跨平台注入修正f5390b972404afe2dea25fedf9338555f6297fc6。未改生产代码、checkpoint v2 Schema、durability policy或锁实现；无新增外部来源。
+- 首次Run #48734500137因sitecustomize故障注入未进入CLI子进程而失败，属于测试夹具问题；改为启动器直接包装os.fsync后，FRACAS/Taxonomy Run [#48734773007](https://github.com/rexyll/RobotServoSystem/actions/runs/48734773007) success：Linux checkpoint/CLI 83/83；macOS 83项中80通过、3项Linux专用进程控制测试按设计skip，两个job均success。
+- macOS原生目录/文件同步探测、checkpoint恢复、opt-in F_FULLFSYNC smoke及4 KiB benchmark成功；artifact [16496690517](https://github.com/rexyll/RobotServoSystem/actions/runs/48734773007/artifacts/16496690517)上传。
+- 本轮为软件故障注入和跨进程恢复测试，不代表真实掉电、设备缓存持久性、文件系统崩溃一致性、网络文件系统、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
