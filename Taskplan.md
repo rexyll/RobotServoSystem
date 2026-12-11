@@ -2939,3 +2939,11 @@
 - 报告：01_基础知识与术语/01.01_补充研究_56.261_checkpoint临时文件清理失败时的原始同步异常保留与残留可观测性.md；CSV：resources/datasets/servo-checkpoint-temp-cleanup-failure-56-261.csv；Mermaid：resources/diagrams/servo-checkpoint-temp-cleanup-failure-flow-56-261.mmd。
 - 测试提交：ab1b3357bb44183a2219de04dde49a5e014555a7；仅增加测试与研究证据，不修改生产运行时、checkpoint v2 Schema、durability policy、flock或算法。
 - CI尚待确认；在Linux与macOS workflow均完成前，不将本项标记为通过。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+
+## 56.262 checkpoint临时文件写入期间出现硬链接别名时的原子保存拒绝与清理
+- 补充覆盖checkpoint原子保存初始单链接检查通过后、临时文件写入/同步期间出现硬链接别名的竞态窗口。
+- 新增测试在候选临时文件同步阶段为原checkpoint创建硬链接，验证临时文件关闭后、os.replace前的第二次单链接检查拒绝保存，原checkpoint与别名字节不变，临时文件被清理；删除别名后旧checkpoint可恢复。
+- 报告：01_基础知识与术语/01.01_补充研究_56.262_checkpoint临时文件写入期间出现硬链接别名时的原子保存拒绝与清理.md；CSV：resources/datasets/servo-checkpoint-late-hardlink-race-56-262.csv；Mermaid：resources/diagrams/servo-checkpoint-late-hardlink-race-56-262.mmd。
+- 测试提交：c614b396119b41d05a317ce641bbe4693fa002f2；仅增加测试和证据，不修改生产运行时、checkpoint Schema、durability policy、flock或算法。CI待确认。
+- V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
