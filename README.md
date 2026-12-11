@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.258；56.239～56.258相关checkpoint/结果发布补充研究已完成Linux/macOS CI验收；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.259；56.239～56.258相关checkpoint/结果发布补充研究已完成Linux/macOS CI验收；56.259 Linux专项90/90通过，macOS复验待完成；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
