@@ -8,7 +8,7 @@ flowchart TD
     F -- No --> X
     F -- Yes --> G{State has exact required fields?}
     G -- No --> X
-    G -- Yes --> H{case_fingerprint equals cache key?}
+    G -- Yes --> H{case_fingerprint is valid independent SHA-256?}
     H -- No --> X
     H -- Yes --> I[Validate version seed null value and attempts]
     I --> J[Validate each attempt fields counters and LR semantics]
