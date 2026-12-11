@@ -251,3 +251,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 研究报告、CSV和Mermaid已归档至01.01及对应resources目录。
 - 测试提交：`ab1b3357bb44183a2219de04dde49a5e014555a7`；CI待确认。
 - 研究游标56.261；V1.0冻结基线23/269不变，01.01进行中。
+
+
+## 56.262 checkpoint写入期间硬链接别名竞态防护
+- 新增测试：在候选checkpoint临时文件同步期间为原checkpoint创建硬链接，验证os.replace前的二次单链接检查拒绝提交、旧checkpoint字节不变、临时文件清理且原checkpoint可恢复。
+- 研究报告、CSV和Mermaid已归档至01.01及对应resources目录。
+- 测试提交：`c614b396119b41d05a317ce641bbe4693fa002f2`；CI待确认。
+- 研究游标56.262；V1.0冻结基线23/269不变，01.01进行中。
