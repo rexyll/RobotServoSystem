@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.248；56.239～56.248相关checkpoint补充研究均已完成双平台CI验收；56.249正在进行；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.248；56.239～56.248相关checkpoint补充研究均已完成双平台CI验收；56.249已完成双平台CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -178,4 +178,4 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 ## 56.249 Bootstrap checkpoint完成态元数据
 - COMPLETED状态必须携带completed_overall_status字符串；IN_PROGRESS允许字段缺失。
-- Schema与恢复入口增加条件required和类型校验；CLI失败关闭与修复重试测试已补充，CI待验收。
+- Schema与恢复入口增加条件required和类型校验；CLI失败关闭与修复重试通过。FRACAS/Taxonomy Run [#290](https://github.com/rexyll/RobotServoSystem/actions/runs/48728371685) 与 Servo safety audit Run [#510](https://github.com/rexyll/RobotServoSystem/actions/runs/48728465570) 均成功。
