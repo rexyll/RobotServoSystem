@@ -1893,3 +1893,9 @@
 - CSV和Mermaid：resources/datasets/servo-cli-in-progress-checkpoint-replace-recovery-56-260.csv；resources/diagrams/servo-cli-in-progress-checkpoint-replace-recovery-56-260.mmd
 - Linux专项91/91通过；macOS专项91项中88项通过、3项Linux专用进程控制测试按设计skip；双平台CI通过。
 - 首轮macOS注入未命中源于/var与/private/var路径别名；测试夹具已改用realpath规范化，不涉及生产代码。
+
+
+## 56.261 checkpoint临时文件清理失败时的原始同步异常保留与残留可观测性
+- 新增组合故障测试：候选checkpoint文件同步EIO后，finally unlink再失败EACCES；检查异常上下文保留、旧checkpoint字节不变及残留临时文件可观测。
+- 报告：01.01_补充研究_56.261_checkpoint临时文件清理失败时的原始同步异常保留与残留可观测性.md；CSV和Mermaid位于resources。
+- 仅新增测试和证据材料，未修改生产运行时、checkpoint v2 Schema、durability policy、flock或算法；CI待确认。
