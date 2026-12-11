@@ -2763,4 +2763,7 @@
 - 新建checkpoint和恢复输入均提前执行相同范围/长度/唯一性/严格递增校验，避免无效当前计划先创建或改写checkpoint。
 - Schema为`bootstrap_replicate_schedule`增加`uniqueItems: true`；其他已有边界保留，checkpoint format_version仍为2。
 - 新增单元测试矩阵与正式CLI失败关闭/修复重试测试，覆盖历史计划前缀、integral float兼容、非法元数据、文件字节不变和flock释放。
-- 专题报告、CSV矩阵及Mermaid流程图位于01_基础知识与术语及对应resources。复用SRC-01-1092，不新增外部来源。CI结果待本次提交后记录；V1.0冻结基线23/269不变，01.01进行中、01.02未启动。
+- 专题报告、CSV矩阵及Mermaid流程图位于01_基础知识与术语及对应resources。复用SRC-01-1092，不新增外部来源。
+- FRACAS/Taxonomy Run [#266](https://github.com/rexyll/RobotServoSystem/actions/runs/48724660556) success：Linux validate job `149779154557`，checkpoint专项76/76通过；macOS job `149779154258`，checkpoint专项76项中73通过、3项Linux专用进程控制测试按设计skip。Schema JSON校验、CLI checkpoint smoke及完成态恢复smoke均success。
+- Servo safety timing and arbitration audit Run [#495](https://github.com/rexyll/RobotServoSystem/actions/runs/48724660522) success：test和collector-integration-smoke均success。macOS原生文件/目录F_FULLFSYNC probe、checkpoint failure-recovery专项、opt-in CLI smoke、4 KiB同步benchmark及artifact上传成功；artifact [16492380342](https://github.com/rexyll/RobotServoSystem/actions/runs/48724660556/artifacts/16492380342)。
+- CI不代表物理掉电、设备缓存持久性、HIL或伺服实机验证。V1.0冻结基线23/269不变，01.01进行中、01.02未启动。

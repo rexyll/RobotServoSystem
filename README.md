@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.247；56.239～56.246相关checkpoint补充研究均已完成双平台CI验收；56.247等待双平台CI；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.247；56.239～56.246相关checkpoint补充研究均已完成双平台CI验收；56.247已完成双平台CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -162,4 +162,4 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 对checkpoint历史计划数组补齐required、长度、整数范围、唯一性和严格递增运行时校验，再验证其与当前计划的精确前缀关系。
 - 当前输入计划也在checkpoint创建/恢复之前校验，避免不合法数组先写入checkpoint。
-- Schema新增uniqueItems；报告、CSV、流程图已归档。双平台CI待本轮验收。
+- Schema新增uniqueItems；报告、CSV、流程图已归档。FRACAS/Taxonomy Run #266及Servo safety timing and arbitration audit Run #495均已成功，job和测试范围见TaskplanRecords/Taskplan-2026-12-11.md。
