@@ -1,0 +1,3 @@
+case_id,platform_scope,setup,interleaving,operation,expected_observation,security_or_correctness_boundary
+56.267-A,POSIX Linux/macOS,Open parent directory FD and create temp via dir_fd,Rename parent path and create a new directory at old path,unlink(temp basename dir_fd=fd),Temp removed from displaced original directory; old checkpoint preserved; replacement directory remains empty,Anchors cleanup to opened directory object
+56.267-B,POSIX Linux/macOS,Open parent directory FD and create temp via dir_fd,Move original target basename and create a competing target basename,os.replace(temp,target,src_dir_fd=fd,dst_dir_fd=fd),Replace overwrites competing target; original target remains under displaced name,dir_fd does not provide target-inode compare-and-swap
