@@ -3648,6 +3648,8 @@ sys.platform = "linux"
         self.assertEqual(
             cache_schema["propertyNames"]["pattern"], "^[a-f0-9]{64}$"
         )
+        self.assertEqual(cache_schema["propertyNames"]["minLength"], 64)
+        self.assertEqual(cache_schema["propertyNames"]["maxLength"], 64)
         replicate_state_schema = schema["$defs"]["replicateState"]
         self.assertEqual(
             replicate_state_schema["properties"]["attempt_records"]["minItems"], 1
