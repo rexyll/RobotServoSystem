@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.250；56.239～56.249相关checkpoint补充研究均已完成双平台CI验收；56.250锁sidecar Schema实例测试已提交，CI待验收；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.250；56.239～56.250相关checkpoint补充研究均已完成双平台CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -184,4 +184,6 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.250 Bootstrap checkpoint锁sidecar Schema实例验证
 - 增强测试：读取真实`.lock` sidecar JSON，按其Schema核验完整字段集合、类型/常量、PID最小值、hostname长度、完整UTC-Z时间戳和64位小写SHA-256。
 - 保留内核flock排他性和checkpoint字节不变检查；未修改生产运行时及Schema文件。
-- 测试提交`26e96be72677ce17383c05e4cf2b9ccf8eb09867`；FRACAS/Taxonomy与Servo safety audit CI待验收。
+- 测试提交`26e96be72677ce17383c05e4cf2b9ccf8eb09867`；
+- FRACAS/Taxonomy Run [#48730113047](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113047) success：Linux validate与macOS portability两个job均success；Linux checkpoint专项80/80通过，macOS 80项中77项通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增sidecar实例/Schema断言和Schema结构断言均通过；macOS原生目录/文件同步探测、故障恢复和4 KiB benchmark成功，artifact [16493053884](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113047/artifacts/16493053884)上传成功。
+- Servo safety timing and arbitration audit Run [#48730113108](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113108) success：test job `149797109046`与collector-integration-smoke job `149797109553`均success。
