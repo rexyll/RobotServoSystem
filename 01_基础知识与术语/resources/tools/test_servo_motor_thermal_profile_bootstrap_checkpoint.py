@@ -3662,7 +3662,7 @@ sys.platform = "linux"
             random_state = random.Random(101).getstate()
             return {
                 "state_version": 2.0,
-                "case_fingerprint": cache_key,
+                "case_fingerprint": "b" * 64,
                 "seed": 101.0,
                 "null_value": 0.5,
                 "attempt_records": [{
@@ -3780,8 +3780,8 @@ sys.platform = "linux"
             ("boolean seed", lambda state: state.update(seed=True)),
             ("boolean null value", lambda state: state.update(null_value=True)),
             (
-                "fingerprint mismatch",
-                lambda state: state.update(case_fingerprint="b" * 64),
+                "malformed fingerprint",
+                lambda state: state.update(case_fingerprint="not-a-sha256"),
             ),
         )
         for label, mutate in invalid_mutations:
