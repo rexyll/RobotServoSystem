@@ -1,4 +1,4 @@
 platform,runner,python_version,os_supports_dir_fd_open,os_supports_dir_fd_stat,os_supports_dir_fd_unlink,os_supports_dir_fd_rename,os_supports_dir_fd_replace,os_replace_signature_has_dir_fd,os_rename_overwrite_probe,os_replace_overwrite_probe,status
-Linux,ubuntu-latest,3.x,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,pending
-macOS,macos-26,3.x,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,pending
-Windows,windows-latest,3.x,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,pending
+Linux,ubuntu-latest,3.15.2,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,probe_step_passed_full_job_running
+macOS,macos-26,3.x,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,queued
+Windows,windows-latest,3.15.2,false,false,false,false,false,true,not_run_dir_fd_unavailable,not_run_dir_fd_unavailable,probe_job_success
