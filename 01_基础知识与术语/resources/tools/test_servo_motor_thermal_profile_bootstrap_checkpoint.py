@@ -2622,7 +2622,7 @@ sys.platform = "linux"
                 bootstrap_precision._canonical_sha256(checkpoint)
             )
             checkpoint_path.write_text(
-                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
             contradictory_bytes = checkpoint_path.read_bytes()
@@ -2654,7 +2654,7 @@ sys.platform = "linux"
                 bootstrap_precision._canonical_sha256(checkpoint)
             )
             checkpoint_path.write_text(
-                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
 
