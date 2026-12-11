@@ -258,3 +258,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 研究报告、CSV和Mermaid已归档至01.01及对应resources目录。
 - 测试提交：`c614b396119b41d05a317ce641bbe4693fa002f2`；CI待确认。
 - 研究游标56.262；V1.0冻结基线23/269不变，01.01进行中。
+
+
+## 56.263 checkpoint原子保存期间目标inode替换检测
+- 保存开始时记录目标文件设备号与inode；临时文件同步后再次检查单链接约束并比较目标身份，若目标路径已被替换则拒绝原子替换并清理临时文件。
+- 新增确定性测试覆盖目标inode在临时文件同步期间被替换，验证旧文件与外部替换内容保留。
+- 修复提交：af481cbd70f118e1da1df31b16b78b008ff04c0f。
+- FRACAS/Taxonomy Run [#48836634345](https://github.com/rexyll/RobotServoSystem/actions/runs/48836634345) success：Linux validate与macOS portability两个job均成功，checkpoint专项及macOS目录同步/F_FULLFSYNC恢复验证通过。
+- 该检查不能消除身份比较与os.replace之间剩余TOCTOU窗口；CI不代表敌对多进程压力、物理掉电、设备缓存持久性、NFS/SMB、HIL或伺服实机验证。
+- 研究游标56.263；V1.0冻结基线23/269不变，01.01进行中，01.02未启动。
