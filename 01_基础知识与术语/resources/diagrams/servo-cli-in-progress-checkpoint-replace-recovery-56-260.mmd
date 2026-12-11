@@ -1,0 +1,25 @@
+flowchart TD
+    A[Start CLI with IN_PROGRESS checkpoint] --> B[Acquire checkpoint flock]
+    B --> C[Complete bootstrap replicate]
+    C --> D[Append attempt record to cache]
+    D --> E[Write checkpoint temporary file]
+    E --> F[Flush fsync and close temporary file]
+    F --> G[Identify source and destination using realpath]
+    G --> H[Parse IN_PROGRESS snapshot with attempt]
+    H --> I[Inject EIO before real os.replace]
+    I --> J[Old checkpoint remains unchanged]
+    J --> K[finally removes failed temporary file]
+    K --> L[CLI exception handler retries checkpoint save]
+    L --> M[One-shot replace fault is spent; follow-up save succeeds]
+    M --> N[CLI exits nonzero; IN_PROGRESS checkpoint retains attempt]
+    N --> O[Lock releases; result remains unpublished]
+    O --> P[Reacquire lock and verify checkpoint bytes]
+    P --> Q[Restart CLI with fault disabled]
+    Q --> R[Reuse persisted attempt record]
+    R --> S[Complete remaining bootstrap work]
+    S --> T[Publish result and COMPLETED checkpoint]
+
+    classDef success fill:#d9ead3,stroke:#38761d,color:#000
+    classDef fault fill:#fce5cd,stroke:#b45f06,color:#000
+    class I,J,N fault
+    class L,M,Q,R,S,T success
