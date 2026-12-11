@@ -95,6 +95,9 @@
     },
     "replicate_cache": {
       "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-f0-9]{64}$"
+      },
       "additionalProperties": {
         "$ref": "#/$defs/replicateState"
       }
@@ -224,6 +227,7 @@
         },
         "attempt_records": {
           "type": "array",
+          "minItems": 1,
           "maxItems": 500,
           "items": {
             "$ref": "#/$defs/attempt"
@@ -257,7 +261,9 @@
             "unrestricted_fit",
             "constrained_observed_fit",
             "observed_lr",
-            "null_means"
+            "null_means",
+            "optimizer_fit_invocations",
+            "optimizer_sweeps_completed"
           ],
           "properties": {
             "unrestricted_fit": {
