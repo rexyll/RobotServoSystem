@@ -1415,6 +1415,11 @@ def _save_checkpoint_atomic(path, checkpoint, durability_mode="os-fsync"):
         durability_mode
     )
     path = _ensure_checkpoint_single_link(path)
+    try:
+        initial_info = os.stat(str(path), follow_symlinks=False)
+        initial_identity = (initial_info.st_dev, initial_info.st_ino)
+    except FileNotFoundError:
+        initial_identity = None
     integrity_payload = dict(checkpoint)
     integrity_payload.pop("integrity_sha256", None)
     checkpoint["integrity_sha256"] = _canonical_sha256(integrity_payload)
@@ -1434,6 +1439,16 @@ def _save_checkpoint_atomic(path, checkpoint, durability_mode="os-fsync"):
             _sync_checkpoint_descriptor(temporary.fileno(), durability_mode)
         # Refuse a hard-link alias that appeared while the temporary file was written.
         _ensure_checkpoint_single_link(path)
+        try:
+            current_info = os.stat(str(path), follow_symlinks=False)
+            current_identity = (current_info.st_dev, current_info.st_ino)
+        except FileNotFoundError:
+            current_identity = None
+        if current_identity != initial_identity:
+            raise RuntimeError(
+                "bootstrap checkpoint target inode changed during atomic save: "
+                f"{path}"
+            )
         os.replace(temporary_path, path)
         temporary_path = None
         _fsync_directory(path.parent, durability_mode)
