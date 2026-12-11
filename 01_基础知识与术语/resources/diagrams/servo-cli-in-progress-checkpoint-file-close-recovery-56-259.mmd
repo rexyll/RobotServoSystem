@@ -1,0 +1,26 @@
+flowchart TD
+    A[Start CLI with IN_PROGRESS checkpoint] --> B[Acquire checkpoint flock]
+    B --> C[Complete bootstrap replicate]
+    C --> D[Append attempt record to cache]
+    D --> E[Write checkpoint temporary file]
+    E --> F[Flush and fsync temporary file]
+    F --> G[Enter temporary file context exit]
+    G --> H[Real close completes]
+    H --> I[Verify saved fd returns EBADF]
+    I --> J[Wrapper reports close-boundary EIO]
+    J --> K[os.replace is not reached]
+    K --> L[finally removes failed temporary file]
+    L --> M[CLI exception handler retries checkpoint save]
+    M --> N[One-shot injection disabled; follow-up save succeeds]
+    N --> O[CLI exits nonzero; IN_PROGRESS checkpoint retains attempt]
+    O --> P[Lock releases; result remains unpublished]
+    P --> Q[Reacquire lock and verify checkpoint bytes]
+    Q --> R[Restart CLI with fault disabled]
+    R --> S[Reuse persisted attempt record]
+    S --> T[Complete remaining bootstrap work]
+    T --> U[Publish result and COMPLETED checkpoint]
+
+    classDef success fill:#d9ead3,stroke:#38761d,color:#000
+    classDef fault fill:#fce5cd,stroke:#b45f06,color:#000
+    class J,K,O fault
+    class M,N,R,S,T,U success
