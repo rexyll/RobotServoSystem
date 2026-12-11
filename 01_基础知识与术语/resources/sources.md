@@ -1658,3 +1658,8 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 ## 本轮新增来源（2026-12-10，56.235 Bootstrap checkpoint F_FULLFSYNC延迟观测）
 - **SRC-01-1087 — RobotServoSystem GitHub Actions run #227 generated checkpoint durability benchmark dataset.** 运行日期2026-12-10；Run：https://github.com/rexyll/RobotServoSystem/actions/runs/48563582885；Artifact：https://github.com/rexyll/RobotServoSystem/actions/runs/48563582885/artifacts/16414285521；本地归档：`resources/datasets/servo-checkpoint-durability-benchmark-run-227.json`。采集环境macOS 26.7.2/arm64/CPython 3.15.2，4 KiB payload，每种同步策略、每种操作100个有效样本，预热8轮。ZIP artifact SHA-256：`3f491a37f372063d5d4c884e42269ad9b5028f1f3984fa4e3546c51584d130d9`。该结果由项目benchmark脚本生成，仅代表该次GitHub-hosted runner临时目录；底层卷/设备身份未采集，不代表断电、用户设备或所有文件系统行为。核验等级E2（可复现项目基准输出；非独立第三方测试）。
+
+
+## 本轮新增来源（2026-12-11，56.243 Bootstrap checkpoint policy_version整数语义）
+- **SRC-01-1088 — JSON Schema. Understanding JSON Schema: Numeric types.** https://json-schema.org/understanding-json-schema/reference/numeric。访问日期2026-12-11。官方解释性参考说明JSON没有独立的整数/浮点数类型，`1`与`1.0`代表相同JSON数值；JSON Schema的integer类型接受小数部分为零的数值，并拒绝非整数数值及数值字符串。用于校准policy_version的数值域与Python运行时实现。核验等级E1（JSON Schema官方文档）。摘要：`resources/webpages/json-schema-2020-12-integer-numeric-value-semantics.md`。
+- **SRC-01-1089 — JSON Schema. Draft 2020-12 Validation, Section 6.1.1 (type) and 6.1.3 (const).** https://json-schema.org/draft/2020-12/json-schema-validation。访问日期2026-12-11。2020-12验证规范规定integer匹配小数部分为零的数值；const通过实例值相等性判断。用于确认`type: integer`与`const: 1`的组合接受1.0，并排除boolean/string类型。核验等级E1（JSON Schema官方规范）。摘要：同上。

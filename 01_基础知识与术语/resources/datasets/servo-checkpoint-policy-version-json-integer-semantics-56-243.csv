@@ -1,0 +1,9 @@
+case_id,policy_version_json_value,python_json_type,json_schema_type_integer,const_one,runtime_policy_resolver,expected_result,notes
+V01,1,int,accept,accept,accept,accept,"Canonical integer-valued version"
+V02,1.0,float,accept,accept,accept,accept,"Same integral JSON numeric value; canonicalized to integer 1 after save"
+V03,true,bool,reject,reject,reject,reject,"Python bool subclasses int; exact numeric type check excludes bool"
+V04,false,bool,reject,reject,reject,reject,"Boolean false is not a JSON integer"
+V05,1.25,float,reject,reject,reject,reject,"Non-zero fractional part"
+V06,"""1""",str,reject,reject,reject,reject,"Numeric-looking string is not numeric"
+V07,null,NoneType,reject,reject,reject,reject,"Null is not numeric"
+V08,2,int,accept,reject,reject,reject,"Unknown future policy version; fail closed"

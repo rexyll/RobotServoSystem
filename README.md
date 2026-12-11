@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.242；56.239～56.242相关checkpoint补充研究均已完成双平台CI验收；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.243；56.239～56.243相关checkpoint补充研究均已完成双平台CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -131,3 +131,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增解析器矩阵及CLI恢复测试：null metadata即使完整性哈希有效仍被拒绝、结果不发布、checkpoint字节不变且锁释放；移除字段后旧v2恢复成功并在下次保存时补写policy v1。
 - FRACAS/Taxonomy Run [#253](https://github.com/rexyll/RobotServoSystem/actions/runs/48697505534) success：Linux 66/66；macOS 66项中63通过、3项Linux专用测试按设计跳过。
 - 研究报告、CSV矩阵和Mermaid流程图已归档于01_基础知识与术语及其resources目录。本轮不改生产代码、checkpoint v2或默认同步策略。
+
+
+## 56.243 Bootstrap checkpoint policy_version的JSON整数语义
+- 对齐 JSON Schema 2020-12：policy_version接受数值1与1.0（同一整数值），但显式拒绝JSON布尔值、非整数数值、字符串与null；未知版本仍失败关闭。
+- 运行时、Schema和CLI恢复已同步；成功恢复后重新写入规范化整数1。FRACAS/Taxonomy Run [#255](https://github.com/rexyll/RobotServoSystem/actions/runs/48702318634)双平台成功：Linux 68/68，macOS 68项中65通过/3项Linux专用skip。
+- 官方来源摘要、专题报告、CSV矩阵和Mermaid流程图已归档至01_基础知识与术语及对应resources目录。

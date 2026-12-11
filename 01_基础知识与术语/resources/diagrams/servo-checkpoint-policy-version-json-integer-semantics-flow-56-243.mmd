@@ -1,0 +1,10 @@
+flowchart TD
+    A[Parse durability_policy.policy_version] --> B{Exact built-in int or float?}
+    B -- No --> X[Reject: malformed or unsupported version]
+    B -- Yes --> C{Numeric value equals 1?}
+    C -- No --> X
+    C -- Yes --> D[Accept policy v1]
+    D --> E[Resume with validated policy mode]
+    E --> F[Save checkpoint]
+    F --> G[Canonicalize policy_version as integer 1]
+    X --> H[Fail closed; do not resume]

@@ -494,7 +494,7 @@
 
 - 当前进行中章节：01 基础知识与术语。
 - 当前进行中小章节：01.01 基本概念与定义。
-- 当前研究推进位置：01.01第56.242节「Bootstrap checkpoint durability_policy缺失与显式null兼容语义」（章节内部研究进度，不新增二级任务编号）。
+- 当前研究推进位置：01.01第56.243节「Bootstrap checkpoint policy_version的JSON Schema整数语义与运行时一致性」（章节内部研究进度，不新增二级任务编号）。
 - 当前目标：继续完善机器人伺服系统基础术语的概念边界、跨批次重复项治理、性能指标定义和来源质量；所有同名候选均须人工核对定义、scope、来源及上下位关系，禁止自动合并。01.01未验收前不进入01.02。
 - 核心术语治理：RBS-TERM-0001～0048共48项已完成初审与跨批次深度复核，报告见`01_基础知识与术语/resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`。
 - 全局术语索引：`01_基础知识与术语/resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列；term_id唯一连续。全库source_id仅1165、1181两条既有历史映射为空；其他来源均可解析。
@@ -2707,3 +2707,15 @@
 - macOS 26.7.2 arm64 / CPython 3.15.2原生目录fsync、文件/目录F_FULLFSYNC probe、CLI smoke、4 KiB benchmark和artifact上传步骤成功。Artifact [16480073483](https://github.com/rexyll/RobotServoSystem/actions/runs/48697505534/artifacts/16480073483)，ZIP SHA-256：`4da8584c9c118425702a5beb9f14bf620611ae34ba5c0e95e4a6837ffcbf2509`。
 - 本轮仅增加测试和Schema断言；没有改生产解析器、checkpoint format_version=2、policy v1字段语义、lock metadata v1或默认os-fsync策略。未进行物理掉电、实际设备缓存、网络文件系统、多主机锁、HIL或伺服实机验证。无新增外部来源；复用现有checkpoint策略官方资料与既有研究证据。
 - 56.242属于01.01内部追加研究，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01仍进行中，01.02未启动。
+
+
+## 56.243 Bootstrap checkpoint policy_version的JSON Schema整数语义与运行时一致性
+- 发现并修正policy v1版本号的解析器/Schema语义偏差：JSON Schema 2020-12把1与1.0视为同一数值，integer类型匹配零小数部分；此前Python校验仅接受内建int，导致合法的1.0在Schema语义下可接受、运行时却拒绝。
+- 将运行时判定调整为仅接受精确内建int或float类型且数值等于1；显式排除bool，拒绝true/false、1.25、字符串和null。未知policy版本仍失败关闭。
+- Schema为policy_version增加type=integer并保留const=1；checkpoint format_version与replicate state_version也显式声明type=integer和原有const。
+- 新增解析器矩阵与正式CLI恢复测试：将有效checkpoint的policy_version改为1.0并重算integrity_sha256，恢复成功；下一次写回将版本号规范化为整数1。布尔、非整数数值、字符串和null均由解析器测试拒绝。
+- 实现/Schema/测试提交：`a33d42a973638ffe4f99a7aedf248c601655ec13`；FRACAS/Taxonomy Run [#255](https://github.com/rexyll/RobotServoSystem/actions/runs/48702318634) success（attempt=1）：Linux checkpoint专项68/68；macOS 68项中65通过、3项Linux专用进程控制测试按设计跳过。
+- macOS runner 26.7.2 / arm64 / CPython3.15.2；原生目录fsync、文件/目录F_FULLFSYNC与replace后目录F_FULLFSYNC probe、强刷新CLI smoke、4 KiB benchmark及artifact上传均成功。Artifact [16481901765](https://github.com/rexyll/RobotServoSystem/actions/runs/48702318634/artifacts/16481901765)，ZIP SHA-256：`09393395c670080ecc8d92c6516c7e8542f21f224f75dfca676c267b3c069fa1`。
+- 外部依据新增SRC-01-1088、SRC-01-1089；摘要归档至`01_基础知识与术语/resources/webpages/json-schema-2020-12-integer-numeric-value-semantics.md`。专项报告、CSV矩阵和Mermaid流程图归档。
+- 本轮没有改变policy_version数值1、未知版本fail-closed原则、checkpoint format_version=2、lock metadata v1、默认os-fsync或durability_policy缺失兼容规则。验证不覆盖物理掉电、设备缓存、NFS/SMB、多主机锁、HIL或伺服实机。
+- 56.243属于01.01内部研究补充，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01仍进行中，01.02未启动。
