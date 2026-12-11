@@ -882,3 +882,10 @@
 - `diagrams/servo-checkpoint-late-hardlink-race-56-262.mmd`：二次单链接检查拒绝保存及清理流程。
 - 研究报告位于章节目录：`01.01_补充研究_56.262_checkpoint临时文件写入期间出现硬链接别名时的原子保存拒绝与清理.md`。
 - 测试提交：`c614b396119b41d05a317ce641bbe4693fa002f2`；CI待确认。
+
+
+## 2026-12-12 checkpoint目标inode替换竞态验证
+- datasets/servo-checkpoint-target-inode-replacement-56-263.csv：目标路径inode替换时的拒绝保存与文件保全矩阵。
+- diagrams/servo-checkpoint-target-inode-replacement-flow-56-263.mmd：目标身份记录、复核、失败关闭及原子发布流程。
+- 研究报告位于章节目录：01.01_补充研究_56.263_checkpoint原子保存期间目标inode替换检测与旧文件保全.md。
+- 生产代码提交 ff97822addfc691c9a05c01e204893d3d456a1a8；测试提交 75294c93283ab91976b7e031d85e926328a83de3；CI待确认。
