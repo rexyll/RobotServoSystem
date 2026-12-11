@@ -935,6 +935,202 @@ runpy.run_path(tool_path, run_name="__main__")
             )
             self.assertEqual(list(output_directory.glob(".result.json.*.tmp")), [])
 
+    def test_cli_in_progress_checkpoint_temporary_file_replace_failure_preserves_attempt_and_can_resume(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint_directory = root / "checkpoints"
+            output_directory = root / "outputs"
+            checkpoint_directory.mkdir()
+            output_directory.mkdir()
+            input_path = root / "input.json"
+            checkpoint_path = checkpoint_directory / "checkpoint.json"
+            output_path = output_directory / "result.json"
+            failure_marker = root / "progress-checkpoint-replace.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            # Fail only the first atomic replace whose source is a real
+            # checkpoint temporary file containing a completed attempt.
+            # The exception handler's follow-up checkpoint save is allowed.
+            launcher = """import errno
+import json
+import os
+import runpy
+import sys
+
+tool_path = sys.argv[1]
+cli_arguments = sys.argv[2:]
+sys.path.insert(0, os.path.dirname(tool_path))
+sys.argv = [tool_path] + cli_arguments
+
+_real_replace = os.replace
+expected_checkpoint = os.path.abspath(os.environ["SERVO_TEST_CHECKPOINT_PATH"])
+expected_parent = os.path.dirname(expected_checkpoint)
+_injected_replace_failure = False
+
+def _inject_progress_checkpoint_replace_failure(source, destination):
+    global _injected_replace_failure
+    source_path = os.path.abspath(os.fspath(source))
+    destination_path = os.path.abspath(os.fspath(destination))
+    basename = os.path.basename(source_path)
+    if (
+        os.environ.get("SERVO_TEST_FAIL_PROGRESS_CHECKPOINT_REPLACE") == "1"
+        and not _injected_replace_failure
+        and destination_path == expected_checkpoint
+        and os.path.dirname(source_path) == expected_parent
+        and basename.startswith(".checkpoint.json.")
+        and basename.endswith(".tmp")
+    ):
+        try:
+            with open(source_path, encoding="utf-8") as stream:
+                snapshot = json.load(stream)
+        except (OSError, ValueError, TypeError):
+            snapshot = None
+        if isinstance(snapshot, dict) and snapshot.get("status") == "IN_PROGRESS":
+            cache = snapshot.get("replicate_cache")
+            if isinstance(cache, dict):
+                populated = [
+                    (key, state)
+                    for key, state in cache.items()
+                    if isinstance(state, dict)
+                    and isinstance(state.get("attempt_records"), list)
+                    and state["attempt_records"]
+                ]
+                if populated:
+                    cache_key, state = populated[0]
+                    _injected_replace_failure = True
+                    with open(
+                        os.environ["SERVO_TEST_FAILURE_MARKER"],
+                        "w",
+                        encoding="utf-8",
+                    ) as marker_stream:
+                        json.dump(
+                            {
+                                "injected_before_real_replace": True,
+                                "temporary_filename": basename,
+                                "checkpoint_status": snapshot["status"],
+                                "resume_count": snapshot["resume_count"],
+                                "attempt_count": sum(
+                                    len(item.get("attempt_records", []))
+                                    for item in cache.values()
+                                    if isinstance(item, dict)
+                                ),
+                                "cache_key": cache_key,
+                                "first_attempt": state["attempt_records"][0],
+                            },
+                            marker_stream,
+                        )
+                    raise OSError(
+                        errno.EIO,
+                        "injected IN_PROGRESS checkpoint temporary-file replace failure",
+                    )
+    return _real_replace(source, destination)
+
+os.replace = _inject_progress_checkpoint_replace_failure
+runpy.run_path(tool_path, run_name="__main__")
+"""
+            environment = dict(os.environ)
+            environment["SERVO_TEST_FAIL_PROGRESS_CHECKPOINT_REPLACE"] = "1"
+            environment["SERVO_TEST_CHECKPOINT_PATH"] = str(checkpoint_path)
+            environment["SERVO_TEST_FAILURE_MARKER"] = str(failure_marker)
+            command = [
+                sys.executable,
+                "-c",
+                launcher,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+                "--checkpoint-every-replicates",
+                "1",
+                "--output",
+                str(output_path),
+            ]
+
+            failed = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            self.assertNotEqual(failed.returncode, 0, failed.stdout + failed.stderr)
+            self.assertIn(
+                "injected IN_PROGRESS checkpoint temporary-file replace failure",
+                failed.stderr,
+            )
+            self.assertTrue(failure_marker.is_file())
+            marker_data = json.loads(failure_marker.read_text(encoding="utf-8"))
+            self.assertTrue(marker_data["injected_before_real_replace"])
+            self.assertEqual(marker_data["checkpoint_status"], "IN_PROGRESS")
+            self.assertGreaterEqual(marker_data["attempt_count"], 1)
+
+            # The failed replace never publishes the temporary snapshot.
+            # The CLI exception handler subsequently saves the same cache.
+            self.assertTrue(checkpoint_path.is_file())
+            self.assertFalse(output_path.exists())
+            checkpoint_bytes = checkpoint_path.read_bytes()
+            progress_checkpoint = json.loads(checkpoint_bytes.decode("utf-8"))
+            self.assertEqual(progress_checkpoint["status"], "IN_PROGRESS")
+            self.assertEqual(progress_checkpoint["resume_count"], 0)
+            self.assertIn(marker_data["cache_key"], progress_checkpoint["replicate_cache"])
+            self.assertEqual(
+                progress_checkpoint["replicate_cache"][marker_data["cache_key"]][
+                    "attempt_records"
+                ][0],
+                marker_data["first_attempt"],
+            )
+            self.assertEqual(
+                list(checkpoint_directory.glob(".checkpoint.json.*.tmp")), []
+            )
+            self.assertEqual(list(output_directory.glob(".result.json.*.tmp")), [])
+
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), checkpoint_bytes)
+
+            environment.pop("SERVO_TEST_FAIL_PROGRESS_CHECKPOINT_REPLACE")
+            recovered = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            self.assertEqual(recovered.returncode, 0, recovered.stderr)
+            result = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
+            self.assertEqual(result["checkpointing"]["resume_count"], 1)
+            self.assertEqual(result["checkpointing"]["status"], "COMPLETED")
+            reuse_metrics = result["bootstrap_replicate_cache_summary"][
+                "work_and_reuse_metrics"
+            ]
+            self.assertGreater(reuse_metrics["bootstrap_replicates_reused"], 0)
+            completed_checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            self.assertEqual(completed_checkpoint["status"], "COMPLETED")
+            self.assertEqual(completed_checkpoint["resume_count"], 1)
+            self.assertEqual(
+                completed_checkpoint["replicate_cache"][marker_data["cache_key"]][
+                    "attempt_records"
+                ][0],
+                marker_data["first_attempt"],
+            )
+            self.assertEqual(
+                list(checkpoint_directory.glob(".checkpoint.json.*.tmp")), []
+            )
+            self.assertEqual(list(output_directory.glob(".result.json.*.tmp")), [])
+
     def test_cli_in_progress_checkpoint_parent_directory_close_failure_preserves_attempt_and_can_resume(self):
         if bootstrap_precision.fcntl is None:
             self.skipTest("POSIX flock is unavailable")
