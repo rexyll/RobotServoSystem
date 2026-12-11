@@ -783,3 +783,13 @@
 - 外部来源：本轮为仓库内部Schema/代码/测试一致性审查，无新增外部来源编号。
 - FRACAS/Taxonomy Run [#48730113047](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113047) success：Linux validate与macOS portability两个job均success；Linux checkpoint专项80/80通过，macOS 80项中77项通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增sidecar实例/Schema断言和Schema结构断言均通过；macOS原生目录/文件同步探测、故障恢复和4 KiB benchmark成功，artifact [16493053884](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113047/artifacts/16493053884)上传成功。
 - Servo safety timing and arbitration audit Run [#48730113108](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113108) success：test job `149797109046`与collector-integration-smoke job `149797109553`均success。
+
+
+## 56.251 CLI结果原子发布POSIX目录同步回退
+- 研究报告：`../01.01_补充研究_56.251_CLI结果原子发布的POSIX父目录fsync回退与失败语义.md`
+- 数据矩阵：`datasets/servo-checkpoint-output-directory-fsync-fallback-56-251.csv`
+- 流程图：`diagrams/servo-checkpoint-output-directory-fsync-fallback-flow-56-251.mmd`
+- 运行时/测试：`tools/servo_motor_thermal_profile_bootstrap_precision.py`、`tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`
+- 来源：仓库内部代码与故障注入审查，无新增外部来源。
+- FRACAS/Taxonomy Run [#48733096956](https://github.com/rexyll/RobotServoSystem/actions/runs/48733096956) success：Linux validate job `149806873547` checkpoint/CLI专项82/82通过；macOS portability job `149806873196`专项82项中79通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。两项POSIX输出目录fsync fallback测试均通过。
+- macOS原生目录fsync、文件/目录F_FULLFSYNC探测、checkpoint故障恢复、opt-in CLI smoke及4 KiB durability benchmark成功；artifact [16495711542](https://github.com/rexyll/RobotServoSystem/actions/runs/48733096956/artifacts/16495711542)上传成功。
