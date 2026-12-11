@@ -2981,7 +2981,7 @@
 ## 56.265 checkpoint父目录描述符能力矩阵与跨平台实现边界
 - 依据Python官方os模块文档，使用os.supports_dir_fd检查os.open、os.stat、os.unlink、os.rename能力；另行检查os.replace签名并执行真实dir_fd覆盖测试，因为Linux Python 3.15.2中os.replace虽接受src_dir_fd/dst_dir_fd参数，却未列入supports_dir_fd集合。官方文档明确dir_fd参数当前仅在Unix平台工作，Windows不支持。
 - 新增运行时能力探针01_基础知识与术语/resources/tools/probe_checkpoint_dir_fd_capabilities.py，对支持平台执行临时文件相对创建、stat、replace、读取和unlink闭环；mkdir/rmdir仅作补充能力记录。
-- FRACAS/Taxonomy workflow新增Linux/macOS能力探针，并增加Windows独立探针job；CI结果待确认。
+- FRACAS/Taxonomy Run 48839982068：Linux validate success（checkpoint专项95/95）；Linux os.open/stat/unlink/rename dir_fd探针及os.rename/os.replace实际覆盖测试均成功。Windows独立探针job success，标准库dir_fd能力未提供；macOS portability job仍待运行。
 - 初步策略：Linux/macOS在核心能力和实际探针均通过后再评估dirfd实现；Windows不得假称具备同等标准库能力，需评估显式路径回退或Win32句柄实现。
 - 目录FD只能固定父目录对象，不能自动消除目录内部basename替换和最后身份检查至replace之间的TOCTOU窗口；生产实现暂不修改。
 - 专题报告、CSV能力矩阵和Mermaid流程图已归档。研究游标推进至56.265（能力探针CI待验收）；V1.0冻结基线23/269不变，01.01进行中，01.02未启动。
