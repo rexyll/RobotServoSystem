@@ -2898,3 +2898,14 @@
 - FRACAS/Taxonomy Run [#48744545304](https://github.com/rexyll/RobotServoSystem/actions/runs/48744545304) success：Linux validate job 149844778577与macOS portability job 149844778379均success；checkpoint/CLI专项两平台各运行88项，Linux 88/88通过；macOS 85通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增进度checkpoint目录close错误、异常处理器补写、attempt保留、flock释放和恢复复用测试两平台均通过。
 - macOS原生目录open/fsync探测、checkpoint/F_FULLFSYNC故障恢复、opt-in F_FULLFSYNC smoke和4 KiB benchmark成功；artifact [16500971333](https://github.com/rexyll/RobotServoSystem/actions/runs/48744545304/artifacts/16500971333)上传成功。
 - EIO由测试包装器在真实目录fd close成功后注入，验证checkpoint进度快照可恢复和attempt cache复用；不代表真实OS close syscall失败语义、真实存储故障、物理掉电、设备缓存持久性、文件系统崩溃一致性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+## 56.258 IN_PROGRESS checkpoint临时文件fsync失败后的attempt保留与恢复闭环
+- 沿56.257进度checkpoint父目录close失败场景，向前覆盖checkpoint原子保存中临时文件自身的fsync边界，即os.replace之前的文件数据同步失败。
+- 新增正式CLI跨进程测试：仅当checkpoint临时文件JSON为IN_PROGRESS、replicate_cache中已有attempt_records，且fd的st_dev/st_ino与checkpoint父目录中的实际临时文件身份匹配时，才在真实os.fsync之前注入EIO。
+- 验证失败的临时快照尚未os.replace，_save_checkpoint_atomic清理临时文件；CLI异常处理器执行后续checkpoint原子保存并成功，将attempt记录补写到磁盘。首次CLI非零退出、IN_PROGRESS checkpoint resume_count=0、结果未发布、临时文件无残留、flock释放。
+- 关闭故障注入后重启同一CLI，验证复用进度checkpoint、resume_count=1、bootstrap_replicates_reused>0，首条attempt记录与失败临时快照中的记录一致，最终result和checkpoint均COMPLETED。
+- 报告：01_基础知识与术语/01.01_补充研究_56.258_IN_PROGRESS_checkpoint临时文件fsync失败后的attempt保留与恢复闭环.md；CSV：resources/datasets/servo-cli-in-progress-checkpoint-file-fsync-recovery-56-258.csv；Mermaid：resources/diagrams/servo-cli-in-progress-checkpoint-file-fsync-recovery-56-258.mmd。
+- 测试提交：f0bee1f8a706932279723f5fb1aa53d150af4c3c；仅增加测试与CSV/Mermaid证据，不改生产运行时、checkpoint v2 Schema、durability policy、flock实现或算法；无新增外部来源。
+- FRACAS/Taxonomy Run [#48756897583](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583)：Linux validate job 149886548704 success，checkpoint/CLI专项89/89通过，新增临时文件fsync故障与attempt恢复测试通过；macOS portability job 149886549085在本记录生成时仍处于queued，不能声明双平台验收完成。
+- Linux日志确认新增测试为ok；其后持久化CLI smoke、checkpoint v2 Schema、cache-hit/optimizer-work metrics、完成态checkpoint恢复及resume metadata断言均成功。macOS job完成后再追加其最终状态。
+- 本轮EIO在临时checkpoint文件真实os.fsync调用之前由测试夹具注入；验证的是os.replace前失败、临时文件清理、异常处理器补写和跨进程恢复，不代表真实存储设备/文件系统故障、掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。

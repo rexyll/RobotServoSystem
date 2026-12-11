@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.257；56.239～56.257相关checkpoint/结果发布补充研究均已完成CI验收；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.258；56.239～56.257相关checkpoint/结果发布补充研究已完成CI验收；56.258 Linux 89/89通过，macOS portability job待执行；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -236,3 +236,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 验证CLI异常处理器的后续checkpoint补写成功、结果暂不发布、flock释放；关闭故障后重启复用已保存attempt，bootstrap_replicates_reused大于0，最终成功完成。
 - FRACAS/Taxonomy Run [#48744545304](https://github.com/rexyll/RobotServoSystem/actions/runs/48744545304) success：Linux 88/88；macOS 85通过/3项Linux专用skip，两个job均成功。
 - 研究游标56.257；V1.0冻结基线23/269不变，01.01进行中。
+
+
+## 56.258 IN_PROGRESS checkpoint临时文件fsync失败恢复
+- 新增CLI故障注入：进度checkpoint临时JSON含有效attempt后、os.replace前，临时文件fd的os.fsync注入EIO。
+- 验证临时文件清理、异常处理器补写attempt、result未发布、flock释放；重启后复用attempt并完成结果，resume_count=1、bootstrap_replicates_reused>0。
+- FRACAS/Taxonomy Run [#48756897583](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583)：Linux 89/89成功；macOS portability job当时仍排队。
+- 研究游标56.258；V1.0冻结基线23/269不变，01.01进行中。

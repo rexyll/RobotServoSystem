@@ -847,3 +847,12 @@
 - 测试：tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py（本轮未修改生产运行时）。
 - FRACAS/Taxonomy Run [#48744545304](https://github.com/rexyll/RobotServoSystem/actions/runs/48744545304) success：Linux 88/88；macOS 85通过/3项Linux专用skip。
 - macOS benchmark artifact [16500971333]；本轮无新增外部来源；故障注入不代表真实close syscall失败、掉电、HIL或伺服实机验证。
+
+
+## 56.258 IN_PROGRESS checkpoint临时文件fsync失败后的attempt恢复
+- 研究报告：../01.01_补充研究_56.258_IN_PROGRESS_checkpoint临时文件fsync失败后的attempt保留与恢复闭环.md
+- 数据矩阵：datasets/servo-cli-in-progress-checkpoint-file-fsync-recovery-56-258.csv
+- 流程图：diagrams/servo-cli-in-progress-checkpoint-file-fsync-recovery-56-258.mmd
+- 测试：tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py（本轮未修改生产运行时）。
+- FRACAS/Taxonomy Run [#48756897583](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583)：Linux 89/89成功；macOS portability job当时仍待运行。
+- EIO在临时文件fsync前由测试注入；不代表真实fsync硬件/文件系统错误或掉电验证。
