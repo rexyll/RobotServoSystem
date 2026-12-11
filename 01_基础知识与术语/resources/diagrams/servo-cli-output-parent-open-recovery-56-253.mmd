@@ -1,0 +1,21 @@
+flowchart TD
+    A[Start official CLI with checkpoint and output] --> B[Acquire checkpoint flock]
+    B --> C[Run calibration]
+    C --> D[Persist COMPLETED checkpoint]
+    D --> E[Write and fsync temporary result]
+    E --> F[os.replace publishes result]
+    F --> G[Open result parent directory]
+    G --> H[Inject EACCES before directory descriptor is returned]
+    H --> I[CLI exits nonzero; result remains visible]
+    I --> J[Checkpoint remains COMPLETED]
+    J --> K[Lock context exits and releases flock]
+    K --> L[Reacquire lock to prove release]
+    L --> M[Disable fault and restart CLI]
+    M --> N[Reuse completed checkpoint]
+    N --> O[Open parent and fsync successfully]
+    O --> P[Verify result and resume_count equals one]
+
+    classDef success fill:#d9ead3,stroke:#38761d,color:#000
+    classDef fault fill:#fce5cd,stroke:#b45f06,color:#000
+    class H,I fault
+    class O,P success

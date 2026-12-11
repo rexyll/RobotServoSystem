@@ -1504,6 +1504,131 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             self.assertEqual(completed["status"], "COMPLETED")
             self.assertEqual(completed["resume_count"], 1)
 
+    def test_cli_output_parent_directory_open_failure_releases_lock_and_completed_checkpoint_can_retry(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            output_path = root / "result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            # Inject only when _fsync_directory opens the result's parent,
+            # after os.replace has made the result pathname visible.
+            launcher = """import errno
+import os
+import runpy
+import sys
+
+tool_path = sys.argv[1]
+cli_arguments = sys.argv[2:]
+sys.path.insert(0, os.path.dirname(tool_path))
+sys.argv = [tool_path] + cli_arguments
+
+_real_open = os.open
+
+def _inject_output_parent_open_failure(path, flags, *args, **kwargs):
+    expected_parent = os.environ.get("SERVO_TEST_OUTPUT_PARENT")
+    output_path = os.environ.get("SERVO_TEST_OUTPUT_PATH")
+    try:
+        candidate = os.path.realpath(os.fspath(path))
+    except (TypeError, ValueError):
+        candidate = None
+    if (
+        os.environ.get("SERVO_TEST_FAIL_OUTPUT_PARENT_OPEN") == "1"
+        and expected_parent
+        and candidate == expected_parent
+        and output_path
+        and os.path.isfile(output_path)
+    ):
+        raise OSError(
+            errno.EACCES,
+            "injected CLI output parent directory open failure",
+            expected_parent,
+        )
+    return _real_open(path, flags, *args, **kwargs)
+
+os.open = _inject_output_parent_open_failure
+runpy.run_path(tool_path, run_name="__main__")
+"""
+            environment = dict(os.environ)
+            environment["SERVO_TEST_FAIL_OUTPUT_PARENT_OPEN"] = "1"
+            environment["SERVO_TEST_OUTPUT_PATH"] = str(output_path)
+            environment["SERVO_TEST_OUTPUT_PARENT"] = str(root.resolve())
+            command = [
+                sys.executable,
+                "-c",
+                launcher,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+                "--checkpoint-every-replicates",
+                "1",
+                "--output",
+                str(output_path),
+            ]
+
+            failed = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            self.assertNotEqual(failed.returncode, 0, failed.stdout + failed.stderr)
+            self.assertIn(
+                "injected CLI output parent directory open failure",
+                failed.stderr,
+            )
+
+            # The failure is after publication: output is visible, while the
+            # checkpoint's completed state is still available for a retry.
+            self.assertTrue(output_path.is_file())
+            failed_result = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(failed_result["checkpointing"]["status"], "COMPLETED")
+            checkpoint_bytes = checkpoint_path.read_bytes()
+            failed_checkpoint = json.loads(checkpoint_bytes.decode("utf-8"))
+            self.assertEqual(failed_checkpoint["status"], "COMPLETED")
+            self.assertEqual(failed_checkpoint["resume_count"], 0)
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
+            # A fresh lock acquisition proves the failed CLI released flock.
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), checkpoint_bytes)
+
+            environment.pop("SERVO_TEST_FAIL_OUTPUT_PARENT_OPEN")
+            recovered = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            self.assertEqual(recovered.returncode, 0, recovered.stderr)
+            recovered_result = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertTrue(
+                recovered_result["checkpointing"]["resumed_existing_checkpoint"]
+            )
+            self.assertEqual(recovered_result["checkpointing"]["resume_count"], 1)
+            self.assertEqual(recovered_result["checkpointing"]["status"], "COMPLETED")
+            completed_checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            self.assertEqual(completed_checkpoint["status"], "COMPLETED")
+            self.assertEqual(completed_checkpoint["resume_count"], 1)
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
     def test_cli_output_directory_fsync_failure_releases_lock_and_completed_checkpoint_can_retry(self):
         if bootstrap_precision.fcntl is None:
             self.skipTest("POSIX flock is unavailable")

@@ -1,0 +1,9 @@
+case_id,stage,injection_or_condition,expected_outcome,assertion,evidence_boundary
+56.253-01,checkpoint parent-directory sync,checkpoint is saved before result publication,open succeeds because result path is not visible,checkpoint reaches COMPLETED before result publication,subprocess fault-injection test
+56.253-02,result temporary-file sync,regular temporary-file descriptor,open wrapper does not inject,temporary file is synced and remains eligible for replace,subprocess fault-injection test
+56.253-03,result publication,os.replace makes output path visible,replace succeeds,result file exists before directory open is attempted,subprocess fault-injection test
+56.253-04,result parent-directory open,open canonical output parent after result is visible,inject EACCES,CLI exits nonzero and result remains visible,subprocess fault-injection test
+56.253-05,checkpoint preservation,post-publication parent open fails,checkpoint remains COMPLETED with resume_count zero,checkpoint bytes can be read and contain completed state,process-level assertion
+56.253-06,lock lifecycle,CLI exits after parent-directory open error,flock is released,another context reacquires same checkpoint lock,POSIX flock test
+56.253-07,recovery,retry with fault disabled and same input/checkpoint/output,completed checkpoint is reused and output publish succeeds,resumed_existing_checkpoint true and resume_count one,process-level recovery test
+56.253-08,cleanup,post-failure and post-retry directory audit,no result temporary files remain,temporary output file cleanup confirmed,process-level filesystem assertions
