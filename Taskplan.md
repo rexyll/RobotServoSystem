@@ -2970,3 +2970,11 @@
 - Linux新增目标inode替换回归测试、checkpoint持久化CLI smoke、版本化Schema、cache-hit/optimizer-work指标及恢复元数据断言均完成成功；macOS目录同步/F_FULLFSYNC故障恢复测试成功。此前测试夹具的cache_key缺失及resume_count预期错误已精确修复，修复提交af481cbd70f118e1da1df31b16b78b008ff04c0f。
 - 56.263可标记为双平台CI通过；身份比较与os.replace之间仍有TOCTOU窗口。现有测试为同进程确定性故障注入，不代表敌对多进程竞态压力、文件系统崩溃/掉电、设备缓存持久性、NFS/SMB、HIL或伺服实机验证。
 - V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+
+## 56.264 checkpoint父目录重命名竞态导致临时文件残留
+- 新增确定性测试：临时checkpoint文件同步后，将父目录重命名并在原路径创建新目录；目标inode检查拒绝保存，但finally按原路径删除临时文件时会在新目录查找，导致临时文件残留在被移动的旧目录。
+- 旧checkpoint字节保持在被移动目录；新目录中没有临时文件。该测试揭示56.263身份检查无法覆盖父目录对象变化后的临时文件清理问题。
+- 测试提交：a293d32d804c245c4e48f548aebb8c5b3a350ff2；报告：01_基础知识与术语/01.01_补充研究_56.264_checkpoint父目录重命名竞态导致临时文件残留.md；CSV/Mermaid已归档resources。
+- 初步修复方向为评估固定父目录对象身份、相对目录描述符创建/替换/删除，以及POSIX/Windows差异；本轮未修改生产实现。FRACAS/Taxonomy Runs [#48838671586](https://github.com/rexyll/RobotServoSystem/actions/runs/48838671586) 与 [#48838665361](https://github.com/rexyll/RobotServoSystem/actions/runs/48838665361) 已触发，结果待确认。
+- V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
