@@ -2909,3 +2909,13 @@
 - FRACAS/Taxonomy Run [#48756897583](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583)：Linux validate job [149886548704](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/job/149886548704) success，checkpoint/CLI专项89/89通过；macOS portability job [149886549085](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/job/149886549085) success，专项89项中86项通过、3项Linux专用进程控制测试按设计skip。新增临时文件fsync故障测试两平台均为ok；macOS原生目录同步探测、F_FULLFSYNC smoke和4 KiB benchmark成功，artifact [16508161745](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/artifacts/16508161745)已上传。
 - Linux日志确认新增测试为ok；其后持久化CLI smoke、checkpoint v2 Schema、cache-hit/optimizer-work metrics、完成态checkpoint恢复及resume metadata断言均成功。macOS job完成后再追加其最终状态。
 - 本轮EIO在临时checkpoint文件真实os.fsync调用之前由测试夹具注入；验证的是os.replace前失败、临时文件清理、异常处理器补写和跨进程恢复，不代表真实存储设备/文件系统故障、掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+## 56.259 IN_PROGRESS checkpoint临时文件close边界错误后的attempt保留与恢复闭环
+- 沿56.258临时文件fsync失败场景，继续覆盖checkpoint原子保存的文件上下文管理器close边界：临时文件数据已同步，真实close完成，但close边界包装器在os.replace前报告EIO。
+- 新增正式CLI跨进程测试：只对checkpoint目录中包含IN_PROGRESS及非空attempt_records的.checkpoint.json.*.tmp目标注入；包装器先调用原NamedTemporaryFile上下文管理器退出，再验证保存fd经真实fstat返回EBADF，之后才报告close边界错误。
+- 验证os.replace未执行、失败临时文件由finally清理；CLI异常处理器再次原子保存成功，磁盘checkpoint为IN_PROGRESS、resume_count=0且保留相同attempt；首次CLI非零退出、result未发布、临时文件无残留、flock释放。
+- 关闭一次性注入后重启CLI，验证IN_PROGRESS checkpoint复用、resume_count=1、bootstrap_replicates_reused>0，首条attempt与首次失败临时快照一致，最终result和checkpoint均COMPLETED。
+- 报告：01_基础知识与术语/01.01_补充研究_56.259_IN_PROGRESS_checkpoint临时文件close边界错误后的attempt保留与恢复闭环.md；CSV：resources/datasets/servo-cli-in-progress-checkpoint-file-close-recovery-56-259.csv；Mermaid：resources/diagrams/servo-cli-in-progress-checkpoint-file-close-recovery-56-259.mmd。
+- 测试提交：bab71671548dc1cdac4165e5f3bac23379fbb782；修复一次性注入开关提交：3e9f8e92596ab942bc4c6cc73ebe4cbc89f0a1ca。仅新增测试及证据，不修改生产运行时、checkpoint v2 Schema、durability policy、flock或算法；无新增外部来源。
+- 首轮Run #48814671279因测试夹具未在恢复进程关闭注入而失败，不作为通过证据。修复后Run #48815073094的Linux validate job 150088459585 checkpoint/CLI专项90/90通过；新增close边界恢复测试为ok。macOS portability job待执行。
+- 本轮注入是在真实文件close成功后，由测试包装器报告close边界EIO；不代表真实close syscall失败、文件系统崩溃、物理掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
