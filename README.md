@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.248；56.239～56.247相关checkpoint补充研究均已完成双平台CI验收；56.248已完成运行时、测试与Schema初步实现，CI待验收；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.248；56.239～56.248相关checkpoint补充研究均已完成双平台CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -169,3 +169,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 恢复时逐条校验replicate_cache，覆盖所有缓存项而非仅检查本轮访问项；包含state/attempt字段、整数数值、LR语义、PRNG状态和observed数据。
 - 分别验证map key与case_fingerprint为有效SHA-256文本；两者按输入规范化前后两个阶段计算，不要求相等。Schema增加SHA-256属性名、attempt_records最小长度和observed优化器计数必需字段。
 - 新增未引用orphan缓存条目的正式CLI拒绝测试；软件CI验收待完成。
+
+
+### 56.248 CI验收
+- FRACAS/Taxonomy Run [#286](https://github.com/rexyll/RobotServoSystem/actions/runs/48727069047)：Linux checkpoint专项78/78；macOS 78项中75通过、3项Linux专用测试按设计skip；Schema、CLI和恢复smoke全部成功。
+- Servo safety audit Run [#504](https://github.com/rexyll/RobotServoSystem/actions/runs/48727147168)：test与collector-integration-smoke成功。
