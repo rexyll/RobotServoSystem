@@ -277,5 +277,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 最新研究进度：56.265 checkpoint目录描述符跨平台能力
 - 56.264父目录重命名竞态测试已在两次Linux/macOS CI运行中成功执行；测试确认目标inode检查拒绝提交，但临时文件仍可能残留在被移动的旧目录。
 - 56.265新增Python dir_fd能力探针与Linux/macOS/Windows CI覆盖，评估相对目录描述符操作的跨平台边界；Windows标准库不支持dir_fd参数，不能宣称与POSIX具有相同保护。
-- 研究报告、CSV能力矩阵、Mermaid流程图已归档；56.265能力探针CI待验收，生产checkpoint实现尚未修改。
+- 研究报告、CSV能力矩阵、Mermaid流程图已归档；56.265首轮CI Run [48839982068](https://github.com/rexyll/RobotServoSystem/actions/runs/48839982068)：Linux validate success（checkpoint专项95/95），Linux os.rename/os.replace实际dir_fd覆盖探针成功；Windows探针success但标准库dir_fd能力不可用，macOS作业仍排队。生产checkpoint实现尚未修改。
 - 当前研究游标56.265；01.01进行中，01.02未启动；V1.0冻结基线23/269不变。
