@@ -2814,6 +2814,8 @@
 - 增强真实锁上下文测试：读取实际sidecar对象，逐项核验required字段集合、additionalProperties=false、format/version常量、PID整数/minimum、hostname字符串/minLength、UTC-Z时间戳完整解析及64位小写SHA-256。
 - 扩展lock schema结构测试；保留二次flock获取失败及checkpoint字节不变断言。未修改生产运行时、checkpoint v2 Schema、lock metadata v1 Schema或锁语义。
 - 专题报告：`01_基础知识与术语/01.01_补充研究_56.250_Bootstrap_checkpoint锁sidecar运行时元数据Schema实例一致性验证.md`；CSV矩阵与Mermaid流程图归档于章节resources。
-- 测试提交：`26e96be72677ce17383c05e4cf2b9ccf8eb09867`；本轮FRACAS/Taxonomy与Servo safety audit CI待最终验收，不提前标记通过。
+- 测试提交：`26e96be72677ce17383c05e4cf2b9ccf8eb09867`；
+- FRACAS/Taxonomy Run [#48730113047](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113047) success：Linux validate与macOS portability两个job均success；Linux checkpoint专项80/80通过，macOS 80项中77项通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增sidecar实例/Schema断言和Schema结构断言均通过；macOS原生目录/文件同步探测、故障恢复和4 KiB benchmark成功，artifact [16493053884](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113047/artifacts/16493053884)上传成功。
+- Servo safety timing and arbitration audit Run [#48730113108](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113108) success：test job `149797109046`与collector-integration-smoke job `149797109553`均success。
 - sidecar JSON仅为诊断元数据，内核flock仍为锁互斥权威；测试不代表网络文件系统、多主机锁、物理掉电、HIL或伺服实机验证。
 - V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
