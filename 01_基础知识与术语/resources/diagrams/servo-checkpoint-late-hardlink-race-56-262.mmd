@@ -1,0 +1,12 @@
+flowchart TD
+    A[Existing checkpoint has one link] --> B[Create candidate temporary checkpoint]
+    B --> C[Inject hard-link alias during temporary-file sync]
+    C --> D[Temporary file sync completes]
+    D --> E[Post-write single-link guard]
+    E --> F{Checkpoint link count equals one?}
+    F -->|No| G[Reject atomic save]
+    G --> H[finally removes candidate temporary file]
+    H --> I[Original checkpoint bytes remain unchanged]
+    I --> J[Remove test alias]
+    J --> K[Reload and resume original checkpoint]
+    F -->|Yes| L[os.replace may proceed]
