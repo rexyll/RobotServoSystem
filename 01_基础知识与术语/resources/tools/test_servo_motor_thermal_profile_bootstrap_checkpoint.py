@@ -2314,7 +2314,7 @@ def _record_fullfsync(fd, command, *args):
         trace_path = os.environ["SERVO_TEST_FULLFSYNC_TRACE_PATH"]
         kind = "directory" if stat.S_ISDIR(os.fstat(fd).st_mode) else "file"
         with open(trace_path, "a", encoding="utf-8") as stream:
-            stream.write(kind + "\\n")
+            stream.write(kind + "\n")
         return 0
     return _real_fcntl(fd, command, *args)
 
@@ -3196,7 +3196,7 @@ sys.platform = "linux"
                         bootstrap_precision._canonical_sha256(persisted)
                     )
                     path.write_text(
-                        json.dumps(persisted, ensure_ascii=False, indent=2) + "\\n",
+                        json.dumps(persisted, ensure_ascii=False, indent=2) + "\n",
                         encoding="utf-8",
                     )
                     restored, resumed = _load_or_create_checkpoint(path, case)
@@ -3230,7 +3230,7 @@ sys.platform = "linux"
                         bootstrap_precision._canonical_sha256(persisted)
                     )
                     path.write_text(
-                        json.dumps(persisted, ensure_ascii=False, indent=2) + "\\n",
+                        json.dumps(persisted, ensure_ascii=False, indent=2) + "\n",
                         encoding="utf-8",
                     )
                     with self.assertRaisesRegex(
@@ -3283,7 +3283,7 @@ sys.platform = "linux"
                 bootstrap_precision._canonical_sha256(checkpoint)
             )
             checkpoint_path.write_text(
-                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
             invalid_bytes = checkpoint_path.read_bytes()
@@ -3312,7 +3312,7 @@ sys.platform = "linux"
                 bootstrap_precision._canonical_sha256(checkpoint)
             )
             checkpoint_path.write_text(
-                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
             resumed = subprocess.run(
