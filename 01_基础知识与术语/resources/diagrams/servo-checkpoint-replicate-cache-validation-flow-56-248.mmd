@@ -1,0 +1,22 @@
+flowchart TD
+    A[Read checkpoint JSON] --> B[Verify top-level integrity and run/environment identity]
+    B --> C[Validate required top-level metadata and resume fields]
+    C --> D{replicate_cache is object?}
+    D -- No --> X[Reject restore without state mutation]
+    D -- Yes --> E[Iterate every cache key and state]
+    E --> F{Key is 64-char lowercase SHA-256?}
+    F -- No --> X
+    F -- Yes --> G{State has exact required fields?}
+    G -- No --> X
+    G -- Yes --> H{case_fingerprint equals cache key?}
+    H -- No --> X
+    H -- Yes --> I[Validate version seed null value and attempts]
+    I --> J[Validate each attempt fields counters and LR semantics]
+    J --> K[Normalize RNG state and call Random.setstate]
+    K --> L[Validate observed fit objects LR null means and counters]
+    L --> M{More cache entries?}
+    M -- Yes --> E
+    M -- No --> N[Replace cache with normalized entries]
+    N --> O[Validate seeds schedule resume count and other metadata]
+    O --> P[Set in-memory status to IN_PROGRESS and increment resume count]
+    P --> Q[Continue calculation and checkpoint persistence]
