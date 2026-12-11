@@ -761,3 +761,12 @@
 - Schema：`schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json`
 - 来源登记：SRC-01-1093、SRC-01-1094。
 - 最终CI：FRACAS/Taxonomy Run [#286](https://github.com/rexyll/RobotServoSystem/actions/runs/48727069047) 双平台成功；Servo safety audit Run [#504](https://github.com/rexyll/RobotServoSystem/actions/runs/48727147168) 两job成功。
+
+
+## 56.249 checkpoint完成态元数据
+- 研究报告：`../01.01_补充研究_56.249_Bootstrap_checkpoint完成态结果元数据与状态一致性.md`
+- 数据矩阵：`datasets/servo-checkpoint-completed-overall-status-56-249.csv`
+- 状态流程：`diagrams/servo-checkpoint-completed-overall-status-flow-56-249.mmd`
+- 运行时/测试：`tools/servo_motor_thermal_profile_bootstrap_precision.py`、`tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`
+- Schema：`schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json`
+- 来源复用：SRC-01-1092。
