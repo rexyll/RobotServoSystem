@@ -285,3 +285,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - Linux 与 macOS（macOS 26.7.2 arm64，Python 3.15.2）实际完成 dirfd open/stat/rename 覆盖/unlink 和 `os.replace(src_dir_fd, dst_dir_fd)` 覆盖；但 `os.replace` 未出现在 `os.supports_dir_fd` 集合中。Windows Server 2025 AMD64 的标准库 dir_fd 能力组不可用，按预期报告而非失败。
 - 结论：进入 POSIX dirfd 原型阶段；Windows 暂保留路径实现并明确较弱保证，Win32 原生句柄另行评估。本轮未修改生产 checkpoint 实现，未声称消除目标 basename TOCTOU。
 - 研究报告：`01_基础知识与术语/01.01_补充研究_56.266_checkpoint目录描述符方案的三平台实测结果与边界.md`；CSV 与 Mermaid 见对应 resources 目录。
+
+
+## 56.267 POSIX checkpoint目录描述符原型
+- 新增独立原型测试脚本 `01_基础知识与术语/resources/tools/test_servo_checkpoint_dirfd_prototype.py`，不修改生产checkpoint实现。
+- 测试覆盖父目录重命名后通过原目录FD清理临时文件，以及目标basename被竞争替换后dirfd replace仍会覆盖当前目标的反例。
+- 新增Linux/macOS GitHub Actions workflow：`.github/workflows/servo-checkpoint-dirfd-prototype.yml`。本次提交后尚未取得该workflow运行结果，CI状态pending。
+- 研究报告、CSV和Mermaid流程图已归档；研究游标56.267，V1.0冻结基线23/269不变，01.01进行中。
