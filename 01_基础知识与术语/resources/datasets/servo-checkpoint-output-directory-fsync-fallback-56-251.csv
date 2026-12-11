@@ -1,0 +1,6 @@
+case,platform_mode,O_DIRECTORY,expected_file_fsync,expected_parent_directory_fsync,expected_result_visibility,expected_error,expected_temp_cleanup
+POSIX native extension,POSIX,available,yes,yes,visible after replace,none on success,yes
+POSIX fallback success,POSIX,simulated unavailable,yes,yes via O_RDONLY plus fstat,visible after replace,none on success,yes
+POSIX fallback non-directory,POSIX,simulated unavailable,yes,open/fstat detects non-directory,visible after replace,ENOTDIR,yes
+POSIX directory fsync EIO,POSIX,available,yes,attempted and fails,visible after replace,EIO propagated,yes
+Non-POSIX existing behavior,non-POSIX,not applicable,yes,not attempted by this helper branch,visible after replace,no POSIX directory-sync request,yes
