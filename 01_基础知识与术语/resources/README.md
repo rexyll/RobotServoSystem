@@ -771,3 +771,14 @@
 - 运行时/测试：`tools/servo_motor_thermal_profile_bootstrap_precision.py`、`tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`
 - Schema：`schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json`
 - 来源复用：SRC-01-1092。
+
+
+## 56.250 checkpoint锁sidecar Schema实例验证
+- 研究报告：`../01.01_补充研究_56.250_Bootstrap_checkpoint锁sidecar运行时元数据Schema实例一致性验证.md`
+- 数据矩阵：`datasets/servo-checkpoint-lock-sidecar-schema-validation-56-250.csv`
+- 验证流程：`diagrams/servo-checkpoint-lock-sidecar-schema-validation-flow-56-250.mmd`
+- 测试：`tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`
+- 运行时：`tools/servo_motor_thermal_profile_bootstrap_precision.py`（本轮未修改）
+- Schema：`schemas/servo-motor-thermal-profile-bootstrap-lock-v1.schema.json`（本轮未修改）
+- 外部来源：本轮为仓库内部Schema/代码/测试一致性审查，无新增外部来源编号。
+- CI：本轮FRACAS/Taxonomy与Servo safety audit仍待最终验收。
