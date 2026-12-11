@@ -2931,3 +2931,11 @@
 - 测试提交：80ecf509aec383b8ccea5150bb2f773251b0a923；macOS realpath测试夹具修复：3285bde22eebe0cac8d2074d353b6a914acd0ae2。仅新增测试及证据，不改生产运行时、checkpoint v2 Schema、durability policy、flock或算法；无新增外部来源。
 - 首轮Run #48816564940的macOS注入未命中，不作为通过证据。修复后Run #48816880639 success：Linux validate job 150094854447 checkpoint/CLI专项91/91通过；macOS portability job 150094853980专项91项中88项通过、3项Linux专用进程控制测试按设计skip。新增replace失败恢复测试两平台均为ok；macOS F_FULLFSYNC smoke和4 KiB benchmark成功，artifact 16538517672已上传。
 - 本轮EIO由测试夹具在真实os.replace调用之前注入；不代表真实文件系统崩溃、底层存储设备故障、物理掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+
+## 56.261 checkpoint临时文件清理失败时的原始同步异常保留与残留可观测性
+- 在checkpoint原子保存的临时文件同步失败后，进一步注入finally中的临时文件unlink失败，覆盖主操作错误与清理错误同时发生的异常边界。
+- 验证传播的清理EACCES及异常上下文中的原始同步EIO、旧checkpoint字节保持不变、残留临时文件可观测；撤销注入并清理残留后，旧checkpoint仍可正常恢复。
+- 报告：01_基础知识与术语/01.01_补充研究_56.261_checkpoint临时文件清理失败时的原始同步异常保留与残留可观测性.md；CSV：resources/datasets/servo-checkpoint-temp-cleanup-failure-56-261.csv；Mermaid：resources/diagrams/servo-checkpoint-temp-cleanup-failure-flow-56-261.mmd。
+- 测试提交：ab1b3357bb44183a2219de04dde49a5e014555a7；仅增加测试与研究证据，不修改生产运行时、checkpoint v2 Schema、durability policy、flock或算法。
+- CI尚待确认；在Linux与macOS workflow均完成前，不将本项标记为通过。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
