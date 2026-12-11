@@ -684,6 +684,254 @@ runpy.run_path(tool_path, run_name="__main__")
             )
             self.assertEqual(list(output_directory.glob(".result.json.*.tmp")), [])
 
+    def test_cli_in_progress_checkpoint_temporary_file_close_failure_preserves_attempt_and_can_resume(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkpoint_directory = root / "checkpoints"
+            output_directory = root / "outputs"
+            checkpoint_directory.mkdir()
+            output_directory.mkdir()
+            input_path = root / "input.json"
+            checkpoint_path = checkpoint_directory / "checkpoint.json"
+            output_path = output_directory / "result.json"
+            close_marker = root / "progress-checkpoint-file-close.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            # Wrap only the checkpoint NamedTemporaryFile context manager.
+            # Its real close is allowed to finish; the wrapper then reports a
+            # deterministic close-boundary EIO. This exercises the with-block
+            # unwind before os.replace without pretending to reproduce a
+            # kernel close(2) failure.
+            launcher = """import errno
+import json
+import os
+import runpy
+import stat
+import sys
+import tempfile
+
+tool_path = sys.argv[1]
+cli_arguments = sys.argv[2:]
+sys.path.insert(0, os.path.dirname(tool_path))
+sys.argv = [tool_path] + cli_arguments
+
+_real_fstat = os.fstat
+_real_named_temporary_file = tempfile.NamedTemporaryFile
+expected_parent = os.environ["SERVO_TEST_CHECKPOINT_PARENT"]
+_injected_close_failure = False
+
+class _CloseBoundaryWrapper:
+    def __init__(self, wrapped):
+        self._wrapped = wrapped
+        self._entered_file = None
+
+    def __enter__(self):
+        self._entered_file = self._wrapped.__enter__()
+        return self._entered_file
+
+    def __getattr__(self, name):
+        return getattr(self._wrapped, name)
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        global _injected_close_failure
+        fd = None
+        try:
+            if self._entered_file is not None:
+                fd = self._entered_file.fileno()
+        except (OSError, ValueError):
+            fd = None
+        result = self._wrapped.__exit__(exc_type, exc_value, traceback)
+        if (
+            exc_type is not None
+            or _injected_close_failure
+            or fd is None
+        ):
+            return result
+
+        temporary_path = self._wrapped.name
+        parent = os.path.dirname(os.path.abspath(temporary_path))
+        basename = os.path.basename(temporary_path)
+        if (
+            parent != expected_parent
+            or not basename.startswith(".checkpoint.json.")
+            or not basename.endswith(".tmp")
+        ):
+            return result
+
+        try:
+            with open(temporary_path, encoding="utf-8") as stream:
+                snapshot = json.load(stream)
+        except (OSError, ValueError, TypeError):
+            return result
+        if snapshot.get("status") != "IN_PROGRESS":
+            return result
+        cache = snapshot.get("replicate_cache")
+        if not isinstance(cache, dict):
+            return result
+        populated = [
+            (key, state)
+            for key, state in cache.items()
+            if isinstance(state, dict)
+            and isinstance(state.get("attempt_records"), list)
+            and state["attempt_records"]
+        ]
+        if not populated:
+            return result
+
+        cache_key, state = populated[0]
+        first_attempt = state["attempt_records"][0]
+        try:
+            _real_fstat(fd)
+            descriptor_closed = False
+        except OSError as error:
+            descriptor_closed = error.errno == errno.EBADF
+        if not descriptor_closed:
+            raise AssertionError("real temporary checkpoint descriptor remained open")
+
+        _injected_close_failure = True
+        with open(
+            os.environ["SERVO_TEST_CLOSE_MARKER"],
+            "w",
+            encoding="utf-8",
+        ) as marker_stream:
+            json.dump(
+                {
+                    "real_close_returned": True,
+                    "descriptor_closed_after_real_close": descriptor_closed,
+                    "close_error_reported_after_close": True,
+                    "temporary_file_still_named_at_close_boundary": os.path.exists(temporary_path),
+                    "temporary_filename": basename,
+                    "checkpoint_status": snapshot["status"],
+                    "resume_count": snapshot["resume_count"],
+                    "attempt_count": sum(
+                        len(item.get("attempt_records", []))
+                        for item in cache.values()
+                        if isinstance(item, dict)
+                    ),
+                    "cache_key": cache_key,
+                    "first_attempt": first_attempt,
+                },
+                marker_stream,
+            )
+        raise OSError(
+            errno.EIO,
+            "injected IN_PROGRESS checkpoint temporary-file close boundary failure",
+        )
+
+def _wrap_named_temporary_file(*args, **kwargs):
+    return _CloseBoundaryWrapper(_real_named_temporary_file(*args, **kwargs))
+
+tempfile.NamedTemporaryFile = _wrap_named_temporary_file
+runpy.run_path(tool_path, run_name="__main__")
+"""
+            environment = dict(os.environ)
+            environment["SERVO_TEST_CHECKPOINT_PATH"] = str(checkpoint_path)
+            environment["SERVO_TEST_CHECKPOINT_PARENT"] = str(
+                checkpoint_directory.resolve()
+            )
+            environment["SERVO_TEST_CLOSE_MARKER"] = str(close_marker)
+            command = [
+                sys.executable,
+                "-c",
+                launcher,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+                "--checkpoint-every-replicates",
+                "1",
+                "--output",
+                str(output_path),
+            ]
+
+            failed = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            self.assertNotEqual(failed.returncode, 0, failed.stdout + failed.stderr)
+            self.assertIn(
+                "injected IN_PROGRESS checkpoint temporary-file close boundary failure",
+                failed.stderr,
+            )
+            self.assertTrue(close_marker.is_file())
+            marker_data = json.loads(close_marker.read_text(encoding="utf-8"))
+            self.assertTrue(marker_data["real_close_returned"])
+            self.assertTrue(marker_data["descriptor_closed_after_real_close"])
+            self.assertTrue(marker_data["close_error_reported_after_close"])
+            self.assertTrue(marker_data["temporary_file_still_named_at_close_boundary"])
+            self.assertEqual(marker_data["checkpoint_status"], "IN_PROGRESS")
+            self.assertGreaterEqual(marker_data["attempt_count"], 1)
+
+            # The close-boundary exception occurs before os.replace. The
+            # failed temporary is removed by finally; the CLI exception
+            # handler then writes a fresh resumable checkpoint successfully.
+            self.assertTrue(checkpoint_path.is_file())
+            self.assertFalse(output_path.exists())
+            checkpoint_bytes = checkpoint_path.read_bytes()
+            progress_checkpoint = json.loads(checkpoint_bytes.decode("utf-8"))
+            self.assertEqual(progress_checkpoint["status"], "IN_PROGRESS")
+            self.assertEqual(progress_checkpoint["resume_count"], 0)
+            self.assertIn(marker_data["cache_key"], progress_checkpoint["replicate_cache"])
+            self.assertEqual(
+                progress_checkpoint["replicate_cache"][marker_data["cache_key"]][
+                    "attempt_records"
+                ][0],
+                marker_data["first_attempt"],
+            )
+            self.assertEqual(
+                list(checkpoint_directory.glob(".checkpoint.json.*.tmp")), []
+            )
+            self.assertEqual(list(output_directory.glob(".result.json.*.tmp")), [])
+
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), checkpoint_bytes)
+
+            recovered = subprocess.run(
+                command,
+                cwd=str(module_dir),
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            self.assertEqual(recovered.returncode, 0, recovered.stderr)
+            result = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
+            self.assertEqual(result["checkpointing"]["resume_count"], 1)
+            self.assertEqual(result["checkpointing"]["status"], "COMPLETED")
+            reuse_metrics = result["bootstrap_replicate_cache_summary"][
+                "work_and_reuse_metrics"
+            ]
+            self.assertGreater(reuse_metrics["bootstrap_replicates_reused"], 0)
+            completed_checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            self.assertEqual(completed_checkpoint["status"], "COMPLETED")
+            self.assertEqual(completed_checkpoint["resume_count"], 1)
+            self.assertEqual(
+                completed_checkpoint["replicate_cache"][marker_data["cache_key"]][
+                    "attempt_records"
+                ][0],
+                marker_data["first_attempt"],
+            )
+            self.assertEqual(
+                list(checkpoint_directory.glob(".checkpoint.json.*.tmp")), []
+            )
+            self.assertEqual(list(output_directory.glob(".result.json.*.tmp")), [])
+
     def test_cli_in_progress_checkpoint_parent_directory_close_failure_preserves_attempt_and_can_resume(self):
         if bootstrap_precision.fcntl is None:
             self.skipTest("POSIX flock is unavailable")
