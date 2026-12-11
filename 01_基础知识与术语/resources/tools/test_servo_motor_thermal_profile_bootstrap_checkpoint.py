@@ -145,8 +145,8 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bootstrap-checkpoint.json"
             checkpoint, resumed = _load_or_create_checkpoint(path, base_case)
-            self.assertFalse(resumed)
-            cache_key = "a" * 64
+            self.assertTrue(resumed)
+            self.assertEqual(recovered["resume_count"], 99)
             replicate_state = {}
             calibrate_profile_likelihood_thresholds_incremental(
                 _case(20), replicate_state
@@ -445,7 +445,7 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                     ensure_ascii=False,
                     indent=2,
                     allow_nan=False,
-                ) + "\\n"
+                ) + "\n"
             ).encode("utf-8")
             changed = dict(checkpoint)
             changed["resume_count"] = 23
