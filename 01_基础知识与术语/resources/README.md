@@ -740,3 +740,13 @@
 - 运行时与测试：`tools/servo_motor_thermal_profile_bootstrap_precision.py`、`tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`
 - Schema：`schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json`
 - 来源复用：SRC-01-1092。
+
+
+## 56.247 checkpoint 计划数组恢复校验
+
+- 研究报告：`../01.01_补充研究_56.247_Bootstrap_checkpoint计划数组Schema约束与恢复前缀校验.md`
+- 数据矩阵：`datasets/servo-checkpoint-schedule-prefix-semantics-56-247.csv`
+- 恢复流程：`diagrams/servo-checkpoint-schedule-prefix-restore-flow-56-247.mmd`
+- 运行时与测试：`tools/servo_motor_thermal_profile_bootstrap_precision.py`、`tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`
+- Schema：`schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json`
+- 来源复用：SRC-01-1092。

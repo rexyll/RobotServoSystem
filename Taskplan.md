@@ -494,7 +494,7 @@
 
 - 当前进行中章节：01 基础知识与术语。
 - 当前进行中小章节：01.01 基本概念与定义。
-- 当前研究推进位置：01.01第56.246节「Bootstrap checkpoint随机种子与当前运行定义一致性」（章节内部研究进度，不新增二级任务编号）。
+- 当前研究推进位置：01.01第56.247节「Bootstrap checkpoint计划数组Schema约束与恢复前缀校验」（章节内部研究进度，不新增二级任务编号）。
 - 当前目标：继续完善机器人伺服系统基础术语的概念边界、跨批次重复项治理、性能指标定义和来源质量；所有同名候选均须人工核对定义、scope、来源及上下位关系，禁止自动合并。01.01未验收前不进入01.02。
 - 核心术语治理：RBS-TERM-0001～0048共48项已完成初审与跨批次深度复核，报告见`01_基础知识与术语/resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`。
 - 全局术语索引：`01_基础知识与术语/resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列；term_id唯一连续。全库source_id仅1165、1181两条既有历史映射为空；其他来源均可解析。
@@ -2754,3 +2754,13 @@
 - Servo safety timing and arbitration audit Run [#493](https://github.com/rexyll/RobotServoSystem/actions/runs/48724118750) success：test与collector-integration-smoke均success。macOS原生文件/目录F_FULLFSYNC能力探测、checkpoint portability、CLI smoke、4 KiB同步延迟benchmark和artifact上传成功；artifact [16490948056](https://github.com/rexyll/RobotServoSystem/actions/runs/48724118762/artifacts/16490948056)。
 - CI仅证明本轮软件测试、Schema和模拟故障恢复控制流；不代表物理掉电、设备缓存持久性、HIL或伺服实机验证。
 - 该补充研究不改变V1.0冻结基线23/269，01.01仍进行中，01.02未启动。
+
+
+## 56.247 Bootstrap checkpoint计划数组Schema约束与恢复前缀校验
+
+- 既有Schema要求`bootstrap_replicate_schedule`为2～8项、每项20～500的整数数组；原恢复逻辑仅检查列表类型和当前计划前缀，允许空数组或单元素数组被静默覆盖。
+- 恢复入口现先对checkpoint保存的历史计划执行JSON整数数值解析，接受integral float并规范化为int，拒绝缺失、null、bool、字符串、分数、越界、重复、长度不符和非严格递增；之后才检查其是否为当前计划的精确前缀。
+- 新建checkpoint和恢复输入均提前执行相同范围/长度/唯一性/严格递增校验，避免无效当前计划先创建或改写checkpoint。
+- Schema为`bootstrap_replicate_schedule`增加`uniqueItems: true`；其他已有边界保留，checkpoint format_version仍为2。
+- 新增单元测试矩阵与正式CLI失败关闭/修复重试测试，覆盖历史计划前缀、integral float兼容、非法元数据、文件字节不变和flock释放。
+- 专题报告、CSV矩阵及Mermaid流程图位于01_基础知识与术语及对应resources。复用SRC-01-1092，不新增外部来源。CI结果待本次提交后记录；V1.0冻结基线23/269不变，01.01进行中、01.02未启动。

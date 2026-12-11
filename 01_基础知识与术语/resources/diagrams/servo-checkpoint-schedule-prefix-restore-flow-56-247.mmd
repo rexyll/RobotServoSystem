@@ -1,0 +1,17 @@
+flowchart TD
+    A[Read current run schedule] --> B{2..8 integers, 20..500, unique and increasing?}
+    B -- No --> X[Reject before checkpoint creation or mutation]
+    B -- Yes --> C[Read checkpoint]
+    C --> D{bootstrap_replicate_schedule key present?}
+    D -- No --> Y[Fail closed]
+    D -- Yes --> E[Parse JSON integer-valued array]
+    E --> F{Length, type, range and uniqueness valid?}
+    F -- No --> Y
+    F -- Yes --> G{Strictly increasing?}
+    G -- No --> Y
+    G -- Yes --> H{Historical schedule is exact prefix of current schedule?}
+    H -- No --> Y
+    H -- Yes --> I[Normalize to int and resume]
+    I --> J[Persist status/count and continue computation]
+    X --> K[No checkpoint created or altered]
+    Y --> L[No result publication; checkpoint unchanged; lock released]
