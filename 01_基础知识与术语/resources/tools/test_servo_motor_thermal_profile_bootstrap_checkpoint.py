@@ -1392,7 +1392,7 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             redirected_fds = []
 
             def redirect_directory_open(path, flags, *args, **kwargs):
-                if os.fspath(path) == str(root):
+                if Path(path).resolve(strict=False) == root.resolve():
                     fd = real_open(str(not_directory), flags, *args, **kwargs)
                     redirected_fds.append(fd)
                     return fd
