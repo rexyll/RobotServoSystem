@@ -2798,3 +2798,12 @@
 - 专题报告：`01_基础知识与术语/01.01_补充研究_56.249_Bootstrap_checkpoint完成态结果元数据与状态一致性.md`；CSV矩阵与Mermaid流程图归档于resources。
 - 复用SRC-01-1092（JSON Schema Draft 2020-12），不新增外部来源。
 - CI待最终验收；软件恢复测试不代表物理掉电、设备缓存持久性、HIL或伺服实机验证。V1.0冻结基线23/269不变，01.01继续进行中，01.02未启动。
+
+
+### 56.249 最终CI验收
+- FRACAS/Taxonomy Run [#290](https://github.com/rexyll/RobotServoSystem/actions/runs/48728371685) success：Linux validate job `149791389938`，checkpoint专项80/80通过；macOS job `149791389506`，80项中77项通过、3项Linux进程控制专用测试按设计skip。新增completed_overall_status条件/类型矩阵、CLI失败关闭/修复重试、Schema校验、checkpoint CLI smoke和完成态恢复smoke均通过。
+- macOS 26.7.2 / arm64 / CPython 3.15.2原生目录/文件F_FULLFSYNC探测及checkpoint故障恢复专项成功。
+- Servo safety timing and arbitration audit Run [#510](https://github.com/rexyll/RobotServoSystem/actions/runs/48728465570) success：test job `149791702923`及collector-integration-smoke job `149791702564`均success。
+- 过程记录：Run #288发生于新runtime实现提交、专项测试更新前，旧status测试仍构造缺少completed_overall_status的COMPLETED样本，故失败；测试夹具已更新为符合新状态约束，最终Run #290双平台success。
+- CI仅证明Schema与模拟checkpoint恢复控制流，不代表物理掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。
+- V1.0冻结基线23/269不变；01.01继续进行中，01.02未启动。
