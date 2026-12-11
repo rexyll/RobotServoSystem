@@ -6,8 +6,8 @@ C04,state fields,exact seven required state properties,accept,unit test
 C05,state fields,missing or additional state property,reject,unit test
 C06,state version,2 or integral numeric 2.0,accept and normalize integer,unit test
 C07,state version,boolean/fractional/unknown version,reject,unit test and schema
-C08,fingerprint,case_fingerprint equals outer cache key,accept,unit test
-C09,fingerprint,malformed or mismatched fingerprint,reject,unit test
+C08,fingerprint,case_fingerprint is a valid 64-character lowercase digest independent from the map key,accept,unit test
+C09,fingerprint,malformed or non-hex case_fingerprint,reject,unit test
 C10,seed,integral JSON number excluding bool,accept and normalize integer,unit test
 C11,null value,finite JSON number excluding bool,accept,unit test
 C12,attempt records,one through 500 records,accept,Schema and runtime
