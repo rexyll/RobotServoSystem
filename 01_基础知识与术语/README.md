@@ -1802,7 +1802,7 @@
 
 ## 2026-12-11 内部研究 56.248
 - checkpoint v2恢复入口对replicate_cache全部缓存项进行Schema形状和运行时语义验证，不因条目未被本轮计算访问而跳过校验。
-- cache key强制为64位小写SHA-256，并要求等于条目case_fingerprint；state/attempt字段、数值计数、LR失败语义、RNG状态和observed数据均进行验证。
+- cache key与case_fingerprint分别要求64位小写SHA-256；外层key在参数规范化前计算，内部指纹在参数规范化后计算，不要求相等。state/attempt字段、数值计数、LR失败语义、RNG状态和observed数据均进行验证。
 - integral float按JSON整数数值语义规范化；无效条目在checkpoint状态变更与结果发布前拒绝。
 - 报告：`01.01_补充研究_56.248_Bootstrap_checkpoint缓存条目全量Schema与运行时语义校验.md`；矩阵、流程图和来源摘要位于resources。
 - 当前CI待最终验收；01.01整体仍进行中。
