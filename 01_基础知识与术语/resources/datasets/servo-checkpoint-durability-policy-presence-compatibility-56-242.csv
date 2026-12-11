@@ -1,0 +1,10 @@
+case_id,checkpoint_format_version,durability_policy_state,schema_expectation,resolver_expectation,resolved_mode,verification,notes
+C01,2,absent,accept,accept,os-fsync,unit+CLI,"Legacy compatibility; next save writes policy v1 metadata"
+C02,2,null,reject,reject,none,unit+CLI,"Present JSON null is not equivalent to an absent key"
+C03,2,boolean,reject,reject,none,unit,"Non-object policy value"
+C04,2,string,reject,reject,none,unit,"Non-object policy value"
+C05,2,array,reject,reject,none,unit,"Non-object policy value"
+C06,2,empty-object,reject,reject,none,unit,"Required v1 metadata fields are missing"
+C07,2,policy-version-true,reject,reject,none,unit,"Python bool must not be accepted as integer version 1"
+C08,2,valid-policy-v1,accept,accept,stored-requested-mode,existing+schema,"Exact five-field policy v1 contract"
+C09,2,future-policy-version-2,reject,reject,none,existing,"Unknown policy versions fail closed; do not fallback to os-fsync"

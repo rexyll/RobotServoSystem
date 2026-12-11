@@ -494,7 +494,7 @@
 
 - 当前进行中章节：01 基础知识与术语。
 - 当前进行中小章节：01.01 基本概念与定义。
-- 当前研究推进位置：01.01第56.241节「Bootstrap checkpoint持久化策略metadata字段一致性与恢复失败关闭」（章节内部研究进度，不新增二级任务编号）。
+- 当前研究推进位置：01.01第56.242节「Bootstrap checkpoint durability_policy缺失与显式null兼容语义」（章节内部研究进度，不新增二级任务编号）。
 - 当前目标：继续完善机器人伺服系统基础术语的概念边界、跨批次重复项治理、性能指标定义和来源质量；所有同名候选均须人工核对定义、scope、来源及上下位关系，禁止自动合并。01.01未验收前不进入01.02。
 - 核心术语治理：RBS-TERM-0001～0048共48项已完成初审与跨批次深度复核，报告见`01_基础知识与术语/resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`。
 - 全局术语索引：`01_基础知识与术语/resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列；term_id唯一连续。全库source_id仅1165、1181两条既有历史映射为空；其他来源均可解析。
@@ -2698,3 +2698,12 @@
 - macOS 26.7.2 arm64 / CPython3.15.2原生目录fsync、文件/目录F_FULLFSYNC及replace后父目录F_FULLFSYNC探测成功。Benchmark artifact 16477429952，SHA-256 91e5aaf233e34f8e8825771e9cacaeffb14b45099455675e44776645836c9483。
 - 本轮修改生产策略metadata校验及对应JSON Schema；未修改checkpoint format_version=2、lock metadata v1、默认os-fsync行为或V1.0冻结任务基线。
 - 01.01仍整体进行中，01.02未启动；V1.0 23个一级章节/269个二级任务保持冻结。
+
+## 56.242 Bootstrap checkpoint durability_policy缺失与显式null兼容语义
+- 明确历史兼容边界：checkpoint format_version=2 中完全缺少durability_policy字段时，按历史行为使用os-fsync；字段存在但为null、布尔值、字符串、数组或空对象时均是格式/契约错误，恢复必须失败关闭，不得把null当作字段缺失。
+- 补充policy_version严格类型验证：Python bool虽是int子类，但true不是整数版本1；未知未来policy版本继续失败关闭。schema保持durability_policy为顶层可选字段，但字段存在时类型必须为object且五个policy v1字段齐全。
+- 新增解析器矩阵测试和正式CLI子进程闭环：构造完整性哈希重新计算后的null metadata，省略CLI策略参数恢复必须非零退出、结果不发布、checkpoint字节不变并释放flock；移除metadata字段并重算哈希后，旧v2 checkpoint恢复成功，随后保存时补写policy v1/os-fsync。
+- 测试提交：`fff7f4019ec2388b3e620776bcd28a754e23eafa`；FRACAS/Taxonomy Run [#253](https://github.com/rexyll/RobotServoSystem/actions/runs/48697505534) success（attempt=1）：Linux checkpoint专项66/66；macOS 66项中63通过、3项Linux专用进程控制测试按设计跳过；两项新增测试在两端均ok。
+- macOS 26.7.2 arm64 / CPython 3.15.2原生目录fsync、文件/目录F_FULLFSYNC probe、CLI smoke、4 KiB benchmark和artifact上传步骤成功。Artifact [16480073483](https://github.com/rexyll/RobotServoSystem/actions/runs/48697505534/artifacts/16480073483)，ZIP SHA-256：`4da8584c9c118425702a5beb9f14bf620611ae34ba5c0e95e4a6837ffcbf2509`。
+- 本轮仅增加测试和Schema断言；没有改生产解析器、checkpoint format_version=2、policy v1字段语义、lock metadata v1或默认os-fsync策略。未进行物理掉电、实际设备缓存、网络文件系统、多主机锁、HIL或伺服实机验证。无新增外部来源；复用现有checkpoint策略官方资料与既有研究证据。
+- 56.242属于01.01内部追加研究，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01仍进行中，01.02未启动。

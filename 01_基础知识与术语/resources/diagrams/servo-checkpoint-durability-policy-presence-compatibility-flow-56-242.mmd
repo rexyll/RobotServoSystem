@@ -1,0 +1,16 @@
+flowchart TD
+    A[Read checkpoint format v2] --> B{durability_policy key exists?}
+    B -- No --> C[Historical v2 compatibility path]
+    C --> D[Select os-fsync]
+    B -- Yes --> E{Value is an object?}
+    E -- No --> X[Fail closed: malformed metadata]
+    E -- Yes --> F{policy_version is exact integer 1?}
+    F -- No --> X
+    F -- Yes --> G{Exactly five required fields and no extras?}
+    G -- No --> X
+    G -- Yes --> H{Mode, platform and sync APIs consistent?}
+    H -- No --> X
+    H -- Yes --> I[Inherit validated policy mode]
+    D --> J[Continue resume and persist current policy]
+    I --> J
+    X --> K[No result publication; checkpoint bytes unchanged]
