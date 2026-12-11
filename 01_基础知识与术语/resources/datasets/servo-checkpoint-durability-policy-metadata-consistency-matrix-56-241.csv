@@ -1,0 +1,13 @@
+case_id,scenario,policy_version,requested_mode,platform,file_sync_api,parent_directory_sync_api,expected,observed_in_56_241
+M01,"Valid macOS full refresh policy",1,macos-fullfsync,darwin,fcntl.F_FULLFSYNC,fcntl.F_FULLFSYNC,Accept only when current runtime also supports macos-fullfsync,"Valid policy path retained; runtime capability check remains enforced"
+M02,"Valid portable os-fsync policy created on Linux",1,os-fsync,linux,os.fsync,os.fsync,Accept on Linux and macOS,"Cross-platform os-fsync unit case passed on Darwin runtime"
+M03,"Missing platform field",1,macos-fullfsync,(missing),fcntl.F_FULLFSYNC,fcntl.F_FULLFSYNC,Reject,"Resolver field-matrix test passed"
+M04,"Unexpected v1 field",1,macos-fullfsync,darwin,fcntl.F_FULLFSYNC,fcntl.F_FULLFSYNC,Reject,"Resolver field-matrix test passed"
+M05,"Blank/whitespace platform",1,macos-fullfsync," ",fcntl.F_FULLFSYNC,fcntl.F_FULLFSYNC,Reject,"Resolver field-matrix test passed"
+M06,"macos-fullfsync recorded on Linux",1,macos-fullfsync,linux,fcntl.F_FULLFSYNC,fcntl.F_FULLFSYNC,Reject,"Resolver field-matrix test passed"
+M07,"File sync API contradicts requested mode",1,macos-fullfsync,darwin,os.fsync,fcntl.F_FULLFSYNC,Reject,"Resolver field-matrix test passed"
+M08,"Parent directory sync API contradicts requested mode",1,macos-fullfsync,darwin,fcntl.F_FULLFSYNC,os.fsync,Reject,"Resolver field-matrix test passed"
+M09,"Unknown requested_mode",1,future-sync-policy,darwin,fcntl.F_FULLFSYNC,fcntl.F_FULLFSYNC,Reject,"Existing unit case updated to use complete v1 keys; passed"
+M10,"Unknown policy_version",2,macos-fullfsync,darwin,fcntl.F_FULLFSYNC,fcntl.F_FULLFSYNC,Reject,"Existing unit case updated to use complete v1 keys; passed"
+M11,"Integrity-valid but contradictory metadata",1,os-fsync,linux,os.fsync,fcntl.F_FULLFSYNC,Reject without changing checkpoint bytes or publishing output,"CLI subprocess test recomputed integrity hash; verified byte stability and lock release"
+M12,"Repair metadata and retry",1,os-fsync,linux,os.fsync,os.fsync,Resume existing checkpoint and publish output,"CLI retry passed"

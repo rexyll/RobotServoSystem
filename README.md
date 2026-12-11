@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.241；56.240已完成双平台CI验收，56.241策略元数据一致性验证进行中；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.241；56.239、56.240、56.241已完成双平台CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -117,7 +117,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - FRACAS/Taxonomy Run [#245](https://github.com/rexyll/RobotServoSystem/actions/runs/48689234553) success：Linux checkpoint 62/62；macOS 62项中59通过、3项Linux专用测试skip；macOS 26.7.3 arm64 / Python3.15.2 原生F_FULLFSYNC probe、CLI smoke与benchmark artifact均成功。
 - 报告、CSV矩阵和Mermaid流程图归档于01_基础知识与术语及其 resources。01.01整体仍进行中，V1.0冻结基线23/269不变。
 
-## 56.241 Bootstrap checkpoint durability policy metadata字段一致性（进行中）
-- 核验policy_version=1的完整字段集合、platform、file_sync_api与parent_directory_sync_api是否与requested_mode一致。
-- 对字段缺失/多余、平台与模式冲突、文件/目录API互相矛盾或与模式不一致的完整性有效checkpoint，要求恢复失败关闭且不改写文件、不发布结果、释放flock。
-- 保证os-fsync policy可跨运行平台恢复；platform记录创建环境，不要求等于当前恢复平台。
+
+
+## 56.241 Bootstrap checkpoint持久化策略metadata字段一致性与恢复失败关闭
+- policy v1严格要求五个字段完整且无额外字段；校验policy_version、requested_mode、platform及两个同步API之间的一致性。
+- macos-fullfsync只允许记录platform=darwin且文件/目录API均为fcntl.F_FULLFSYNC；os-fsync要求两个API均为os.fsync，但创建platform允许与当前恢复平台不同。
+- 同步更新checkpoint v2 JSON Schema条件约束；增加字段矩阵与CLI语义矛盾metadata恢复测试，完整性哈希重算后仍拒绝不一致字段。
+- Run [#251](https://github.com/rexyll/RobotServoSystem/actions/runs/48695316851) success：Linux checkpoint 64/64；macOS 64项中61通过、3项Linux专用测试skip；新增resolver/CLI/schema测试通过。
+- 报告、CSV矩阵和Mermaid流程图归档于01_基础知识与术语及resources。V1.0冻结基线23/269不变，01.01仍整体进行中。

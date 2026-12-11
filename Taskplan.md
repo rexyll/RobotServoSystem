@@ -2689,9 +2689,12 @@
 - 独立 Servo safety timing and arbitration audit Run [#485](https://github.com/rexyll/RobotServoSystem/actions/runs/48689234519) success；其结果不替代checkpoint专项测试。
 - 研究报告、CSV验收矩阵与Mermaid流程图已归档；本轮未修改生产实现、checkpoint v2 schema或lock metadata v1。01.01整体仍进行中，V1.0冻结基线23/269不变。
 
-## 56.241 伺服电机热模型 Bootstrap checkpoint持久化策略metadata字段一致性与恢复失败关闭（进行中）
-- 研究缺口：56.240已覆盖不支持运行时和显式策略覆盖，但policy v1恢复解析仅校验policy_version/requested_mode，未验证platform、file_sync_api与parent_directory_sync_api的内部一致性。
-- 拟定义v1严格字段契约：字段集合必须完整且不含未声明扩展；platform必须为非空、无首尾空白字符串；macos-fullfsync必须记录platform=darwin；两个API字段必须同时匹配requested_mode对应接口。
-- os-fsync的platform仅表示checkpoint策略创建时的sys.platform，允许与当前恢复平台不同，避免破坏跨平台可移植性。
-- 新增解析器字段矩阵及正式CLI恢复测试：构造字段矛盾但重算integrity_sha256有效的checkpoint，要求拒绝、不发布结果、checkpoint字节不变、flock释放；修复metadata后重试恢复成功。
-- 当前为实现/测试准备阶段，尚未取得CI结果；V1.0冻结基线23个一级章节/269个二级任务不变。
+## 56.241 伺服电机热模型 Bootstrap checkpoint持久化策略metadata字段一致性与恢复失败关闭
+- 策略metadata v1严格字段契约：精确五字段；policy_version=1；requested_mode必须已知；platform为非空无首尾空白字符串；macos-fullfsync必须记录darwin；file_sync_api与parent_directory_sync_api必须同时匹配requested_mode。
+- os-fsync的platform代表创建checkpoint的运行平台，不要求与当前恢复平台相同；旧版v2无durability_policy仍兼容。
+- 新增解析器字段矩阵、CLI测试（完整性哈希有效但策略字段矛盾时失败关闭、checkpoint字节不变、结果不发布、flock释放、修复后重试成功）及JSON Schema if/then条件。
+- 实现提交42ca51e0656b759572b11e32ee0d9ed56dfe3d8f；测试/fixture/Schema修订提交ba87fab6202a7daf9cb751c4a89e7745d5276cd7、7683ceaa071ffb7234dbc74718827b44cf8d2528、ef3f876651a4263f7e1800f8a99821bc65588215、e26768a25ec525583bb367e7860907f9e51f610d。
+- FRACAS/Taxonomy Run [#251](https://github.com/rexyll/RobotServoSystem/actions/runs/48695316851) success（attempt=1）：Linux job 149680828510 checkpoint 64/64；macOS job 149680828871 checkpoint 64项中61通过、3项Linux专用进程控制测试按设计跳过；新增字段一致性、CLI恢复和schema断言均通过。
+- macOS 26.7.2 arm64 / CPython3.15.2原生目录fsync、文件/目录F_FULLFSYNC及replace后父目录F_FULLFSYNC探测成功。Benchmark artifact 16477429952，SHA-256 91e5aaf233e34f8e8825771e9cacaeffb14b45099455675e44776645836c9483。
+- 本轮修改生产策略metadata校验及对应JSON Schema；未修改checkpoint format_version=2、lock metadata v1、默认os-fsync行为或V1.0冻结任务基线。
+- 01.01仍整体进行中，01.02未启动；V1.0 23个一级章节/269个二级任务保持冻结。

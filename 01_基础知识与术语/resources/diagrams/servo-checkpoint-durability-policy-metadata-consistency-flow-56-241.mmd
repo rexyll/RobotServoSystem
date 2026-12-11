@@ -1,0 +1,19 @@
+flowchart TD
+    A[Load checkpoint and verify integrity hash] --> B{durability_policy present?}
+    B -- No --> C[Legacy v2 compatibility: resolve os-fsync]
+    B -- Yes --> D[Validate exact policy v1 field set]
+    D --> E{version and requested_mode supported?}
+    E -- No --> X[Fail closed]
+    E -- Yes --> F[Validate nonempty platform string]
+    F --> G{requested_mode}
+    G -- macos-fullfsync --> H[Require platform darwin and both APIs F_FULLFSYNC]
+    G -- os-fsync --> I[Require both APIs os.fsync]
+    H --> J{All metadata invariants valid?}
+    I --> J
+    J -- No --> X
+    J -- Yes --> K[Validate current runtime capability for effective mode]
+    K --> L{Runtime supports mode?}
+    L -- No --> X
+    L -- Yes --> M[Continue checkpoint resume and atomic persistence]
+    X --> N[No checkpoint rewrite; no result publish]
+    N --> O[Exit lock scope and release flock]
