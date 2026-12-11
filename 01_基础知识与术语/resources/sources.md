@@ -1663,3 +1663,8 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 ## 本轮新增来源（2026-12-11，56.243 Bootstrap checkpoint policy_version整数语义）
 - **SRC-01-1088 — JSON Schema. Understanding JSON Schema: Numeric types.** https://json-schema.org/understanding-json-schema/reference/numeric。访问日期2026-12-11。官方解释性参考说明JSON没有独立的整数/浮点数类型，`1`与`1.0`代表相同JSON数值；JSON Schema的integer类型接受小数部分为零的数值，并拒绝非整数数值及数值字符串。用于校准policy_version的数值域与Python运行时实现。核验等级E1（JSON Schema官方文档）。摘要：`resources/webpages/json-schema-2020-12-integer-numeric-value-semantics.md`。
 - **SRC-01-1089 — JSON Schema. Draft 2020-12 Validation, Section 6.1.1 (type) and 6.1.3 (const).** https://json-schema.org/draft/2020-12/json-schema-validation。访问日期2026-12-11。2020-12验证规范规定integer匹配小数部分为零的数值；const通过实例值相等性判断。用于确认`type: integer`与`const: 1`的组合接受1.0，并排除boolean/string类型。核验等级E1（JSON Schema官方规范）。摘要：同上。
+
+
+## 本轮新增来源（2026-12-11，56.244 Bootstrap checkpoint整数计数转换语义）
+- **SRC-01-1090 — Python Software Foundation. Python 3.15 Built-in Functions: `int()`.** https://docs.python.org/3.15/library/functions.html#int。访问日期2026-12-11。官方文档说明`int(number)`从数值构造整数、从字符串可解析整数文本；对浮点数会向零截断（例如`int(123.45) == 123`）。用于解释原checkpoint恢复代码`int(value)`为何会把分数计数静默截断，并将数字字符串转为整数。核验等级E1（Python官方文档）。摘要：`resources/webpages/python-int-coercion-and-json-checkpoint-integers.md`。
+- **SRC-01-1091 — Python Software Foundation. Python 3.15 Built-in Types: Numeric Types — `int`, `float`, `complex`.** https://docs.python.org/3.15/library/stdtypes.html#numeric-types-int-float-complex。访问日期2026-12-11。官方文档指出bool是int的子类型。用于说明只使用`isinstance(value, int)`不足以排除JSON布尔值true/false；本项目通过精确类型检查明确排除bool。核验等级E1（Python官方文档）。摘要：同上。

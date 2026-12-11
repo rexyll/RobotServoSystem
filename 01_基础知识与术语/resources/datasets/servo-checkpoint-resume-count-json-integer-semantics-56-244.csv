@@ -1,0 +1,13 @@
+case_id,resume_count_json_value,python_json_type,schema_integer,minimum_zero,runtime,expected_result,notes
+R01,0,int,accept,accept,accept,accept,"Canonical zero count"
+R02,0.0,float,accept,accept,accept,accept,"Zero-fraction JSON numeric value; normalize to int"
+R03,7,int,accept,accept,accept,accept,"Positive integer count"
+R04,7.0,float,accept,accept,accept,accept,"Integral float value; normalize to int"
+R05,missing,missing,reject,n/a,reject,reject,"Required top-level property"
+R06,null,NoneType,reject,reject,reject,reject,"Null is not numeric"
+R07,true,bool,reject,reject,reject,reject,"Python bool subclasses int; exact-type guard excludes it"
+R08,false,bool,reject,reject,reject,reject,"JSON boolean is not integer"
+R09,"""0""",str,reject,n/a,reject,reject,"Numeric-looking string is not numeric"
+R10,1.5,float,reject,n/a,reject,reject,"Fractional value must not be truncated"
+R11,-1,int,accept,reject,reject,reject,"Negative integer violates minimum 0"
+R12,-0.5,float,reject,reject,reject,"Negative fractional value"

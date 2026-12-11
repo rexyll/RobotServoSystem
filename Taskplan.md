@@ -494,7 +494,7 @@
 
 - 当前进行中章节：01 基础知识与术语。
 - 当前进行中小章节：01.01 基本概念与定义。
-- 当前研究推进位置：01.01第56.243节「Bootstrap checkpoint policy_version的JSON Schema整数语义与运行时一致性」（章节内部研究进度，不新增二级任务编号）。
+- 当前研究推进位置：01.01第56.244节「Bootstrap checkpoint resume_count非负整数语义与恢复失败关闭」（章节内部研究进度，不新增二级任务编号）。
 - 当前目标：继续完善机器人伺服系统基础术语的概念边界、跨批次重复项治理、性能指标定义和来源质量；所有同名候选均须人工核对定义、scope、来源及上下位关系，禁止自动合并。01.01未验收前不进入01.02。
 - 核心术语治理：RBS-TERM-0001～0048共48项已完成初审与跨批次深度复核，报告见`01_基础知识与术语/resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`。
 - 全局术语索引：`01_基础知识与术语/resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列；term_id唯一连续。全库source_id仅1165、1181两条既有历史映射为空；其他来源均可解析。
@@ -2719,3 +2719,14 @@
 - 外部依据新增SRC-01-1088、SRC-01-1089；摘要归档至`01_基础知识与术语/resources/webpages/json-schema-2020-12-integer-numeric-value-semantics.md`。专项报告、CSV矩阵和Mermaid流程图归档。
 - 本轮没有改变policy_version数值1、未知版本fail-closed原则、checkpoint format_version=2、lock metadata v1、默认os-fsync或durability_policy缺失兼容规则。验证不覆盖物理掉电、设备缓存、NFS/SMB、多主机锁、HIL或伺服实机。
 - 56.243属于01.01内部研究补充，不改变V1.0冻结基线23个一级章节/269个二级任务；01.01仍进行中，01.02未启动。
+
+
+## 56.244 Bootstrap checkpoint resume_count非负整数语义与恢复失败关闭
+- 发现Schema/运行时不一致：checkpoint v2 Schema要求resume_count字段存在且为minimum=0的integer；原恢复代码使用int(checkpoint.get("resume_count", 0))，这会将缺失字段默认补0、将bool/数字字符串转换为整数、截断小数浮点，并允许负数加1后继续恢复。
+- 新增严格运行时校验：resume_count必须存在；只接受精确内建int/float JSON数值类型、有限且数学上为整数，并且大于等于0；显式排除bool、字符串、null、负数、非整数和非有限float。1.0/7.0等零小数部分数值按JSON Schema整数语义接受，恢复后转换为内建int。
+- 新增解析器矩阵与CLI闭环：有效完整性哈希下覆盖缺失/null/bool/string/小数/负数并拒绝；CLI中bool计数恢复失败且checkpoint字节不变、结果不发布、锁释放；改为0.0并重新计算哈希后恢复成功，resume_count递增且保存时规范化整数。
+- 实现与测试提交：`fa44e0c1ed45eb8106495077c1d7fd2b44443496`；修正测试夹具提交：`fe1b5188b96952db3b4a6e92137323d7e9073e6e`。Run #257因解析器矩阵夹具缺少bootstrap_replicate_schedule/random_seeds失败；夹具修复后FRACAS/Taxonomy Run [#258](https://github.com/rexyll/RobotServoSystem/actions/runs/48703821189)最终success（attempt=1）：Linux checkpoint专项70/70；macOS专项70项中67通过、3项Linux专用进程控制测试按设计跳过；新增两个测试两端均ok。
+- macOS runner 26.7.2 / arm64 / CPython3.15.2；原生目录fsync、文件与目录F_FULLFSYNC probe、强刷新CLI smoke、4 KiB benchmark及artifact上传均成功。Artifact [16481838345](https://github.com/rexyll/RobotServoSystem/actions/runs/48703821189/artifacts/16481838345)，SHA-256：`a02c34a1dffe44eb81bfab0364509393b3e8690db8e93661aa8507b48ad22407`。
+- Schema文件未改动：resume_count原本已列入顶层required，且定义为`type: integer`、`minimum: 0`；本轮仅增加Schema对应断言和运行时严格校验。新增官方依据SRC-01-1090、SRC-01-1091，摘要归档至`resources/webpages/python-int-coercion-and-json-checkpoint-integers.md`。
+- 本轮不改变checkpoint format_version=2、durability policy v1、lock metadata v1、默认os-fsync、历史policy字段缺失兼容规则或任务冻结基线。软件CI不等同物理掉电、设备缓存、NFS/SMB、多主机锁、HIL或伺服实机验证。
+- 56.244为01.01内部增补研究，不改变V1.0冻结的23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。

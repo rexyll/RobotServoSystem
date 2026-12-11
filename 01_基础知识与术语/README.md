@@ -24,7 +24,7 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.243「Bootstrap checkpoint policy_version的JSON Schema整数语义与运行时一致性」（本轮研究已完成；01.01整体仍进行中）。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
+- 01.01 正文内部研究游标：56.244「Bootstrap checkpoint resume_count非负整数语义与恢复失败关闭」（本轮研究已完成；01.01整体仍进行中）。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列，term_id唯一连续；历史映射状态63条、活动词条1,350条。仅RBS-TERM-1165、1181两个既有历史映射仍为空source_id，其他来源均可解析。
 - 本轮残差诊断直接资料：SRC-01-0088、SRC-01-0702、SRC-01-0703；摘要及2026-12-09出版记录复核位于`resources/webpages/servo-current-feedback-fault-diagnostics.md`。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。已于56.183完成核心48项定义适用范围/别名/来源质量深度复核；全局语义治理仍在继续，01.01尚未达到章节验收条件。
@@ -1756,3 +1756,9 @@
 - Schema增加policy_version整数类型约束，并显式标注checkpoint format_version及replicate state_version的整数类型。
 - 解析器和CLI测试通过：有效的1.0 checkpoint可恢复，下次保存规范化为整数1。Run [#255](https://github.com/rexyll/RobotServoSystem/actions/runs/48702318634)双平台成功，Linux 68/68、macOS 65通过/3项Linux专用skip。
 - 专题报告：`01.01_补充研究_56.243_Bootstrap_checkpoint_policy_version的JSON_Schema整数语义与运行时一致性.md`；数值矩阵、流程图和官方规范摘要位于resources相应子目录。
+
+
+## 2026-12-11 Bootstrap checkpoint resume_count验证（56.244）
+- 发现原运行时用`int(checkpoint.get("resume_count", 0))`兼容了Schema不接受的输入：字段缺失、bool、数字字符串、小数截断和负数。
+- 现在严格要求字段存在、非负、有限且为JSON整数值；允许0.0等零小数部分数值，但不接受bool/字符串/null/小数/负数。成功恢复后计数规范化为整数。
+- Run [#258](https://github.com/rexyll/RobotServoSystem/actions/runs/48703821189)双平台成功：Linux 70/70；macOS 70项中67通过/3项Linux专用skip。专题报告、CSV、Mermaid和官方Python文档摘要已归档。

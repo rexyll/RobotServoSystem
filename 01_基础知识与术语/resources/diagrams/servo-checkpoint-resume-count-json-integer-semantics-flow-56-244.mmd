@@ -1,0 +1,13 @@
+flowchart TD
+    A[Read checkpoint resume_count] --> B{Key is present?}
+    B -- No --> X[Fail closed: required field missing]
+    B -- Yes --> C{Exact JSON numeric int/float type?}
+    C -- No --> X
+    C -- Yes --> D{If float: finite and integral?}
+    D -- No --> X
+    D -- Yes --> E{Value >= 0?}
+    E -- No --> X
+    E -- Yes --> F[Normalize to Python int]
+    F --> G[Increment resume_count]
+    G --> H[Resume checkpoint]
+    X --> I[No checkpoint rewrite; no result publication; lock released]
