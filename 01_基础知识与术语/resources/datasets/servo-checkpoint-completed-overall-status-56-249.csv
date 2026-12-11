@@ -1,0 +1,24 @@
+case_id,checkpoint_status,completed_overall_status,expected_result,validation
+C01,IN_PROGRESS,missing,accept,unit and runtime
+C02,IN_PROGRESS,string PASS,accept,unit and runtime
+C03,IN_PROGRESS,empty string,accept,existing Schema type string
+C04,COMPLETED,missing,reject,conditional required
+C05,COMPLETED,string PASS,accept,unit and runtime
+C06,COMPLETED,empty string,accept,existing Schema type string
+C07,IN_PROGRESS,null,reject,runtime type validation
+C08,IN_PROGRESS,boolean,reject,runtime type validation
+C09,IN_PROGRESS,integer,reject,runtime type validation
+C10,IN_PROGRESS,fractional number,reject,runtime type validation
+C11,IN_PROGRESS,array,reject,runtime type validation
+C12,IN_PROGRESS,object,reject,runtime type validation
+C13,COMPLETED,null,reject,runtime type validation
+C14,COMPLETED,boolean,reject,runtime type validation
+C15,COMPLETED,integer,reject,runtime type validation
+C16,COMPLETED,fractional number,reject,runtime type validation
+C17,COMPLETED,array,reject,runtime type validation
+C18,COMPLETED,object,reject,runtime type validation
+C19,COMPLETED,missing with recomputed integrity,reject before status rewrite,CLI integration test
+C20,CLI failure,missing completed result,no output publication,CLI integration test
+C21,CLI failure,missing completed result,checkpoint bytes unchanged,CLI integration test
+C22,CLI failure,missing completed result,sidecar flock released,CLI integration test
+C23,CLI retry,restored valid string,accept and recompute completion,CLI integration test
