@@ -330,9 +330,7 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
 
             def fail_temporary_cleanup(candidate, *args, **kwargs):
                 if (
-                    candidate.parent.resolve(strict=True)
-                    == Path(directory).resolve(strict=True)
-                    and candidate.name.startswith(".bootstrap-checkpoint.json.")
+                    candidate.name.startswith(".bootstrap-checkpoint.json.")
                     and candidate.name.endswith(".tmp")
                 ):
                     raise OSError(
