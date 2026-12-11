@@ -2876,3 +2876,14 @@
 - FRACAS/Taxonomy Run [#48741403277](https://github.com/rexyll/RobotServoSystem/actions/runs/48741403277) success：Linux validate job 149834286202与macOS portability job 149834285774均success；checkpoint/CLI专项两平台均运行86项，Linux 86/86通过，macOS 83通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增close边界错误和CLI恢复测试两平台均通过。
 - macOS原生目录/文件同步探测、checkpoint与F_FULLFSYNC故障恢复、opt-in F_FULLFSYNC smoke及4 KiB durability benchmark成功；artifact [16498931835](https://github.com/rexyll/RobotServoSystem/actions/runs/48741403277/artifacts/16498931835)上传成功。
 - 本轮close错误由测试包装器在真实close成功之后注入，验证close边界异常传播与恢复；不代表真实OS/文件系统close系统调用返回EIO时的fd状态、真实存储故障、物理掉电、设备缓存持久性、文件系统崩溃一致性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+
+## 56.256 完成态checkpoint父目录close边界错误后的CLI恢复闭环
+- 区分56.255结果输出父目录关闭错误，本轮定位checkpoint原子保存路径：最终checkpoint已由os.replace发布且父目录os.fsync成功后，目录描述符关闭边界再报告EIO。
+- 新增正式CLI跨进程测试，将checkpoint和result放在两个独立目录；仅当checkpoint文件已为COMPLETED且目标目录fd设备号/inode匹配checkpoint父目录时，注入关闭边界错误。包装器先执行真实os.close，再以原始fstat验证fd已关闭，随后报告EIO。
+- 首次CLI应失败且尚未发布result；checkpoint文件保持COMPLETED、resume_count=0、缓存attempt_records可读，目录描述符已关闭且flock释放。关闭故障后用相同输入、checkpoint和输出路径重启，复用完成态checkpoint并成功发布result，resume_count=1。
+- 报告：01_基础知识与术语/01.01_补充研究_56.256_完成态checkpoint父目录close失败后的CLI恢复闭环.md；CSV：resources/datasets/servo-cli-completed-checkpoint-parent-close-recovery-56-256.csv；Mermaid：resources/diagrams/servo-cli-completed-checkpoint-parent-close-recovery-56-256.mmd。
+- 测试提交：080453e13b62b30d63fd7e693bcaca19f64d425c；只增加测试与CSV/Mermaid证据，不改生产运行时、checkpoint v2 Schema、durability policy、flock实现或算法；无新增外部来源。
+- FRACAS/Taxonomy Run [#48742413701](https://github.com/rexyll/RobotServoSystem/actions/runs/48742413701) success：Linux validate job 149837629851与macOS portability job 149837630272均success；checkpoint/CLI专项两平台均执行87项，Linux 87/87通过；macOS 87项中84项通过，3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增完成态checkpoint目录close失败与重试恢复测试两平台均通过。
+- macOS原生目录open/fsync探测、checkpoint与F_FULLFSYNC故障恢复、opt-in F_FULLFSYNC smoke及4 KiB durability benchmark成功；artifact [16499986938](https://github.com/rexyll/RobotServoSystem/actions/runs/48742413701/artifacts/16499986938)上传成功。
+- 本轮close错误由测试包装器在真实目录fd close成功之后注入，验证完成态checkpoint已经发布、CLI在结果发布前失败以及恢复控制流；不代表真实OS/文件系统close系统调用返回EIO时的fd状态、真实存储故障、物理掉电、设备缓存持久性、文件系统崩溃一致性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
