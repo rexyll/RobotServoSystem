@@ -1,0 +1,16 @@
+flowchart TD
+    A[Checkpoint stores macos-fullfsync] --> B[Start recovery CLI]
+    B --> C{CLI durability option supplied?}
+    C -- No --> D[Inherit persisted policy]
+    C -- Yes: os-fsync --> E[Use explicit os-fsync override]
+    D --> F{Runtime is Darwin and F_FULLFSYNC exists?}
+    F -- Yes --> G[Continue using macos-fullfsync]
+    F -- No --> H[Fail closed; CLI exits nonzero]
+    H --> I[No result published; checkpoint bytes unchanged]
+    I --> J[CLI exits and releases flock]
+    J --> K[Parent reacquires same checkpoint lock]
+    K --> L[Retry with explicit os-fsync]
+    E --> L
+    L --> M[Resume existing checkpoint and publish output]
+    M --> N[Persist requested_mode=os-fsync; resume_count=1]
+    G --> O[Continue checkpoint writes with inherited mode]

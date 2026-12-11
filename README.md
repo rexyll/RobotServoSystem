@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.240；56.239已完成双平台CI验收，56.240跨平台失败关闭验证进行中；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.240；56.239已完成双平台CI验收，56.240已完成双平台CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -108,7 +108,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - Benchmark artifact [16475282032](https://github.com/rexyll/RobotServoSystem/actions/runs/48594898439/artifacts/16475282032)，SHA-256 `6f131e9879649e7928195f517bdd0d81224c85c1d31a1be3dc011a5c9d2f14eb`。
 - 研究报告、CSV验收矩阵和Mermaid流程图归档于01_基础知识与术语及其 resources；01.01整体仍进行中，V1.0的23/269冻结基线不变。
 
-## 56.240 Bootstrap checkpoint跨平台恢复策略失败关闭与显式覆盖（进行中）
-- 补测已保存 `macos-fullfsync` checkpoint 在非 macOS 运行时恢复时的失败关闭行为；拒绝时要求 checkpoint 字节不变、结果不发布且 flock 可重新获取。
-- 验证用户显式指定 `os-fsync` 时可在不支持 macOS 强刷新策略的运行时有意覆盖并完成恢复。
-- 新增未知 `requested_mode`、缺失 `F_FULLFSYNC` 运行时能力和 CLI 跨平台恢复/显式覆盖测试；当前等待 CI。
+
+
+## 56.240 Bootstrap checkpoint跨平台恢复策略失败关闭与显式覆盖
+- 已保存 `macos-fullfsync` 策略在非 macOS 或缺少 `F_FULLFSYNC` 能力时，省略策略参数必须失败关闭，不得静默回退。
+- 拒绝路径要求 checkpoint 字节不变、结果不发布且 flock 可重新获取；显式 `--checkpoint-durability os-fsync` 后允许恢复并写回新策略。
+- 新增2项测试，覆盖运行时能力/未知策略拒绝及CLI子进程失败关闭、锁释放和显式覆盖闭环。测试提交 `1487a0dd7ce22a1e4c5bef2dcd4e6ed08b381b15`。
+- FRACAS/Taxonomy Run [#245](https://github.com/rexyll/RobotServoSystem/actions/runs/48689234553) success：Linux checkpoint 62/62；macOS 62项中59通过、3项Linux专用测试skip；macOS 26.7.3 arm64 / Python3.15.2 原生F_FULLFSYNC probe、CLI smoke与benchmark artifact均成功。
+- 报告、CSV矩阵和Mermaid流程图归档于01_基础知识与术语及其 resources。01.01整体仍进行中，V1.0冻结基线23/269不变。

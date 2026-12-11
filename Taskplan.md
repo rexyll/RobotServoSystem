@@ -2680,9 +2680,11 @@
 - 研究报告、CSV验收矩阵和Mermaid流程图归档于01_基础知识与术语及其resources；01.01仍进行中，V1.0冻结基线23/269不变。
 
 
-## 56.240 伺服电机热模型 Bootstrap checkpoint跨平台恢复策略失败关闭与显式覆盖验证（进行中）
-- 研究缺口：56.239已验证Darwin运行时恢复继承macos-fullfsync；需要补足当checkpoint记录macos-fullfsync、运行时不支持该模式时的CLI失败关闭行为，避免静默降级。
-- 同时验证显式指定os-fsync属于用户授权覆盖：拒绝的省略参数恢复必须不改写checkpoint字节、不发布结果并释放flock；显式覆盖后应以os-fsync恢复并更新checkpoint policy metadata。
-- 新增策略解析测试：非Darwin平台拒绝继承的macos-fullfsync；缺少fcntl.F_FULLFSYNC时失败关闭；显式os-fsync覆盖可用；未知requested_mode拒绝。
-- 新增CLI子进程测试：先模拟Darwin创建macos-fullfsync checkpoint，再模拟Linux运行时省略参数并验证失败关闭/数据不变/锁可重获，最后显式指定os-fsync并完成恢复。
-- 当前仅新增测试和研究跟踪记录；结果以GitHub Actions Linux/macOS双平台CI为准，尚未验收。V1.0冻结基线23个一级章节/269个二级任务不变。
+## 56.240 伺服电机热模型 Bootstrap checkpoint跨平台恢复策略失败关闭与显式覆盖验证
+- 已验证继承的macos-fullfsync在非Darwin或缺少fcntl.F_FULLFSYNC时失败关闭；失败时CLI非零退出、checkpoint字节不变、结果不发布、flock释放。
+- 显式指定os-fsync属于用户授权覆盖：非Darwin模拟运行时恢复成功、resume_count=1，checkpoint metadata更新为os-fsync。
+- 新增resolver单元测试与CLI子进程闭环测试；代码测试提交1487a0dd7ce22a1e4c5bef2dcd4e6ed08b381b15。
+- FRACAS/Taxonomy Run [#245](https://github.com/rexyll/RobotServoSystem/actions/runs/48689234553) success（attempt=1）：Linux checkpoint 62/62；macOS checkpoint 62项中59通过、3项Linux专用测试按设计skip；两个新增测试在两端均ok。
+- macOS 26.7.3 arm64 / CPython3.15.2 原生目录fsync、文件/目录F_FULLFSYNC及replace后目录F_FULLFSYNC probe成功；benchmark artifact 16475656826，SHA-256 05e54804ef776952eab29d31a918f74f420236f6cbd59eb617d542b6c37a289b。
+- 独立 Servo safety timing and arbitration audit Run [#485](https://github.com/rexyll/RobotServoSystem/actions/runs/48689234519) success；其结果不替代checkpoint专项测试。
+- 研究报告、CSV验收矩阵与Mermaid流程图已归档；本轮未修改生产实现、checkpoint v2 schema或lock metadata v1。01.01整体仍进行中，V1.0冻结基线23/269不变。

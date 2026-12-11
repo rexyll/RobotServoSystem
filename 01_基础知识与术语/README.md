@@ -24,7 +24,7 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.240「Bootstrap checkpoint跨平台恢复策略失败关闭与显式覆盖验证」（研究中）。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
+- 01.01 正文内部研究游标：56.240「Bootstrap checkpoint跨平台恢复策略失败关闭与显式覆盖验证」（本轮研究已完成；01.01整体仍进行中）。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列，term_id唯一连续；历史映射状态63条、活动词条1,350条。仅RBS-TERM-1165、1181两个既有历史映射仍为空source_id，其他来源均可解析。
 - 本轮残差诊断直接资料：SRC-01-0088、SRC-01-0702、SRC-01-0703；摘要及2026-12-09出版记录复核位于`resources/webpages/servo-current-feedback-fault-diagnostics.md`。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。已于56.183完成核心48项定义适用范围/别名/来源质量深度复核；全局语义治理仍在继续，01.01尚未达到章节验收条件。
@@ -1728,8 +1728,11 @@
 - 报告：`01.01_补充研究_56.239_伺服电机热模型Bootstrap_checkpoint恢复时的持久化同步策略继承与显式降级边界.md`；矩阵和流程图位于 `resources/datasets`、`resources/diagrams`。复用SRC-01-1084～1085，无新来源编号。
 - 01.01仍进行中，01.02未启动；V1.0冻结的23个一级章节/269个二级任务保持不变。
 
-## 56.240 Bootstrap checkpoint跨平台恢复策略失败关闭与显式覆盖验证（进行中）
-- 已保存macos-fullfsync checkpoint在非macOS运行时省略策略参数恢复，应由策略能力校验拒绝，不得静默降级为os-fsync。
-- 拒绝路径验收checkpoint字节不变、结果文件未发布、CLI退出后同一flock可重新获取；显式指定os-fsync时则作为用户授权覆盖，允许继续恢复并更新策略metadata。
-- 新增单元测试覆盖非Darwin、F_FULLFSYNC能力缺失和未知requested_mode；新增CLI子进程组合测试覆盖拒绝与显式覆盖。
-- 状态：代码与测试已提交，等待Linux/macOS CI验收；本轮不修改生产实现。01.01整体仍进行中，V1.0 23/269冻结基线不变。
+
+
+## 56.240 Bootstrap checkpoint跨平台恢复策略失败关闭与显式覆盖
+- 当 checkpoint 记录 `macos-fullfsync` 而恢复运行时不是 Darwin 或缺少 `F_FULLFSYNC` 时，省略参数应失败关闭；不允许静默降级。
+- 失败时 checkpoint 字节不变、结果文件不存在，CLI 退出后同一 flock 可重新获取。显式传入 `os-fsync` 后，恢复成功并将 metadata 更新为 `os-fsync`。
+- 新增 resolver 测试覆盖非 Darwin、Darwin 缺少强刷新接口、未知策略；CLI 子进程测试覆盖拒绝与显式覆盖完整闭环。
+- FRACAS/Taxonomy Run [#245](https://github.com/rexyll/RobotServoSystem/actions/runs/48689234553) success：Linux job 149660014128 checkpoint 62/62；macOS job 149660013577 checkpoint 62项59通过/3项Linux专用skip。macOS 26.7.3 arm64 / Python3.15.2 原生 F_FULLFSYNC 探测成功。
+- 报告：`01.01_补充研究_56.240_伺服电机热模型Bootstrap_checkpoint跨平台恢复策略失败关闭与显式覆盖验证.md`；矩阵和流程图位于 `resources/datasets`、`resources/diagrams`。01.01整体仍进行中，V1.0 23/269冻结基线不变。
