@@ -1,0 +1,11 @@
+case_id,stage,injection_or_condition,expected_outcome,assertion,evidence_boundary
+56.257-01,initial checkpoint,checkpoint status IN_PROGRESS and attempt_records empty,close error hook remains inactive,initial checkpoint save completes normally,subprocess fault-injection test
+56.257-02,bootstrap progress,first replicate attempt is appended to replicate_cache,attempt_records count becomes positive,checkpoint callback requests persistence at interval one,subprocess fault-injection test
+56.257-03,progress checkpoint replace,atomic replace publishes IN_PROGRESS checkpoint with attempt record,parent-directory fsync sees the new cache snapshot,checkpoint JSON is readable before close boundary,subprocess fault-injection test
+56.257-04,progress checkpoint directory sync,os.fsync succeeds on descriptor matching checkpoint parent,progress-sync flag and durable-attempt count are recorded,only an IN_PROGRESS snapshot with attempts is targeted,subprocess fault-injection test
+56.257-05,progress checkpoint directory close,real os.close releases descriptor and wrapper raises EIO,progress callback reports error,close marker confirms fd closed and at least one attempt existed,deterministic close-boundary simulation
+56.257-06,exception checkpoint rewrite,CLI exception handler saves current replicate cache with fault injected only once,follow-up atomic checkpoint save succeeds,checkpoint remains IN_PROGRESS with the attempt record,subprocess fault-injection test
+56.257-07,lock and output state,CLI exits nonzero after progress save error,flock releases and result is not published,checkpoint bytes are stable during lock probe,process-level assertion
+56.257-08,recovery,resume CLI with close fault disabled,IN_PROGRESS checkpoint is reused and result completes,resumed_existing_checkpoint true and resume_count one,process-level recovery test
+56.257-09,cache reuse,completed retry result reports reuse metrics,bootstrap_replicates_reused is positive,first failed-run attempt record remains identical in final checkpoint,process-level assertion
+56.257-10,cleanup,post-failure and post-retry filesystem audit,no checkpoint or result temporary artifacts remain,both directories checked,process-level filesystem assertions

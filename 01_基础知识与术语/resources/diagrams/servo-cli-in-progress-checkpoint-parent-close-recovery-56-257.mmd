@@ -1,0 +1,23 @@
+flowchart TD
+    A[Start CLI with IN_PROGRESS checkpoint] --> B[Acquire checkpoint flock]
+    B --> C[Begin bootstrap and complete first replicate]
+    C --> D[Append attempt record to replicate cache]
+    D --> E[Atomically replace progress checkpoint]
+    E --> F[Open checkpoint parent and fsync]
+    F --> G[Real close releases directory fd]
+    G --> H[Inject EIO at close boundary]
+    H --> I[Progress callback reports failure]
+    I --> J[CLI exception handler rewrites current cache]
+    J --> K[Follow-up checkpoint save succeeds]
+    K --> L[CLI exits nonzero; IN_PROGRESS checkpoint retained]
+    L --> M[Lock releases; result remains unpublished]
+    M --> N[Reacquire lock and verify checkpoint bytes]
+    N --> O[Disable fault and restart CLI]
+    O --> P[Reuse persisted attempt record]
+    P --> Q[Complete remaining bootstrap work]
+    Q --> R[Publish result and COMPLETED checkpoint]
+
+    classDef success fill:#d9ead3,stroke:#38761d,color:#000
+    classDef fault fill:#fce5cd,stroke:#b45f06,color:#000
+    class H,I,L fault
+    class K,O,P,Q,R success
