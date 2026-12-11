@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -830,6 +831,13 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
     def test_checkpoint_lock_is_exclusive_and_records_owner_metadata(self):
         if bootstrap_precision.fcntl is None:
             self.skipTest("POSIX flock is unavailable")
+        schema_path = (
+            Path(__file__).resolve().parents[1]
+            / "schemas"
+            / "servo-motor-thermal-profile-bootstrap-lock-v1.schema.json"
+        )
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        properties = schema["properties"]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bootstrap.json"
             case = _case()
@@ -839,12 +847,59 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
 
             with _checkpoint_lock(path, case):
                 metadata = json.loads(lock_path.read_text(encoding="utf-8"))
-                self.assertEqual(metadata["format"], "robot-servo-bootstrap-checkpoint-lock")
-                self.assertEqual(metadata["format_version"], 1)
+
+                # Validate the actual emitted diagnostic record against every
+                # field/constraint declared by the lock metadata schema.
+                self.assertIs(schema["additionalProperties"], False)
+                self.assertEqual(set(metadata), set(schema["required"]))
+                self.assertEqual(
+                    metadata["format"], properties["format"]["const"]
+                )
+                self.assertIs(type(metadata["format_version"]), int)
+                self.assertEqual(
+                    metadata["format_version"],
+                    properties["format_version"]["const"],
+                )
+                self.assertIs(type(metadata["pid"]), int)
+                self.assertGreaterEqual(
+                    metadata["pid"], properties["pid"]["minimum"]
+                )
                 self.assertEqual(metadata["pid"], os.getpid())
-                self.assertTrue(metadata["hostname"])
-                self.assertTrue(metadata["started_at_utc"].endswith("Z"))
-                self.assertEqual(metadata["run_definition_sha256"], bootstrap_precision._checkpoint_run_fingerprint(case))
+
+                hostname = metadata["hostname"]
+                self.assertIs(type(hostname), str)
+                self.assertGreaterEqual(
+                    len(hostname), properties["hostname"]["minLength"]
+                )
+
+                timestamp = metadata["started_at_utc"]
+                self.assertIs(type(timestamp), str)
+                self.assertEqual(
+                    properties["started_at_utc"]["format"], "date-time"
+                )
+                parsed_timestamp = datetime.strptime(
+                    timestamp, "%Y-%m-%dT%H:%M:%SZ"
+                )
+                self.assertEqual(
+                    parsed_timestamp.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    timestamp,
+                )
+
+                run_digest = metadata["run_definition_sha256"]
+                self.assertIs(type(run_digest), str)
+                self.assertEqual(
+                    properties["run_definition_sha256"]["pattern"],
+                    "^[0-9a-f]{64}$",
+                )
+                self.assertEqual(len(run_digest), 64)
+                self.assertTrue(
+                    all(character in "0123456789abcdef" for character in run_digest)
+                )
+                self.assertEqual(
+                    run_digest,
+                    bootstrap_precision._checkpoint_run_fingerprint(case),
+                )
+
                 with self.assertRaisesRegex(RuntimeError, "already locked"):
                     with _checkpoint_lock(path, case):
                         self.fail("a second writer acquired the same checkpoint")
@@ -1490,11 +1545,34 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             / "servo-motor-thermal-profile-bootstrap-lock-v1.schema.json"
         )
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
-        self.assertEqual(schema["properties"]["format"]["const"], "robot-servo-bootstrap-checkpoint-lock")
-        self.assertEqual(schema["properties"]["format_version"]["const"], 1)
+        self.assertEqual(schema["type"], "object")
+        self.assertIs(schema["additionalProperties"], False)
         self.assertEqual(
             schema["required"],
-            ["format","format_version","pid","hostname","started_at_utc","run_definition_sha256"],
+            [
+                "format",
+                "format_version",
+                "pid",
+                "hostname",
+                "started_at_utc",
+                "run_definition_sha256",
+            ],
+        )
+        properties = schema["properties"]
+        self.assertEqual(
+            properties["format"]["const"],
+            "robot-servo-bootstrap-checkpoint-lock",
+        )
+        self.assertEqual(properties["format_version"]["const"], 1)
+        self.assertEqual(properties["pid"]["type"], "integer")
+        self.assertEqual(properties["pid"]["minimum"], 1)
+        self.assertEqual(properties["hostname"]["type"], "string")
+        self.assertEqual(properties["hostname"]["minLength"], 1)
+        self.assertEqual(properties["started_at_utc"]["type"], "string")
+        self.assertEqual(properties["started_at_utc"]["format"], "date-time")
+        self.assertEqual(properties["run_definition_sha256"]["type"], "string")
+        self.assertEqual(
+            properties["run_definition_sha256"]["pattern"], "^[0-9a-f]{64}$"
         )
 
 
