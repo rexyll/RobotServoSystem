@@ -119,7 +119,7 @@
         "platform": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^\\\\S(?:.*\\\\S)?$"
+          "pattern": "^\\S(?:.*\\S)?$"
         },
         "file_sync_api": {
           "enum": [

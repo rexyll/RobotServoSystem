@@ -616,6 +616,10 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             for item in durability["allOf"]
         }
         self.assertEqual(
+            durability["properties"]["platform"]["pattern"],
+            r"^\S(?:.*\S)?$",
+        )
+        self.assertEqual(
             conditions["macos-fullfsync"],
             {
                 "platform": {"const": "darwin"},
