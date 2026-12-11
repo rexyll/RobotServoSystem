@@ -2773,7 +2773,7 @@
 - 发现checkpoint v2恢复入口仅确认顶层replicate_cache为对象；即使某个未被本轮Profile网格访问的缓存条目违反replicateState/attempt结构，只要外层integrity摘要重算正确，原逻辑仍可能保留该条目。
 - 恢复入口新增全量缓存条目遍历：验证SHA-256 key格式、state精确字段集合、state_version、seed、null_value、attempt记录形状/数量、计数器和LR语义、RNG状态及observed对象；integral float按JSON整数数值语义规范化，bool/字符串/分数/负计数等拒绝。
 - 外层cache key在进入增量校准器前计算；条目case_fingerprint在_validate_runs/_prepare_parameters对参数值规范化后计算，两者可能不同。运行时分别验证两者均为64位小写SHA-256；不错误地要求摘要相等。通过当前Python Random.setstate验证序列化PRNG状态的可恢复性。
-- Schema为replicate_cache增加propertyNames SHA-256格式约束；attempt_records增加minItems=1；observed required增加优化器调用/执行轮次计数。保留checkpoint format_version=2。
+- Schema为replicate_cache.propertyNames增加精确64字符小写SHA-256约束；$defs/sha256补充minLength/maxLength=64；attempt_records增加minItems=1；observed required增加优化器调用/执行轮次计数，并为两者增加integer/minimum=0属性。保留checkpoint format_version=2。
 - 新增cache state单元矩阵与CLI orphan条目闭环：即使当前运行未引用该条目，额外attempt属性在完整性摘要重算后仍必须触发恢复失败；验证结果不发布、checkpoint字节不变、flock释放。
 - 专题报告：`01_基础知识与术语/01.01_补充研究_56.248_Bootstrap_checkpoint缓存条目全量Schema与运行时语义校验.md`；CSV矩阵、Mermaid流程图和官方来源摘要归档于resources。
 - 来源SRC-01-1093（JSON Schema Draft 2020-12 Validation/Core）与SRC-01-1094（Python random.getstate/setstate），摘要位于`resources/webpages/servo-checkpoint-replicate-cache-sources-2026-12-11.md`。
