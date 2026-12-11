@@ -243,3 +243,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 验证临时文件清理、异常处理器补写attempt、result未发布、flock释放；重启后复用attempt并完成结果，resume_count=1、bootstrap_replicates_reused>0。
 - FRACAS/Taxonomy Run [#48756897583](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583)：Linux validate job [149886548704](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/job/149886548704) success，checkpoint/CLI专项89/89通过；macOS portability job [149886549085](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/job/149886549085) success，专项89项中86项通过、3项Linux专用进程控制测试按设计skip。新增临时文件fsync故障测试两平台均为ok；macOS原生目录同步探测、F_FULLFSYNC smoke和4 KiB benchmark成功，artifact [16508161745](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/artifacts/16508161745)已上传。
 - 研究游标56.258；V1.0冻结基线23/269不变，01.01进行中。
+
+
+## 56.261 checkpoint临时文件清理失败异常链与残留可观测性
+- 新增单元测试：checkpoint候选文件同步失败EIO后，finally临时文件清理再失败EACCES；验证传播清理异常、原始EIO保留在异常上下文、旧checkpoint不变且临时文件残留可见。
+- 撤销故障注入并清理残留后，旧checkpoint仍可正常加载；未修改生产运行时或checkpoint Schema。
+- 研究报告、CSV和Mermaid已归档至01.01及对应resources目录。
+- 测试提交：`ab1b3357bb44183a2219de04dde49a5e014555a7`；CI待确认。
+- 研究游标56.261；V1.0冻结基线23/269不变，01.01进行中。
