@@ -1899,3 +1899,9 @@
 - 新增组合故障测试：候选checkpoint文件同步EIO后，finally unlink再失败EACCES；检查异常上下文保留、旧checkpoint字节不变及残留临时文件可观测。
 - 报告：01.01_补充研究_56.261_checkpoint临时文件清理失败时的原始同步异常保留与残留可观测性.md；CSV和Mermaid位于resources。
 - 仅新增测试和证据材料，未修改生产运行时、checkpoint v2 Schema、durability policy、flock或算法；CI待确认。
+
+
+## 56.262 checkpoint临时文件写入期间硬链接别名竞态防护
+- 在候选临时文件同步期间注入原checkpoint硬链接别名，验证os.replace前的二次单链接检查拒绝保存、原文件不变、临时文件清理及旧checkpoint恢复。
+- 报告：01.01_补充研究_56.262_checkpoint临时文件写入期间出现硬链接别名时的原子保存拒绝与清理.md；CSV和Mermaid位于resources。
+- 仅新增测试和证据材料；CI待确认。
