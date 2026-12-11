@@ -145,9 +145,12 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             path = Path(directory) / "bootstrap-checkpoint.json"
             checkpoint, resumed = _load_or_create_checkpoint(path, base_case)
             self.assertFalse(resumed)
-            checkpoint["replicate_cache"]["example"] = {
-                "attempt_records": [{"lr": 1.25, "failed": False}]
-            }
+            cache_key = "a" * 64
+            replicate_state = {}
+            calibrate_profile_likelihood_thresholds_incremental(
+                _case(20), replicate_state
+            )
+            checkpoint["replicate_cache"][cache_key] = replicate_state
             _save_checkpoint_atomic(path, checkpoint)
             self.assertTrue(path.is_file())
             self.assertEqual(list(Path(directory).glob("*.tmp")), [])
@@ -157,8 +160,8 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             loaded, resumed = _load_or_create_checkpoint(path, extended_case)
             self.assertTrue(resumed)
             self.assertEqual(
-                loaded["replicate_cache"]["example"]["attempt_records"][0]["lr"],
-                1.25,
+                loaded["replicate_cache"][cache_key]["attempt_records"][0]["lr"],
+                replicate_state["attempt_records"][0]["lr"],
             )
             self.assertEqual(
                 loaded["bootstrap_replicate_schedule"], [20, 40, 80]
