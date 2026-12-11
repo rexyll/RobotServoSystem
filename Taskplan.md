@@ -2779,3 +2779,12 @@
 - 来源SRC-01-1093（JSON Schema Draft 2020-12 Validation/Core）与SRC-01-1094（Python random.getstate/setstate），摘要位于`resources/webpages/servo-checkpoint-replicate-cache-sources-2026-12-11.md`。
 - 当前软件测试与跨平台恢复CI待最终验收；不代表跨Python实现的任意PRNG状态兼容、物理掉电、存储设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。
 - 本轮不改变V1.0冻结基线23/269；01.01仍进行中，01.02未启动。
+
+
+### 56.248 最终CI验收
+- FRACAS/Taxonomy Run [#286](https://github.com/rexyll/RobotServoSystem/actions/runs/48727069047) success：Linux validate job `149787050422`，checkpoint专项78/78通过；macOS job `149787049924`，78项中75项通过、3项Linux进程控制专用测试按设计skip。新增缓存全量校验、orphan cache拒绝CLI、Schema校验、checkpoint CLI smoke及完成态恢复smoke均成功。
+- macOS 26.7.2 / arm64 / CPython 3.15.2原生目录/文件F_FULLFSYNC探测、故障恢复专项、opt-in CLI smoke及4 KiB durability benchmark均成功。Artifact [16492659407](https://github.com/rexyll/RobotServoSystem/actions/runs/48727069047/artifacts/16492659407)，SHA-256：`5dabcf240445553dfa621b3ff8d0ba2fb24f22c3e8ea9ca4e0f348e667529cde`。
+- Servo safety timing and arbitration audit Run [#504](https://github.com/rexyll/RobotServoSystem/actions/runs/48727147168) success：test job `149787308544`及collector-integration-smoke job `149787309175`均success。
+- 过程记录：Run #267～#269因曾错误假定cache key与case_fingerprint必须相等而失败；对照`_evaluate_bootstrap_point`与`_prepare_parameters`后确认二者处于规范化前后两个阶段，已改为分别校验摘要格式。Run #277进一步发现旧原子写入测试使用不符合Schema的`example`占位键，已改用真实增量校准产生的replicate state。修正后Run #282、#283、#285、#286的双平台CI均success。
+- 软件CI证明Schema与恢复控制流通过，不代表外部checkpoint的密码学真实性、跨Python实现/版本的任意PRNG兼容、物理掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。
+- V1.0冻结基线23/269不变；01.01继续进行中，01.02未启动。
