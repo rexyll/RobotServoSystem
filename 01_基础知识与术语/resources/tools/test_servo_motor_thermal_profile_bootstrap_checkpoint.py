@@ -2379,6 +2379,9 @@ fcntl.fcntl = _record_fullfsync
                     "durability_policy": {
                         "policy_version": 1,
                         "requested_mode": "future-sync-policy",
+                        "platform": "darwin",
+                        "file_sync_api": "fcntl.F_FULLFSYNC",
+                        "parent_directory_sync_api": "fcntl.F_FULLFSYNC",
                     }
                 },
             )
