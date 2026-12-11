@@ -2807,3 +2807,13 @@
 - 过程记录：Run #288发生于新runtime实现提交、专项测试更新前，旧status测试仍构造缺少completed_overall_status的COMPLETED样本，故失败；测试夹具已更新为符合新状态约束，最终Run #290双平台success。
 - CI仅证明Schema与模拟checkpoint恢复控制流，不代表物理掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。
 - V1.0冻结基线23/269不变；01.01继续进行中，01.02未启动。
+
+
+## 56.250 Bootstrap checkpoint锁sidecar运行时元数据Schema实例一致性验证
+- 检查锁sidecar v1 Schema与`_checkpoint_lock`实际写入的诊断JSON。发现已有测试只抽查format/version、PID、hostname真值、时间戳Z后缀和run fingerprint，没有检查精确字段集合、额外属性禁用、字段精确类型、完整UTC日期格式及SHA-256 pattern。
+- 增强真实锁上下文测试：读取实际sidecar对象，逐项核验required字段集合、additionalProperties=false、format/version常量、PID整数/minimum、hostname字符串/minLength、UTC-Z时间戳完整解析及64位小写SHA-256。
+- 扩展lock schema结构测试；保留二次flock获取失败及checkpoint字节不变断言。未修改生产运行时、checkpoint v2 Schema、lock metadata v1 Schema或锁语义。
+- 专题报告：`01_基础知识与术语/01.01_补充研究_56.250_Bootstrap_checkpoint锁sidecar运行时元数据Schema实例一致性验证.md`；CSV矩阵与Mermaid流程图归档于章节resources。
+- 测试提交：`26e96be72677ce17383c05e4cf2b9ccf8eb09867`；本轮FRACAS/Taxonomy与Servo safety audit CI待最终验收，不提前标记通过。
+- sidecar JSON仅为诊断元数据，内核flock仍为锁互斥权威；测试不代表网络文件系统、多主机锁、物理掉电、HIL或伺服实机验证。
+- V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
