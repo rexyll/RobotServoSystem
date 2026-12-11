@@ -1,0 +1,2 @@
+case_id,initial_link_count,injected_event,expected_guard,expected_replace,temporary_file_cleanup,checkpoint_bytes_preserved,recovery,evidence_boundary
+56.262,1,hardlink_created_during_temporary_file_sync,post-write-single-link-check,rejected,true,true,true,deterministic in-process race injection; not a multiprocess stress or filesystem crash test
