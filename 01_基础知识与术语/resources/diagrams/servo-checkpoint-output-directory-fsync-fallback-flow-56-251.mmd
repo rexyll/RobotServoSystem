@@ -1,0 +1,19 @@
+flowchart TD
+    A[Render CLI result] --> B[Create temp file in output directory]
+    B --> C[Write, flush, chmod and fsync temp file]
+    C --> D[os.replace temp path to output path]
+    D --> E{POSIX platform?}
+    E -- No --> N[Keep existing non-POSIX directory-sync behavior]
+    E -- Yes --> F[Call shared _fsync_directory helper]
+    F --> G{O_DIRECTORY available?}
+    G -- Yes --> H[Open directory with O_DIRECTORY]
+    G -- No --> I[Open read-only]
+    I --> J[fstat descriptor and require directory]
+    H --> K[fsync directory descriptor]
+    J --> K
+    K --> L[Return success]
+    J -- Not a directory --> X[Raise ENOTDIR]
+    K -- Sync failure --> Y[Propagate error]
+    X --> V[New result may already be visible; temp file cleaned]
+    Y --> V
+    L --> Z[Result publication complete]
