@@ -2985,3 +2985,11 @@
 - 初步策略：Linux/macOS在核心能力和实际探针均通过后再评估dirfd实现；Windows不得假称具备同等标准库能力，需评估显式路径回退或Win32句柄实现。
 - 目录FD只能固定父目录对象，不能自动消除目录内部basename替换和最后身份检查至replace之间的TOCTOU窗口；生产实现暂不修改。
 - 专题报告、CSV能力矩阵和Mermaid流程图已归档。研究游标推进至56.265（能力探针CI待验收）；V1.0冻结基线23/269不变，01.01进行中，01.02未启动。
+
+## 56.266 研究补充：checkpoint目录描述符方案三平台实测
+- 状态：研究完成；POSIX原型待开展；生产实现未修改。
+- Linux 与 macOS 26.7.2 arm64 / Python 3.15.2：dirfd open/stat/rename覆盖/unlink实测成功；os.replace 的 src_dir_fd/dst_dir_fd 实际覆盖测试成功，尽管 os.replace 未列入 os.supports_dir_fd。
+- Windows Server 2025 AMD64 / Python 3.15.2：标准库 dir_fd 操作能力组不可用，需保留路径实现并明确保护等级差异；Win32原生句柄方案另行评估。
+- CI：Run [48839982068](https://github.com/rexyll/RobotServoSystem/actions/runs/48839982068)，Linux validate、macOS portability、Windows capability probe三个job均success。
+- 研究报告：`01_基础知识与术语/01.01_补充研究_56.266_checkpoint目录描述符方案的三平台实测结果与边界.md`；CSV和Mermaid归档在章节resources。
+- 下一步：独立POSIX dirfd原型与确定性测试；覆盖父目录重命名清理、目标basename替换和异常路径。dirfd不提供compare-and-swap，不能宣称消除全部TOCTOU。
