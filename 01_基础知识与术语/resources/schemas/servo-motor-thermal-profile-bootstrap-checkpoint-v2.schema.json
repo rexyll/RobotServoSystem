@@ -118,7 +118,8 @@
         },
         "platform": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^\\\\S(?:.*\\\\S)?$"
         },
         "file_sync_api": {
           "enum": [
@@ -133,7 +134,56 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "requested_mode": {
+                "const": "macos-fullfsync"
+              }
+            },
+            "required": [
+              "requested_mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "platform": {
+                "const": "darwin"
+              },
+              "file_sync_api": {
+                "const": "fcntl.F_FULLFSYNC"
+              },
+              "parent_directory_sync_api": {
+                "const": "fcntl.F_FULLFSYNC"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requested_mode": {
+                "const": "os-fsync"
+              }
+            },
+            "required": [
+              "requested_mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "file_sync_api": {
+                "const": "os.fsync"
+              },
+              "parent_directory_sync_api": {
+                "const": "os.fsync"
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "$defs": {

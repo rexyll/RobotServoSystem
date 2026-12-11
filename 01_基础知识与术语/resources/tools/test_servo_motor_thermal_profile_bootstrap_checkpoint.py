@@ -610,6 +610,26 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             durability["properties"]["requested_mode"]["enum"],
             ["os-fsync", "macos-fullfsync"],
         )
+        conditions = {
+            item["if"]["properties"]["requested_mode"]["const"]:
+                item["then"]["properties"]
+            for item in durability["allOf"]
+        }
+        self.assertEqual(
+            conditions["macos-fullfsync"],
+            {
+                "platform": {"const": "darwin"},
+                "file_sync_api": {"const": "fcntl.F_FULLFSYNC"},
+                "parent_directory_sync_api": {"const": "fcntl.F_FULLFSYNC"},
+            },
+        )
+        self.assertEqual(
+            conditions["os-fsync"],
+            {
+                "file_sync_api": {"const": "os.fsync"},
+                "parent_directory_sync_api": {"const": "os.fsync"},
+            },
+        )
 
     def test_full_cache_hit_reports_zero_computed_optimizer_work(self):
         cache = {}
@@ -2223,6 +2243,9 @@ fcntl.fcntl = _inject_fullfsync_directory_enotsup
                     "durability_policy": {
                         "policy_version": 2,
                         "requested_mode": "macos-fullfsync",
+                        "platform": "darwin",
+                        "file_sync_api": "fcntl.F_FULLFSYNC",
+                        "parent_directory_sync_api": "fcntl.F_FULLFSYNC",
                     }
                 },
             )
