@@ -369,6 +369,54 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             self.assertEqual(recovered["resume_count"], 1)
             self.assertEqual(path.read_bytes(), original_bytes)
 
+    def test_atomic_checkpoint_rejects_hardlink_added_while_temporary_file_is_synced(self):
+        base_case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-LATE-HARDLINK",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "bootstrap-checkpoint.json"
+            alias = root / "late-checkpoint-alias.json"
+            checkpoint, _ = _load_or_create_checkpoint(path, base_case)
+            _save_checkpoint_atomic(path, checkpoint)
+            original_bytes = path.read_bytes()
+
+            changed = dict(checkpoint)
+            changed["resume_count"] = 17
+            real_sync = bootstrap_precision._sync_checkpoint_descriptor
+
+            def add_hardlink_before_sync(fd, durability_mode):
+                if not alias.exists():
+                    os.link(path, alias)
+                return real_sync(fd, durability_mode)
+
+            with patch.object(
+                bootstrap_precision,
+                "_sync_checkpoint_descriptor",
+                side_effect=add_hardlink_before_sync,
+            ):
+                with self.assertRaisesRegex(
+                    ValueError, "hard-link aliases are unsupported"
+                ):
+                    _save_checkpoint_atomic(path, changed)
+
+            self.assertEqual(path.read_bytes(), original_bytes)
+            self.assertEqual(alias.read_bytes(), original_bytes)
+            self.assertEqual(alias.stat().st_nlink, 2)
+            self.assertEqual(
+                list(root.glob(".bootstrap-checkpoint.json.*.tmp")), []
+            )
+
+            alias.unlink()
+            recovered, resumed = _load_or_create_checkpoint(path, base_case)
+            self.assertTrue(resumed)
+            self.assertEqual(recovered["resume_count"], 1)
+            self.assertEqual(path.read_bytes(), original_bytes)
+
     def test_macos_fullfsync_policy_requires_darwin_and_constant(self):
         with patch.object(bootstrap_precision.sys, "platform", "linux"):
             with self.assertRaisesRegex(ValueError, "only available on macOS"):
