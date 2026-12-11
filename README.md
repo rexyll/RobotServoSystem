@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.250；56.239～56.250相关checkpoint补充研究均已完成双平台CI验收；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.251；56.239～56.251相关checkpoint/结果发布补充研究均已完成CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -187,3 +187,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 测试提交`26e96be72677ce17383c05e4cf2b9ccf8eb09867`；
 - FRACAS/Taxonomy Run [#48730113047](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113047) success：Linux validate与macOS portability两个job均success；Linux checkpoint专项80/80通过，macOS 80项中77项通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增sidecar实例/Schema断言和Schema结构断言均通过；macOS原生目录/文件同步探测、故障恢复和4 KiB benchmark成功，artifact [16493053884](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113047/artifacts/16493053884)上传成功。
 - Servo safety timing and arbitration audit Run [#48730113108](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113108) success：test job `149797109046`与collector-integration-smoke job `149797109553`均success。
+
+
+## 56.251 CLI结果原子发布的POSIX父目录fsync回退
+- POSIX CLI输出发布统一复用`_fsync_directory`，补齐缺少`O_DIRECTORY`时的`O_RDONLY + fstat`回退；非POSIX平台行为不变。
+- 新增正常回退、非目录描述符拒绝及replace后可见提交测试。FRACAS/Taxonomy Run [#48733096956](https://github.com/rexyll/RobotServoSystem/actions/runs/48733096956) Linux 82/82；macOS 79通过/3项Linux专用skip，两个job均success。
