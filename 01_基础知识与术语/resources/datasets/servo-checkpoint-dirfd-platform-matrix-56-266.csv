@@ -1,0 +1,4 @@
+platform,runner,python,dir_fd_open,dir_fd_stat,dir_fd_unlink,dir_fd_rename,dir_fd_replace_advertised,replace_signature,open_stat_rename_overwrite_unlink,replace_dir_fd_overwrite,job_conclusion
+Linux,GitHub-hosted Linux,3.15.2,true,true,true,true,false,true,success,success,success
+macOS,macOS 26.7.2 arm64,3.15.2,true,true,true,true,false,true,success,success,success
+Windows,Windows Server 2025 AMD64,3.15.2,false,false,false,false,false,true,unavailable,not_run_expected,success
