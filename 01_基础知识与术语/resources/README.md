@@ -740,6 +740,7 @@
 - 运行时与测试：`tools/servo_motor_thermal_profile_bootstrap_precision.py`、`tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`
 - Schema：`schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json`
 - 来源复用：SRC-01-1092。
+- 最终CI：FRACAS/Taxonomy Run [#290](https://github.com/rexyll/RobotServoSystem/actions/runs/48728371685)双平台成功；Servo safety audit Run [#510](https://github.com/rexyll/RobotServoSystem/actions/runs/48728465570)两job成功。
 
 
 ## 56.247 checkpoint 计划数组恢复校验
