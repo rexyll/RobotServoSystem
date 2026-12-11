@@ -754,6 +754,7 @@ class _CloseBoundaryWrapper:
             exc_type is not None
             or _injected_close_failure
             or fd is None
+            or os.environ.get("SERVO_TEST_FAIL_PROGRESS_CHECKPOINT_FILE_CLOSE") != "1"
         ):
             return result
 
@@ -834,6 +835,7 @@ tempfile.NamedTemporaryFile = _wrap_named_temporary_file
 runpy.run_path(tool_path, run_name="__main__")
 """
             environment = dict(os.environ)
+            environment["SERVO_TEST_FAIL_PROGRESS_CHECKPOINT_FILE_CLOSE"] = "1"
             environment["SERVO_TEST_CHECKPOINT_PATH"] = str(checkpoint_path)
             environment["SERVO_TEST_CHECKPOINT_PARENT"] = str(
                 checkpoint_directory.resolve()
@@ -899,6 +901,7 @@ runpy.run_path(tool_path, run_name="__main__")
             with _checkpoint_lock(checkpoint_path, case):
                 self.assertEqual(checkpoint_path.read_bytes(), checkpoint_bytes)
 
+            environment.pop("SERVO_TEST_FAIL_PROGRESS_CHECKPOINT_FILE_CLOSE")
             recovered = subprocess.run(
                 command,
                 cwd=str(module_dir),
