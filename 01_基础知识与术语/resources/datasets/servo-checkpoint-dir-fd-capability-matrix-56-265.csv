@@ -1,4 +1,4 @@
-platform,runner,python_version,os_supports_dir_fd_open,os_supports_dir_fd_stat,os_supports_dir_fd_unlink,os_supports_dir_fd_replace,core_operation_probe,observed_scope,status
-Linux,ubuntu-latest,3.x,TBD,TBD,TBD,TBD,TBD,temporary-directory capability probe only,pending
-macOS,macos-26,3.x,TBD,TBD,TBD,TBD,TBD,temporary-directory capability probe only,pending
-Windows,windows-latest,3.x,TBD,TBD,TBD,TBD,TBD,temporary-directory capability probe only,pending
+platform,runner,python_version,os_supports_dir_fd_open,os_supports_dir_fd_stat,os_supports_dir_fd_unlink,os_supports_dir_fd_rename,os_supports_dir_fd_replace,os_replace_signature_has_dir_fd,os_rename_overwrite_probe,os_replace_overwrite_probe,status
+Linux,ubuntu-latest,3.x,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,pending
+macOS,macos-26,3.x,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,pending
+Windows,windows-latest,3.x,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,pending
