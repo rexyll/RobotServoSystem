@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.244；56.239～56.244相关checkpoint补充研究均已完成双平台CI验收；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.245；56.239～56.245相关checkpoint补充研究均已完成双平台CI验收；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -143,3 +143,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 修正恢复代码将resume_count经int()静默转换的问题：缺失字段、bool、字符串、null、负数、非整数均失败关闭；完整JSON整数值如2.0可接受，后续增量按整数保存。
 - Schema原本已将resume_count定义为必需的非负integer；本轮补齐运行时校验和测试。Run [#258](https://github.com/rexyll/RobotServoSystem/actions/runs/48703821189)成功：Linux 70/70，macOS 67通过/3项Linux专用skip。
 - 新增Python官方int转换/布尔子类型来源摘要；研究报告、CSV矩阵、Mermaid流程图及索引已归档。
+
+
+## 56.245 Bootstrap checkpoint status枚举与恢复失败关闭
+- checkpoint v2的status为必需字段，Schema enum只允许IN_PROGRESS和COMPLETED；恢复实现现先严格校验状态，再进行恢复状态重置，拒绝缺失、非字符串和未知值。
+- 新增状态值矩阵和CLI闭环：非法状态恢复失败时无结果发布、checkpoint字节不变且锁释放；修复为COMPLETED后恢复成功。Run [#262](https://github.com/rexyll/RobotServoSystem/actions/runs/48706099722) Linux/macOS双平台成功，checkpoint专项两端均72项。
+- 专题报告、CSV矩阵、Mermaid流程图和JSON Schema官方规范摘要归档于本章及resources目录。V1.0冻结基线23/269不变，01.01仍进行中。

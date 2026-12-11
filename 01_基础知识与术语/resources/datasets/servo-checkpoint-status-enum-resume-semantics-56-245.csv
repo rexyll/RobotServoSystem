@@ -1,0 +1,12 @@
+case_id,status_json_value,json_type,required_property,enum_membership,runtime_result,restored_status,notes
+S01,IN_PROGRESS,string,present,accept,accept,IN_PROGRESS,"Valid in-progress checkpoint; resume re-arms in-progress state"
+S02,COMPLETED,string,present,accept,accept,IN_PROGRESS,"Valid completed checkpoint remains resumable"
+S03,missing,missing,missing,reject,reject,none,"Required top-level property"
+S04,null,null,present,reject,reject,none,"Null is not an enum member"
+S05,true,boolean,present,reject,reject,none,"Boolean true is not a string status"
+S06,false,boolean,present,reject,reject,none,"Boolean false is not a string status"
+S07,1,number,present,reject,reject,none,"Numeric status is outside the string enum"
+S08,"",string,present,reject,reject,none,"Empty string is not an enum member"
+S09,FAILED,string,present,reject,reject,none,"Unknown status must not be normalized silently"
+S10,[],array,present,reject,reject,none,"Array is not an enum member"
+S11,{},object,present,reject,reject,none,"Object is not an enum member"

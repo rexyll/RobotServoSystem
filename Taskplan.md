@@ -494,7 +494,7 @@
 
 - 当前进行中章节：01 基础知识与术语。
 - 当前进行中小章节：01.01 基本概念与定义。
-- 当前研究推进位置：01.01第56.244节「Bootstrap checkpoint resume_count非负整数语义与恢复失败关闭」（章节内部研究进度，不新增二级任务编号）。
+- 当前研究推进位置：01.01第56.245节「Bootstrap checkpoint status枚举与恢复失败关闭」（章节内部研究进度，不新增二级任务编号）。
 - 当前目标：继续完善机器人伺服系统基础术语的概念边界、跨批次重复项治理、性能指标定义和来源质量；所有同名候选均须人工核对定义、scope、来源及上下位关系，禁止自动合并。01.01未验收前不进入01.02。
 - 核心术语治理：RBS-TERM-0001～0048共48项已完成初审与跨批次深度复核，报告见`01_基础知识与术语/resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`。
 - 全局术语索引：`01_基础知识与术语/resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列；term_id唯一连续。全库source_id仅1165、1181两条既有历史映射为空；其他来源均可解析。
@@ -2730,3 +2730,13 @@
 - Schema文件未改动：resume_count原本已列入顶层required，且定义为`type: integer`、`minimum: 0`；本轮仅增加Schema对应断言和运行时严格校验。新增官方依据SRC-01-1090、SRC-01-1091，摘要归档至`resources/webpages/python-int-coercion-and-json-checkpoint-integers.md`。
 - 本轮不改变checkpoint format_version=2、durability policy v1、lock metadata v1、默认os-fsync、历史policy字段缺失兼容规则或任务冻结基线。软件CI不等同物理掉电、设备缓存、NFS/SMB、多主机锁、HIL或伺服实机验证。
 - 56.244为01.01内部增补研究，不改变V1.0冻结的23个一级章节/269个二级任务；01.01继续进行中，01.02未启动。
+
+
+## 56.245 Bootstrap checkpoint status枚举与恢复失败关闭
+- Schema v2已将顶层status列为required，并通过enum限定为IN_PROGRESS/COMPLETED；旧恢复逻辑却未检查原状态，直接重写为IN_PROGRESS，导致缺失字段、非法类型和未知状态被静默修复。
+- 恢复入口现先要求status为精确内建str，且严格属于两个枚举值；检查发生在状态改写、resume_count递增和checkpoint保存之前。合法COMPLETED仍可恢复，加载后按既有流程重新进入IN_PROGRESS。
+- 新增状态解析矩阵：接受IN_PROGRESS/COMPLETED；拒绝缺失、null、bool、数字、空字符串、FAILED、数组和对象。CLI闭环验证非法状态时非零退出、无结果发布、checkpoint字节不变、flock释放；修复为COMPLETED后重试成功。
+- 最终FRACAS/Taxonomy Run [#262](https://github.com/rexyll/RobotServoSystem/actions/runs/48706099722) success：Linux validate job 149717583534、macOS job 149717584101；两端checkpoint专项均72项通过，macOS 3项Linux专用进程控制测试按设计skip。macOS arm64/CPython 3.15.2原生文件/目录F_FULLFSYNC探测、CLI smoke和benchmark artifact上传成功。
+- 中间Run #260/#261曾因新增测试编辑时误改旧sitecustomize换行转义而失败；已恢复原有转义，最终Run #262通过。该失败为测试辅助代码语法错误，不属于生产状态校验回归。
+- 新增官方来源SRC-01-1092，JSON Schema Draft 2020-12 Validation §6.1.2 enum；摘要、研究报告、CSV矩阵和Mermaid流程图已归档到本章resources。Schema本身未改变。
+- 本轮未改变checkpoint format_version=2、durability policy v1、lock metadata v1、默认os-fsync或任务冻结基线；未做物理掉电、设备缓存、NFS/SMB、多主机锁、HIL或伺服实机验证。56.245属于01.01内部补充研究，不改变V1.0 23/269任务基线。

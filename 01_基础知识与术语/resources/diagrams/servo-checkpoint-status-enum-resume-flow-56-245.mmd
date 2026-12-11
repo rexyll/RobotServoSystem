@@ -1,0 +1,11 @@
+flowchart TD
+    A[Read checkpoint status] --> B{Required key present?}
+    B -- No --> X[Fail closed: malformed status]
+    B -- Yes --> C{Exact string type?}
+    C -- No --> X
+    C -- Yes --> D{IN_PROGRESS or COMPLETED?}
+    D -- No --> X
+    D -- Yes --> E[Resume: set in-memory status to IN_PROGRESS]
+    E --> F[Increment resume_count and continue]
+    F --> G[Persist progress; complete as COMPLETED]
+    X --> H[No result publication; checkpoint bytes unchanged; lock released]
