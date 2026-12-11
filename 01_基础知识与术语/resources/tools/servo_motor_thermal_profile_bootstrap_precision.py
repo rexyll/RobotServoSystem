@@ -1514,14 +1514,11 @@ def _write_output_atomic(path, rendered):
             os.fsync(temporary.fileno())
         os.replace(temporary_path, output_path)
         temporary_path = None
-        if hasattr(os, "O_DIRECTORY"):
-            directory_fd = os.open(
-                str(output_path.parent), os.O_RDONLY | os.O_DIRECTORY
-            )
-            try:
-                os.fsync(directory_fd)
-            finally:
-                os.close(directory_fd)
+        if os.name == "posix":
+            # Use the same directory-sync helper as checkpoint persistence.
+            # When O_DIRECTORY is unavailable, it opens read-only and verifies
+            # the descriptor is a directory before issuing fsync.
+            _fsync_directory(output_path.parent)
     finally:
         if temporary_path is not None:
             try:
