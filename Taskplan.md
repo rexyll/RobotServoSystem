@@ -2917,5 +2917,5 @@
 - 关闭一次性注入后重启CLI，验证IN_PROGRESS checkpoint复用、resume_count=1、bootstrap_replicates_reused>0，首条attempt与首次失败临时快照一致，最终result和checkpoint均COMPLETED。
 - 报告：01_基础知识与术语/01.01_补充研究_56.259_IN_PROGRESS_checkpoint临时文件close边界错误后的attempt保留与恢复闭环.md；CSV：resources/datasets/servo-cli-in-progress-checkpoint-file-close-recovery-56-259.csv；Mermaid：resources/diagrams/servo-cli-in-progress-checkpoint-file-close-recovery-56-259.mmd。
 - 测试提交：bab71671548dc1cdac4165e5f3bac23379fbb782；修复一次性注入开关提交：3e9f8e92596ab942bc4c6cc73ebe4cbc89f0a1ca。仅新增测试及证据，不修改生产运行时、checkpoint v2 Schema、durability policy、flock或算法；无新增外部来源。
-- 首轮Run #48814671279因测试夹具未在恢复进程关闭注入而失败，不作为通过证据。修复后Run #48815073094的Linux validate job 150088459585 checkpoint/CLI专项90/90通过；新增close边界恢复测试为ok。macOS portability job待执行。
+- 首轮Run #48814671279因测试夹具未在恢复进程关闭注入而失败，不作为通过证据。修复后Run #48815747862的Linux validate job 150090849333专项90/90通过；macOS portability job 150090849871专项90项中87项通过、3项Linux专用进程控制测试按设计skip；新增close边界恢复测试两平台均为ok，macOS F_FULLFSYNC smoke和4 KiB benchmark成功，artifact 16540235717已上传。双平台workflow success。
 - 本轮注入是在真实文件close成功后，由测试包装器报告close边界EIO；不代表真实close syscall失败、文件系统崩溃、物理掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
