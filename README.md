@@ -167,5 +167,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 ## 56.248 Bootstrap checkpoint缓存条目全量校验
 - 恢复时逐条校验replicate_cache，覆盖所有缓存项而非仅检查本轮访问项；包含state/attempt字段、整数数值、LR语义、PRNG状态和observed数据。
-- 强制map key与case_fingerprint一致；Schema增加SHA-256属性名、attempt_records最小长度和observed优化器计数必需字段。
+- 分别验证map key与case_fingerprint为有效SHA-256文本；两者按输入规范化前后两个阶段计算，不要求相等。Schema增加SHA-256属性名、attempt_records最小长度和observed优化器计数必需字段。
 - 新增未引用orphan缓存条目的正式CLI拒绝测试；软件CI验收待完成。
