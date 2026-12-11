@@ -932,6 +932,214 @@ def _checkpoint_integer_list(values, name, minimum, maximum, min_length, max_len
     return result
 
 
+
+def _checkpoint_unbounded_integer(value, name):
+    """Normalize a JSON integer value without imposing an artificial range."""
+    if type(value) not in (int, float):
+        raise ValueError(f"{name} must be an integer")
+    if type(value) is float and (
+        not math.isfinite(value) or not value.is_integer()
+    ):
+        raise ValueError(f"{name} must be an integer")
+    return int(value)
+
+
+def _checkpoint_finite_number(value, name, minimum=None):
+    """Validate a finite JSON number, excluding booleans."""
+    if type(value) not in (int, float):
+        raise ValueError(f"{name} must be a finite number")
+    if type(value) is float and not math.isfinite(value):
+        raise ValueError(f"{name} must be a finite number")
+    if minimum is not None and value < minimum:
+        raise ValueError(f"{name} must be at least {minimum}")
+    return value
+
+
+def _checkpoint_replicate_cache(value):
+    """Validate and normalize every persisted cache entry, including unused ones."""
+    if not isinstance(value, dict):
+        raise ValueError("bootstrap checkpoint replicate_cache must be an object")
+
+    normalized_cache = {}
+    state_fields = {
+        "state_version",
+        "case_fingerprint",
+        "seed",
+        "null_value",
+        "attempt_records",
+        "rng_state",
+        "observed",
+    }
+    attempt_fields = {
+        "lr",
+        "failed",
+        "nonnested_numerical",
+        "unrestricted_nonconverged",
+        "constrained_nonconverged",
+        "optimizer_fit_invocations",
+        "optimizer_sweeps_completed",
+    }
+    observed_fields = {
+        "unrestricted_fit",
+        "constrained_observed_fit",
+        "observed_lr",
+        "null_means",
+        "optimizer_fit_invocations",
+        "optimizer_sweeps_completed",
+    }
+
+    for cache_key, raw_state in value.items():
+        prefix = f"bootstrap checkpoint replicate_cache entry {cache_key}"
+        if (
+            not isinstance(cache_key, str)
+            or len(cache_key) != 64
+            or any(character not in "0123456789abcdef" for character in cache_key)
+        ):
+            raise ValueError(f"{prefix} has an invalid SHA-256 cache key")
+        if not isinstance(raw_state, dict) or set(raw_state) != state_fields:
+            raise ValueError(f"{prefix} has malformed replicate-state fields")
+
+        state = dict(raw_state)
+        state["state_version"] = _checkpoint_integer(
+            state["state_version"], f"{prefix}.state_version", 2, 2
+        )
+        fingerprint = state["case_fingerprint"]
+        if (
+            not isinstance(fingerprint, str)
+            or len(fingerprint) != 64
+            or any(character not in "0123456789abcdef" for character in fingerprint)
+            or fingerprint != cache_key
+        ):
+            raise ValueError(
+                f"{prefix}.case_fingerprint must match its SHA-256 cache key"
+            )
+        state["seed"] = _checkpoint_unbounded_integer(
+            state["seed"], f"{prefix}.seed"
+        )
+        state["null_value"] = _checkpoint_finite_number(
+            state["null_value"], f"{prefix}.null_value"
+        )
+
+        raw_attempts = state["attempt_records"]
+        if (
+            not isinstance(raw_attempts, list)
+            or not 1 <= len(raw_attempts) <= 500
+        ):
+            raise ValueError(
+                f"{prefix}.attempt_records must contain 1 through 500 records"
+            )
+        normalized_attempts = []
+        for index, raw_attempt in enumerate(raw_attempts):
+            attempt_name = f"{prefix}.attempt_records[{index}]"
+            if (
+                not isinstance(raw_attempt, dict)
+                or set(raw_attempt) != attempt_fields
+                or not isinstance(raw_attempt["failed"], bool)
+            ):
+                raise ValueError(f"{attempt_name} has malformed fields")
+            attempt = dict(raw_attempt)
+            for counter_name in (
+                "nonnested_numerical",
+                "unrestricted_nonconverged",
+                "constrained_nonconverged",
+                "optimizer_fit_invocations",
+                "optimizer_sweeps_completed",
+            ):
+                attempt[counter_name] = _checkpoint_unbounded_integer(
+                    attempt[counter_name], f"{attempt_name}.{counter_name}"
+                )
+                if attempt[counter_name] < 0:
+                    raise ValueError(
+                        f"{attempt_name}.{counter_name} must be non-negative"
+                    )
+            likelihood_ratio = attempt["lr"]
+            if attempt["failed"]:
+                if likelihood_ratio is not None:
+                    raise ValueError(
+                        f"{attempt_name}.lr must be null for a failed replicate"
+                    )
+            else:
+                attempt["lr"] = _checkpoint_finite_number(
+                    likelihood_ratio, f"{attempt_name}.lr", minimum=0.0
+                )
+            normalized_attempts.append(attempt)
+        state["attempt_records"] = normalized_attempts
+
+        raw_rng_state = state["rng_state"]
+        if not isinstance(raw_rng_state, list) or len(raw_rng_state) != 3:
+            raise ValueError(f"{prefix}.rng_state must contain three elements")
+        rng_version = _checkpoint_unbounded_integer(
+            raw_rng_state[0], f"{prefix}.rng_state[0]"
+        )
+        if not isinstance(raw_rng_state[1], list):
+            raise ValueError(f"{prefix}.rng_state[1] must be an array")
+        rng_words = [
+            _checkpoint_unbounded_integer(item, f"{prefix}.rng_state[1][]")
+            for item in raw_rng_state[1]
+        ]
+        gaussian_value = raw_rng_state[2]
+        if gaussian_value is not None:
+            gaussian_value = float(_checkpoint_finite_number(
+                gaussian_value, f"{prefix}.rng_state[2]"
+            ))
+        normalized_rng_state = [rng_version, rng_words, gaussian_value]
+        try:
+            random.Random().setstate(
+                (rng_version, tuple(rng_words), gaussian_value)
+            )
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f"{prefix}.rng_state is not a valid PRNG state") from exc
+        state["rng_state"] = normalized_rng_state
+
+        raw_observed = state["observed"]
+        if (
+            not isinstance(raw_observed, dict)
+            or not observed_fields.issubset(raw_observed)
+        ):
+            raise ValueError(f"{prefix}.observed has malformed observed-fit fields")
+        observed = dict(raw_observed)
+        if not isinstance(observed["unrestricted_fit"], dict):
+            raise ValueError(f"{prefix}.observed.unrestricted_fit must be an object")
+        if not isinstance(observed["constrained_observed_fit"], dict):
+            raise ValueError(
+                f"{prefix}.observed.constrained_observed_fit must be an object"
+            )
+        observed["observed_lr"] = _checkpoint_finite_number(
+            observed["observed_lr"], f"{prefix}.observed.observed_lr", minimum=0.0
+        )
+        if not isinstance(observed["null_means"], list):
+            raise ValueError(f"{prefix}.observed.null_means must be an array")
+        normalized_means = []
+        for row_index, row in enumerate(observed["null_means"]):
+            if not isinstance(row, list):
+                raise ValueError(
+                    f"{prefix}.observed.null_means[{row_index}] must be an array"
+                )
+            normalized_means.append([
+                _checkpoint_finite_number(
+                    item,
+                    f"{prefix}.observed.null_means[{row_index}][]",
+                )
+                for item in row
+            ])
+        observed["null_means"] = normalized_means
+        for counter_name in (
+            "optimizer_fit_invocations",
+            "optimizer_sweeps_completed",
+        ):
+            observed[counter_name] = _checkpoint_unbounded_integer(
+                observed[counter_name],
+                f"{prefix}.observed.{counter_name}",
+            )
+            if observed[counter_name] < 0:
+                raise ValueError(
+                    f"{prefix}.observed.{counter_name} must be non-negative"
+                )
+        state["observed"] = observed
+        normalized_cache[cache_key] = state
+
+    return normalized_cache
+
 def _load_or_create_checkpoint(path, case):
     path = _ensure_checkpoint_single_link(path)
     schedule = _integer_list(
@@ -1000,8 +1208,9 @@ def _load_or_create_checkpoint(path, case):
             raise ValueError(
                 "resumed bootstrap schedule must preserve the checkpoint schedule as an exact prefix"
             )
-        if not isinstance(checkpoint.get("replicate_cache"), dict):
-            raise ValueError("bootstrap checkpoint replicate_cache must be an object")
+        checkpoint["replicate_cache"] = _checkpoint_replicate_cache(
+            checkpoint.get("replicate_cache")
+        )
         if "random_seeds" not in checkpoint:
             raise ValueError("bootstrap checkpoint random_seeds is required")
         previous_seeds = _checkpoint_integer_list(
