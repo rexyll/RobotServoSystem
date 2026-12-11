@@ -494,7 +494,7 @@
 
 - 当前进行中章节：01 基础知识与术语。
 - 当前进行中小章节：01.01 基本概念与定义。
-- 当前研究推进位置：01.01第56.240节「Bootstrap checkpoint跨平台恢复策略失败关闭与显式覆盖验证」（章节内部研究进度，不新增二级任务编号）。
+- 当前研究推进位置：01.01第56.241节「Bootstrap checkpoint持久化策略metadata字段一致性与恢复失败关闭」（章节内部研究进度，不新增二级任务编号）。
 - 当前目标：继续完善机器人伺服系统基础术语的概念边界、跨批次重复项治理、性能指标定义和来源质量；所有同名候选均须人工核对定义、scope、来源及上下位关系，禁止自动合并。01.01未验收前不进入01.02。
 - 核心术语治理：RBS-TERM-0001～0048共48项已完成初审与跨批次深度复核，报告见`01_基础知识与术语/resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`。
 - 全局术语索引：`01_基础知识与术语/resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列；term_id唯一连续。全库source_id仅1165、1181两条既有历史映射为空；其他来源均可解析。
@@ -2688,3 +2688,10 @@
 - macOS 26.7.3 arm64 / CPython3.15.2 原生目录fsync、文件/目录F_FULLFSYNC及replace后目录F_FULLFSYNC probe成功；benchmark artifact 16475656826，SHA-256 05e54804ef776952eab29d31a918f74f420236f6cbd59eb617d542b6c37a289b。
 - 独立 Servo safety timing and arbitration audit Run [#485](https://github.com/rexyll/RobotServoSystem/actions/runs/48689234519) success；其结果不替代checkpoint专项测试。
 - 研究报告、CSV验收矩阵与Mermaid流程图已归档；本轮未修改生产实现、checkpoint v2 schema或lock metadata v1。01.01整体仍进行中，V1.0冻结基线23/269不变。
+
+## 56.241 伺服电机热模型 Bootstrap checkpoint持久化策略metadata字段一致性与恢复失败关闭（进行中）
+- 研究缺口：56.240已覆盖不支持运行时和显式策略覆盖，但policy v1恢复解析仅校验policy_version/requested_mode，未验证platform、file_sync_api与parent_directory_sync_api的内部一致性。
+- 拟定义v1严格字段契约：字段集合必须完整且不含未声明扩展；platform必须为非空、无首尾空白字符串；macos-fullfsync必须记录platform=darwin；两个API字段必须同时匹配requested_mode对应接口。
+- os-fsync的platform仅表示checkpoint策略创建时的sys.platform，允许与当前恢复平台不同，避免破坏跨平台可移植性。
+- 新增解析器字段矩阵及正式CLI恢复测试：构造字段矛盾但重算integrity_sha256有效的checkpoint，要求拒绝、不发布结果、checkpoint字节不变、flock释放；修复metadata后重试恢复成功。
+- 当前为实现/测试准备阶段，尚未取得CI结果；V1.0冻结基线23个一级章节/269个二级任务不变。

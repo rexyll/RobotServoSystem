@@ -2520,6 +2520,165 @@ sys.platform = "linux"
             )
 
 
+    def test_checkpoint_durability_policy_metadata_rejects_inconsistent_fields_and_preserves_portable_os_fsync(self):
+        valid_macos_policy = {
+            "policy_version": 1,
+            "requested_mode": "macos-fullfsync",
+            "platform": "darwin",
+            "file_sync_api": "fcntl.F_FULLFSYNC",
+            "parent_directory_sync_api": "fcntl.F_FULLFSYNC",
+        }
+        malformed_policies = []
+
+        missing_platform = dict(valid_macos_policy)
+        missing_platform.pop("platform")
+        malformed_policies.append(("missing platform", missing_platform))
+
+        unexpected_field = dict(valid_macos_policy)
+        unexpected_field["future_field"] = "ignored-by-old-writer"
+        malformed_policies.append(("unexpected field", unexpected_field))
+
+        blank_platform = dict(valid_macos_policy)
+        blank_platform["platform"] = " "
+        malformed_policies.append(("blank platform", blank_platform))
+
+        wrong_platform = dict(valid_macos_policy)
+        wrong_platform["platform"] = "linux"
+        malformed_policies.append(("macOS mode recorded on Linux", wrong_platform))
+
+        wrong_file_api = dict(valid_macos_policy)
+        wrong_file_api["file_sync_api"] = "os.fsync"
+        malformed_policies.append(("file API contradicts mode", wrong_file_api))
+
+        wrong_directory_api = dict(valid_macos_policy)
+        wrong_directory_api["parent_directory_sync_api"] = "os.fsync"
+        malformed_policies.append(("directory API contradicts mode", wrong_directory_api))
+
+        for label, policy in malformed_policies:
+            with self.subTest(label=label):
+                with self.assertRaisesRegex(ValueError, "durability policy"):
+                    bootstrap_precision._resolve_checkpoint_durability_mode(
+                        None, {"durability_policy": policy}
+                    )
+
+        portable_policy = {
+            "policy_version": 1,
+            "requested_mode": "os-fsync",
+            "platform": "linux",
+            "file_sync_api": "os.fsync",
+            "parent_directory_sync_api": "os.fsync",
+        }
+        with patch.object(bootstrap_precision.sys, "platform", "darwin"):
+            self.assertEqual(
+                bootstrap_precision._resolve_checkpoint_durability_mode(
+                    None, {"durability_policy": portable_policy}
+                ),
+                "os-fsync",
+            )
+
+    def test_cli_resume_rejects_inconsistent_durability_policy_without_rewriting_checkpoint(self):
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            initial_output_path = root / "initial-result.json"
+            rejected_output_path = root / "rejected-result.json"
+            retry_output_path = root / "retry-result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            base_command = [
+                sys.executable,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+            ]
+            initial = subprocess.run(
+                base_command + ["--output", str(initial_output_path)],
+                cwd=str(module_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(initial.returncode, 0, initial.stderr)
+            self.assertTrue(initial_output_path.is_file())
+
+            checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            checkpoint["durability_policy"]["parent_directory_sync_api"] = (
+                "fcntl.F_FULLFSYNC"
+            )
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = (
+                bootstrap_precision._canonical_sha256(checkpoint)
+            )
+            checkpoint_path.write_text(
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+                encoding="utf-8",
+            )
+            contradictory_bytes = checkpoint_path.read_bytes()
+
+            rejected = subprocess.run(
+                base_command + ["--output", str(rejected_output_path)],
+                cwd=str(module_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertNotEqual(rejected.returncode, 0, rejected.stdout)
+            self.assertIn("sync APIs do not match requested_mode", rejected.stderr)
+            self.assertFalse(rejected_output_path.exists())
+            self.assertEqual(
+                checkpoint_path.read_bytes(), contradictory_bytes
+            )
+
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(
+                    checkpoint_path.read_bytes(), contradictory_bytes
+                )
+
+            checkpoint["durability_policy"]["parent_directory_sync_api"] = (
+                "os.fsync"
+            )
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = (
+                bootstrap_precision._canonical_sha256(checkpoint)
+            )
+            checkpoint_path.write_text(
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+                encoding="utf-8",
+            )
+
+            retried = subprocess.run(
+                base_command + ["--output", str(retry_output_path)],
+                cwd=str(module_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(retried.returncode, 0, retried.stderr)
+            self.assertTrue(retry_output_path.is_file())
+            result = json.loads(
+                retry_output_path.read_text(encoding="utf-8")
+            )
+            self.assertTrue(
+                result["checkpointing"]["resumed_existing_checkpoint"]
+            )
+            self.assertEqual(
+                result["checkpointing"]["durability_policy"]["requested_mode"],
+                "os-fsync",
+            )
+
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -962,28 +962,80 @@ def _validate_checkpoint_durability_mode(durability_mode):
             )
 
 
+def _validate_checkpoint_durability_policy(policy):
+    """Validate the complete version-1 durability policy contract.
+
+    The platform records where the policy was created; it is not required to
+    match the current runtime for the portable os-fsync mode.
+    """
+    expected_fields = {
+        "policy_version",
+        "requested_mode",
+        "platform",
+        "file_sync_api",
+        "parent_directory_sync_api",
+    }
+    if not isinstance(policy, dict) or set(policy) != expected_fields:
+        raise ValueError(
+            "malformed checkpoint durability policy metadata fields"
+        )
+    if (
+        type(policy.get("policy_version")) is not int
+        or policy.get("policy_version") != 1
+    ):
+        raise ValueError(
+            "unsupported or malformed checkpoint durability policy metadata"
+        )
+
+    requested_mode = policy.get("requested_mode")
+    if (
+        not isinstance(requested_mode, str)
+        or requested_mode not in _CHECKPOINT_DURABILITY_MODES
+    ):
+        raise ValueError(
+            "checkpoint durability policy has an unknown requested_mode"
+        )
+
+    platform = policy.get("platform")
+    if (
+        not isinstance(platform, str)
+        or not platform
+        or platform.strip() != platform
+    ):
+        raise ValueError(
+            "checkpoint durability policy has an invalid platform"
+        )
+    if requested_mode == "macos-fullfsync" and platform != "darwin":
+        raise ValueError(
+            "macos-fullfsync checkpoint durability policy must record platform darwin"
+        )
+
+    expected_sync_api = (
+        "fcntl.F_FULLFSYNC"
+        if requested_mode == "macos-fullfsync"
+        else "os.fsync"
+    )
+    if (
+        policy.get("file_sync_api") != expected_sync_api
+        or policy.get("parent_directory_sync_api") != expected_sync_api
+    ):
+        raise ValueError(
+            "checkpoint durability policy sync APIs do not match requested_mode"
+        )
+    return requested_mode
+
+
 def _resolve_checkpoint_durability_mode(requested_mode, checkpoint):
     """Resolve an explicit CLI mode or inherit the mode persisted in a checkpoint.
 
     Legacy v2 checkpoints without durability metadata retain the historical
-    os-fsync default. A malformed or unknown versioned policy fails closed.
+    os-fsync default. Version-1 metadata is validated as a complete contract.
     """
     stored_mode = None
     if checkpoint is not None and "durability_policy" in checkpoint:
-        policy = checkpoint["durability_policy"]
-        if (
-            not isinstance(policy, dict)
-            or type(policy.get("policy_version")) is not int
-            or policy.get("policy_version") != 1
-        ):
-            raise ValueError(
-                "unsupported or malformed checkpoint durability policy metadata"
-            )
-        stored_mode = policy.get("requested_mode")
-        if stored_mode not in _CHECKPOINT_DURABILITY_MODES:
-            raise ValueError(
-                "checkpoint durability policy has an unknown requested_mode"
-            )
+        stored_mode = _validate_checkpoint_durability_policy(
+            checkpoint["durability_policy"]
+        )
 
     durability_mode = (
         requested_mode
