@@ -2979,7 +2979,7 @@
 - 初步修复方向为评估固定父目录对象身份、相对目录描述符创建/替换/删除，以及POSIX/Windows差异；本轮未修改生产实现。FRACAS/Taxonomy Runs [#48838671586](https://github.com/rexyll/RobotServoSystem/actions/runs/48838671586) 与 [#48838665361](https://github.com/rexyll/RobotServoSystem/actions/runs/48838665361) 已触发，结果待确认。
 - V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
 ## 56.265 checkpoint父目录描述符能力矩阵与跨平台实现边界
-- 依据Python官方os模块文档，使用os.supports_dir_fd检查os.open、os.stat、os.unlink、os.replace核心操作能力；官方文档明确dir_fd参数当前仅在Unix平台工作，Windows不支持。
+- 依据Python官方os模块文档，使用os.supports_dir_fd检查os.open、os.stat、os.unlink、os.rename能力；另行检查os.replace签名并执行真实dir_fd覆盖测试，因为Linux Python 3.15.2中os.replace虽接受src_dir_fd/dst_dir_fd参数，却未列入supports_dir_fd集合。官方文档明确dir_fd参数当前仅在Unix平台工作，Windows不支持。
 - 新增运行时能力探针01_基础知识与术语/resources/tools/probe_checkpoint_dir_fd_capabilities.py，对支持平台执行临时文件相对创建、stat、replace、读取和unlink闭环；mkdir/rmdir仅作补充能力记录。
 - FRACAS/Taxonomy workflow新增Linux/macOS能力探针，并增加Windows独立探针job；CI结果待确认。
 - 初步策略：Linux/macOS在核心能力和实际探针均通过后再评估dirfd实现；Windows不得假称具备同等标准库能力，需评估显式路径回退或Win32句柄实现。
