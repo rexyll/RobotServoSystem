@@ -3162,5 +3162,174 @@ sys.platform = "linux"
             self.assertEqual(persisted["resume_count"], 1)
 
 
+    def test_checkpoint_status_matches_json_schema_required_enum_semantics(self):
+        case = {
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [8219, 8220],
+            "case_id": "CHECKPOINT-STATUS-ENUM-SEMANTICS",
+        }
+        schema_path = (
+            Path(__file__).resolve().parent.parent
+            / "schemas"
+            / "servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json"
+        )
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        self.assertIn("status", schema["required"])
+        self.assertEqual(
+            schema["properties"]["status"]["enum"],
+            ["IN_PROGRESS", "COMPLETED"],
+        )
+
+        for label, stored_status in (
+            ("in progress", "IN_PROGRESS"),
+            ("completed", "COMPLETED"),
+        ):
+            with self.subTest(label=label):
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "checkpoint.json"
+                    checkpoint, _ = _load_or_create_checkpoint(path, case)
+                    _save_checkpoint_atomic(path, checkpoint)
+                    persisted = json.loads(path.read_text(encoding="utf-8"))
+                    persisted["status"] = stored_status
+                    persisted.pop("integrity_sha256", None)
+                    persisted["integrity_sha256"] = (
+                        bootstrap_precision._canonical_sha256(persisted)
+                    )
+                    path.write_text(
+                        json.dumps(persisted, ensure_ascii=False, indent=2) + "\\n",
+                        encoding="utf-8",
+                    )
+                    restored, resumed = _load_or_create_checkpoint(path, case)
+                    self.assertTrue(resumed)
+                    self.assertEqual(restored["status"], "IN_PROGRESS")
+
+        invalid_statuses = (
+            ("missing", False, None),
+            ("null", True, None),
+            ("boolean true", True, True),
+            ("boolean false", True, False),
+            ("integer", True, 1),
+            ("empty string", True, ""),
+            ("unknown string", True, "FAILED"),
+            ("array", True, []),
+            ("object", True, {}),
+        )
+        for label, present, value in invalid_statuses:
+            with self.subTest(label=label):
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "checkpoint.json"
+                    checkpoint, _ = _load_or_create_checkpoint(path, case)
+                    _save_checkpoint_atomic(path, checkpoint)
+                    persisted = json.loads(path.read_text(encoding="utf-8"))
+                    if present:
+                        persisted["status"] = value
+                    else:
+                        persisted.pop("status")
+                    persisted.pop("integrity_sha256", None)
+                    persisted["integrity_sha256"] = (
+                        bootstrap_precision._canonical_sha256(persisted)
+                    )
+                    path.write_text(
+                        json.dumps(persisted, ensure_ascii=False, indent=2) + "\\n",
+                        encoding="utf-8",
+                    )
+                    with self.assertRaisesRegex(
+                        ValueError,
+                        "unsupported or malformed bootstrap checkpoint status",
+                    ):
+                        _load_or_create_checkpoint(path, case)
+
+
+    def test_cli_resume_rejects_invalid_status_and_accepts_completed_checkpoint(self):
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            initial_output_path = root / "initial-result.json"
+            rejected_output_path = root / "rejected-result.json"
+            resumed_output_path = root / "resumed-result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            base_command = [
+                sys.executable,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+            ]
+            initial = subprocess.run(
+                base_command + ["--output", str(initial_output_path)],
+                cwd=str(module_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(initial.returncode, 0, initial.stderr)
+            self.assertTrue(initial_output_path.is_file())
+
+            checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(checkpoint["status"], "COMPLETED")
+            checkpoint["status"] = "FAILED"
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = (
+                bootstrap_precision._canonical_sha256(checkpoint)
+            )
+            checkpoint_path.write_text(
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+                encoding="utf-8",
+            )
+            invalid_bytes = checkpoint_path.read_bytes()
+
+            rejected = subprocess.run(
+                base_command + ["--output", str(rejected_output_path)],
+                cwd=str(module_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertNotEqual(rejected.returncode, 0, rejected.stdout)
+            self.assertIn(
+                "unsupported or malformed bootstrap checkpoint status",
+                rejected.stderr,
+            )
+            self.assertFalse(rejected_output_path.exists())
+            self.assertEqual(checkpoint_path.read_bytes(), invalid_bytes)
+
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), invalid_bytes)
+
+            checkpoint["status"] = "COMPLETED"
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = (
+                bootstrap_precision._canonical_sha256(checkpoint)
+            )
+            checkpoint_path.write_text(
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+                encoding="utf-8",
+            )
+            resumed = subprocess.run(
+                base_command + ["--output", str(resumed_output_path)],
+                cwd=str(module_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(resumed.returncode, 0, resumed.stderr)
+            result = json.loads(resumed_output_path.read_text(encoding="utf-8"))
+            self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
+            self.assertEqual(result["checkpointing"]["resume_count"], 1)
+            persisted = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(persisted["status"], "COMPLETED")
+            self.assertEqual(persisted["resume_count"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

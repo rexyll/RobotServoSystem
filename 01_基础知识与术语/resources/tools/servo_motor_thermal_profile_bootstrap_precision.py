@@ -930,6 +930,14 @@ def _load_or_create_checkpoint(path, case):
             raise ValueError("bootstrap checkpoint source-code fingerprint mismatch")
         if checkpoint.get("environment") != environment:
             raise ValueError("bootstrap checkpoint Python environment mismatch")
+        previous_status = checkpoint.get("status")
+        if type(previous_status) is not str or previous_status not in (
+            "IN_PROGRESS",
+            "COMPLETED",
+        ):
+            raise ValueError(
+                "unsupported or malformed bootstrap checkpoint status"
+            )
         previous_schedule = checkpoint.get("bootstrap_replicate_schedule")
         if (
             not isinstance(previous_schedule, list)
