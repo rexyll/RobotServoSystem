@@ -934,7 +934,14 @@ def _checkpoint_integer_list(values, name, minimum, maximum, min_length, max_len
 
 def _load_or_create_checkpoint(path, case):
     path = _ensure_checkpoint_single_link(path)
-    schedule = list(case["bootstrap_replicate_schedule"])
+    schedule = _integer_list(
+        case.get("bootstrap_replicate_schedule"),
+        "bootstrap_replicate_schedule", 20, 500, 2, 8,
+    )
+    if schedule != sorted(schedule):
+        raise ValueError(
+            "bootstrap_replicate_schedule must be strictly increasing"
+        )
     current_seeds = _integer_list(
         case.get("random_seeds"), "random_seeds",
         -2147483648, 2147483647, 2, 5,
@@ -975,10 +982,19 @@ def _load_or_create_checkpoint(path, case):
             raise ValueError(
                 "unsupported or malformed bootstrap checkpoint status"
             )
-        previous_schedule = checkpoint.get("bootstrap_replicate_schedule")
+        if "bootstrap_replicate_schedule" not in checkpoint:
+            raise ValueError("bootstrap checkpoint bootstrap_replicate_schedule is required")
+        previous_schedule = _checkpoint_integer_list(
+            checkpoint["bootstrap_replicate_schedule"],
+            "bootstrap checkpoint bootstrap_replicate_schedule",
+            20, 500, 2, 8,
+        )
+        if previous_schedule != sorted(previous_schedule):
+            raise ValueError(
+                "bootstrap checkpoint bootstrap_replicate_schedule must be strictly increasing"
+            )
         if (
-            not isinstance(previous_schedule, list)
-            or len(schedule) < len(previous_schedule)
+            len(schedule) < len(previous_schedule)
             or schedule[:len(previous_schedule)] != previous_schedule
         ):
             raise ValueError(

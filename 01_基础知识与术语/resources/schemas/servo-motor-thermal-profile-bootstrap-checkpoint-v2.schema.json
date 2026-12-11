@@ -66,7 +66,8 @@
         "type": "integer",
         "minimum": 20,
         "maximum": 500
-      }
+      },
+      "uniqueItems": true
     },
     "random_seeds": {
       "type": "array",

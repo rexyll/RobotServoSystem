@@ -3463,5 +3463,169 @@ sys.platform = "linux"
             self.assertTrue(all(type(value) is int for value in persisted["random_seeds"]))
 
 
+    def test_checkpoint_schedule_matches_schema_shape_prefix_and_json_integer_semantics(self):
+        case = {
+            "bootstrap_replicate_schedule": [20, 40, 80],
+            "random_seeds": [8319, 8320],
+            "case_id": "CHECKPOINT-SCHEDULE-SCHEMA-PREFIX",
+        }
+        schema_path = (
+            Path(__file__).resolve().parent.parent
+            / "schemas"
+            / "servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json"
+        )
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        schedule_schema = schema["properties"]["bootstrap_replicate_schedule"]
+        self.assertEqual(schedule_schema["minItems"], 2)
+        self.assertEqual(schedule_schema["maxItems"], 8)
+        self.assertTrue(schedule_schema["uniqueItems"])
+        self.assertEqual(schedule_schema["items"]["minimum"], 20)
+        self.assertEqual(schedule_schema["items"]["maximum"], 500)
+
+        # A shorter valid historical schedule is allowed when it is an exact prefix.
+        # Integral JSON floats are accepted by the Schema integer model and normalized.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            initial_case = dict(case, bootstrap_replicate_schedule=[20, 40])
+            checkpoint, _ = _load_or_create_checkpoint(path, initial_case)
+            _save_checkpoint_atomic(path, checkpoint)
+            persisted = json.loads(path.read_text(encoding="utf-8"))
+            persisted["bootstrap_replicate_schedule"] = [20.0, 40.0]
+            persisted.pop("integrity_sha256", None)
+            persisted["integrity_sha256"] = bootstrap_precision._canonical_sha256(persisted)
+            path.write_text(
+                json.dumps(persisted, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            restored, resumed = _load_or_create_checkpoint(path, case)
+            self.assertTrue(resumed)
+            self.assertEqual(restored["bootstrap_replicate_schedule"], [20, 40, 80])
+            self.assertTrue(
+                all(type(value) is int for value in restored["bootstrap_replicate_schedule"])
+            )
+
+        invalid_values = (
+            ("missing", False, None, "is required"),
+            ("null", True, None, "must contain"),
+            ("empty", True, [], "must contain"),
+            ("one item", True, [20], "must contain"),
+            ("too many", True, [20, 40, 60, 80, 100, 120, 140, 160, 180], "must contain"),
+            ("boolean", True, [20, True], "must be an integer"),
+            ("numeric string", True, ["20", 40], "must be an integer"),
+            ("fractional", True, [20.5, 40], "must be an integer"),
+            ("below minimum", True, [19, 40], "must be an integer"),
+            ("above maximum", True, [20, 501], "must be an integer"),
+            ("duplicate", True, [20, 20], "must contain unique"),
+            ("not increasing", True, [40, 20], "must be strictly increasing"),
+            ("not current prefix", True, [20, 60], "exact prefix"),
+        )
+        for label, present, value, expected_error in invalid_values:
+            with self.subTest(label=label):
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "checkpoint.json"
+                    checkpoint, _ = _load_or_create_checkpoint(path, case)
+                    _save_checkpoint_atomic(path, checkpoint)
+                    persisted = json.loads(path.read_text(encoding="utf-8"))
+                    if present:
+                        persisted["bootstrap_replicate_schedule"] = value
+                    else:
+                        persisted.pop("bootstrap_replicate_schedule")
+                    persisted.pop("integrity_sha256", None)
+                    persisted["integrity_sha256"] = bootstrap_precision._canonical_sha256(persisted)
+                    path.write_text(
+                        json.dumps(persisted, ensure_ascii=False, indent=2) + "\n",
+                        encoding="utf-8",
+                    )
+                    invalid_bytes = path.read_bytes()
+                    with self.assertRaisesRegex(ValueError, expected_error):
+                        _load_or_create_checkpoint(path, case)
+                    self.assertEqual(path.read_bytes(), invalid_bytes)
+
+        # Invalid current input is rejected before a checkpoint file is created.
+        for invalid_schedule in ([40, 20], [20], [20, 20], [19, 40]):
+            with self.subTest(current_schedule=invalid_schedule):
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "checkpoint.json"
+                    invalid_case = dict(case, bootstrap_replicate_schedule=invalid_schedule)
+                    with self.assertRaises(ValueError):
+                        _load_or_create_checkpoint(path, invalid_case)
+                    self.assertFalse(path.exists())
+
+
+    def test_cli_resume_rejects_invalid_schedule_before_state_mutation_and_accepts_integral_float(self):
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            initial_output_path = root / "initial-result.json"
+            rejected_output_path = root / "rejected-result.json"
+            resumed_output_path = root / "resumed-result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            base_command = [
+                sys.executable, str(tool_path), str(input_path),
+                "--checkpoint", str(checkpoint_path),
+            ]
+            initial = subprocess.run(
+                base_command + ["--output", str(initial_output_path)],
+                cwd=str(module_dir), capture_output=True, text=True, timeout=120,
+            )
+            self.assertEqual(initial.returncode, 0, initial.stderr)
+            self.assertTrue(initial_output_path.is_file())
+
+            checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            original_schedule = list(case["bootstrap_replicate_schedule"])
+            checkpoint["bootstrap_replicate_schedule"] = []
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = bootstrap_precision._canonical_sha256(checkpoint)
+            checkpoint_path.write_text(
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            invalid_bytes = checkpoint_path.read_bytes()
+
+            rejected = subprocess.run(
+                base_command + ["--output", str(rejected_output_path)],
+                cwd=str(module_dir), capture_output=True, text=True, timeout=120,
+            )
+            self.assertNotEqual(rejected.returncode, 0, rejected.stdout)
+            self.assertIn("bootstrap checkpoint bootstrap_replicate_schedule must contain", rejected.stderr)
+            self.assertFalse(rejected_output_path.exists())
+            self.assertEqual(checkpoint_path.read_bytes(), invalid_bytes)
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), invalid_bytes)
+
+            checkpoint["bootstrap_replicate_schedule"] = [
+                float(value) for value in original_schedule
+            ]
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = bootstrap_precision._canonical_sha256(checkpoint)
+            checkpoint_path.write_text(
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            resumed = subprocess.run(
+                base_command + ["--output", str(resumed_output_path)],
+                cwd=str(module_dir), capture_output=True, text=True, timeout=120,
+            )
+            self.assertEqual(resumed.returncode, 0, resumed.stderr)
+            result = json.loads(resumed_output_path.read_text(encoding="utf-8"))
+            self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
+            self.assertEqual(result["checkpointing"]["resume_count"], 1)
+            persisted = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(persisted["bootstrap_replicate_schedule"], original_schedule)
+            self.assertTrue(
+                all(type(value) is int for value in persisted["bootstrap_replicate_schedule"])
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
