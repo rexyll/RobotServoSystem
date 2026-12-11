@@ -279,3 +279,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 56.265新增Python dir_fd能力探针与Linux/macOS/Windows CI覆盖，评估相对目录描述符操作的跨平台边界；Windows标准库不支持dir_fd参数，不能宣称与POSIX具有相同保护。
 - 研究报告、CSV能力矩阵、Mermaid流程图已归档；56.265首轮CI Run [48839982068](https://github.com/rexyll/RobotServoSystem/actions/runs/48839982068)：Linux validate success（checkpoint专项95/95），Linux os.rename/os.replace实际dir_fd覆盖探针成功；Windows探针success但标准库dir_fd能力不可用，macOS作业仍排队。生产checkpoint实现尚未修改。
 - 当前研究游标56.265；01.01进行中，01.02未启动；V1.0冻结基线23/269不变。
+
+## 56.266 checkpoint目录描述符方案三平台实测
+- GitHub Actions Run [48839982068](https://github.com/rexyll/RobotServoSystem/actions/runs/48839982068) 的 Linux validate、macOS checkpoint portability、Windows dir_fd capability probe 三个 job 全部成功。
+- Linux 与 macOS（macOS 26.7.2 arm64，Python 3.15.2）实际完成 dirfd open/stat/rename 覆盖/unlink 和 `os.replace(src_dir_fd, dst_dir_fd)` 覆盖；但 `os.replace` 未出现在 `os.supports_dir_fd` 集合中。Windows Server 2025 AMD64 的标准库 dir_fd 能力组不可用，按预期报告而非失败。
+- 结论：进入 POSIX dirfd 原型阶段；Windows 暂保留路径实现并明确较弱保证，Win32 原生句柄另行评估。本轮未修改生产 checkpoint 实现，未声称消除目标 basename TOCTOU。
+- 研究报告：`01_基础知识与术语/01.01_补充研究_56.266_checkpoint目录描述符方案的三平台实测结果与边界.md`；CSV 与 Mermaid 见对应 resources 目录。
