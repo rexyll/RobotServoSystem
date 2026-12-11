@@ -1,0 +1,11 @@
+flowchart TD
+    A[Load existing checkpoint] --> B[Prepare candidate temporary file]
+    B --> C[Inject file sync EIO]
+    C --> D[finally attempts temporary unlink]
+    D --> E[Inject cleanup EACCES]
+    E --> F[Propagate cleanup error]
+    F --> G[Original sync EIO remains in exception context]
+    G --> H[Old checkpoint bytes remain unchanged]
+    H --> I[Temporary residue remains observable]
+    I --> J[Remove injection and clean residue]
+    J --> K[Reload old checkpoint successfully]
