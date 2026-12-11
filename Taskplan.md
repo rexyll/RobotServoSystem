@@ -2963,3 +2963,10 @@
 - V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
 
 - 56.263首轮CI Run #48827876533及前一轮Run #48827640976的Linux validate失败；macOS portability也在#48827876533失败。根因均为新增测试的替换内容不是合法checkpoint JSON（解析报Extra data），并非inode检测断言失败。已修正测试夹具：从原checkpoint复制完整结构，将resume_count改为99，重新计算integrity_sha256，再序列化为合法checkpoint。修复提交：92be0c41bb9f730d118d0e3486dee375bf557ef4；新Run #48828782765已触发，结果待确认。此前56.263不可标记为通过。
+
+
+## 56.263 CI最终验收
+- 修复后的FRACAS/Taxonomy Run [#48836634345](https://github.com/rexyll/RobotServoSystem/actions/runs/48836634345)：Linux validate job [150165066548](https://github.com/rexyll/RobotServoSystem/actions/runs/48836634345/job/150165066548) success；macOS portability job [150165066060](https://github.com/rexyll/RobotServoSystem/actions/runs/48836634345/job/150165066060) success。
+- Linux新增目标inode替换回归测试、checkpoint持久化CLI smoke、版本化Schema、cache-hit/optimizer-work指标及恢复元数据断言均完成成功；macOS目录同步/F_FULLFSYNC故障恢复测试成功。此前测试夹具的cache_key缺失及resume_count预期错误已精确修复，修复提交af481cbd70f118e1da1df31b16b78b008ff04c0f。
+- 56.263可标记为双平台CI通过；身份比较与os.replace之间仍有TOCTOU窗口。现有测试为同进程确定性故障注入，不代表敌对多进程竞态压力、文件系统崩溃/掉电、设备缓存持久性、NFS/SMB、HIL或伺服实机验证。
+- V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
