@@ -1,0 +1,14 @@
+case_id,stored_random_seeds,json_integer_semantics,array_shape_valid,unique_values,current_run_match,runtime_expected,notes
+S01,"[8219,8220]",integer,true,true,true,accept,Exact current ordered seed list
+S02,"[8219.0,8220.0]",integral number,true,true,true,accept,JSON integer-valued numbers normalized to int
+S03,missing,missing,false,false,false,reject,Top-level required property
+S04,null,null,false,false,false,reject,Must be an array
+S05,"[8219,true]",boolean,false,false,false,reject,Boolean is not a JSON integer
+S06,"[""8219"",8220]",string,false,false,false,reject,String coercion is prohibited
+S07,"[8219.5,8220]",fractional number,false,true,false,reject,Fractional seed value
+S08,"[2147483648,8220]",integer out of range,false,true,false,reject,Outside signed 32-bit application range
+S09,"[8219,8219]",integer,true,false,false,reject,Duplicate seed
+S10,[8219],integer,false,true,false,reject,Too few values
+S11,"[8219,8220,8221,8222,8223,8224]",integer,false,true,false,reject,Too many values
+S12,"[8219,9999]",integer,true,true,false,reject,Value differs from current run definition
+S13,"[8220,8219]",integer,true,true,false,reject,Order differs from current run definition

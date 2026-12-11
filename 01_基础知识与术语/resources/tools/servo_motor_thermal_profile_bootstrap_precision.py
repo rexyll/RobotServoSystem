@@ -898,10 +898,47 @@ def _checkpoint_nonnegative_integer(value):
         )
     return int(value)
 
+def _checkpoint_integer(value, name, minimum, maximum):
+    """Parse a JSON integer-valued number while excluding bool and fractions."""
+    if type(value) not in (int, float):
+        raise ValueError(
+            f"{name} must be an integer from {minimum} through {maximum}"
+        )
+    if type(value) is float and (
+        not math.isfinite(value) or not value.is_integer()
+    ):
+        raise ValueError(
+            f"{name} must be an integer from {minimum} through {maximum}"
+        )
+    if value < minimum or value > maximum:
+        raise ValueError(
+            f"{name} must be an integer from {minimum} through {maximum}"
+        )
+    return int(value)
+
+
+def _checkpoint_integer_list(values, name, minimum, maximum, min_length, max_length):
+    """Validate and normalize a checkpoint JSON array of unique integer values."""
+    if not isinstance(values, list) or not min_length <= len(values) <= max_length:
+        raise ValueError(
+            f"{name} must contain {min_length} through {max_length} integers"
+        )
+    result = [
+        _checkpoint_integer(item, f"{name}[]", minimum, maximum)
+        for item in values
+    ]
+    if len(set(result)) != len(result):
+        raise ValueError(f"{name} must contain unique values")
+    return result
+
 
 def _load_or_create_checkpoint(path, case):
     path = _ensure_checkpoint_single_link(path)
     schedule = list(case["bootstrap_replicate_schedule"])
+    current_seeds = _integer_list(
+        case.get("random_seeds"), "random_seeds",
+        -2147483648, 2147483647, 2, 5,
+    )
     run_fingerprint = _checkpoint_run_fingerprint(case)
     source_fingerprint = _checkpoint_source_fingerprint()
     environment = _checkpoint_environment()
@@ -949,12 +986,24 @@ def _load_or_create_checkpoint(path, case):
             )
         if not isinstance(checkpoint.get("replicate_cache"), dict):
             raise ValueError("bootstrap checkpoint replicate_cache must be an object")
+        if "random_seeds" not in checkpoint:
+            raise ValueError("bootstrap checkpoint random_seeds is required")
+        previous_seeds = _checkpoint_integer_list(
+            checkpoint["random_seeds"],
+            "bootstrap checkpoint random_seeds",
+            -2147483648, 2147483647, 2, 5,
+        )
+        if previous_seeds != current_seeds:
+            raise ValueError(
+                "bootstrap checkpoint random_seeds do not match the current run definition"
+            )
         if "resume_count" not in checkpoint:
             raise ValueError("bootstrap checkpoint resume_count is required")
         previous_resume_count = _checkpoint_nonnegative_integer(
             checkpoint["resume_count"]
         )
         checkpoint["bootstrap_replicate_schedule"] = schedule
+        checkpoint["random_seeds"] = previous_seeds
         checkpoint["status"] = "IN_PROGRESS"
         checkpoint["resume_count"] = previous_resume_count + 1
         return checkpoint, True
@@ -966,7 +1015,7 @@ def _load_or_create_checkpoint(path, case):
         "source_fingerprint_sha256": source_fingerprint,
         "environment": environment,
         "bootstrap_replicate_schedule": schedule,
-        "random_seeds": list(case["random_seeds"]),
+        "random_seeds": current_seeds,
         "status": "IN_PROGRESS",
         "resume_count": 0,
         "replicate_cache": {},

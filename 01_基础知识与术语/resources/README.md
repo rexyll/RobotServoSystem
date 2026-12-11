@@ -730,3 +730,13 @@
 
 - `datasets/servo-checkpoint-durability-benchmark-run-227.json`：Run #227 macOS 26.7.2 arm64 / CPython 3.15.2基准原始JSON，普通fsync与F_FULLFSYNC各100个文件fd/目录fd计时样本；Artifact ID 16414285521。
 - 专题报告：`01.01_补充研究_56.235_伺服电机热模型Bootstrap_checkpoint的macOS_F_FULLFSYNC失败恢复与延迟观测.md`；来源登记SRC-01-1087。
+
+
+## 56.246 checkpoint 顶层随机种子一致性
+
+- 研究报告：`../01.01_补充研究_56.246_Bootstrap_checkpoint随机种子与当前运行定义一致性.md`
+- 数据矩阵：`datasets/servo-checkpoint-random-seeds-run-definition-56-246.csv`
+- 恢复流程：`diagrams/servo-checkpoint-random-seeds-restore-flow-56-246.mmd`
+- 运行时与测试：`tools/servo_motor_thermal_profile_bootstrap_precision.py`、`tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py`
+- Schema：`schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json`
+- 来源复用：SRC-01-1092。

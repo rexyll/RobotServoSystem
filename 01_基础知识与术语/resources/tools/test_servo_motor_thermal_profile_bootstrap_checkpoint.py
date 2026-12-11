@@ -3331,5 +3331,137 @@ sys.platform = "linux"
             self.assertEqual(persisted["resume_count"], 1)
 
 
+    def test_checkpoint_random_seeds_match_run_definition_and_json_integer_semantics(self):
+        case = {
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [8219, 8220],
+            "case_id": "CHECKPOINT-RANDOM-SEEDS-RUN-DEFINITION",
+        }
+        schema_path = (
+            Path(__file__).resolve().parent.parent
+            / "schemas"
+            / "servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json"
+        )
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        seed_schema = schema["properties"]["random_seeds"]
+        self.assertEqual(seed_schema["minItems"], 2)
+        self.assertEqual(seed_schema["maxItems"], 5)
+        self.assertTrue(seed_schema["uniqueItems"])
+        self.assertEqual(seed_schema["items"]["type"], "integer")
+        self.assertEqual(seed_schema["items"]["minimum"], -2147483648)
+        self.assertEqual(seed_schema["items"]["maximum"], 2147483647)
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            checkpoint, _ = _load_or_create_checkpoint(path, case)
+            _save_checkpoint_atomic(path, checkpoint)
+            persisted = json.loads(path.read_text(encoding="utf-8"))
+            persisted["random_seeds"] = [8219.0, 8220.0]
+            persisted.pop("integrity_sha256", None)
+            persisted["integrity_sha256"] = bootstrap_precision._canonical_sha256(persisted)
+            path.write_text(json.dumps(persisted, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            restored, resumed = _load_or_create_checkpoint(path, case)
+            self.assertTrue(resumed)
+            self.assertEqual(restored["random_seeds"], [8219, 8220])
+            self.assertTrue(all(type(value) is int for value in restored["random_seeds"]))
+
+        invalid_values = (
+            ("missing", False, None, "is required"),
+            ("null", True, None, "must contain"),
+            ("boolean", True, [8219, True], "must be an integer"),
+            ("numeric string", True, ["8219", 8220], "must be an integer"),
+            ("fractional", True, [8219.5, 8220], "must be an integer"),
+            ("out of range", True, [2147483648, 8220], "must be an integer"),
+            ("duplicate", True, [8219, 8219], "must contain unique"),
+            ("too few", True, [8219], "must contain"),
+            ("too many", True, [8219, 8220, 8221, 8222, 8223, 8224], "must contain"),
+            ("different seed", True, [8219, 9999], "do not match"),
+            ("different order", True, [8220, 8219], "do not match"),
+        )
+        for label, present, value, expected_error in invalid_values:
+            with self.subTest(label=label):
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "checkpoint.json"
+                    checkpoint, _ = _load_or_create_checkpoint(path, case)
+                    _save_checkpoint_atomic(path, checkpoint)
+                    persisted = json.loads(path.read_text(encoding="utf-8"))
+                    if present:
+                        persisted["random_seeds"] = value
+                    else:
+                        persisted.pop("random_seeds")
+                    persisted.pop("integrity_sha256", None)
+                    persisted["integrity_sha256"] = bootstrap_precision._canonical_sha256(persisted)
+                    path.write_text(json.dumps(persisted, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                    invalid_bytes = path.read_bytes()
+                    with self.assertRaisesRegex(ValueError, expected_error):
+                        _load_or_create_checkpoint(path, case)
+                    self.assertEqual(path.read_bytes(), invalid_bytes)
+
+
+    def test_cli_resume_rejects_random_seed_mismatch_and_accepts_integral_float(self):
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            initial_output_path = root / "initial-result.json"
+            rejected_output_path = root / "rejected-result.json"
+            resumed_output_path = root / "resumed-result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            base_command = [
+                sys.executable, str(tool_path), str(input_path),
+                "--checkpoint", str(checkpoint_path),
+            ]
+            initial = subprocess.run(
+                base_command + ["--output", str(initial_output_path)],
+                cwd=str(module_dir), capture_output=True, text=True, timeout=120,
+            )
+            self.assertEqual(initial.returncode, 0, initial.stderr)
+            self.assertTrue(initial_output_path.is_file())
+
+            checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            original_seeds = list(case["random_seeds"])
+            checkpoint["random_seeds"] = list(reversed(original_seeds))
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = bootstrap_precision._canonical_sha256(checkpoint)
+            checkpoint_path.write_text(json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            invalid_bytes = checkpoint_path.read_bytes()
+
+            rejected = subprocess.run(
+                base_command + ["--output", str(rejected_output_path)],
+                cwd=str(module_dir), capture_output=True, text=True, timeout=120,
+            )
+            self.assertNotEqual(rejected.returncode, 0, rejected.stdout)
+            self.assertIn("do not match the current run definition", rejected.stderr)
+            self.assertFalse(rejected_output_path.exists())
+            self.assertEqual(checkpoint_path.read_bytes(), invalid_bytes)
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), invalid_bytes)
+
+            checkpoint["random_seeds"] = [float(value) for value in original_seeds]
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = bootstrap_precision._canonical_sha256(checkpoint)
+            checkpoint_path.write_text(json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            resumed = subprocess.run(
+                base_command + ["--output", str(resumed_output_path)],
+                cwd=str(module_dir), capture_output=True, text=True, timeout=120,
+            )
+            self.assertEqual(resumed.returncode, 0, resumed.stderr)
+            result = json.loads(resumed_output_path.read_text(encoding="utf-8"))
+            self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
+            self.assertEqual(result["checkpointing"]["resume_count"], 1)
+            persisted = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(persisted["random_seeds"], original_seeds)
+            self.assertTrue(all(type(value) is int for value in persisted["random_seeds"]))
+
+
 if __name__ == "__main__":
     unittest.main()

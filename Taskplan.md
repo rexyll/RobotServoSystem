@@ -494,7 +494,7 @@
 
 - 当前进行中章节：01 基础知识与术语。
 - 当前进行中小章节：01.01 基本概念与定义。
-- 当前研究推进位置：01.01第56.245节「Bootstrap checkpoint status枚举与恢复失败关闭」（章节内部研究进度，不新增二级任务编号）。
+- 当前研究推进位置：01.01第56.246节「Bootstrap checkpoint随机种子与当前运行定义一致性」（章节内部研究进度，不新增二级任务编号）。
 - 当前目标：继续完善机器人伺服系统基础术语的概念边界、跨批次重复项治理、性能指标定义和来源质量；所有同名候选均须人工核对定义、scope、来源及上下位关系，禁止自动合并。01.01未验收前不进入01.02。
 - 核心术语治理：RBS-TERM-0001～0048共48项已完成初审与跨批次深度复核，报告见`01_基础知识与术语/resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`。
 - 全局术语索引：`01_基础知识与术语/resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列；term_id唯一连续。全库source_id仅1165、1181两条既有历史映射为空；其他来源均可解析。
@@ -2740,3 +2740,13 @@
 - 中间Run #260/#261曾因新增测试编辑时误改旧sitecustomize换行转义而失败；已恢复原有转义，最终Run #262通过。该失败为测试辅助代码语法错误，不属于生产状态校验回归。
 - 新增官方来源SRC-01-1092，JSON Schema Draft 2020-12 Validation §6.1.2 enum；摘要、研究报告、CSV矩阵和Mermaid流程图已归档到本章resources。Schema本身未改变。
 - 本轮未改变checkpoint format_version=2、durability policy v1、lock metadata v1、默认os-fsync或任务冻结基线；未做物理掉电、设备缓存、NFS/SMB、多主机锁、HIL或伺服实机验证。56.245属于01.01内部补充研究，不改变V1.0 23/269任务基线。
+
+
+## 56.246 Bootstrap checkpoint 随机种子与当前运行定义一致性
+
+- checkpoint v2 顶层 `random_seeds` 已列入 required，但恢复逻辑此前没有将该数组与当前输入案例中的随机种子列表比较；run fingerprint 不会自动验证另一个独立存储字段的值。
+- 恢复入口现验证该字段存在、数组长度为2～5、种子是有符号32位范围内的唯一整数，并与当前运行定义按顺序完全一致。JSON整数值表示（如8219.0）按Draft 2020-12整数数值语义接受后规范化为int；bool、字符串、分数、越界和重复值拒绝。
+- 新建checkpoint使用已验证的种子列表；checkpoint v2 Schema同步补充minItems/maxItems/uniqueItems及32位整数范围，format_version仍为2。
+- 新增单元矩阵与正式CLI恢复闭环：覆盖字段缺失/非法、值不一致、顺序不一致、integral float兼容；拒绝路径验证无结果发布、checkpoint字节不变、flock释放；修复后恢复成功。
+- 专题报告：`01_基础知识与术语/01.01_补充研究_56.246_Bootstrap_checkpoint随机种子与当前运行定义一致性.md`；CSV矩阵和Mermaid流程图位于本章resources。
+- 复用SRC-01-1092（JSON Schema Draft 2020-12）；不新增外部来源。该补充研究不改变V1.0冻结基线23/269，01.01仍进行中，01.02未启动。

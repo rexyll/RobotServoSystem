@@ -72,8 +72,11 @@
       "type": "array",
       "minItems": 2,
       "maxItems": 5,
+      "uniqueItems": true,
       "items": {
-        "type": "integer"
+        "type": "integer",
+        "minimum": -2147483648,
+        "maximum": 2147483647
       }
     },
     "status": {

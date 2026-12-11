@@ -1,0 +1,16 @@
+flowchart TD
+    A[Read checkpoint v2] --> B{random_seeds key present?}
+    B -- No --> X[Fail closed]
+    B -- Yes --> C{Array length 2..5?}
+    C -- No --> X
+    C -- Yes --> D[Parse each JSON integer-valued number]
+    D --> E{Type, finiteness, range valid?}
+    E -- No --> X
+    E -- Yes --> F{Unique values?}
+    F -- No --> X
+    F -- Yes --> G{Exact ordered match with current run seeds?}
+    G -- No --> X
+    G -- Yes --> H[Normalize values to int]
+    H --> I[Resume: status IN_PROGRESS and count increment]
+    I --> J[Run / continue bootstrap computation]
+    X --> K[No result publication; checkpoint unchanged; lock released]
