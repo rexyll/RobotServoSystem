@@ -605,7 +605,20 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
         self.assertIn("optimizer_fit_invocations", attempt["properties"])
         self.assertIn("optimizer_sweeps_completed", attempt["properties"])
         durability = schema["properties"]["durability_policy"]
+        # Absence is the sole legacy-v2 compatibility signal. If the field is
+        # present, JSON null or another non-object value is not equivalent.
         self.assertNotIn("durability_policy", schema["required"])
+        self.assertEqual(durability["type"], "object")
+        self.assertEqual(
+            set(durability["required"]),
+            {
+                "policy_version",
+                "requested_mode",
+                "platform",
+                "file_sync_api",
+                "parent_directory_sync_api",
+            },
+        )
         self.assertEqual(
             durability["properties"]["requested_mode"]["enum"],
             ["os-fsync", "macos-fullfsync"],
@@ -2708,6 +2721,155 @@ sys.platform = "linux"
                 "os-fsync",
             )
 
+
+
+    def test_checkpoint_durability_policy_absence_is_legacy_but_present_invalid_values_fail_closed(self):
+        # A v2 checkpoint with no policy field is a historical checkpoint.
+        self.assertEqual(
+            bootstrap_precision._resolve_checkpoint_durability_mode(
+                None, {"format_version": 2, "status": "IN_PROGRESS"}
+            ),
+            "os-fsync",
+        )
+
+        invalid_values = (
+            ("explicit null", None),
+            ("boolean", True),
+            ("string", "legacy"),
+            ("array", []),
+            ("empty object", {}),
+        )
+        for label, value in invalid_values:
+            with self.subTest(label=label):
+                with self.assertRaisesRegex(
+                    ValueError, "malformed checkpoint durability policy metadata fields"
+                ):
+                    bootstrap_precision._resolve_checkpoint_durability_mode(
+                        None, {"durability_policy": value}
+                    )
+
+        valid_policy = {
+            "policy_version": 1,
+            "requested_mode": "os-fsync",
+            "platform": "linux",
+            "file_sync_api": "os.fsync",
+            "parent_directory_sync_api": "os.fsync",
+        }
+        boolean_version = dict(valid_policy)
+        boolean_version["policy_version"] = True
+        with self.assertRaisesRegex(
+            ValueError, "unsupported or malformed checkpoint durability policy metadata"
+        ):
+            bootstrap_precision._resolve_checkpoint_durability_mode(
+                None, {"durability_policy": boolean_version}
+            )
+
+
+    def test_cli_resume_rejects_null_durability_policy_but_accepts_legacy_field_absence(self):
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            initial_output_path = root / "initial-result.json"
+            rejected_output_path = root / "rejected-result.json"
+            resumed_output_path = root / "legacy-resumed-result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            base_command = [
+                sys.executable,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+            ]
+            initial = subprocess.run(
+                base_command + ["--output", str(initial_output_path)],
+                cwd=str(module_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(initial.returncode, 0, initial.stderr)
+            self.assertTrue(initial_output_path.is_file())
+
+            checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            checkpoint["durability_policy"] = None
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = (
+                bootstrap_precision._canonical_sha256(checkpoint)
+            )
+            checkpoint_path.write_text(
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            malformed_bytes = checkpoint_path.read_bytes()
+
+            rejected = subprocess.run(
+                base_command + ["--output", str(rejected_output_path)],
+                cwd=str(module_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertNotEqual(rejected.returncode, 0, rejected.stdout)
+            self.assertIn(
+                "malformed checkpoint durability policy metadata fields",
+                rejected.stderr,
+            )
+            self.assertFalse(rejected_output_path.exists())
+            self.assertEqual(checkpoint_path.read_bytes(), malformed_bytes)
+
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(checkpoint_path.read_bytes(), malformed_bytes)
+
+            # Removing the optional field recreates the historical v2 shape.
+            # Recalculate integrity so the retry tests compatibility, not hash failure.
+            checkpoint.pop("durability_policy")
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = (
+                bootstrap_precision._canonical_sha256(checkpoint)
+            )
+            checkpoint_path.write_text(
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+
+            resumed = subprocess.run(
+                base_command + ["--output", str(resumed_output_path)],
+                cwd=str(module_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(resumed.returncode, 0, resumed.stderr)
+            self.assertTrue(resumed_output_path.is_file())
+            result = json.loads(
+                resumed_output_path.read_text(encoding="utf-8")
+            )
+            self.assertTrue(
+                result["checkpointing"]["resumed_existing_checkpoint"]
+            )
+            self.assertEqual(
+                result["checkpointing"]["durability_policy"]["requested_mode"],
+                "os-fsync",
+            )
+            persisted = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                persisted["durability_policy"]["requested_mode"],
+                "os-fsync",
+            )
 
 
 if __name__ == "__main__":
