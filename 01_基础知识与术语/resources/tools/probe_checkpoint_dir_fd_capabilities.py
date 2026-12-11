@@ -15,13 +15,15 @@ def supported(function):
 
 
 def main():
-    operations = {
+    core = {
         "open": supported(os.open),
         "stat": supported(os.stat),
         "unlink": supported(os.unlink),
+        "replace": supported(os.replace),
+    }
+    supplementary = {
         "mkdir": supported(os.mkdir),
         "rmdir": supported(os.rmdir),
-        "replace": supported(os.replace),
     }
     result = {
         "platform": sys.platform,
@@ -30,7 +32,8 @@ def main():
         "release": platform.release(),
         "machine": platform.machine(),
         "python": platform.python_version(),
-        "dir_fd_operations_advertised": operations,
+        "core_dir_fd_operations_advertised": core,
+        "supplementary_dir_fd_operations_advertised": supplementary,
         "checks": {},
         "scope": (
             "Runtime capability probe only; does not prove race freedom, "
@@ -38,8 +41,8 @@ def main():
         ),
     }
 
-    if not all(operations.values()):
-        result["checks"]["complete_dir_fd_set"] = "unavailable"
+    if not all(core.values()):
+        result["checks"]["core_dir_fd_set"] = "unavailable"
     else:
         with tempfile.TemporaryDirectory(prefix="servo-dir-fd-probe-") as root:
             root_fd = os.open(root, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
@@ -50,9 +53,13 @@ def main():
                     0o600,
                     dir_fd=root_fd,
                 )
-                os.write(fd, b"dir-fd-checkpoint-probe")
-                os.close(fd)
-                source_stat = os.stat("source.tmp", dir_fd=root_fd, follow_symlinks=False)
+                try:
+                    os.write(fd, b"dir-fd-checkpoint-probe")
+                finally:
+                    os.close(fd)
+                source_stat = os.stat(
+                    "source.tmp", dir_fd=root_fd, follow_symlinks=False
+                )
                 assert stat.S_ISREG(source_stat.st_mode)
                 os.replace(
                     "source.tmp",
