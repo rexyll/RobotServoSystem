@@ -2788,3 +2788,13 @@
 - 过程记录：Run #267～#269因曾错误假定cache key与case_fingerprint必须相等而失败；对照`_evaluate_bootstrap_point`与`_prepare_parameters`后确认二者处于规范化前后两个阶段，已改为分别校验摘要格式。Run #277进一步发现旧原子写入测试使用不符合Schema的`example`占位键，已改用真实增量校准产生的replicate state。修正后Run #282、#283、#285、#286的双平台CI均success。
 - 软件CI证明Schema与恢复控制流通过，不代表外部checkpoint的密码学真实性、跨Python实现/版本的任意PRNG兼容、物理掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。
 - V1.0冻结基线23/269不变；01.01继续进行中，01.02未启动。
+
+
+## 56.249 Bootstrap checkpoint完成态结果元数据与状态一致性
+- checkpoint v2 Schema声明completed_overall_status为可选string，但实际CLI仅在status切换到COMPLETED时写入最终overall status；旧恢复路径未检查该字段，接受了缺字段或非string的完成态元数据。
+- 恢复入口现执行条件校验：字段存在时必须是string；原status为COMPLETED时必须存在。IN_PROGRESS中允许缺失，或保留上次完成结果的string历史值。校验先于status重写和resume_count递增。
+- Schema根级allOf增加if status=COMPLETED then required completed_overall_status；原字段type:string保持，无新增overall status枚举假设，format_version仍为2。
+- 新增状态/类型矩阵：IN_PROGRESS缺失/字符串、COMPLETED字符串、以及非string JSON值；新增CLI闭环验证缺失元数据时恢复失败、无输出发布、checkpoint字节不变、flock释放，修复后恢复成功。
+- 专题报告：`01_基础知识与术语/01.01_补充研究_56.249_Bootstrap_checkpoint完成态结果元数据与状态一致性.md`；CSV矩阵与Mermaid流程图归档于resources。
+- 复用SRC-01-1092（JSON Schema Draft 2020-12），不新增外部来源。
+- CI待最终验收；软件恢复测试不代表物理掉电、设备缓存持久性、HIL或伺服实机验证。V1.0冻结基线23/269不变，01.01继续进行中，01.02未启动。
