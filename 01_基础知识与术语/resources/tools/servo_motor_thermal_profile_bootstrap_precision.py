@@ -880,6 +880,25 @@ def _checkpoint_lock(path, case):
             os.close(fd)
 
 
+def _checkpoint_nonnegative_integer(value):
+    """Parse a JSON integer-valued non-negative count without coercion."""
+    if type(value) not in (int, float):
+        raise ValueError(
+            "bootstrap checkpoint resume_count must be a non-negative integer"
+        )
+    if isinstance(value, float) and (
+        not math.isfinite(value) or not value.is_integer()
+    ):
+        raise ValueError(
+            "bootstrap checkpoint resume_count must be a non-negative integer"
+        )
+    if value < 0:
+        raise ValueError(
+            "bootstrap checkpoint resume_count must be a non-negative integer"
+        )
+    return int(value)
+
+
 def _load_or_create_checkpoint(path, case):
     path = _ensure_checkpoint_single_link(path)
     schedule = list(case["bootstrap_replicate_schedule"])
@@ -922,9 +941,14 @@ def _load_or_create_checkpoint(path, case):
             )
         if not isinstance(checkpoint.get("replicate_cache"), dict):
             raise ValueError("bootstrap checkpoint replicate_cache must be an object")
+        if "resume_count" not in checkpoint:
+            raise ValueError("bootstrap checkpoint resume_count is required")
+        previous_resume_count = _checkpoint_nonnegative_integer(
+            checkpoint["resume_count"]
+        )
         checkpoint["bootstrap_replicate_schedule"] = schedule
         checkpoint["status"] = "IN_PROGRESS"
-        checkpoint["resume_count"] = int(checkpoint.get("resume_count", 0)) + 1
+        checkpoint["resume_count"] = previous_resume_count + 1
         return checkpoint, True
 
     checkpoint = {
