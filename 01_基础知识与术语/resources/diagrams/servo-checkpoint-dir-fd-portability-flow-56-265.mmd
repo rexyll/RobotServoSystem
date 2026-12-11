@@ -1,0 +1,13 @@
+flowchart TD
+    A[Open canonical parent directory] --> B{Runtime advertises core dir_fd APIs?}
+    B -->|Linux/macOS yes| C[Create temp relative to parent FD]
+    B -->|Windows or incomplete| D[Use explicit platform fallback]
+    C --> E[Write and sync temp file]
+    E --> F[Check target identity relative to parent FD]
+    F --> G[Replace using src_dir_fd and dst_dir_fd]
+    G --> H[Sync anchored parent directory FD]
+    H --> I[Cleanup temp relative to same parent FD on failure]
+    D --> J[Path-based guard or separately validated Win32 handle design]
+    J --> K[Document weaker/equivalent guarantees and failure semantics]
+    I --> L[Still analyze basename TOCTOU]
+    K --> L
