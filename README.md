@@ -267,3 +267,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - FRACAS/Taxonomy Run [#48836634345](https://github.com/rexyll/RobotServoSystem/actions/runs/48836634345) success：Linux validate与macOS portability两个job均成功，checkpoint专项及macOS目录同步/F_FULLFSYNC恢复验证通过。
 - 该检查不能消除身份比较与os.replace之间剩余TOCTOU窗口；CI不代表敌对多进程压力、物理掉电、设备缓存持久性、NFS/SMB、HIL或伺服实机验证。
 - 研究游标56.263；V1.0冻结基线23/269不变，01.01进行中，01.02未启动。
+
+
+## 56.264 checkpoint父目录重命名竞态
+- 新增确定性回归测试，覆盖临时文件同步后父目录被重命名且原路径重新创建的情况。目标inode检测拒绝提交，但基于原路径字符串的finally清理可能在新目录查找临时文件，导致旧目录残留孤立临时文件。
+- 测试提交：`a293d32d804c245c4e48f548aebb8c5b3a350ff2`；报告、CSV、Mermaid已归档。
+- 暂不修改生产实现；后续评估固定目录对象身份和相对目录描述符操作的跨平台可行性。CI待确认。
+- 研究游标56.264；V1.0冻结基线23/269不变，01.01进行中，01.02未启动。
