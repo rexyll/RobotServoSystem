@@ -417,6 +417,56 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             self.assertEqual(recovered["resume_count"], 1)
             self.assertEqual(path.read_bytes(), original_bytes)
 
+    def test_atomic_checkpoint_rejects_target_inode_replacement_during_temporary_sync(self):
+        base_case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-TARGET-INODE-REPLACED",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "bootstrap-checkpoint.json"
+            displaced = root / "displaced-original-checkpoint.json"
+            checkpoint, _ = _load_or_create_checkpoint(path, base_case)
+            _save_checkpoint_atomic(path, checkpoint)
+            original_bytes = path.read_bytes()
+            replacement_bytes = b'{"external_writer": true}\\n'
+            changed = dict(checkpoint)
+            changed["resume_count"] = 23
+            real_ensure = bootstrap_precision._ensure_checkpoint_single_link
+            calls = 0
+
+            def replace_target_after_second_check(candidate):
+                nonlocal calls
+                result = real_ensure(candidate)
+                calls += 1
+                if calls == 2:
+                    os.replace(path, displaced)
+                    path.write_bytes(replacement_bytes)
+                return result
+
+            with patch.object(
+                bootstrap_precision,
+                "_ensure_checkpoint_single_link",
+                side_effect=replace_target_after_second_check,
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "target inode changed during atomic save"
+                ):
+                    _save_checkpoint_atomic(path, changed)
+
+            self.assertEqual(displaced.read_bytes(), original_bytes)
+            self.assertEqual(path.read_bytes(), replacement_bytes)
+            self.assertEqual(
+                list(root.glob(".bootstrap-checkpoint.json.*.tmp")), []
+            )
+            recovered, resumed = _load_or_create_checkpoint(path, base_case)
+            self.assertFalse(resumed)
+            self.assertEqual(recovered["resume_count"], 0)
+            self.assertEqual(path.read_bytes(), replacement_bytes)
+
     def test_macos_fullfsync_policy_requires_darwin_and_constant(self):
         with patch.object(bootstrap_precision.sys, "platform", "linux"):
             with self.assertRaisesRegex(ValueError, "only available on macOS"):
