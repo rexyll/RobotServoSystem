@@ -1,0 +1,16 @@
+flowchart TD
+    A[Parse CLI: durability option defaults to None] --> B[Acquire checkpoint lock and load or create checkpoint]
+    B --> C{Was a CLI durability mode explicitly supplied?}
+    C -- Yes --> D[Use the explicit CLI mode]
+    C -- No --> E{Does checkpoint contain durability_policy?}
+    E -- No --> F[Use legacy-compatible os-fsync default]
+    E -- Yes --> G{policy_version is 1 and requested_mode is known?}
+    G -- No --> H[Fail closed with ValueError]
+    G -- Yes --> I[Inherit checkpoint requested_mode]
+    D --> J[Validate platform and runtime capability]
+    F --> J
+    I --> J
+    J --> K{Effective mode is supported?}
+    K -- No --> H
+    K -- Yes --> L[Perform first resume save and later checkpoint writes]
+    L --> M[Persist effective mode in checkpoint metadata]

@@ -494,7 +494,7 @@
 
 - 当前进行中章节：01 基础知识与术语。
 - 当前进行中小章节：01.01 基本概念与定义。
-- 当前研究推进位置：01.01第56.212节「伺服电机热试验设计、测温系统与损耗数据采集」（章节内部研究进度，不新增二级任务编号）。
+- 当前研究推进位置：01.01第56.239节「Bootstrap checkpoint恢复时的持久化同步策略继承与显式降级边界」（章节内部研究进度，不新增二级任务编号）。
 - 当前目标：继续完善机器人伺服系统基础术语的概念边界、跨批次重复项治理、性能指标定义和来源质量；所有同名候选均须人工核对定义、scope、来源及上下位关系，禁止自动合并。01.01未验收前不进入01.02。
 - 核心术语治理：RBS-TERM-0001～0048共48项已完成初审与跨批次深度复核，报告见`01_基础知识与术语/resources/term-audits/2026-12-09-core-terms-deep-consistency-audit.md`。
 - 全局术语索引：`01_基础知识与术语/resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列；term_id唯一连续。全库source_id仅1165、1181两条既有历史映射为空；其他来源均可解析。
@@ -2652,7 +2652,7 @@
 
 
 ## 56.236 Bootstrap checkpoint 的 macOS F_FULLFSYNC 不支持错误处理与失败关闭
-- 状态：追加研究文档、测试和资源已落盘；FRACAS/Taxonomy CI Run #232（ID 48570873604）已触发，目前 queued，尚无测试结论。01.01 基本概念与定义仍为进行中；V1.0 原始 23 个一级章节/269 个二级任务冻结基线不变。
+- 状态：追加研究文档、测试和资源已落盘；FRACAS/Taxonomy CI Run #232（ID 48570873604）已触发，最终双平台CI验收通过（Run #232重跑后Linux与macOS jobs均success）。01.01 基本概念与定义仍为进行中；V1.0 原始 23 个一级章节/269 个二级任务冻结基线不变。
 - 研究问题：Darwin 平台和 Python `fcntl.F_FULLFSYNC` 常量预检仅证明调用入口存在，不保证实际卷/文件系统/设备接受该操作。显式请求 `macos-fullfsync` 后，目标描述符调用若返回不支持错误，必须维持失败关闭，不得静默降级为普通 `os.fsync`。
 - 新增测试 `test_macos_fullfsync_unsupported_file_errors_fail_closed_without_fsync_fallback`：针对临时 checkpoint 文件描述符分别注入 EINVAL、ENOTSUP，断言原始 OSError 传播、普通 fsync 未调用、os.replace 未发生、旧 checkpoint 字节不变且临时文件清理。
 - 新增测试 `test_macos_fullfsync_unsupported_parent_directory_error_is_visible_without_fallback`：临时文件强刷新成功并完成 os.replace 后，对父目录描述符注入 ENOTSUP；断言错误传播、普通 fsync 未调用、新 checkpoint 当前可见、临时文件清理；移除注入后可重试保存。
@@ -2663,3 +2663,18 @@
 - 测试提交：`cdb2b0222674f4e92ba57780d807aa11a7ec97c0`。研究报告提交：`75dc11590e1781007762d5a915381c0cb4d92bcf`；来源摘要提交：`95a4a22253982d9621b125ab4c8975da6cb1773a`；CSV提交：`9b13cfb89598d2272b1f7c055bf228f7f9c39bf9`；流程图提交：`b48c8446577bdb83e342822540d1dec5ceb35c6d`。
 - CI：FRACAS/Taxonomy Run [#232](https://github.com/rexyll/RobotServoSystem/actions/runs/48570873604) 的 Linux `validate` job 已 success，job 内所有步骤均通过；macOS 专项 job 仍 queued，跨平台 workflow 尚未完成。
 - 限制：EINVAL/ENOTSUP 均为 Python 调用边界 mock，不是真实卷或设备返回；没有真实掉电、设备缓存、网络/虚拟卷、HIL 或伺服硬件验证。F_FULLFSYNC 成功返回也不得扩张为所有设备绝无数据丢失的承诺。
+
+
+## 56.237 伺服电机热模型 Bootstrap checkpoint父目录F_FULLFSYNC ENOTSUP后的锁释放与重试
+- 在checkpoint flock生命周期内注入父目录F_FULLFSYNC ENOTSUP，验证异常传播、无普通fsync回退、新checkpoint可见但目录持久性未确认、临时文件清理、锁释放及同一sidecar重新加锁后的重试。
+- FRACAS/Taxonomy Run [#238](https://github.com/rexyll/RobotServoSystem/actions/runs/48575618632)最终success（attempt=3）：macOS job 149289994733与Linux job 149290115662均success；专题报告、CSV矩阵和流程图已归档。
+
+## 56.238 伺服电机热模型 Bootstrap checkpoint父目录F_FULLFSYNC ENOTSUP后的CLI进程恢复
+- 新增正式CLI子进程故障注入：COMPLETED checkpoint原子替换后父目录F_FULLFSYNC返回ENOTSUP，验证失败退出、checkpoint可见、结果未发布、锁释放；关闭注入后重启CLI可复用checkpoint并发布结果。
+- FRACAS/Taxonomy Run [#241](https://github.com/rexyll/RobotServoSystem/actions/runs/48587787122)最终success（attempt=2）：Linux job 149311455957与macOS job 149311452997均success；macOS checkpoint 58项中55通过、3项Linux-only skip。
+
+## 56.239 伺服电机热模型 Bootstrap checkpoint恢复时的持久化同步策略继承与显式降级边界
+- 修复恢复CLI省略同步策略参数时默认值覆盖checkpoint中已记录策略的问题：parser default改为None，显式CLI参数优先，省略时继承policy v1；旧版无metadata checkpoint仍为os-fsync。
+- 新增策略解析单元测试与CLI跨进程继承测试，未知或损坏policy metadata fail closed；生产提交21cde2cb8d86907a4deb537e61c16d9294b87dea，测试提交cf8d93bbf5371c960a917c620229fbbbea9b411c。
+- Run [#243](https://github.com/rexyll/RobotServoSystem/actions/runs/48594898439)最终success（attempt=2）：Linux checkpoint 60/60；macOS checkpoint 60项中57通过、3项Linux-only skip；macOS 26.7.3 arm64 / Python3.15.2，原生F_FULLFSYNC探测、CLI smoke、benchmark和artifact上传成功。
+- 研究报告、CSV验收矩阵和Mermaid流程图归档于01_基础知识与术语及其resources；01.01仍进行中，V1.0冻结基线23/269不变。

@@ -24,7 +24,7 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.239「Bootstrap checkpoint恢复时持久化同步策略继承与显式降级边界」（研究中）。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
+- 01.01 正文内部研究游标：56.239「Bootstrap checkpoint恢复时持久化同步策略继承与显式降级边界」（本轮研究已完成；01.01整体仍进行中）。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列，term_id唯一连续；历史映射状态63条、活动词条1,350条。仅RBS-TERM-1165、1181两个既有历史映射仍为空source_id，其他来源均可解析。
 - 本轮残差诊断直接资料：SRC-01-0088、SRC-01-0702、SRC-01-0703；摘要及2026-12-09出版记录复核位于`resources/webpages/servo-current-feedback-fault-diagnostics.md`。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。已于56.183完成核心48项定义适用范围/别名/来源质量深度复核；全局语义治理仍在继续，01.01尚未达到章节验收条件。
@@ -1718,3 +1718,12 @@
 - 新增正式CLI子进程故障注入：checkpoint达到COMPLETED并完成os.replace后，模拟父目录F_FULLFSYNC返回ENOTSUP；验收CLI失败退出、checkpoint可见、结果未发布、锁释放。
 - 解除注入后，以相同输入、checkpoint路径及macos-fullfsync策略重启CLI，预期复用COMPLETED checkpoint并发布结果；保留真实硬件持久性声明边界。
 - 初版测试提交7cac3a8747a418a4d3204b358e4dbf415e4290a5；修正内存恢复状态断言提交2890cf93ab73db6aa3a11b67dfdfa5981085e0d5。Run [#241](https://github.com/rexyll/RobotServoSystem/actions/runs/48587787122)最终success（attempt=2）：Linux job 149311455957 success，checkpoint专项58/58；macOS job 149311452997 success，macOS 26.7.2 arm64/Python3.15.2，58项中55通过/3项Linux专用进程控制skip；新CLI恢复测试、F_FULLFSYNC smoke、benchmark及artifact上传成功。Artifact 16425869302，SHA-256 `6cfb5512fe84eb87d1b31ae86b1be1224dc9d3d821ce0279a12a70a46d1ec41e`。
+
+
+## 56.239 Bootstrap checkpoint恢复时的持久化同步策略继承
+- 发现恢复CLI省略 `--checkpoint-durability` 时，旧默认值 `os-fsync` 会覆盖 checkpoint metadata 中保存的 `macos-fullfsync`，存在静默策略降级窗口。
+- parser default 改为 `None`；增加策略解析函数，显式CLI值优先，省略时继承policy v1，无metadata旧v2继续 `os-fsync`，未知/损坏metadata fail closed。
+- 新增策略解析测试与CLI子进程恢复测试，第二次启动省略参数后验证文件/目录F_FULLFSYNC trace及 `resume_count=1)。
+- FRACAS/Taxonomy Run [#243](https://github.com/rexyll/RobotServoSystem/actions/runs/48594898439)最终成功（attempt=2）：Linux job 149656749550 checkpoint 60/60；macOS job 149656745905 checkpoint 60项57通过/3项Linux专用skip。macOS 26.7.3 arm64 / Python3.15.2，原生目录fsync、文件与目录F_FULLFSYNC、replace后目录F_FULLFSYNC、CLI smoke、benchmark和artifact步骤成功。
+- 报告：`01.01_补充研究_56.239_伺服电机热模型Bootstrap_checkpoint恢复时的持久化同步策略继承与显式降级边界.md`；矩阵和流程图位于 `resources/datasets`、`resources/diagrams`。复用SRC-01-1084～1085，无新来源编号。
+- 01.01仍进行中，01.02未启动；V1.0冻结的23个一级章节/269个二级任务保持不变。
