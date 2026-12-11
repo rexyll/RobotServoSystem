@@ -2919,3 +2919,15 @@
 - 测试提交：bab71671548dc1cdac4165e5f3bac23379fbb782；修复一次性注入开关提交：3e9f8e92596ab942bc4c6cc73ebe4cbc89f0a1ca。仅新增测试及证据，不修改生产运行时、checkpoint v2 Schema、durability policy、flock或算法；无新增外部来源。
 - 首轮Run #48814671279因测试夹具未在恢复进程关闭注入而失败，不作为通过证据。修复后Run #48815747862的Linux validate job 150090849333专项90/90通过；macOS portability job 150090849871专项90项中87项通过、3项Linux专用进程控制测试按设计skip；新增close边界恢复测试两平台均为ok，macOS F_FULLFSYNC smoke和4 KiB benchmark成功，artifact 16540235717已上传。双平台workflow success。
 - 本轮注入是在真实文件close成功后，由测试包装器报告close边界EIO；不代表真实close syscall失败、文件系统崩溃、物理掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+
+## 56.260 IN_PROGRESS checkpoint临时文件os.replace失败后的attempt保留与恢复闭环
+- 沿56.259临时文件close边界错误场景，继续覆盖临时文件已写入、flush、fsync和close后，原子替换调用os.replace本身失败的路径。
+- 新增正式CLI跨进程测试：只对checkpoint目录中名称符合.checkpoint.json.*.tmp的源文件进行检查；仅当目标路径匹配且临时JSON为IN_PROGRESS、replicate_cache含非空attempt_records时，才在真实os.replace之前注入EIO。
+- 验证失败替换未改变旧checkpoint，临时文件由finally清理；CLI异常处理器再次原子保存成功，checkpoint为IN_PROGRESS、resume_count=0且保留相同attempt；首次CLI非零退出、result未发布、flock释放。
+- 关闭一次性故障开关后重启CLI，验证checkpoint和attempt复用、resume_count=1、bootstrap_replicates_reused>0，最终result和checkpoint均COMPLETED。
+- macOS临时目录可能存在/var与/private/var路径别名；测试夹具改用os.path.realpath比较源/目标路径身份，未修改生产路径策略。
+- 报告：01_基础知识与术语/01.01_补充研究_56.260_IN_PROGRESS_checkpoint临时文件os.replace失败后的attempt保留与恢复闭环.md；CSV：resources/datasets/servo-cli-in-progress-checkpoint-replace-recovery-56-260.csv；Mermaid：resources/diagrams/servo-cli-in-progress-checkpoint-replace-recovery-56-260.mmd。
+- 测试提交：80ecf509aec383b8ccea5150bb2f773251b0a923；macOS realpath测试夹具修复：3285bde22eebe0cac8d2074d353b6a914acd0ae2。仅新增测试及证据，不改生产运行时、checkpoint v2 Schema、durability policy、flock或算法；无新增外部来源。
+- 首轮Run #48816564940的macOS注入未命中，不作为通过证据。修复后Run #48816880639 success：Linux validate job 150094854447 checkpoint/CLI专项91/91通过；macOS portability job 150094853980专项91项中88项通过、3项Linux专用进程控制测试按设计skip。新增replace失败恢复测试两平台均为ok；macOS F_FULLFSYNC smoke和4 KiB benchmark成功，artifact 16538517672已上传。
+- 本轮EIO由测试夹具在真实os.replace调用之前注入；不代表真实文件系统崩溃、底层存储设备故障、物理掉电、设备缓存持久性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
