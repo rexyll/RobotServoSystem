@@ -1905,3 +1905,10 @@
 - 在候选临时文件同步期间注入原checkpoint硬链接别名，验证os.replace前的二次单链接检查拒绝保存、原文件不变、临时文件清理及旧checkpoint恢复。
 - 报告：01.01_补充研究_56.262_checkpoint临时文件写入期间出现硬链接别名时的原子保存拒绝与清理.md；CSV和Mermaid位于resources。
 - 仅新增测试和证据材料；CI待确认。
+
+
+## 56.263 checkpoint目标inode替换检测
+- 在checkpoint原子保存期间记录并复核目标路径的设备号/inode，检测初始检查后、os.replace前已发生的目标替换，失败关闭并清理临时文件。
+- 测试验证旧目标与外部替换内容均保留，不会覆盖替换文件。
+- 报告、CSV和Mermaid位于章节目录及resources；生产代码/测试提交分别为 ff97822 / 75294c9。
+- CI待确认；该检查不消除身份比较与os.replace之间的剩余TOCTOU窗口。
