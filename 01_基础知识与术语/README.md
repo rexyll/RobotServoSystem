@@ -24,7 +24,7 @@
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
 
-- 01.01 正文内部研究游标：56.258「IN_PROGRESS checkpoint临时文件fsync失败后的attempt保留与恢复闭环」（测试、报告、证据产物及Linux/macOS双平台CI验收已完成；01.01整体仍进行中）。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
+- 01.01 正文内部研究游标：56.259「IN_PROGRESS checkpoint临时文件close边界错误后的attempt保留与恢复闭环」（Linux checkpoint/CLI专项90/90通过，macOS portability复验待完成；01.01整体仍进行中）。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列，term_id唯一连续；历史映射状态63条、活动词条1,350条。仅RBS-TERM-1165、1181两个既有历史映射仍为空source_id，其他来源均可解析。
 - 本轮残差诊断直接资料：SRC-01-0088、SRC-01-0702、SRC-01-0703；摘要及2026-12-09出版记录复核位于`resources/webpages/servo-current-feedback-fault-diagnostics.md`。
 - 术语治理：2026-12-06 第一批13项、第二批8项、第三批11项、第四批8项、第五批8项共48项完成初审；第五批记录位于 `resources/term-audits/2026-12-06-core-terms-batch-05.md`。本批复核广义坐标、驱动输入、任务空间/关节空间、雅可比、非完整约束、串联弹性执行器和驱动冗余。48项初审完成；已完成首轮跨批次状态一致性检查，报告位于 `resources/term-audits/2026-12-06-core-terms-cross-batch-status-audit.md`。已于56.183完成核心48项定义适用范围/别名/来源质量深度复核；全局语义治理仍在继续，01.01尚未达到章节验收条件。
@@ -1879,3 +1879,10 @@
 - 报告：01.01_补充研究_56.258_IN_PROGRESS_checkpoint临时文件fsync失败后的attempt保留与恢复闭环.md；CSV和Mermaid位于resources。
 - FRACAS/Taxonomy Run [#48756897583](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583)：Linux validate job [149886548704](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/job/149886548704) success，checkpoint/CLI专项89/89通过；macOS portability job [149886549085](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/job/149886549085) success，专项89项中86项通过、3项Linux专用进程控制测试按设计skip。新增临时文件fsync故障测试两平台均为ok；macOS原生目录同步探测、F_FULLFSYNC smoke和4 KiB benchmark成功，artifact [16508161745](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/artifacts/16508161745)已上传。
 - 本轮为os.replace前文件fsync故障的软件注入测试，不代表真实文件系统/掉电/HIL验证。
+
+
+## 56.259 IN_PROGRESS checkpoint临时文件close边界错误后的attempt保留与恢复闭环
+- 研究报告：01.01_补充研究_56.259_IN_PROGRESS_checkpoint临时文件close边界错误后的attempt保留与恢复闭环.md
+- CSV和Mermaid：resources/datasets/servo-cli-in-progress-checkpoint-file-close-recovery-56-259.csv；resources/diagrams/servo-cli-in-progress-checkpoint-file-close-recovery-56-259.mmd
+- Linux CI checkpoint/CLI专项90/90通过；macOS portability复验待完成。首轮失败源于测试夹具没有在恢复子进程关闭一次性故障开关，已修复并重新触发CI。
+- 测试仅模拟真实close成功后报告错误的上下文管理器边界，不代表真实close syscall失败或物理持久性验证。
