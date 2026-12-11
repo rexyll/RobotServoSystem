@@ -2993,3 +2993,12 @@
 - CI：Run [48839982068](https://github.com/rexyll/RobotServoSystem/actions/runs/48839982068)，Linux validate、macOS portability、Windows capability probe三个job均success。
 - 研究报告：`01_基础知识与术语/01.01_补充研究_56.266_checkpoint目录描述符方案的三平台实测结果与边界.md`；CSV和Mermaid归档在章节resources。
 - 下一步：独立POSIX dirfd原型与确定性测试；覆盖父目录重命名清理、目标basename替换和异常路径。dirfd不提供compare-and-swap，不能宣称消除全部TOCTOU。
+
+
+## 56.267 POSIX checkpoint dirfd原型与目标名竞态边界
+- 新增独立原型测试，未修改生产checkpoint实现。
+- 测试A：打开父目录FD并相对创建临时文件，重命名父目录并在原路径创建新目录；通过原FD unlink必须清理被移动旧目录中的临时文件，且不触碰新目录。
+- 测试B：在检查与replace之间模拟竞争者替换目标basename；dirfd os.replace仍覆盖当前目标，证明目录FD不提供目标inode compare-and-swap语义。
+- 新增workflow `.github/workflows/servo-checkpoint-dirfd-prototype.yml`，Linux/macOS矩阵运行独立unittest。提交后CI结果待获取，不提前标记通过。
+- 报告：`01_基础知识与术语/01.01_补充研究_56.267_POSIX_checkpoint目录描述符原型与目标名竞态边界.md`；CSV/Mermaid位于章节resources。
+- 下一步：检查Linux/macOS CI原始日志；通过后扩展创建、同步、replace、unlink及FD关闭异常注入。目标basename竞态仍需独立策略，不得声称dirfd消除全部TOCTOU。
