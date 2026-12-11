@@ -1672,3 +1672,8 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 ## 本轮新增来源（2026-12-11，56.245 Bootstrap checkpoint status枚举）
 - **SRC-01-1092 — JSON Schema. Draft 2020-12 Validation, Section 6.1.2 (enum).** https://json-schema.org/draft/2020-12/json-schema-validation。访问日期2026-12-11。官方规范规定实例值仅在等于enum数组中某一元素时才通过enum校验，元素本身可以是任意JSON类型。项目checkpoint v2的status字段为顶层required，enum成员是两个字符串IN_PROGRESS和COMPLETED，因此缺失、非字符串及其他状态值均不符合既有Schema。用于校准恢复运行时状态校验。核验等级E1（JSON Schema官方规范）。摘要：`resources/webpages/json-schema-2020-12-checkpoint-status-enum.md`。
+
+
+## 本轮新增来源（2026-12-11，56.248 Bootstrap checkpoint replicate_cache全量校验）
+- **SRC-01-1093 — JSON Schema, Draft 2020-12 Validation and Core.** https://json-schema.org/draft/2020-12/json-schema-validation；https://json-schema.org/draft/2020-12/json-schema-core。访问日期2026-12-11。使用Validation §6.4.2 minItems、§6.4.3 uniqueItems、§6.5.3 required，以及Core §10.3.2.3 additionalProperties、§10.3.2.4 propertyNames的约束语义：分别用于缓存条目数组最小长度、对象必需字段、对象额外属性Schema和缓存map key格式约束。对象属性名与属性值之间的关联（case_fingerprint必须等于外层cache key）属于应用层跨字段语义，仍由运行时校验。核验等级E1（JSON Schema官方规范）。摘要：`resources/webpages/servo-checkpoint-replicate-cache-sources-2026-12-11.md`。
+- **SRC-01-1094 — Python Software Foundation, Python 3 random module: getstate() and setstate().** https://docs.python.org/3/library/random.html。访问日期2026-12-11。官方文档说明getstate返回生成器内部状态对象，setstate使用该状态恢复生成器。用于在checkpoint恢复时先规范化JSON RNG状态，再通过当前运行时Random.setstate验证状态的可恢复性。该操作不承诺跨不同实现/版本任意兼容；项目另有环境指纹约束。核验等级E1（Python官方文档）。摘要：同上。
