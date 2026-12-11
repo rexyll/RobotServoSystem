@@ -2819,3 +2819,16 @@
 - Servo safety timing and arbitration audit Run [#48730113108](https://github.com/rexyll/RobotServoSystem/actions/runs/48730113108) success：test job `149797109046`与collector-integration-smoke job `149797109553`均success。
 - sidecar JSON仅为诊断元数据，内核flock仍为锁互斥权威；测试不代表网络文件系统、多主机锁、物理掉电、HIL或伺服实机验证。
 - V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+
+## 56.251 CLI结果原子发布的POSIX父目录fsync回退与失败语义
+- 发现`_write_output_atomic`在`os.replace`后仅当`O_DIRECTORY`存在时才同步父目录；POSIX平台缺少该非标准扩展标志时静默跳过目录同步。checkpoint保存路径则已有`_fsync_directory`的`O_RDONLY + fstat(S_ISDIR)`回退，两条原子发布路径行为不一致。
+- 生产修正：POSIX平台的CLI结果发布统一调用`_fsync_directory`；继续使用`O_DIRECTORY`（若存在），否则打开目录并检查描述符类型后fsync。非POSIX平台保持原目录同步边界。
+- 新增测试：模拟POSIX缺少`O_DIRECTORY`时验证临时文件fd和父目录fd均被fsync；将目录打开重定向到普通文件，验证`ENOTDIR`传播、replace后新结果可见、临时文件清理且fd关闭。
+- 专题报告：`01_基础知识与术语/01.01_补充研究_56.251_CLI结果原子发布的POSIX父目录fsync回退与失败语义.md`；CSV矩阵与Mermaid流程图位于章节resources。
+- 生产提交：`751e0ef60212e2010d03b136ce92917569ca81bb`；测试提交：`f4030008bba2f6adf4be28c9f876dd490b8fb122`、`680bad966a6d18aae1f2d9201b18d8510c809b82`；macOS路径注入修正：`66957d58c463677b74e1e5d6c363dd5befdfe700`。
+- FRACAS/Taxonomy Run [#48733096956](https://github.com/rexyll/RobotServoSystem/actions/runs/48733096956) success：Linux validate job `149806873547` checkpoint/CLI专项82/82通过；macOS portability job `149806873196`专项82项中79通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。两项POSIX输出目录fsync fallback测试均通过。
+- macOS原生目录fsync、文件/目录F_FULLFSYNC探测、checkpoint故障恢复、opt-in CLI smoke及4 KiB durability benchmark成功；artifact [16495711542](https://github.com/rexyll/RobotServoSystem/actions/runs/48733096956/artifacts/16495711542)上传成功。
+- 测试过程：Run #48732893590的macOS测试因`/var`与`/private/var`路径别名导致故障注入重定向未命中；比较规范化路径身份后，最终Run #48733096956双平台成功。该失败是测试夹具跨平台路径假设，不是生产代码回归。
+- 父目录同步发生在replace之后；失败时新结果可能已可见但崩溃持久性未确认，异常向调用方传播。本轮不代表实际设备缓存刷新、物理掉电、网络文件系统、多主机锁、HIL或伺服实机验证。
+- V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
