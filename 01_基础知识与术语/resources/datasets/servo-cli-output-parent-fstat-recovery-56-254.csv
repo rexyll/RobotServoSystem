@@ -1,0 +1,10 @@
+case_id,stage,injection_or_condition,expected_outcome,assertion,evidence_boundary
+56.254-01,checkpoint persistence,checkpoint reaches COMPLETED before result publication,no output-parent fstat injection occurs,checkpoint state remains reusable,subprocess fault-injection test
+56.254-02,result publication,temporary result is synced and os.replace succeeds,result pathname becomes visible,JSON result exists before directory metadata inspection,subprocess fault-injection test
+56.254-03,result parent open,output parent directory is opened successfully,descriptor identity matches canonical parent,open failure is not involved,subprocess fault-injection test
+56.254-04,result parent fstat,os.fstat on matching directory descriptor raises EIO,CLI exits nonzero with durability error,distinct from os.open and os.fsync failures,subprocess fault-injection test
+56.254-05,descriptor cleanup,_fsync_directory finally path calls os.close after fstat error,descriptor is confirmed closed with EBADF on subsequent fstat,close marker written before child exit,subprocess fault-injection test
+56.254-06,checkpoint preservation,post-publication fstat fails,checkpoint remains COMPLETED with resume_count zero,checkpoint bytes are readable and unchanged,process-level assertion
+56.254-07,lock lifecycle,CLI exits after directory fstat error,flock is released,second context reacquires same checkpoint lock,POSIX flock test
+56.254-08,recovery,retry with fstat fault disabled and same input/checkpoint/output,completed checkpoint is reused and output publish succeeds,resumed_existing_checkpoint true and resume_count one,process-level recovery test
+56.254-09,cleanup,post-failure and post-retry directory audit,no result temporary files remain,temporary output cleanup confirmed,process-level filesystem assertions

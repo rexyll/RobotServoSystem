@@ -1,0 +1,21 @@
+flowchart TD
+    A[Start CLI with checkpoint and result output] --> B[Acquire checkpoint flock]
+    B --> C[Complete bootstrap and persist COMPLETED checkpoint]
+    C --> D[Write and fsync temporary result]
+    D --> E[os.replace publishes result]
+    E --> F[Open result parent directory]
+    F --> G[Call fstat on directory descriptor]
+    G --> H[Inject EIO from fstat]
+    H --> I[finally closes directory descriptor]
+    I --> J[Observe descriptor is closed; CLI exits nonzero]
+    J --> K[Result remains visible; checkpoint remains COMPLETED]
+    K --> L[Lock context releases flock]
+    L --> M[Reacquire lock and verify checkpoint bytes]
+    M --> N[Disable fault and restart CLI]
+    N --> O[Reuse completed checkpoint]
+    O --> P[Publish result and verify resume_count equals one]
+
+    classDef success fill:#d9ead3,stroke:#38761d,color:#000
+    classDef fault fill:#fce5cd,stroke:#b45f06,color:#000
+    class H,I,J fault
+    class O,P success
