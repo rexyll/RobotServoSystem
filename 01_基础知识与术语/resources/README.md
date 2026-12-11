@@ -856,3 +856,9 @@
 - 测试：tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py（本轮未修改生产运行时）。
 - FRACAS/Taxonomy Run [#48756897583](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583)：Linux validate job [149886548704](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/job/149886548704) success，checkpoint/CLI专项89/89通过；macOS portability job [149886549085](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/job/149886549085) success，专项89项中86项通过、3项Linux专用进程控制测试按设计skip。新增临时文件fsync故障测试两平台均为ok；macOS原生目录同步探测、F_FULLFSYNC smoke和4 KiB benchmark成功，artifact [16508161745](https://github.com/rexyll/RobotServoSystem/actions/runs/48756897583/artifacts/16508161745)已上传。
 - EIO在临时文件fsync前由测试注入；不代表真实fsync硬件/文件系统错误或掉电验证。
+
+
+## 2026-12-11 checkpoint临时文件close边界恢复验证
+- `datasets/servo-cli-in-progress-checkpoint-file-close-recovery-56-259.csv`：IN_PROGRESS checkpoint临时文件close边界错误、临时文件清理、异常处理器补写和重启attempt复用验收矩阵。
+- `diagrams/servo-cli-in-progress-checkpoint-file-close-recovery-56-259.mmd`：临时文件close边界错误后的CLI恢复流程。
+- 研究报告位于章节目录：`01.01_补充研究_56.259_IN_PROGRESS_checkpoint临时文件close边界错误后的attempt保留与恢复闭环.md`。
