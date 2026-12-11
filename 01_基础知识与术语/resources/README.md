@@ -875,3 +875,10 @@
 - `diagrams/servo-checkpoint-temp-cleanup-failure-flow-56-261.mmd`：清理失败、异常上下文保留、旧checkpoint保护与残留清理流程。
 - 研究报告位于章节目录：`01.01_补充研究_56.261_checkpoint临时文件清理失败时的原始同步异常保留与残留可观测性.md`。
 - 测试提交：`ab1b3357bb44183a2219de04dde49a5e014555a7`；跨平台CI待确认。
+
+
+## 2026-12-11 checkpoint写入期间硬链接别名竞态验证
+- `datasets/servo-checkpoint-late-hardlink-race-56-262.csv`：临时文件同步期间出现硬链接别名时，原子保存拒绝、原文件保护与恢复矩阵。
+- `diagrams/servo-checkpoint-late-hardlink-race-56-262.mmd`：二次单链接检查拒绝保存及清理流程。
+- 研究报告位于章节目录：`01.01_补充研究_56.262_checkpoint临时文件写入期间出现硬链接别名时的原子保存拒绝与清理.md`。
+- 测试提交：`c614b396119b41d05a317ce641bbe4693fa002f2`；CI待确认。
