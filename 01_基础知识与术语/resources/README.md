@@ -862,3 +862,9 @@
 - `datasets/servo-cli-in-progress-checkpoint-file-close-recovery-56-259.csv`：IN_PROGRESS checkpoint临时文件close边界错误、临时文件清理、异常处理器补写和重启attempt复用验收矩阵。
 - `diagrams/servo-cli-in-progress-checkpoint-file-close-recovery-56-259.mmd`：临时文件close边界错误后的CLI恢复流程。
 - 研究报告位于章节目录：`01.01_补充研究_56.259_IN_PROGRESS_checkpoint临时文件close边界错误后的attempt保留与恢复闭环.md`。
+
+
+## 2026-12-11 checkpoint临时文件os.replace失败恢复验证
+- `datasets/servo-cli-in-progress-checkpoint-replace-recovery-56-260.csv`：IN_PROGRESS checkpoint临时文件原子替换失败、临时文件清理、异常处理器补写和重启attempt复用验收矩阵。
+- `diagrams/servo-cli-in-progress-checkpoint-replace-recovery-56-260.mmd`：临时文件os.replace失败后的CLI恢复流程。
+- 研究报告位于章节目录：`01.01_补充研究_56.260_IN_PROGRESS_checkpoint临时文件os.replace失败后的attempt保留与恢复闭环.md`。
