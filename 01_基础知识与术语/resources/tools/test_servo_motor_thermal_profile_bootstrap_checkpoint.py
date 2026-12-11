@@ -1516,19 +1516,24 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
         case = json.loads(example_path.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            inject_dir = root / "fsync-injection"
-            inject_dir.mkdir()
             input_path = root / "input.json"
             checkpoint_path = root / "checkpoint.json"
             output_path = root / "result.json"
             input_path.write_text(json.dumps(case), encoding="utf-8")
 
-            # Inject only after the result pathname is visible. This proves the
-            # failure is in the parent-directory fsync after os.replace(), not
-            # during checkpoint persistence or result-file content fsync.
-            sitecustomize = """import errno
+            # Run the official CLI entry point in a child process, installing
+            # the fault hook before run_path executes the production module.
+            # This avoids relying on interpreter sitecustomize discovery.
+            launcher = """import errno
 import os
+import runpy
 import stat
+import sys
+
+tool_path = sys.argv[1]
+cli_arguments = sys.argv[2:]
+sys.path.insert(0, os.path.dirname(tool_path))
+sys.argv = [tool_path] + cli_arguments
 
 _real_fsync = os.fsync
 
@@ -1546,22 +1551,16 @@ def _inject_output_parent_fsync_failure(fd):
             )
     return _real_fsync(fd)
 
-os.fsync = _inject_output_parent_fsync
+os.fsync = _inject_output_parent_fsync_failure
+runpy.run_path(tool_path, run_name="__main__")
 """
-            (inject_dir / "sitecustomize.py").write_text(
-                sitecustomize, encoding="utf-8"
-            )
-
             environment = dict(os.environ)
-            existing_pythonpath = environment.get("PYTHONPATH", "")
-            environment["PYTHONPATH"] = (
-                str(inject_dir) + os.pathsep + str(module_dir)
-                + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
-            )
             environment["SERVO_TEST_FAIL_OUTPUT_PARENT_FSYNC"] = "1"
             environment["SERVO_TEST_OUTPUT_PATH"] = str(output_path)
             command = [
                 sys.executable,
+                "-c",
+                launcher,
                 str(tool_path),
                 str(input_path),
                 "--checkpoint",
@@ -1580,7 +1579,7 @@ os.fsync = _inject_output_parent_fsync
                 text=True,
                 timeout=180,
             )
-            self.assertNotEqual(failed.returncode, 0)
+            self.assertNotEqual(failed.returncode, 0, failed.stdout + failed.stderr)
             self.assertIn(
                 "injected CLI output parent directory fsync failure",
                 failed.stderr,
