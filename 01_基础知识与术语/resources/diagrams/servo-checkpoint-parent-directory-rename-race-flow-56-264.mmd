@@ -1,0 +1,12 @@
+flowchart TD
+    A[Open checkpoint parent path] --> B[Create temporary checkpoint file]
+    B --> C[Write and sync temporary file]
+    C --> D[Rename original parent directory]
+    D --> E[Recreate directory at original path]
+    E --> F[Recheck target identity]
+    F --> G{Target inode unchanged?}
+    G -->|No| H[Reject atomic save]
+    H --> I[Finally unlink using original path string]
+    I --> J[Lookup occurs in replacement directory]
+    J --> K[Temporary file remains in renamed directory]
+    K --> L[Old checkpoint bytes remain preserved]
