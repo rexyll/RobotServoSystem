@@ -1,0 +1,2 @@
+case_id,injected_primary_failure,injected_cleanup_failure,propagated_errno,original_error_context,old_checkpoint_preserved,temp_residue_visible,recovery_after_injection_removed,evidence_boundary
+56.261,EIO,EACCES,EACCES,EIO,true,true,true,deterministic Python-level fault injection; not a filesystem crash or power-loss test
