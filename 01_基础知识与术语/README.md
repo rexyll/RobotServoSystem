@@ -1723,7 +1723,7 @@
 ## 56.239 Bootstrap checkpoint恢复时的持久化同步策略继承
 - 发现恢复CLI省略 `--checkpoint-durability` 时，旧默认值 `os-fsync` 会覆盖 checkpoint metadata 中保存的 `macos-fullfsync`，存在静默策略降级窗口。
 - parser default 改为 `None`；增加策略解析函数，显式CLI值优先，省略时继承policy v1，无metadata旧v2继续 `os-fsync`，未知/损坏metadata fail closed。
-- 新增策略解析测试与CLI子进程恢复测试，第二次启动省略参数后验证文件/目录F_FULLFSYNC trace及 `resume_count=1)。
+- 新增策略解析测试与CLI子进程恢复测试，第二次启动省略参数后验证文件/目录F_FULLFSYNC trace及 `resume_count=1`。
 - FRACAS/Taxonomy Run [#243](https://github.com/rexyll/RobotServoSystem/actions/runs/48594898439)最终成功（attempt=2）：Linux job 149656749550 checkpoint 60/60；macOS job 149656745905 checkpoint 60项57通过/3项Linux专用skip。macOS 26.7.3 arm64 / Python3.15.2，原生目录fsync、文件与目录F_FULLFSYNC、replace后目录F_FULLFSYNC、CLI smoke、benchmark和artifact步骤成功。
 - 报告：`01.01_补充研究_56.239_伺服电机热模型Bootstrap_checkpoint恢复时的持久化同步策略继承与显式降级边界.md`；矩阵和流程图位于 `resources/datasets`、`resources/diagrams`。复用SRC-01-1084～1085，无新来源编号。
 - 01.01仍进行中，01.02未启动；V1.0冻结的23个一级章节/269个二级任务保持不变。
