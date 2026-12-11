@@ -979,10 +979,10 @@ def _validate_checkpoint_durability_policy(policy):
         raise ValueError(
             "malformed checkpoint durability policy metadata fields"
         )
-    if (
-        type(policy.get("policy_version")) is not int
-        or policy.get("policy_version") != 1
-    ):
+    policy_version = policy.get("policy_version")
+    # JSON has one numeric data model: 1 and 1.0 are the same integral value.
+    # bool is deliberately excluded even though bool subclasses int in Python.
+    if type(policy_version) not in (int, float) or policy_version != 1:
         raise ValueError(
             "unsupported or malformed checkpoint durability policy metadata"
         )

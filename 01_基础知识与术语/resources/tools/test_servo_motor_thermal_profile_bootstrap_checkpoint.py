@@ -597,6 +597,8 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
         )
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         self.assertEqual(schema["properties"]["format_version"]["const"], 2)
+        self.assertEqual(schema["properties"]["format_version"]["type"], "integer")
+        self.assertEqual(schema["$defs"]["replicateState"]["properties"]["state_version"]["type"], "integer")
         attempt = schema["$defs"]["attempt"]
         self.assertEqual(attempt["required"][-2:], [
             "optimizer_fit_invocations",
@@ -605,6 +607,10 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
         self.assertIn("optimizer_fit_invocations", attempt["properties"])
         self.assertIn("optimizer_sweeps_completed", attempt["properties"])
         durability = schema["properties"]["durability_policy"]
+        self.assertEqual(
+            durability["properties"]["policy_version"],
+            {"type": "integer", "const": 1},
+        )
         # Absence is the sole legacy-v2 compatibility signal. If the field is
         # present, JSON null or another non-object value is not equivalent.
         self.assertNotIn("durability_policy", schema["required"])
@@ -2869,6 +2875,118 @@ sys.platform = "linux"
             self.assertEqual(
                 persisted["durability_policy"]["requested_mode"],
                 "os-fsync",
+            )
+
+
+    def test_checkpoint_durability_policy_version_matches_json_schema_integer_semantics(self):
+        policy = {
+            "policy_version": 1,
+            "requested_mode": "os-fsync",
+            "platform": "linux",
+            "file_sync_api": "os.fsync",
+            "parent_directory_sync_api": "os.fsync",
+        }
+        for label, value in (("integer", 1), ("zero-fraction float", 1.0)):
+            with self.subTest(label=label):
+                candidate = dict(policy)
+                candidate["policy_version"] = value
+                self.assertEqual(
+                    bootstrap_precision._resolve_checkpoint_durability_mode(
+                        None, {"durability_policy": candidate}
+                    ),
+                    "os-fsync",
+                )
+
+        for label, value in (
+            ("boolean true", True),
+            ("boolean false", False),
+            ("fractional number", 1.25),
+            ("string", "1"),
+            ("null", None),
+        ):
+            with self.subTest(label=label):
+                candidate = dict(policy)
+                candidate["policy_version"] = value
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "unsupported or malformed checkpoint durability policy metadata",
+                ):
+                    bootstrap_precision._resolve_checkpoint_durability_mode(
+                        None, {"durability_policy": candidate}
+                    )
+
+
+    def test_cli_resume_accepts_integral_float_policy_version_and_rewrites_canonical_integer(self):
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            initial_output_path = root / "initial-result.json"
+            resumed_output_path = root / "resumed-result.json"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            base_command = [
+                sys.executable,
+                str(tool_path),
+                str(input_path),
+                "--checkpoint",
+                str(checkpoint_path),
+            ]
+            initial = subprocess.run(
+                base_command + ["--output", str(initial_output_path)],
+                cwd=str(module_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(initial.returncode, 0, initial.stderr)
+            self.assertTrue(initial_output_path.is_file())
+
+            checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            checkpoint["durability_policy"]["policy_version"] = 1.0
+            checkpoint.pop("integrity_sha256", None)
+            checkpoint["integrity_sha256"] = (
+                bootstrap_precision._canonical_sha256(checkpoint)
+            )
+            checkpoint_path.write_text(
+                json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+
+            resumed = subprocess.run(
+                base_command + ["--output", str(resumed_output_path)],
+                cwd=str(module_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(resumed.returncode, 0, resumed.stderr)
+            result = json.loads(
+                resumed_output_path.read_text(encoding="utf-8")
+            )
+            self.assertTrue(
+                result["checkpointing"]["resumed_existing_checkpoint"]
+            )
+            self.assertEqual(
+                result["checkpointing"]["durability_policy"]["policy_version"],
+                1,
+            )
+            persisted = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            self.assertIs(type(persisted["durability_policy"]["policy_version"]), int)
+            self.assertEqual(
+                persisted["durability_policy"]["policy_version"], 1
             )
 
 

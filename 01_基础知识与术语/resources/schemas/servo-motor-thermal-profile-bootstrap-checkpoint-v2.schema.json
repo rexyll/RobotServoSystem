@@ -21,6 +21,7 @@
       "const": "servo-motor-thermal-bootstrap-checkpoint"
     },
     "format_version": {
+      "type": "integer",
       "const": 2
     },
     "run_definition_sha256": {
@@ -108,6 +109,7 @@
       ],
       "properties": {
         "policy_version": {
+          "type": "integer",
           "const": 1
         },
         "requested_mode": {
@@ -204,6 +206,7 @@
       ],
       "properties": {
         "state_version": {
+          "type": "integer",
           "const": 2
         },
         "case_fingerprint": {
