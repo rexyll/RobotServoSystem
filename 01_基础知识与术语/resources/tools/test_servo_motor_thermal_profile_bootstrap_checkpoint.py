@@ -2996,7 +2996,11 @@ sys.platform = "linux"
 
 
     def test_checkpoint_resume_count_matches_json_schema_nonnegative_integer_semantics(self):
-        case = _case(20)
+        case = {
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [7319, 7320],
+            "case_id": "RESUME-COUNT-JSON-INTEGER-SEMANTICS",
+        }
         accepted = (
             ("zero integer", 0, 1),
             ("zero-fraction float", 0.0, 1),
