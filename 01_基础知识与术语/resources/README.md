@@ -868,3 +868,10 @@
 - `datasets/servo-cli-in-progress-checkpoint-replace-recovery-56-260.csv`：IN_PROGRESS checkpoint临时文件原子替换失败、临时文件清理、异常处理器补写和重启attempt复用验收矩阵。
 - `diagrams/servo-cli-in-progress-checkpoint-replace-recovery-56-260.mmd`：临时文件os.replace失败后的CLI恢复流程。
 - 研究报告位于章节目录：`01.01_补充研究_56.260_IN_PROGRESS_checkpoint临时文件os.replace失败后的attempt保留与恢复闭环.md`。
+
+
+## 2026-12-11 checkpoint临时文件清理失败异常链验证
+- `datasets/servo-checkpoint-temp-cleanup-failure-56-261.csv`：主同步EIO与临时文件清理EACCES组合故障的异常/文件状态矩阵。
+- `diagrams/servo-checkpoint-temp-cleanup-failure-flow-56-261.mmd`：清理失败、异常上下文保留、旧checkpoint保护与残留清理流程。
+- 研究报告位于章节目录：`01.01_补充研究_56.261_checkpoint临时文件清理失败时的原始同步异常保留与残留可观测性.md`。
+- 测试提交：`ab1b3357bb44183a2219de04dde49a5e014555a7`；跨平台CI待确认。
