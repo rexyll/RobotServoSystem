@@ -432,7 +432,21 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             checkpoint, _ = _load_or_create_checkpoint(path, base_case)
             _save_checkpoint_atomic(path, checkpoint)
             original_bytes = path.read_bytes()
-            replacement_bytes = b'{"external_writer": true}\\n'
+            replacement_checkpoint = dict(checkpoint)
+            replacement_checkpoint["resume_count"] = 99
+            replacement_payload = dict(replacement_checkpoint)
+            replacement_payload.pop("integrity_sha256", None)
+            replacement_checkpoint["integrity_sha256"] = (
+                bootstrap_precision._canonical_sha256(replacement_payload)
+            )
+            replacement_bytes = (
+                json.dumps(
+                    replacement_checkpoint,
+                    ensure_ascii=False,
+                    indent=2,
+                    allow_nan=False,
+                ) + "\\n"
+            ).encode("utf-8")
             changed = dict(checkpoint)
             changed["resume_count"] = 23
             real_ensure = bootstrap_precision._ensure_checkpoint_single_link
