@@ -1790,7 +1790,7 @@
 - checkpoint历史计划数组必须符合Schema长度2～8、整数值20～500、唯一和严格递增约束；随后才允许与当前计划执行精确前缀比较。
 - integral float按JSON整数语义接受并规范化为int；缺失、空/短/过长、非整数、越界、重复、乱序和非前缀数据拒绝。
 - 当前输入计划在checkpoint创建/恢复入口先验证，防止无效输入先持久化。
-- 报告：`01.01_补充研究_56.247_Bootstrap_checkpoint计划数组Schema约束与恢复前缀校验.md`；矩阵和流程图位于resources。CI待最终验收。
+- 报告：`01.01_补充研究_56.247_Bootstrap_checkpoint计划数组Schema约束与恢复前缀校验.md`；矩阵和流程图位于resources。FRACAS/Taxonomy Run #266 双平台验收通过。
 
 
 ### 56.247 最终CI验收
