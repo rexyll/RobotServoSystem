@@ -1372,10 +1372,10 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
                 "servo_motor_thermal_profile_bootstrap_precision.os.fsync",
                 side_effect=record_fsync_descriptor,
             ):
-                _write_output_atomic(output, '{"status":"fallback"}\\n')
+                _write_output_atomic(output, '{"status":"fallback"}\n')
 
             self.assertEqual(
-                output.read_text(encoding="utf-8"), '{"status":"fallback"}\\n'
+                output.read_text(encoding="utf-8"), '{"status":"fallback"}\n'
             )
             self.assertEqual(descriptor_kinds, [False, True])
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
@@ -1405,11 +1405,11 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
                 side_effect=redirect_directory_open,
             ):
                 with self.assertRaises(OSError) as caught:
-                    _write_output_atomic(output, '{"status":"visible"}\\n')
+                    _write_output_atomic(output, '{"status":"visible"}\n')
 
             self.assertEqual(caught.exception.errno, errno.ENOTDIR)
             self.assertEqual(
-                output.read_text(encoding="utf-8"), '{"status":"visible"}\\n'
+                output.read_text(encoding="utf-8"), '{"status":"visible"}\n'
             )
             self.assertEqual(not_directory.read_bytes(), b"sentinel")
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
