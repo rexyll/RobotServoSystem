@@ -2749,4 +2749,8 @@
 - 新建checkpoint使用已验证的种子列表；checkpoint v2 Schema同步补充minItems/maxItems/uniqueItems及32位整数范围，format_version仍为2。
 - 新增单元矩阵与正式CLI恢复闭环：覆盖字段缺失/非法、值不一致、顺序不一致、integral float兼容；拒绝路径验证无结果发布、checkpoint字节不变、flock释放；修复后恢复成功。
 - 专题报告：`01_基础知识与术语/01.01_补充研究_56.246_Bootstrap_checkpoint随机种子与当前运行定义一致性.md`；CSV矩阵和Mermaid流程图位于本章resources。
-- 复用SRC-01-1092（JSON Schema Draft 2020-12）；不新增外部来源。该补充研究不改变V1.0冻结基线23/269，01.01仍进行中，01.02未启动。
+- 复用SRC-01-1092（JSON Schema Draft 2020-12）；不新增外部来源。
+- FRACAS/Taxonomy Run [#264](https://github.com/rexyll/RobotServoSystem/actions/runs/48724118762) success：Linux validate job `149777362986`，checkpoint专项74/74通过；macOS job `149777362678`，checkpoint专项74项中71通过、3项Linux专用进程控制测试按设计skip。JSON Schema格式校验、checkpoint CLI smoke及完成态恢复smoke均success。
+- Servo safety timing and arbitration audit Run [#493](https://github.com/rexyll/RobotServoSystem/actions/runs/48724118750) success：test与collector-integration-smoke均success。macOS原生文件/目录F_FULLFSYNC能力探测、checkpoint portability、CLI smoke、4 KiB同步延迟benchmark和artifact上传成功；artifact [16490948056](https://github.com/rexyll/RobotServoSystem/actions/runs/48724118762/artifacts/16490948056)。
+- CI仅证明本轮软件测试、Schema和模拟故障恢复控制流；不代表物理掉电、设备缓存持久性、HIL或伺服实机验证。
+- 该补充研究不改变V1.0冻结基线23/269，01.01仍进行中，01.02未启动。
