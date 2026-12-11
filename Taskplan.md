@@ -2887,3 +2887,14 @@
 - FRACAS/Taxonomy Run [#48742413701](https://github.com/rexyll/RobotServoSystem/actions/runs/48742413701) success：Linux validate job 149837629851与macOS portability job 149837630272均success；checkpoint/CLI专项两平台均执行87项，Linux 87/87通过；macOS 87项中84项通过，3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增完成态checkpoint目录close失败与重试恢复测试两平台均通过。
 - macOS原生目录open/fsync探测、checkpoint与F_FULLFSYNC故障恢复、opt-in F_FULLFSYNC smoke及4 KiB durability benchmark成功；artifact [16499986938](https://github.com/rexyll/RobotServoSystem/actions/runs/48742413701/artifacts/16499986938)上传成功。
 - 本轮close错误由测试包装器在真实目录fd close成功之后注入，验证完成态checkpoint已经发布、CLI在结果发布前失败以及恢复控制流；不代表真实OS/文件系统close系统调用返回EIO时的fd状态、真实存储故障、物理掉电、设备缓存持久性、文件系统崩溃一致性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。
+
+## 56.257 IN_PROGRESS checkpoint进度记录目录close错误后的恢复与attempt复用
+- 与56.256最终COMPLETED checkpoint关闭错误区分，本轮覆盖bootstrap执行期间的进度checkpoint：已有至少一条attempt_record的IN_PROGRESS快照完成os.replace与父目录fsync后，目录fd关闭边界报告EIO。
+- 新增正式CLI跨进程测试，故障钩子按checkpoint父目录st_dev/st_ino身份匹配，并读取已发布checkpoint确认status=IN_PROGRESS且attempt_records非空；只在目标父目录fsync成功后触发一次close边界错误。
+- 测试确认真实close已释放fd（关闭后原始fstat返回EBADF）；进度callback报错后，CLI异常处理器执行后续checkpoint保存且成功，CLI以非零状态退出，checkpoint仍为IN_PROGRESS、resume_count=0，至少一条attempt记录可读，结果未发布，flock释放。
+- 关闭故障后重启相同CLI，要求复用IN_PROGRESS checkpoint，resume_count=1，输出完成；重试结果的bootstrap_replicates_reused大于0，且首次进度checkpoint中的首条attempt记录在最终checkpoint中保持不变。
+- 报告：01_基础知识与术语/01.01_补充研究_56.257_IN_PROGRESS_checkpoint进度记录目录close错误后的恢复与attempt复用.md；CSV：resources/datasets/servo-cli-in-progress-checkpoint-parent-close-recovery-56-257.csv；Mermaid：resources/diagrams/servo-cli-in-progress-checkpoint-parent-close-recovery-56-257.mmd。
+- 测试提交：2e4b33ed88535e002cb6178e66eb8048fd152196；只增加测试与CSV/Mermaid证据，不改生产运行时、checkpoint v2 Schema、durability policy、flock实现或算法；无新增外部来源。
+- FRACAS/Taxonomy Run [#48744545304](https://github.com/rexyll/RobotServoSystem/actions/runs/48744545304) success：Linux validate job 149844778577与macOS portability job 149844778379均success；checkpoint/CLI专项两平台各运行88项，Linux 88/88通过；macOS 85通过、3项Linux SIGSTOP/SIGCONT/SIGKILL专用测试按设计skip。新增进度checkpoint目录close错误、异常处理器补写、attempt保留、flock释放和恢复复用测试两平台均通过。
+- macOS原生目录open/fsync探测、checkpoint/F_FULLFSYNC故障恢复、opt-in F_FULLFSYNC smoke和4 KiB benchmark成功；artifact [16500971333](https://github.com/rexyll/RobotServoSystem/actions/runs/48744545304/artifacts/16500971333)上传成功。
+- EIO由测试包装器在真实目录fd close成功后注入，验证checkpoint进度快照可恢复和attempt cache复用；不代表真实OS close syscall失败语义、真实存储故障、物理掉电、设备缓存持久性、文件系统崩溃一致性、NFS/SMB、多主机锁、HIL或伺服实机验证。V1.0冻结基线23/269不变；01.01仍进行中，01.02未启动。

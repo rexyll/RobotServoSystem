@@ -838,3 +838,12 @@
 - 测试：tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py（本轮未修改生产运行时）。
 - FRACAS/Taxonomy Run [#48742413701](https://github.com/rexyll/RobotServoSystem/actions/runs/48742413701) success：Linux 87/87；macOS 84通过/3项Linux专用skip。
 - macOS benchmark artifact [16499986938]；本轮无新增外部来源；测试模拟close成功后报告EIO，不代表真实close syscall失败、掉电、HIL或伺服实机验证。
+
+
+## 56.257 IN_PROGRESS checkpoint目录close边界错误后的attempt恢复
+- 研究报告：../01.01_补充研究_56.257_IN_PROGRESS_checkpoint进度记录目录close错误后的恢复与attempt复用.md
+- 数据矩阵：datasets/servo-cli-in-progress-checkpoint-parent-close-recovery-56-257.csv
+- 流程图：diagrams/servo-cli-in-progress-checkpoint-parent-close-recovery-56-257.mmd
+- 测试：tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py（本轮未修改生产运行时）。
+- FRACAS/Taxonomy Run [#48744545304](https://github.com/rexyll/RobotServoSystem/actions/runs/48744545304) success：Linux 88/88；macOS 85通过/3项Linux专用skip。
+- macOS benchmark artifact [16500971333]；本轮无新增外部来源；故障注入不代表真实close syscall失败、掉电、HIL或伺服实机验证。
