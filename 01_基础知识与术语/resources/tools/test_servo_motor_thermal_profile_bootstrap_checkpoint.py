@@ -1353,6 +1353,70 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o640)
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
+    def test_atomic_output_directory_fsync_fallback_without_o_directory(self):
+        if os.name != "posix":
+            self.skipTest("directory fsync fallback requires POSIX semantics")
+        real_fsync = os.fsync
+        descriptor_kinds = []
+
+        def record_fsync_descriptor(fd):
+            descriptor_kinds.append(stat.S_ISDIR(os.fstat(fd).st_mode))
+            return real_fsync(fd)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "result.json"
+            with patch.object(
+                bootstrap_precision.os, "O_DIRECTORY", 0, create=True
+            ), patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.fsync",
+                side_effect=record_fsync_descriptor,
+            ):
+                _write_output_atomic(output, '{"status":"fallback"}\\n')
+
+            self.assertEqual(
+                output.read_text(encoding="utf-8"), '{"status":"fallback"}\\n'
+            )
+            self.assertEqual(descriptor_kinds, [False, True])
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
+    def test_atomic_output_directory_fsync_fallback_rejects_non_directory_after_visible_replace(self):
+        if os.name != "posix":
+            self.skipTest("directory fsync fallback requires POSIX semantics")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "result.json"
+            not_directory = root / "not-a-directory"
+            not_directory.write_bytes(b"sentinel")
+            real_open = os.open
+            redirected_fds = []
+
+            def redirect_directory_open(path, flags, *args, **kwargs):
+                if os.fspath(path) == str(root):
+                    fd = real_open(str(not_directory), flags, *args, **kwargs)
+                    redirected_fds.append(fd)
+                    return fd
+                return real_open(path, flags, *args, **kwargs)
+
+            with patch.object(
+                bootstrap_precision.os, "O_DIRECTORY", 0, create=True
+            ), patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.open",
+                side_effect=redirect_directory_open,
+            ):
+                with self.assertRaises(OSError) as caught:
+                    _write_output_atomic(output, '{"status":"visible"}\\n')
+
+            self.assertEqual(caught.exception.errno, errno.ENOTDIR)
+            self.assertEqual(
+                output.read_text(encoding="utf-8"), '{"status":"visible"}\\n'
+            )
+            self.assertEqual(not_directory.read_bytes(), b"sentinel")
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+            self.assertEqual(len(redirected_fds), 1)
+            with self.assertRaises(OSError):
+                os.fstat(redirected_fds[0])
+
     def test_atomic_output_directory_fsync_failure_reports_visible_commit(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
