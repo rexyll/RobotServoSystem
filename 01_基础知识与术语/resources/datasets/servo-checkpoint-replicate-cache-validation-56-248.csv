@@ -1,0 +1,29 @@
+case_id,area,input_or_mutation,expected_result,verification
+C01,cache object,replicate_cache is a JSON object,accept,restore path
+C02,cache key,64 lowercase hexadecimal characters,accept,Schema propertyNames and runtime
+C03,cache key,wrong length or non-hex character,reject,unit test
+C04,state fields,exact seven required state properties,accept,unit test
+C05,state fields,missing or additional state property,reject,unit test
+C06,state version,2 or integral numeric 2.0,accept and normalize integer,unit test
+C07,state version,boolean/fractional/unknown version,reject,unit test and schema
+C08,fingerprint,case_fingerprint equals outer cache key,accept,unit test
+C09,fingerprint,malformed or mismatched fingerprint,reject,unit test
+C10,seed,integral JSON number excluding bool,accept and normalize integer,unit test
+C11,null value,finite JSON number excluding bool,accept,unit test
+C12,attempt records,one through 500 records,accept,Schema and runtime
+C13,attempt records,empty/oversized/non-array,reject,unit test and schema
+C14,attempt shape,exact seven required properties,reject extra or missing,unit test
+C15,attempt counters,nonnegative integer semantic values,reject bool fractional negative,unit test
+C16,failed attempt,failed=true and lr=null,accept,unit test
+C17,failed attempt,failed=true and lr numeric,reject,runtime semantics
+C18,successful attempt,failed=false and finite nonnegative lr,accept,unit test
+C19,successful attempt,negative or non-finite lr,reject,unit test
+C20,RNG state,three element state with integer version/words and finite-or-null Gaussian cache,accept,unit test
+C21,RNG state,invalid shape or boolean inner state word,reject,unit test
+C22,RNG state,setstate rejects incompatible state,reject,Python Random.setstate
+C23,observed,required fit objects LR null_means and optimizer counters,accept,Schema and runtime
+C24,observed,missing required field or invalid object/number, reject,unit test
+C25,unused cache entry,orphan key with extra attempt property and recomputed integrity hash,reject before publish,CLI integration test
+C26,failed restore,checkpoint path bytes unchanged and output absent,acceptance condition,CLI integration test
+C27,failed restore,sidecar flock can be acquired again,acceptance condition,CLI integration test
+C28,JSON number semantics,integral floats normalized to int; bool/string/fraction rejected,acceptance condition,unit test
