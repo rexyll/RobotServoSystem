@@ -1,0 +1,16 @@
+flowchart TD
+    A[Enter checkpoint lock context] --> B[Acquire kernel flock exclusively]
+    B --> C[Write diagnostic JSON to .lock sidecar]
+    C --> D[fsync sidecar and verify inode identity]
+    D --> E[Test reads emitted metadata]
+    E --> F{Exact required field set?}
+    F -- No --> X[Fail test]
+    F -- Yes --> G[Check const values and integer PID]
+    G --> H[Check hostname type and minLength]
+    H --> I[Parse complete UTC-Z timestamp]
+    I --> J[Check lowercase SHA-256 and run fingerprint]
+    J --> K[Attempt second lock acquisition]
+    K --> L{Kernel rejects second owner?}
+    L -- No --> X
+    L -- Yes --> M[Confirm checkpoint bytes unchanged]
+    M --> N[Exit context and release flock]
