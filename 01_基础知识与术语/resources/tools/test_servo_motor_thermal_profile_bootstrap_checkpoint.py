@@ -310,6 +310,66 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), original_bytes)
             self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
 
+    def test_atomic_checkpoint_cleanup_failure_preserves_original_sync_error_context(self):
+        base_case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-CLEANUP-FAILURE",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap-checkpoint.json"
+            checkpoint, _ = _load_or_create_checkpoint(path, base_case)
+            _save_checkpoint_atomic(path, checkpoint)
+            original_bytes = path.read_bytes()
+
+            changed = dict(checkpoint)
+            changed["resume_count"] = 77
+            real_unlink = Path.unlink
+
+            def fail_temporary_cleanup(candidate, *args, **kwargs):
+                if (
+                    candidate.parent == Path(directory)
+                    and candidate.name.startswith(".bootstrap-checkpoint.json.")
+                    and candidate.name.endswith(".tmp")
+                ):
+                    raise OSError(
+                        errno.EACCES,
+                        "injected checkpoint temporary-file cleanup failure",
+                    )
+                return real_unlink(candidate, *args, **kwargs)
+
+            with patch.object(
+                bootstrap_precision,
+                "_sync_checkpoint_descriptor",
+                side_effect=OSError(errno.EIO, "injected checkpoint file sync failure"),
+            ):
+                with patch.object(Path, "unlink", new=fail_temporary_cleanup):
+                    with self.assertRaises(OSError) as raised:
+                        _save_checkpoint_atomic(path, changed)
+
+            # Cleanup failure is the propagated exception, while Python retains
+            # the original sync failure as its exception context. The old
+            # checkpoint remains intact and the unremoved temporary file is
+            # explicitly observable for caller/operator cleanup.
+            self.assertEqual(raised.exception.errno, errno.EACCES)
+            self.assertIsInstance(raised.exception.__context__, OSError)
+            self.assertEqual(raised.exception.__context__.errno, errno.EIO)
+            self.assertIn(
+                "injected checkpoint file sync failure",
+                str(raised.exception.__context__),
+            )
+            self.assertEqual(path.read_bytes(), original_bytes)
+            leftovers = list(Path(directory).glob(".bootstrap-checkpoint.json.*.tmp"))
+            self.assertEqual(len(leftovers), 1)
+            leftovers[0].unlink()
+
+            recovered, resumed = _load_or_create_checkpoint(path, base_case)
+            self.assertTrue(resumed)
+            self.assertEqual(recovered["resume_count"], 1)
+            self.assertEqual(path.read_bytes(), original_bytes)
+
     def test_macos_fullfsync_policy_requires_darwin_and_constant(self):
         with patch.object(bootstrap_precision.sys, "platform", "linux"):
             with self.assertRaisesRegex(ValueError, "only available on macOS"):
