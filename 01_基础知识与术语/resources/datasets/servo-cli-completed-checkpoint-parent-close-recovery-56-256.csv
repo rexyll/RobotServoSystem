@@ -1,0 +1,11 @@
+case_id,stage,injection_or_condition,expected_outcome,assertion,evidence_boundary
+56.256-01,checkpoint progress,checkpoint state is IN_PROGRESS while replicate checkpoints are saved,close fault remains inactive,intermediate checkpoint writes complete normally,subprocess fault-injection test
+56.256-02,completed checkpoint replace,final checkpoint os.replace publishes COMPLETED JSON,checkpoint pathname is visible before directory close,COMPLETED metadata and resume_count zero are readable,subprocess fault-injection test
+56.256-03,checkpoint parent sync,os.fsync succeeds on directory fd matching checkpoint parent,success flag is set only for completed checkpoint directory,prior IN_PROGRESS syncs are not targeted,subprocess fault-injection test
+56.256-04,checkpoint parent close,real os.close releases target directory fd and wrapper reports EIO,CLI exits nonzero before result publication,close-boundary error occurs after actual fd release,subprocess fault-injection test
+56.256-05,descriptor cleanup,raw fstat after real close,descriptor returns EBADF,close marker records fsync success and descriptor closure,subprocess fault-injection test
+56.256-06,checkpoint preservation,final close-boundary error after completed checkpoint replace,checkpoint remains COMPLETED with resume_count zero,JSON and cached attempt records remain readable,process-level assertion
+56.256-07,result withholding,completed checkpoint close reports error,CLI does not publish result output,no result file and no temporary output remain,process-level assertion
+56.256-08,lock lifecycle,CLI exits after checkpoint parent close error,flock is released,second context reacquires same checkpoint lock and bytes remain unchanged,POSIX flock test
+56.256-09,recovery,retry with close fault disabled and same input/checkpoint/output,completed checkpoint is reused and result output succeeds,resumed_existing_checkpoint true and resume_count one,process-level recovery test
+56.256-10,cleanup,post-failure and post-retry directory audits,no checkpoint or result temporary artifacts remain,temporary file cleanup confirmed,process-level filesystem assertions
