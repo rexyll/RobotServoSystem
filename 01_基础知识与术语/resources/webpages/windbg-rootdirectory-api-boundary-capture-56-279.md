@@ -14,7 +14,7 @@ Microsoft Learn说明WinDbg可进行user-mode实时调试；`bp`/`bu`用于设�
 ## 安全边界
 
 - 只对隔离的`win32_file_rename_rootdirectory_native_probe.exe`运行，不附加生产服务或正在写checkpoint的进程。
-- 使用x64 WinDbg调试x64探针；以普通用户身份调试由同一用户启动的进程即可，若本机权限策略要求提升则按本机策略执行。
+- 使用x64 WinDbg调试x64探针；以普通用户身份调试由同一用户启动的进程即可，若本机权限策略要求提升则按本机策略执行。 首次运行前创建日志目录`C:\Temp`，使`.logopen`能写入目标文件。
 - 探针仅在临时目录创建/重命名自有测试文件；不传入任意用户路径、不使用已有文件作为替换目标。
 - 不在生产代码中引入Native API。WinDbg捕获只用于识别Win32到Native的调用边界。
 
@@ -23,7 +23,7 @@ Microsoft Learn说明WinDbg可进行user-mode实时调试；`bp`/`bu`用于设�
 在x64 WinDbg中启动隔离探针（不要使用“启动后再附加”的方式，否则可能错过初始化阶段）。待WinDbg停在进程初始断点后，将命令模板文件checkout到本机，在命令窗口使用`$$<`按原样执行：
 
 ```text
-$$< C:\work\RobotServoSystem\01_基础知识与术语\resources\tools\windbg_rootdirectory_capture_commands.txt
+$< "C:\work\RobotServoSystem\01_基础知识与术语\resources\tools\windbg_rootdirectory_capture_commands.txt"
 ```
 
 `$$<`会逐行读取并执行脚本中的调试器命令；模板中的说明行以`$$`开头。不要使用`$$><`运行这份含多行注释的模板，因为`$$><`会把换行折叠成分号，而分号会终止`$$`注释并把后面的说明文本解析为命令。Microsoft文档：
@@ -48,13 +48,12 @@ bp /1 @$t4
 !handle poi(@r8+8) f
 dd @r8 L5
 db @r8 L@r9
-du @r8+14
+du @r8+0x14
 kb
 ```
 
 `FILE_RENAME_INFO` x64布局：RootDirectory在偏移0x08；FileNameLength在0x10；FileName在0x14。对完整WDK-minimum跨目录case，`R9=114` bytes；`db @r8 L@r9`按当前调用实际长度转储，不会越过较短的其它case buffer。`RDX`预期legacy=3或extended=22。`@$t4`保存wrapper return address，使用`bp /1 @$t4`设置one-shot断点，命中后自动删除。
 
-对wrapper return address设置的断点使用`bp /1 @$t4`，命中后会自动删除，避免后续重命名case反复触发。此选项由WinDbg `bp`命令正式支持，见：https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/bp--bu--bm--set-breakpoint-。
 
 
 ## Native service入口与返回
@@ -67,13 +66,13 @@ r rcx rdx r8 r9
 r @$t0 = @rdx
 r @$t1 = @r8
 r @$t2 = @r9
-r @$t3 = poi(@rsp+28)
+r @$t3 = poi(@rsp+0x28)
 ? @$t3
 !handle @rcx f
 !handle poi(@r8+8) f
 dd @r8 L5
 db @r8 L@r9
-du @r8+14
+du @r8+0x14
 kb
 gu
 .printf "\n=== NATIVE SERVICE RETURN ===\n"
