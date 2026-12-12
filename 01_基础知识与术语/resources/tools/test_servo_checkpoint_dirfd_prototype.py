@@ -120,7 +120,7 @@ def _verify_sidecar_at(dir_fd, lock_name, fd):
 
 
 def _open_verified_sidecar_at(
-    dir_fd, lock_name, *, after_open=None, after_lock=None
+    dir_fd, lock_name, *, after_open=None, after_lock=None, before_return=None
 ):
     """POSIX-only research helper; return an exclusively flock-locked sidecar FD."""
     import fcntl
@@ -141,6 +141,8 @@ def _open_verified_sidecar_at(
         if after_lock is not None:
             after_lock()
         _verify_sidecar_at(dir_fd, lock_name, fd)
+        if before_return is not None:
+            before_return()
         return fd
     except BaseException:
         try:
@@ -759,6 +761,51 @@ class CheckpointDirectoryFdPrototypeTests(unittest.TestCase):
                     os.O_RDONLY | os.O_NOFOLLOW_ANY,
                 )
             self.assertEqual((real_dir / "checkpoint.lock").read_bytes(), b"safe data")
+
+
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_path_can_change_after_last_identity_check_and_split_lock_domains(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            (parent / "checkpoint.lock").write_bytes(b"original sidecar")
+            dir_fd = self._open_dir(parent)
+
+            def replace_sidecar_after_final_check():
+                os.rename(
+                    "checkpoint.lock", "checkpoint.displaced.lock",
+                    src_dir_fd=dir_fd, dst_dir_fd=dir_fd,
+                )
+                self._write_at(dir_fd, "checkpoint.lock", b"replacement sidecar")
+
+            first_fd = None
+            second_fd = None
+            try:
+                # The hook runs after the helper's final identity check but before
+                # it returns the still-locked FD to its caller.
+                first_fd = _open_verified_sidecar_at(
+                    dir_fd,
+                    "checkpoint.lock",
+                    before_return=replace_sidecar_after_final_check,
+                )
+                # A second process now opens the new path inode and can acquire
+                # an exclusive lock even while first_fd still locks the displaced inode.
+                second_fd = _open_verified_sidecar_at(dir_fd, "checkpoint.lock")
+                first_info = os.fstat(first_fd)
+                second_info = os.fstat(second_fd)
+                self.assertNotEqual(
+                    (first_info.st_dev, first_info.st_ino),
+                    (second_info.st_dev, second_info.st_ino),
+                )
+            finally:
+                import fcntl
+                for fd in (second_fd, first_fd):
+                    if fd is not None:
+                        fcntl.flock(fd, fcntl.LOCK_UN)
+                        os.close(fd)
+                os.close(dir_fd)
 
 
 if __name__ == "__main__":
