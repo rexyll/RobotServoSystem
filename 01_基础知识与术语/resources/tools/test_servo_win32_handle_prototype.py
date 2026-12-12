@@ -163,13 +163,16 @@ def _check_handle(handle, operation: str):
 
 
 def _open_directory_handle(
-    path: Path, *, request_delete: bool = False, add_subdirectory: bool = False
+    path: Path, *, request_delete: bool = False,
+    add_subdirectory: bool = False, add_file: bool = False
 ):
     access = FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL
     if request_delete:
         access |= DELETE
     if add_subdirectory:
         access |= 0x0004  # FILE_ADD_SUBDIRECTORY
+    if add_file:
+        access |= 0x0002  # FILE_ADD_FILE
     flags = FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT
     handle = kernel32.CreateFileW(
         str(path), access, FILE_SHARE_ALL, None, OPEN_EXISTING, flags, None
@@ -371,7 +374,7 @@ class Win32HandlePrototypeTests(unittest.TestCase):
             target.write_bytes(b"old-target")
             temporary = directory / ".result.json.prototype.tmp"
 
-            with _owned_handle(_open_directory_handle(directory)) as directory_handle:
+            with _owned_handle(_open_directory_handle(directory, add_file=True)) as directory_handle:
                 directory_identity = _file_identity(directory_handle)
                 with _owned_handle(
                     _create_file_with_payload(temporary, b"absolute-control")
@@ -424,7 +427,7 @@ class Win32HandlePrototypeTests(unittest.TestCase):
                 _open_directory_handle(workspace, add_subdirectory=True)
             ) as workspace_handle:
                 with _owned_handle(
-                    _open_directory_handle(original, request_delete=True)
+                    _open_directory_handle(original, request_delete=True, add_file=True)
                 ) as directory_handle:
                     directory_identity = _file_identity(directory_handle)
                     with _owned_handle(
