@@ -428,3 +428,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - Run [48979796885](https://github.com/rexyll/RobotServoSystem/actions/runs/48979796885) and validation Run [48979796894](https://github.com/rexyll/RobotServoSystem/actions/runs/48979796894) passed.
 - Dataset and summary archived under 01_基础知识与术语/resources; source SRC-01-1140.
 - The Win32 FileNameLength / FileName NUL wording is recorded as a documentation tension; no-NUL results are observations, not proof of invalid input.
+
+## 56.279 Win32 FileRenameInfoEx诊断对照（CI待回收）
+- 根据Microsoft公开Win32信息类枚举，原生C++探针新增FileRenameInfoEx扩展类与legacy FileRenameInfo对照。
+- 两个跨目录case使用同一basename、相同RootDirectory目标目录HANDLE及WDK最小权限0xA0、相同source/target handle与sharing flags、相同FileNameLength=88 bytes和110-byte缓冲区；扩展类Flags=0，legacy ReplaceIfExists=FALSE。唯一变量是Win32信息类。
+- 代码提交：02529883c7ce76cf7b4e11ca7ea2428726ed16d6。专项与总体验证CI运行中；结果未回收前不宣称该对照通过。
+- 官方依据：Microsoft Learn FILE_INFO_BY_HANDLE_CLASS、MS-FSCC FileRenameInformationEx；来源登记补充于章节source register。
+- 生产writer、checkpoint/锁协议及POSIX可信root设计均未因此改变；底层错误87原因仍未定位。
