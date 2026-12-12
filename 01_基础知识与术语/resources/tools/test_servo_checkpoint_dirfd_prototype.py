@@ -95,6 +95,22 @@ def _atomic_save_at(
 
 
 
+def _validate_sidecar_parent_at(dir_fd, expected_uid=None):
+    """Require the already-open parent directory to be owned and not group/world writable."""
+    import stat
+
+    info = os.fstat(dir_fd)
+    if not stat.S_ISDIR(info.st_mode):
+        raise RuntimeError("checkpoint sidecar parent is not a directory")
+    if expected_uid is None:
+        expected_uid = os.geteuid()
+    if info.st_uid != expected_uid:
+        raise RuntimeError("checkpoint sidecar parent is not owned by the effective user")
+    if info.st_mode & 0o022:
+        raise RuntimeError("checkpoint sidecar parent is group/world writable")
+    return info
+
+
 def _verify_sidecar_at(dir_fd, lock_name, fd):
     """Require a regular, singly-linked sidecar still named by the same directory entry."""
     import stat
@@ -127,6 +143,7 @@ def _open_verified_sidecar_at(
 
     if not hasattr(os, "O_NOFOLLOW"):
         raise NotImplementedError("O_NOFOLLOW is required by this prototype")
+    _validate_sidecar_parent_at(dir_fd)
     flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW
     if hasattr(os, "O_CLOEXEC"):
         flags |= os.O_CLOEXEC
@@ -135,11 +152,13 @@ def _open_verified_sidecar_at(
     try:
         if after_open is not None:
             after_open()
+        _validate_sidecar_parent_at(dir_fd)
         _verify_sidecar_at(dir_fd, lock_name, fd)
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         locked = True
         if after_lock is not None:
             after_lock()
+        _validate_sidecar_parent_at(dir_fd)
         _verify_sidecar_at(dir_fd, lock_name, fd)
         if before_return is not None:
             before_return()
@@ -857,6 +876,77 @@ class CheckpointDirectoryFdPrototypeTests(unittest.TestCase):
                 finally:
                     os.chmod(parent, 0o700)
             finally:
+                os.close(dir_fd)
+
+
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_candidate_parent_guard_accepts_effective_user_owned_non_writable_directory(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            os.chmod(parent, 0o755)
+            dir_fd = self._open_dir(parent)
+            try:
+                info = _validate_sidecar_parent_at(dir_fd)
+                self.assertEqual(info.st_uid, os.geteuid())
+                self.assertFalse(info.st_mode & 0o022)
+            finally:
+                os.close(dir_fd)
+
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_candidate_parent_guard_rejects_group_or_world_writable_directory(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            os.chmod(parent, 0o777)
+            dir_fd = self._open_dir(parent)
+            try:
+                with self.assertRaisesRegex(RuntimeError, "group/world writable"):
+                    _open_verified_sidecar_at(dir_fd, "checkpoint.lock")
+                self.assertFalse((parent / "checkpoint.lock").exists())
+            finally:
+                os.close(dir_fd)
+                os.chmod(parent, 0o700)
+
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_same_uid_actor_can_add_hardlink_after_final_check(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            dir_fd = self._open_dir(parent)
+            fd = None
+            try:
+                def add_alias_after_final_check():
+                    os.link(
+                        "checkpoint.lock",
+                        "unrelated-user-file.bin",
+                        src_dir_fd=dir_fd,
+                        dst_dir_fd=dir_fd,
+                        follow_symlinks=False,
+                    )
+
+                fd = _open_verified_sidecar_at(
+                    dir_fd, "checkpoint.lock",
+                    before_return=add_alias_after_final_check,
+                )
+                self.assertEqual(os.fstat(fd).st_nlink, 2)
+                os.ftruncate(fd, 0)
+                os.write(fd, b"lock metadata after final check")
+                self.assertEqual(
+                    self._read_at(dir_fd, "unrelated-user-file.bin"),
+                    b"lock metadata after final check",
+                )
+            finally:
+                if fd is not None:
+                    import fcntl
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+                    os.close(fd)
                 os.close(dir_fd)
 
 
