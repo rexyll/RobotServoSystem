@@ -1,0 +1,11 @@
+platform,case,root_directory,file_name,terminator,filesystem,os_build,observed,result,interpretation
+Windows,absolute-path-control,NULL,fully_qualified_path,no,NTFS,26100,success,pass,SDK-native positive control
+Windows,same-directory-relative,NULL_with_target_CWD,basename,no,NTFS,26100,ERROR_INVALID_NAME_123_then_inconsistent_target_visibility,unresolved,Do not infer a stable result
+Windows,same-directory-relative,NULL_with_target_CWD,basename,UTF16_NUL_appended_FileNameLength_excludes_NUL,NTFS,26100,API_TRUE,diagnostic,Target visibility needs stable recheck
+Windows,cross-directory-relative,target_directory_HANDLE,basename,no,NTFS,26100,ERROR_INVALID_PARAMETER_87,unresolved,Reproduced by native C++ SDK call
+Windows,cross-directory-relative,target_directory_HANDLE,basename,UTF16_NUL_appended_FileNameLength_excludes_NUL,NTFS,26100,ERROR_INVALID_PARAMETER_87,unresolved,NUL terminator does not change RootDirectory failure
+Windows,FILE_RENAME_INFO_layout,SDK_definition,offsetof_FileName,not_applicable,NTFS,26100,sizeof_24_FileName_offset_20,pass,Native SDK layout used rather than hard-coded field offsets
+Windows,os_version_probe,RtlGetVersion,not_applicable,not_applicable,NTFS,26100,10.0_build_26100,pass,GetVersionEx was misleading without manifest
+CI,win32_native_probe,MSVC_C++17,not_applicable,not_applicable,NTFS,26100,job_success,pass,Run 48967921163 Windows job
+CI,posix_macos,dirfd_and_formal_suite,not_applicable,not_applicable,APFS,macOS_runner,job_success,pass,Run 48967921163 macOS job
+CI,posix_linux,dirfd_and_formal_suite,not_applicable,not_applicable,ext4_runner,Ubuntu_runner,Run_48967808257_success;Run_48967921163_pending_at_record_time,partial,Run 48967808257 Linux formal suite 107 tests and ancestor suite 4 tests passed
