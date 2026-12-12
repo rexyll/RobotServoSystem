@@ -159,8 +159,10 @@ def _check_handle(handle, operation: str):
     return handle
 
 
-def _open_directory_handle(path: Path):
+def _open_directory_handle(path: Path, *, request_delete: bool = False):
     access = FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL
+    if request_delete:
+        access |= DELETE
     flags = FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT
     handle = kernel32.CreateFileW(
         str(path), access, FILE_SHARE_ALL, None, OPEN_EXISTING, flags, None
@@ -230,7 +232,7 @@ def _query_owner_and_dacl(handle):
         if dacl.value:
             if not advapi32.GetAclInformation(
                 dacl, ctypes.byref(acl_info), ctypes.sizeof(acl_info),
-                ACL_SIZE_INFORMATION,
+                2,
             ):
                 raise _win_error()
             ace_count = int(acl_info.AceCount)
@@ -382,7 +384,9 @@ class Win32HandlePrototypeTests(unittest.TestCase):
             temporary = original / ".result.json.prototype.tmp"
             replacement_target = original / "result.json"
 
-            with _owned_handle(_open_directory_handle(original)) as directory_handle:
+            with _owned_handle(
+                _open_directory_handle(original, request_delete=True)
+            ) as directory_handle:
                 directory_identity = _file_identity(directory_handle)
                 with _owned_handle(
                     _create_file_with_payload(temporary, b"committed-to-pinned-directory")
