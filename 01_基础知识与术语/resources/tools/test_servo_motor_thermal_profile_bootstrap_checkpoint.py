@@ -3932,7 +3932,7 @@ def _count_simulate_runs(prepared_runs, null_means, rng):
     count_path = os.environ.get("SERVO_TEST_SIMULATION_COUNT_PATH")
     if count_path:
         with open(count_path, "a", encoding="utf-8") as count_file:
-            count_file.write("simulate\\\\n")
+            count_file.write("simulate\\n")
     return _real_simulate_runs(prepared_runs, null_means, rng)
 
 bootstrap._simulate_runs = _count_simulate_runs
