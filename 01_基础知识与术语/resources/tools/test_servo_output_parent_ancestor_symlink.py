@@ -54,7 +54,9 @@ class OutputParentAncestorSymlinkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="servo-ancestor-walk-") as root:
             parent = Path(root) / "one" / "two" / "output"
             parent.mkdir(parents=True)
-            fd = _open_absolute_directory_without_symlink_components(parent)
+            fd = _open_absolute_directory_without_symlink_components(
+                parent.resolve(strict=False)
+            )
             try:
                 info = os.fstat(fd)
                 self.assertTrue(os.path.isdir(parent))
@@ -154,7 +156,8 @@ class OutputParentAncestorSymlinkTests(unittest.TestCase):
                 '{"status":"redirected-by-ancestor-symlink"}\n',
             )
             self.assertFalse((displaced / "output" / "result.json").exists())
-            self.assertFalse((original_parent / "result.json").exists())
+            # original_parent now traverses the replacement symlink, so it aliases
+            # redirected_parent; the displaced directory object is checked above.
 
 
 if __name__ == "__main__":
