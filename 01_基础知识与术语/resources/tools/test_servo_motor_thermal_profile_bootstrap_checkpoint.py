@@ -3050,6 +3050,55 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             self.assertEqual(output.read_bytes(), b"concurrent writer result\n")
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
+    def test_atomic_output_ancestor_symlink_swap_after_resolution_is_rejected(self):
+        if os.name != "posix":
+            self.skipTest("component-wise dir_fd traversal requires POSIX semantics")
+        with tempfile.TemporaryDirectory(prefix="servo-output-ancestor-production-") as directory:
+            root = Path(directory)
+            ancestor = root / "ancestor"
+            original_parent = ancestor / "output"
+            original_parent.mkdir(parents=True)
+            output = original_parent / "result.json"
+            previous_bytes = b"previous output must stay in original directory\n"
+            output.write_bytes(previous_bytes)
+
+            redirected = root / "redirected"
+            redirected_parent = redirected / "output"
+            redirected_parent.mkdir(parents=True)
+            displaced = root / "displaced-ancestor"
+            real_open = os.open
+            state = {"swapped": False}
+
+            def replace_ancestor_before_component_open(path, flags, *args, **kwargs):
+                if (
+                    not state["swapped"]
+                    and path == "ancestor"
+                    and kwargs.get("dir_fd") is not None
+                ):
+                    os.rename(ancestor, displaced)
+                    os.symlink(redirected, ancestor, target_is_directory=True)
+                    state["swapped"] = True
+                return real_open(path, flags, *args, **kwargs)
+
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.open",
+                side_effect=replace_ancestor_before_component_open,
+            ):
+                with self.assertRaises(OSError) as caught:
+                    _write_output_atomic(output, '{"status":"must-not-publish"}\n')
+
+            self.assertTrue(state["swapped"])
+            self.assertIn(caught.exception.errno, (errno.ELOOP, errno.ENOTDIR))
+            displaced_output = displaced / "output" / "result.json"
+            self.assertEqual(displaced_output.read_bytes(), previous_bytes)
+            self.assertFalse((redirected_parent / "result.json").exists())
+            self.assertEqual(
+                list((displaced / "output").glob(".result.json.*.tmp")), []
+            )
+            self.assertEqual(
+                list(redirected_parent.glob(".result.json.*.tmp")), []
+            )
+
     def test_atomic_output_last_target_stat_is_not_compare_and_swap(self):
         if os.name != "posix":
             self.skipTest("dir_fd relative replace requires POSIX semantics")
@@ -3114,31 +3163,30 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o640)
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
-    def test_atomic_output_directory_fsync_fallback_without_o_directory(self):
-        if os.name != "posix":
-            self.skipTest("directory fsync fallback requires POSIX semantics")
-        real_fsync = os.fsync
-        descriptor_kinds = []
-
-        def record_fsync_descriptor(fd):
-            descriptor_kinds.append(stat.S_ISDIR(os.fstat(fd).st_mode))
-            return real_fsync(fd)
-
+    def test_atomic_output_component_walk_requires_o_directory(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            output = root / "result.json"
+            output = Path(directory) / "result.json"
             with patch.object(
                 bootstrap_precision.os, "O_DIRECTORY", 0, create=True
-            ), patch(
-                "servo_motor_thermal_profile_bootstrap_precision.os.fsync",
-                side_effect=record_fsync_descriptor,
             ):
-                _write_output_atomic(output, '{"status":"fallback"}\n')
+                with self.assertRaisesRegex(RuntimeError, "O_NOFOLLOW and O_DIRECTORY"):
+                    _write_output_atomic(output, '{"status":"must-not-publish"}\n')
+            self.assertFalse(output.exists())
+            self.assertEqual(list(Path(directory).glob(".result.json.*.tmp")), [])
 
-            self.assertEqual(
-                output.read_text(encoding="utf-8"), '{"status":"fallback"}\n'
-            )
-            self.assertEqual(descriptor_kinds, [False, True])
+    def test_atomic_output_component_walk_rejects_non_directory_before_publish(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            not_directory = root / "not-a-directory"
+            not_directory.write_bytes(b"sentinel")
+            output = not_directory / "child" / "result.json"
+
+            with self.assertRaises(OSError) as caught:
+                _write_output_atomic(output, '{"status":"must-not-publish"}\n')
+
+            self.assertEqual(caught.exception.errno, errno.ENOTDIR)
+            self.assertFalse(output.exists())
+            self.assertEqual(not_directory.read_bytes(), b"sentinel")
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
     def test_atomic_output_directory_open_fallback_rejects_non_directory_before_publish(self):
