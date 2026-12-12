@@ -457,3 +457,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 在Windows Server 2025 build26100 / NTFS上，same-parent非空RootDirectory、DesiredAccess=0x81（LIST_DIRECTORY|READ_ATTRIBUTES，无TRAVERSE）、source share READ、root share READ|WRITE、无显式NUL的相对basename，Win32 wrapper仍返回87；相同HANDLE/缓冲区经Native class10返回NTSTATUS0并完成rename，target/source File ID匹配。
 - 因此当前runner中的87不能单独归因于RootDirectory缺少FILE_TRAVERSE。Microsoft Q&A答复指出Win32文档允许relative FileName配non-null RootDirectory且未排除same-parent；WDK Native DDI的NULL-root guidance不是Win32禁止条款，因此此case不是已确认契约违规。注意本次100-byte buffer短于WDK DDI长度说明4 bytes；仅记录为观察，不作为支持的长度契约。
 - 数据与方法见resources/datasets/win32-same-parent-rootdirectory-access-0x81-56-279.csv和resources/webpages/windows-same-parent-rootdirectory-access-0x81-56-279.md；CI Run 48982896107与48982896164均success。
+
+
+## 56.279 WDK缓冲区与Windows版本 DELETE access差异
+- 跨目录RootDirectory case已补足WDK最小buffer：x64 `sizeof(FILE_RENAME_INFO)=24`、FileName offset20、name 88 bytes、buffer114 bytes；Server2022 build20348与Server2025 build26100上，Win32 legacy/Ex仍返回87，而同一buffer的Native class10/65均成功重命名，目标File ID与source匹配。因此之前少4 bytes不是87的充分解释。
+- RootDirectory HANDLE DELETE access/share 2×2：Server2022仅在DesiredAccess包含DELETE时STATUS_SHARING_VIOLATION (0xC0000043)，`FILE_SHARE_DELETE`单独开关无影响；不含DELETE access的两格success。Server2025四格success。WDK最小access 0xA0两版success。
+- 这也修正先前目录HANDLE lifecycle解读：Server2022 old/reopen两格都带DELETE access，不能因此证明self-renamed handle生命周期是根因。第三方Win10 build19045报告仍需单独看待。
+- 归档见`resources/datasets/win32-rootdirectory-crossdir-wdk-minimum-buffer-56-279.csv`、`resources/datasets/win32-rootdirectory-delete-access-share-matrix-56-279.csv`及相应webpages；CI Runs 48984773964/48984773900、48984833709/48984833683全部success。生产writer和Native API策略不变。
