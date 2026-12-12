@@ -161,7 +161,9 @@ static bool rename_with_sdk_layout(
     HANDLE root_directory,
     const std::wstring& name,
     const wchar_t* label,
-    bool append_terminator = false
+    bool append_terminator = false,
+    bool use_extended_information_class = false,
+    DWORD rename_flags = 0
 ) {
     const size_t name_bytes = name.size() * sizeof(wchar_t);
     const size_t prefix = offsetof(FILE_RENAME_INFO, FileName);
@@ -169,7 +171,14 @@ static bool rename_with_sdk_layout(
     std::vector<unsigned char> storage(total, 0);
 
     auto* info = reinterpret_cast<FILE_RENAME_INFO*>(storage.data());
-    info->ReplaceIfExists = FALSE;
+    // FileRenameInfo uses the legacy BOOLEAN ReplaceIfExists field. The
+    // FileRenameInfoEx class reuses the first DWORD as Flags; keep its
+    // reserved/alignment bytes zero and vary only the information class.
+    if (use_extended_information_class) {
+        std::memcpy(storage.data(), &rename_flags, sizeof(rename_flags));
+    } else {
+        info->ReplaceIfExists = FALSE;
+    }
     info->RootDirectory = root_directory;
     info->FileNameLength = static_cast<DWORD>(name_bytes);
     if (name_bytes != 0) {
@@ -182,8 +191,13 @@ static bool rename_with_sdk_layout(
     std::wprintf(
         L"sizeof(FILE_RENAME_INFO)=%zu offsetof(FileName)=%zu total=%zu name_bytes=%zu\n",
         sizeof(FILE_RENAME_INFO), prefix, total, name_bytes);
-    std::wprintf(L"RootDirectory=%p ReplaceIfExists=%u FileNameLength=%lu\n",
+    std::wprintf(
+        L"INFO_CLASS=%ls (%u) ROOT_DIRECTORY=%p LEGACY_REPLACE_IF_EXISTS=%u "
+        L"EX_FLAGS=0x%08lX FileNameLength=%lu\n",
+        use_extended_information_class ? L"FileRenameInfoEx" : L"FileRenameInfo",
+        static_cast<unsigned>(use_extended_information_class ? FileRenameInfoEx : FileRenameInfo),
         root_directory, static_cast<unsigned>(info->ReplaceIfExists),
+        static_cast<unsigned long>(rename_flags),
         static_cast<unsigned long>(info->FileNameLength));
     std::wprintf(L"BUFFER_HEX=");
     for (size_t i = 0; i < total; ++i) {
@@ -192,8 +206,10 @@ static bool rename_with_sdk_layout(
     std::wprintf(L"\n");
 
     SetLastError(ERROR_SUCCESS);
+    const FILE_INFO_BY_HANDLE_CLASS information_class =
+        use_extended_information_class ? FileRenameInfoEx : FileRenameInfo;
     const BOOL ok = SetFileInformationByHandle(
-        source, FileRenameInfo, info, static_cast<DWORD>(total)
+        source, information_class, info, static_cast<DWORD>(total)
     );
     // Capture GetLastError immediately; all later observations may overwrite it.
     const DWORD error = ok ? ERROR_SUCCESS : GetLastError();
@@ -212,7 +228,9 @@ static bool run_case(
     bool use_absolute_name,
     bool append_terminator,
     DWORD root_directory_access =
-        FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL | FILE_ADD_FILE
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL | FILE_ADD_FILE,
+    bool use_extended_information_class = false,
+    DWORD rename_flags = 0
 ) {
     const fs::path actual_source_dir = same_directory ? target_dir : source_dir;
     const fs::path source_path =
@@ -274,7 +292,8 @@ static bool run_case(
 
     const bool renamed = rename_with_sdk_layout(
         source, target_directory != INVALID_HANDLE_VALUE ? target_directory : nullptr,
-        file_name, case_name, append_terminator
+        file_name, case_name, append_terminator,
+        use_extended_information_class, rename_flags
     );
 
     // Verify absolute target visibility and source/target File ID identity while
@@ -423,6 +442,15 @@ int wmain() {
         L"cross-dir-root-handle-access-mask", true, false, false, true,
         FILE_TRAVERSE | FILE_READ_ATTRIBUTES | FILE_ADD_FILE
     );
+    // Exact A/B against the WDK-minimum legacy case above: same source and
+    // target paths, basename, HANDLE access/share flags, NUL-terminated buffer,
+    // FileNameLength and buffer length. Only the Win32 information class and
+    // its class-specific first DWORD change.
+    const bool cross_dir_extended_info_minimal_access_with_nul = run_case(
+        source_dir, target_dir, L"cross-dir-root-handle-file-rename-info-ex",
+        L"cross-dir-root-handle-access-mask", true, false, false, true,
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES, true, 0
+    );
 
     std::wprintf(
         L"\nSUMMARY absolute_null_root=%d same_dir_null_root_no_nul=%d "
@@ -431,13 +459,15 @@ int wmain() {
         L"cross_dir_root_handle_with_nul=%d "
         L"cross_dir_root_handle_minimal_access_with_nul=%d "
         L"cross_dir_root_handle_plus_read_control=%d "
-        L"cross_dir_root_handle_plus_add_file=%d\n",
+        L"cross_dir_root_handle_plus_add_file=%d "
+        L"cross_dir_extended_info_minimal_access_with_nul=%d\n",
         absolute_ok ? 1 : 0, same_dir_no_nul ? 1 : 0,
         same_dir_with_nul ? 1 : 0, same_dir_root_no_nul ? 1 : 0,
         same_dir_root_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
         cross_dir_with_nul ? 1 : 0, cross_dir_minimal_access_with_nul ? 1 : 0,
         cross_dir_read_control_only_with_nul ? 1 : 0,
-        cross_dir_add_file_only_with_nul ? 1 : 0
+        cross_dir_add_file_only_with_nul ? 1 : 0,
+        cross_dir_extended_info_minimal_access_with_nul ? 1 : 0
     );
     fs::remove_all(root, ec);
     std::wprintf(L"PROBE_ROOT_CLEANUP_OK=%d ERROR=%lu\n",
