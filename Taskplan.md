@@ -3038,3 +3038,17 @@
 - Windows原生句柄和LockFileEx尚未实现或实测；目录权限动态变化、ACL和网络文件系统未覆盖。父目录mode位测试：父目录不可写时创建新sidecar和重命名旧sidecar均被拒绝；如果既有sidecar文件本身可写，则仍可打开并加锁，说明目录写权限与文件内容写权限是不同控制点。测试未覆盖ACL和权限并发变更。本轮不修改生产checkpoint代码、Schema、durability policy、flock生命周期或算法。
 - 后续先进行生产sidecar硬链接风险与父目录信任/权限设计评审，再决定是否提出受控的生产修复。
 - V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中，01.02未启动；后续研究游标56.271。
+
+
+## 56.271 checkpoint sidecar生产修复方案评审
+- 状态：POSIX生产修复方案评审及独立候选原型CI完成；生产实现未修改。
+- 建议POSIX修复顺序：打开并固定父目录FD；校验其为目录且owner为effective UID、拒绝group/other写权限；相对打开sidecar且不使用O_TRUNC；在fchmod/ftruncate/metadata write前校验regular、owner、st_nlink==1及FD/目录项身份；获取flock后再次校验；持锁贯穿完整checkpoint生命周期并永久保留sidecar。
+- 候选原型函数`_validate_sidecar_parent_at`现只在测试脚本中，要求owner有效UID并检查mode & 0022；接受0755，拒绝0777。mode位检查并不替代平台ACL审计，也不覆盖NFS/SMB。
+- 新增同UID竞态反例：即使父目录owner/mode合格，同UID进程仍可在最终st_nlink检查后增加硬链接并修改别名文件；同UID/root威胁需账户隔离、沙箱或受控服务，不能通过stat堆叠解决。
+- 专项CI Run [48936001740](https://github.com/rexyll/RobotServoSystem/actions/runs/48936001740)：Linux job [150509358366](https://github.com/rexyll/RobotServoSystem/actions/runs/48936001740/job/150509358366) success，26项总计、24项通过、2项macOS专用探针skip；macOS job [150509358602](https://github.com/rexyll/RobotServoSystem/actions/runs/48936001740/job/150509358602) success，26项总计、25项通过、1项O_UNIQUE因Python未暴露常量skip。
+- Windows独立方案：CreateFileW + FILE_FLAG_OPEN_REPARSE_POINT、GetFileInformationByHandle/link count/File ID、DACL核验、打开句柄期间不授予FILE_SHARE_DELETE、LockFileEx固定范围锁；仍需Windows runner实现和实测。生产当前在无fcntl时明确拒绝checkpoint，不应在实测前开放。
+- 报告：01_基础知识与术语/01.01_补充研究_56.271_checkpoint_sidecar生产修复方案评审.md；CSV/Mermaid见本章resources；SRC-01-1100至1105登记在resources/sources.md。
+- 本轮未修改生产checkpoint代码、checkpoint v2 Schema、durability policy、flock生命周期、算法或CLI行为。
+- 56.270关联FRACAS/Taxonomy Run [48934923061](https://github.com/rexyll/RobotServoSystem/actions/runs/48934923061)的validate、macOS checkpoint portability、Windows dir_fd capability三个job均已成功。
+- 下一步56.272：影响面梳理——检查锁metadata是否有消费者、现有sidecar owner/mode/link count分布及用户checkpoint目录分布，制定兼容迁移策略；之后再提交最小生产补丁。
+- V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中，01.02未启动；研究游标56.271。
