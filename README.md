@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.273；POSIX checkpoint sidecar生产加固已落地并通过Linux/macOS正式回归；Windows原生锁仍未实现；V1.0任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.274；CLI checkpoint读取、临时文件、replace、目录同步及清理已统一采用pinned dirfd；父目录rename/recreate正式回归和Linux/macOS CI通过；Windows原生锁仍未实现；V1.0任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -349,3 +349,15 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 报告：01_基础知识与术语/01.01_补充研究_56.273_checkpoint_sidecar最小生产修复与正式回归.md；CSV/Mermaid归档于resources；来源SRC-01-1108至1109登记在resources/sources.md。
 - 边界：sidecar使用dirfd相对打开与身份核验，但checkpoint load/temp/replace仍部分路径式；父目录上级路径替换、全路径symlink、ACL、NFS/SMB和同UID/root恶意主体仍未解决。Windows原生CreateFileW/LockFileEx方案未实现，仍保持无fcntl时拒绝持久checkpoint。
 - V1.0冻结基线23/269不变；01.01继续进行中，01.02未启动；研究游标56.273。下一步56.274评估checkpoint读写/原子替换全流程dirfd化及父目录上级重命名竞态。
+
+
+## 56.274 checkpoint全流程dirfd化与父目录rename竞态
+- POSIX checkpoint CLI现在从sidecar锁上下文持有并使用同一个父目录FD；checkpoint读取用相对nofollow stat/open并复核FD/目录项身份；临时文件通过dirfd相对O_EXCL创建；原子replace、目录fsync/F_FULLFSYNC和finally unlink均在同一目录FD对象上执行。
+- 保存过程中复核父目录规范路径仍指向pinned directory FD，且checkpoint basename仍为初始regular/single-link inode；目录rename/recreate发生在temp fsync期间时，生产路径在replace前fail closed，通过原FD清理temp，旧checkpoint字节不变，replacement目录保持空。
+- 新增正式生产测试 `test_atomic_checkpoint_dirfd_parent_rename_during_sync_aborts_and_cleans_original_temp`；独立POSIX原型增加“rename后dirfd replace仍落在原目录对象”的对照测试。
+- 最终生产CI Run [48939404652](https://github.com/rexyll/RobotServoSystem/actions/runs/48939404652)：Linux validate 51/51 steps success，checkpoint专项100/100；macOS portability 12/12 steps success，checkpoint专项100项/97通过/3项Linux专属skip，F_FULLFSYNC smoke与benchmark artifact成功；Windows dir_fd probe 7/7 steps success（仅能力探针）。
+- 独立dirfd prototype Run [48939697285](https://github.com/rexyll/RobotServoSystem/actions/runs/48939697285)：Linux与macOS两个job均7/7 steps success。首轮prototype因缺少stat导入失败，补齐后以本Run作为验收依据。
+- 目录同步改为dup pinned parent FD、同步并关闭副本，保证目录sync/close故障在CLI输出发布前可见；原始pinned FD保持到锁上下文结束。metadata v1、checkpoint v2、flock、durability policy、算法和CLI参数保持不变。
+- 报告：`01_基础知识与术语/01.01_补充研究_56.274_checkpoint全流程dirfd化与父目录rename竞态.md`；CSV：`resources/datasets/servo-checkpoint-dirfd-migration-56-274.csv`；Mermaid：`resources/diagrams/servo-checkpoint-dirfd-migration-56-274.mmd`；来源SRC-01-1110至1111登记在`resources/sources.md`。
+- 边界：同一basename replace仍不提供target inode CAS；最后身份检查之后的不合作writer仍可替换target；父目录rename若发生在最后复核之后，操作仍锚定原目录对象，但replace可能已在displaced目录可见并随后报告路径身份变化。CLI输出文件仍为独立路径式实现；无parent_dir_fd的内部helper兼容分支保留。复杂ACL、NFS/SMB、sameUID/root威胁、Windows原生锁及HIL/实机均未覆盖。
+- V1.0冻结基线23/269不变；01.01继续进行中，01.02未启动；研究游标56.274。下一步56.275评估target basename最后检查至replace之间的竞态/输出文件路径绑定，并继续评估Windows原生句柄锁。
