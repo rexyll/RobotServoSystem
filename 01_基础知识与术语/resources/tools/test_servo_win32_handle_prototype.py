@@ -80,9 +80,12 @@ if os.name == "nt":
     class FILE_ATTRIBUTE_TAG_INFO(ctypes.Structure):
         _fields_ = [("FileAttributes", DWORD), ("ReparseTag", DWORD)]
 
+    class FILE_RENAME_FLAGS(ctypes.Union):
+        _fields_ = [("ReplaceIfExists", wintypes.BOOLEAN), ("Flags", DWORD)]
+
     class FILE_RENAME_INFO(ctypes.Structure):
         _fields_ = [
-            ("ReplaceIfExists", wintypes.BOOLEAN),
+            ("RenameFlags", FILE_RENAME_FLAGS),
             ("RootDirectory", HANDLE),
             ("FileNameLength", DWORD),
             ("FileName", wintypes.WCHAR * 1),
@@ -159,10 +162,14 @@ def _check_handle(handle, operation: str):
     return handle
 
 
-def _open_directory_handle(path: Path, *, request_delete: bool = False):
+def _open_directory_handle(
+    path: Path, *, request_delete: bool = False, add_subdirectory: bool = False
+):
     access = FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL
     if request_delete:
         access |= DELETE
+    if add_subdirectory:
+        access |= 0x0004  # FILE_ADD_SUBDIRECTORY
     flags = FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT
     handle = kernel32.CreateFileW(
         str(path), access, FILE_SHARE_ALL, None, OPEN_EXISTING, flags, None
@@ -282,10 +289,14 @@ def _rename_by_directory_handle(file_handle, directory_handle, basename: str,
         raise ValueError("prototype accepts a simple basename only")
     encoded_name = basename.encode("utf-16-le")
     filename_offset = FILE_RENAME_INFO.FileName.offset
-    buffer_size = filename_offset + len(encoded_name)
+    buffer_size = (
+        ctypes.sizeof(FILE_RENAME_INFO)
+        + len(encoded_name)
+        - ctypes.sizeof(wintypes.WCHAR)
+    )
     raw = ctypes.create_string_buffer(buffer_size)
     info = ctypes.cast(raw, ctypes.POINTER(FILE_RENAME_INFO)).contents
-    info.ReplaceIfExists = 1 if replace_if_exists else 0
+    info.RenameFlags.ReplaceIfExists = 1 if replace_if_exists else 0
     info.RootDirectory = HANDLE(directory_handle)
     info.FileNameLength = len(encoded_name)
     ctypes.memmove(
@@ -385,17 +396,24 @@ class Win32HandlePrototypeTests(unittest.TestCase):
             replacement_target = original / "result.json"
 
             with _owned_handle(
-                _open_directory_handle(original, request_delete=True)
-            ) as directory_handle:
-                directory_identity = _file_identity(directory_handle)
+                _open_directory_handle(workspace, add_subdirectory=True)
+            ) as workspace_handle:
                 with _owned_handle(
-                    _create_file_with_payload(temporary, b"committed-to-pinned-directory")
-                ) as source_handle:
-                    os.rename(original, displaced)
-                    original.mkdir()
-                    _rename_by_directory_handle(
-                        source_handle, directory_handle, "result.json", False
-                    )
+                    _open_directory_handle(original, request_delete=True)
+                ) as directory_handle:
+                    directory_identity = _file_identity(directory_handle)
+                    with _owned_handle(
+                        _create_file_with_payload(
+                            temporary, b"committed-to-pinned-directory"
+                        )
+                    ) as source_handle:
+                        _rename_by_directory_handle(
+                            directory_handle, workspace_handle, displaced.name, False
+                        )
+                        original.mkdir()
+                        _rename_by_directory_handle(
+                            source_handle, directory_handle, "result.json", False
+                        )
 
                     self.assertEqual(
                         (displaced / "result.json").read_bytes(),
