@@ -792,7 +792,7 @@ int wmain() {
     // offsetof(FileName)=20; the zero-filled trailing padding is not a NUL.
     const bool same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer = run_case(
         source_dir, target_dir, L"same-dir-root-handle-qna-0x81-no-nul-wdk-min-buffer",
-        L"same-dir-root-handle-qna-0x81-wdk-min-buffer", true, true, false, false,
+        L"same-dir-root-handle-qna-0x81", true, true, false, false,
         FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES, false, 0, true,
         FILE_SHARE_READ,
         GENERIC_READ | GENERIC_WRITE | DELETE,
