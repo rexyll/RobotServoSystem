@@ -3129,3 +3129,17 @@
 - 不变项：V1.0冻结基线23个一级章节/269个二级任务；checkpoint v2、lock metadata v1及Schema、flock协议、durability policy、算法和CLI参数均未改；只使用main，不建分支；未迁移MotionControlAlgorithms。
 - 边界：本轮没有完整约束POSIX从可信根到parent的全部路径祖先；复杂ACL、NFS/SMB、跨主机、sameUID/root攻击、真实掉电、HIL与实机伺服均未验证。
 - 研究游标56.276；01.01进行中、01.02未启动。下一步56.277：Windows原生HANDLE/LockFileEx/FILE_RENAME_INFO相对目录rename原型与Windows CI验收；补全POSIX祖先路径符号链接/目录信任边界验证。
+
+
+## 56.277 Win32 HANDLE原型与POSIX祖先路径符号链接边界
+- 状态：独立POSIX/Windows原型与CI完成；生产代码未修改。Linux/macOS祖先symlink测试通过；Windows HANDLE元数据、DACL、LockFileEx、share-mode和reparse探针通过。Win32 relative RootDirectory rename未通过（hosted runner返回ERROR_INVALID_PARAMETER 87），父目录句柄移动因ERROR_ACCESS_DENIED 5跳过。
+- 新增原型：`01_基础知识与术语/resources/tools/test_servo_win32_handle_prototype.py`、`test_servo_output_parent_ancestor_symlink.py`；workflow扩展：`.github/workflows/servo-checkpoint-dirfd-prototype.yml`，含Linux/macOS POSIX矩阵和windows-latest HANDLE job。
+- POSIX发现：Path.resolve后至最终parent os.open之间，祖先目录可被替换为symlink；最终parent O_NOFOLLOW不约束祖先分量，路径stat也会跟随同一symlink而与打开FD一致。当前生产writer可被重定向到新目标目录。组件遍历原型从`/`起步，用dirfd相对O_DIRECTORY|O_NOFOLLOW逐级打开；静态中间symlink和解析后的祖先替换均拒绝。建议未来生产修复从可信root/anchor逐级建立parent FD并以最终FD完成temp/stat/replace/fsync/unlink；Linux可评估openat2(RESOLVE_NO_SYMLINKS)，macOS采用component walk。当前任务不改变生产writer。
+- Windows原型：CreateFileW目录HANDLE (BACKUP_SEMANTICS/OPEN_REPARSE_POINT)；GetFileInformationByHandleEx FileIdInfo/FileStandardInfo/FileAttributeTagInfo；GetSecurityInfo和GetAclInformation；LockFileEx exclusive range lock；第二进程锁竞争得到ERROR_LOCK_VIOLATION；不提供FILE_SHARE_DELETE后rename得到ERROR_SHARING_VIOLATION；OPEN_REPARSE_POINT检测目录symlink reparse tag。
+- Win32 rename对照：RootDirectory=NULL的全限定目标路径FileRenameInfo控制调用成功；非空RootDirectory目录HANDLE与相对basename调用在该runner返回ERROR_INVALID_PARAMETER(87)。官方FILE_RENAME_INFO Win32文档允许该形式；Microsoft Q&A moderator确认87不能指出具体成员，也不能证明违反Win32契约。没有把它归结为API禁用。仍需一变量诊断、hex buffer dump、exact Windows build/filesystem等。
+- 父目录rename子测试：runner对移动仍被打开目录的absolute-path rename返回ERROR_ACCESS_DENIED(5)，该子场景skip；不能据此验证旧directory HANDLE移动后能否作为RootDirectory继续使用。没有引入未文档化NtSetInformationFile workaround。
+- 最终CI Run [48951137724](https://github.com/rexyll/RobotServoSystem/actions/runs/48951137724)，HEAD `49d574f6aa82d87addbea3cce5fc772a7cb194fb`，三个job success：Linux 8/8 workflow steps，POSIX原型27项/2项skip + ancestor test 4/4；macOS 8/8，27项/1项skip + 4/4；Windows 7/7 steps，HANDLE专项5项中4 pass/1 parent-rename access-denied skip。relative RootDirectory探针记录error 87，但按观察测试通过。
+- 报告：`01_基础知识与术语/01.01_补充研究_56.277_Win32_HANDLE原型与POSIX祖先路径符号链接边界.md`；CSV `resources/datasets/servo-win32-handle-and-posix-ancestor-56-277.csv`；Mermaid `resources/diagrams/servo-win32-handle-and-posix-ancestor-56-277.mmd`；API/威胁摘要在resources/webpages；SRC-01-1126至1130登记resources/sources.md。
+- 保持不变：V1.0冻结基线23个一级章节/269个二级任务；生产checkpoint v2、lock metadata v1、flock、durability、算法、CLI参数均未改；只用main，不建分支，不迁移MotionControlAlgorithms。
+- 限制：本轮软件测试不代表NFS/SMB、多机/ACL、真实掉电/HIL、硬件或实机验证。生产输出parent的完整祖先路径保护尚未实现；Windows RootDirectory相对rename还没有成功实测。
+- 研究游标56.277；01.01进行中、01.02未启动。下一步56.278：对Win32 RootDirectory error 87做一变量诊断（结构内存转储、文件系统和权限、Process Monitor/WinDbg），评估独立标注的Native API diagnostic PoC；设计POSIX逐级parent dirfd最小生产补丁与正式回归。
