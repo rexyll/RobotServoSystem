@@ -3050,5 +3050,20 @@
 - 报告：01_基础知识与术语/01.01_补充研究_56.271_checkpoint_sidecar生产修复方案评审.md；CSV/Mermaid见本章resources；SRC-01-1100至1105登记在resources/sources.md。
 - 本轮未修改生产checkpoint代码、checkpoint v2 Schema、durability policy、flock生命周期、算法或CLI行为。
 - 56.270关联FRACAS/Taxonomy Run [48934923061](https://github.com/rexyll/RobotServoSystem/actions/runs/48934923061)的validate、macOS checkpoint portability、Windows dir_fd capability三个job均已成功。
-- 下一步56.272：影响面梳理——检查锁metadata是否有消费者、现有sidecar owner/mode/link count分布及用户checkpoint目录分布，制定兼容迁移策略；之后再提交最小生产补丁。
+- 后续影响面梳理已在56.272完成；真实部署目录/sidecar分布仍需在目标主机只读采集。下一阶段按56.273先形成最小生产补丁与正式集成测试方案。
 - V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中，01.02未启动；研究游标56.271。
+
+
+## 56.272 checkpoint sidecar影响面盘点与兼容迁移
+- 状态：生产代码、正式checkpoint测试、lock metadata v1 Schema和独立POSIX原型影响面审查完成；生产实现未修改。
+- Metadata权威性：生产注释明确以内核flock所有权为准，sidecar JSON只作诊断记录。已审查的生产checkpoint恢复路径不解析lock metadata；正式测试会读取它来校验v1六字段，并在并发CLI用PID观察owner进程，因此保留metadata v1和Schema，不把PID当锁状态。
+- 正式生产测试覆盖：锁互斥与metadata字段、metadata fchmod/write/fsync失败后的锁释放、旧sidecar 0644收紧到0600、过期非JSON诊断文本覆盖、末端symlink拒绝、FD/path inode替换检测、异常释放和sidecar持久保留。生产实现仍未检查sidecar owner与st_nlink，也没有父目录owner/mode检查。
+- 测试/实现边界：checkpoint本体hard-link拒绝不等于sidecar hard-link拒绝；56.270/56.271的sidecar nlink、目录owner/mode与同UID竞态测试仍是独立原型，没有接入生产锁函数。GitHub代码检索对宽泛关键词未返回命中，因此不宣称仓库全域或仓库外部消费者绝对不存在。
+- 历史分布：仓库没有真实用户sidecar样本、checkpoint路径清单或目录ACL记录。部署端sidecar owner/mode/nlink、父目录权限、ACL和文件系统类型均标记为未知；不能从GitHub runner TemporaryDirectory推断。
+- 兼容策略：父目录owner为effective UID且mode & 0022为0作为保守POSIX候选；0700/0755可接受，0770/0775/0777及01777共享临时目录拒绝；ACL需平台审计。单链接且owner匹配的旧0644 sidecar在完整身份检查后可保留0600收紧；owner不匹配、多硬链接或非普通文件必须fail closed，不自动修复。
+- 迁移方案：先做只读盘点；部署者选用服务账号拥有的私有目录；停止旧写入者并确认checkpoint可读；字节级复制并比对SHA-256；使用正式CLI验证resume；切换所有调用方后保留旧sidecar，禁止自动chmod/chown、搬迁、unlink/recreate。
+- 报告：01_基础知识与术语/01.01_补充研究_56.272_checkpoint_sidecar影响面盘点与兼容迁移.md；数据矩阵和Mermaid位于resources/datasets与resources/diagrams；新增内部来源SRC-01-1106至1107。
+- 复核56.271 POSIX原型CI Run [48936001740](https://github.com/rexyll/RobotServoSystem/actions/runs/48936001740)：Linux 26项中24项实际通过、2项平台skip；macOS 26项中25项实际通过、1项O_UNIQUE因Python未暴露常量skip；两个job均success。该结果仅是独立原型证据，不代表生产实现已经修复。
+- 本轮没有重跑生产checkpoint完整测试套件，也没有执行新的生产路径CI；未验证目标主机真实分布、ACL、NFS/SMB、Windows原生方案、同UID隔离或硬件行为。
+- 本轮未修改生产checkpoint代码、checkpoint v2 Schema、lock metadata v1 Schema、durability policy、flock生命周期、算法或CLI。V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中，01.02未启动；研究游标56.272。
+- 下一步56.273：提交最小生产补丁及正式集成测试方案，先实现sidecar owner/nlink与可信父目录检查，保持metadata v1；Windows仍单独设计和验收。
