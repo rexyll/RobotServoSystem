@@ -17,9 +17,9 @@ g
 
 $$ At KERNELBASE!SetFileInformationByHandle entry (x64):
 $$ RCX=source HANDLE, RDX=FILE_INFO_BY_HANDLE_CLASS, R8=buffer, R9=buffer length.
-$$ Save the wrapper return address, then set a temporary breakpoint there.
-$$ Inspect the source HANDLE, RootDirectory HANDLE at buffer+8, FileNameLength at +0x10,
-$$ FileName at +0x14, and the complete 114-byte test buffer.
+$ Save the wrapper return address, then set a one-shot breakpoint there.
+$ Inspect the source HANDLE, RootDirectory HANDLE at buffer+8, FileNameLength at +0x10,
+$ FileName at +0x14, and the complete buffer using the actual R9 length.
 $$ Commands to enter manually at this breakpoint:
 $$ .printf "\n=== WIN32 WRAPPER ENTRY ===\n"
 $$ r rcx rdx r8 r9
