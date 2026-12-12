@@ -232,7 +232,7 @@ static bool run_case(
 
     HANDLE target_directory = INVALID_HANDLE_VALUE;
     if (use_root_handle) {
-        std::wprintf(L"ROOT_DIRECTORY_DESIRED_ACCESS=0x%08lX\\n",
+        std::wprintf(L"ROOT_DIRECTORY_DESIRED_ACCESS=0x%08lX\n",
             static_cast<unsigned long>(root_directory_access));
         target_directory = open_directory(target_dir, root_directory_access);
         if (target_directory == INVALID_HANDLE_VALUE) {
