@@ -445,3 +445,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 这将研究收敛到Win32调用路径与Native system-service路径之间的校验/封送/信息类映射差异；未取得API内部trace，因此不宣称已定位具体wrapper字段或内部函数。Native调用仅作诊断，不进入生产路径。
 - 专项Run [48981370282](https://github.com/rexyll/RobotServoSystem/actions/runs/48981370282)与总体验证Run [48981370287](https://github.com/rexyll/RobotServoSystem/actions/runs/48981370287)均success。数据和方法见resources/datasets/win32-ntsetinformationfile-status-diagnostic-56-279.csv及resources/webpages/windows-native-ntstatus-diagnostic-56-279.md。
 - 仍需本机WinDbg/ProcMon参数跟踪，验证用户部署环境；不修改POSIX writer、checkpoint/lock协议、durability或CLI。
+
+
+## 56.279 目录 HANDLE 自身重命名后的复用对照
+- 独立Win10 build19045报告指出：目录自身rename后沿用旧HANDLE作下一层RootDirectory，Native class10可能返回STATUS_SHARING_VIOLATION；重开路径后成功。其PR #2截至2026-12-12仍未合并。
+- 本仓库在Windows Server 2025 build26100 / NTFS上，完全匹配对方目录DesiredAccess（staging 0x001100A1）、ShareMode READ|WRITE、open flags及ctypes x64 buffer布局后，old self-renamed HANDLE和reopened HANDLE两种nested rename均STATUS_SUCCESS，File ID匹配。
+- 当前是Win10/Server2025环境差异，不能否定第三方报告，也不能推出统一reopen策略。数据与说明见resources/datasets/win32-renamed-root-handle-lifecycle-56-279.csv与resources/webpages/windows-renamed-root-handle-lifecycle-56-279.md。
