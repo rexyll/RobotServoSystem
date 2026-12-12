@@ -808,5 +808,57 @@ class CheckpointDirectoryFdPrototypeTests(unittest.TestCase):
                 os.close(dir_fd)
 
 
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_parent_directory_without_write_permission_rejects_new_sidecar(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            dir_fd = self._open_dir(parent)
+            try:
+                os.chmod(parent, 0o500)
+                try:
+                    with self.assertRaises(PermissionError):
+                        _open_verified_sidecar_at(dir_fd, "checkpoint.lock")
+                    self.assertFalse((parent / "checkpoint.lock").exists())
+                finally:
+                    os.chmod(parent, 0o700)
+            finally:
+                os.close(dir_fd)
+
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_parent_directory_without_write_permission_blocks_sidecar_rename(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            (parent / "checkpoint.lock").write_bytes(b"persistent lock object")
+            dir_fd = self._open_dir(parent)
+            try:
+                os.chmod(parent, 0o500)
+                try:
+                    fd = _open_verified_sidecar_at(dir_fd, "checkpoint.lock")
+                    try:
+                        import fcntl
+                        with self.assertRaises(PermissionError):
+                            os.rename(
+                                "checkpoint.lock", "checkpoint.moved.lock",
+                                src_dir_fd=dir_fd, dst_dir_fd=dir_fd,
+                            )
+                        self.assertTrue((parent / "checkpoint.lock").exists())
+                        self.assertFalse((parent / "checkpoint.moved.lock").exists())
+                        self.assertEqual(os.fstat(fd).st_nlink, 1)
+                    finally:
+                        import fcntl
+                        fcntl.flock(fd, fcntl.LOCK_UN)
+                        os.close(fd)
+                finally:
+                    os.chmod(parent, 0o700)
+            finally:
+                os.close(dir_fd)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
