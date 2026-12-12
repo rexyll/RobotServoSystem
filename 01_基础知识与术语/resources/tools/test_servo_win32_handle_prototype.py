@@ -176,16 +176,21 @@ def _check_handle(handle, operation: str):
 
 def _open_directory_handle(
     path: Path, *, request_delete: bool = False,
-    add_subdirectory: bool = False, add_file: bool = False
+    add_subdirectory: bool = False, add_file: bool = False,
+    add_list_directory: bool = False, open_reparse_point: bool = True,
 ):
     access = FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL
+    if add_list_directory:
+        access |= FILE_LIST_DIRECTORY
     if request_delete:
         access |= DELETE
     if add_subdirectory:
         access |= 0x0004  # FILE_ADD_SUBDIRECTORY
     if add_file:
         access |= 0x0002  # FILE_ADD_FILE
-    flags = FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT
+    flags = FILE_FLAG_BACKUP_SEMANTICS
+    if open_reparse_point:
+        flags |= FILE_FLAG_OPEN_REPARSE_POINT
     handle = kernel32.CreateFileW(
         str(path), access, FILE_SHARE_ALL, None, OPEN_EXISTING, flags, None
     )
@@ -327,7 +332,7 @@ def _try_rename_by_directory_handle(
             if (
                 not destination_name
                 or destination_name in {".", ".."}
-                or "\\\\" in destination_name
+                or chr(92) in destination_name
                 or "/" in destination_name
             ):
                 raise ValueError("directory-handle rename requires a simple basename")
@@ -478,6 +483,16 @@ class Win32HandlePrototypeTests(unittest.TestCase):
                 "python_version": sys.version,
                 "python_bitness": ctypes.sizeof(ctypes.c_void_p) * 8,
                 "rename_info_structure_size": ctypes.sizeof(FILE_RENAME_INFO),
+                "source_handle_requested_access": (
+                    GENERIC_READ | GENERIC_WRITE | DELETE | READ_CONTROL
+                ),
+                "destination_handle_requested_access": (
+                    FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL | 0x0002
+                ),
+                "destination_handle_share_mode": FILE_SHARE_ALL,
+                "destination_handle_open_flags": (
+                    FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT
+                ),
                 "rename_info_offsets": {
                     "RenameFlags": FILE_RENAME_INFO.RenameFlags.offset,
                     "RootDirectory": FILE_RENAME_INFO.RootDirectory.offset,
@@ -598,6 +613,34 @@ class Win32HandlePrototypeTests(unittest.TestCase):
                     output_handle,
                 )
 
+                # Vary exactly one directory-handle creation property at a time.
+                # First clear OPEN_REPARSE_POINT, then add LIST_DIRECTORY access.
+                with _owned_handle(
+                    _open_directory_handle(
+                        output, add_file=True, open_reparse_point=False
+                    )
+                ) as output_handle_without_open_reparse:
+                    no_reparse_point = run_probe(
+                        "relative-cross-directory-root-handle-no-open-reparse-point",
+                        staging,
+                        output / "cross-directory-no-open-reparse-point.json",
+                        b"cross-directory-no-open-reparse-point",
+                        output_handle_without_open_reparse,
+                    )
+
+                with _owned_handle(
+                    _open_directory_handle(
+                        output, add_file=True, add_list_directory=True
+                    )
+                ) as output_handle_with_list_directory:
+                    with_list_directory = run_probe(
+                        "relative-cross-directory-root-handle-with-list-directory",
+                        staging,
+                        output / "cross-directory-with-list-directory.json",
+                        b"cross-directory-with-list-directory",
+                        output_handle_with_list_directory,
+                    )
+
                 # Win32 FILE_RENAME_INFO permits a relative name to be resolved
                 # from the process current directory with RootDirectory=NULL.
                 same_directory_current = run_probe(
@@ -618,9 +661,12 @@ class Win32HandlePrototypeTests(unittest.TestCase):
                     "cross_directory_root_handle_success": cross_directory["success"],
                     "same_directory_root_handle_success": same_directory_handle["success"],
                     "same_directory_null_root_current_directory_success": same_directory_current["success"],
+                    "cross_directory_without_open_reparse_point_success": no_reparse_point["success"],
+                    "cross_directory_with_list_directory_success": with_list_directory["success"],
                     "unresolved_error_87_cases": [
                         entry["case"] for entry in (
-                            cross_directory, same_directory_handle, same_directory_current
+                            cross_directory, same_directory_handle, same_directory_current,
+                            no_reparse_point, with_list_directory
                         ) if entry["win32_error"] == 87
                     ],
                 }, sort_keys=True))
