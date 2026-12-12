@@ -143,6 +143,24 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_snapshot_benchmark.py
 
+      - name: Benchmark complete checkpoint snapshot save and load
+        run: |
+          python "01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_snapshots.py" \
+            --entry-counts 0,1,4 \
+            --attempt-counts 20,100 \
+            --sample-count 3 \
+            --warmup-count 1 \
+            --durability-mode os-fsync \
+            --output /tmp/servo-checkpoint-snapshot-benchmark.json
+
+      - name: Upload complete checkpoint snapshot benchmark observations
+        uses: actions/upload-artifact@v4
+        with:
+          name: servo-checkpoint-snapshot-benchmark
+          path: /tmp/servo-checkpoint-snapshot-benchmark.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Create private directory for checkpoint CLI smoke tests
         run: |
           checkpoint_dir="$(mktemp -d "${RUNNER_TEMP}/servo-thermal-bootstrap-checkpoint.XXXXXX")"
