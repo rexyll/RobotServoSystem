@@ -1,0 +1,11 @@
+os_build,case,root_desired_access,root_share_mode,contains_delete_access,contains_file_share_delete,rename,target_file_id_matches,source_id_stable,cleanup_ok
+20348,base-no-delete-access-no-delete-share,0x001000A1,0x00000003,false,false,true,true,true,true
+20348,delete-access-only,0x001100A1,0x00000003,true,false,false,false,true,true
+20348,delete-share-only,0x001000A1,0x00000007,false,true,true,true,true,true
+20348,delete-access-and-share,0x001100A1,0x00000007,true,true,false,false,true,true
+20348,wdk-minimum-access,0x000000A0,0x00000003,false,false,true,true,true,true
+26100,base-no-delete-access-no-delete-share,0x001000A1,0x00000003,false,false,true,true,true,true
+26100,delete-access-only,0x001100A1,0x00000003,true,false,true,true,true,true
+26100,delete-share-only,0x001000A1,0x00000007,false,true,true,true,true,true,true
+26100,delete-access-and-share,0x001100A1,0x00000007,true,true,true,true,true,true
+26100,wdk-minimum-access,0x000000A0,0x00000003,false,false,true,true,true,true
