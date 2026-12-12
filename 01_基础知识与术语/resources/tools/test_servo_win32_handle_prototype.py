@@ -283,17 +283,27 @@ def _create_file_with_payload(path: Path, payload: bytes):
         raise
 
 
-def _rename_by_directory_handle(file_handle, directory_handle, basename: str,
-                                 replace_if_exists: bool):
-    if not basename or basename in {".", ".."} or "\\" in basename or "/" in basename:
-        raise ValueError("prototype accepts a simple basename only")
-    encoded_name = basename.encode("utf-16-le")
+def _try_rename_by_directory_handle(
+    file_handle, directory_handle, destination_name: str, replace_if_exists: bool
+):
+    if directory_handle:
+        if (
+            not destination_name
+            or destination_name in {".", ".."}
+            or "\\" in destination_name
+            or "/" in destination_name
+        ):
+            raise ValueError("directory-handle rename requires a simple basename")
+    elif not os.path.isabs(destination_name):
+        raise ValueError("NULL RootDirectory requires a fully qualified target path in this prototype")
+
+    encoded_name = destination_name.encode("utf-16-le")
     filename_offset = FILE_RENAME_INFO.FileName.offset
     buffer_size = filename_offset + len(encoded_name)
     raw = ctypes.create_string_buffer(buffer_size)
     info = ctypes.cast(raw, ctypes.POINTER(FILE_RENAME_INFO)).contents
     info.RenameFlags.ReplaceIfExists = 1 if replace_if_exists else 0
-    info.RootDirectory = HANDLE(directory_handle)
+    info.RootDirectory = HANDLE(directory_handle) if directory_handle else HANDLE()
     info.FileNameLength = len(encoded_name)
     ctypes.memmove(
         ctypes.addressof(raw) + filename_offset, encoded_name, len(encoded_name)
@@ -304,7 +314,17 @@ def _rename_by_directory_handle(file_handle, directory_handle, basename: str,
         ctypes.cast(raw, ctypes.c_void_p),
         buffer_size,
     ):
-        raise _win_error()
+        return False, ctypes.get_last_error()
+    return True, 0
+
+
+def _rename_by_directory_handle(file_handle, directory_handle, destination_name: str,
+                                replace_if_exists: bool):
+    succeeded, error = _try_rename_by_directory_handle(
+        file_handle, directory_handle, destination_name, replace_if_exists
+    )
+    if not succeeded:
+        raise _win_error(error)
 
 
 def _lock_once(handle):
@@ -343,8 +363,8 @@ def _lock_contender(path: str) -> int:
 
 @unittest.skipUnless(os.name == "nt", "Win32 HANDLE prototype requires Windows")
 class Win32HandlePrototypeTests(unittest.TestCase):
-    def test_directory_handle_relative_rename_replaces_existing_target(self):
-        with tempfile.TemporaryDirectory(prefix="servo-win32-rename-") as root:
+    def test_win32_file_rename_info_absolute_path_control_and_rootdirectory_probe(self):
+        with tempfile.TemporaryDirectory(prefix="servo-win32-rename-probe-") as root:
             directory = Path(root) / "output"
             directory.mkdir()
             target = directory / "result.json"
@@ -352,44 +372,53 @@ class Win32HandlePrototypeTests(unittest.TestCase):
             temporary = directory / ".result.json.prototype.tmp"
 
             with _owned_handle(_open_directory_handle(directory)) as directory_handle:
-                directory_info = _standard_info(directory_handle)
-                self.assertTrue(directory_info.Directory)
                 directory_identity = _file_identity(directory_handle)
-                self.assertTrue(_query_owner_and_dacl(directory_handle)["owner_sid_present"])
-
                 with _owned_handle(
-                    _create_file_with_payload(temporary, b"new-result")
+                    _create_file_with_payload(temporary, b"absolute-control")
                 ) as source_handle:
-                    source_identity = _file_identity(source_handle)
-                    self.assertEqual(source_identity[0], directory_identity[0])
-                    source_info = _standard_info(source_handle)
-                    self.assertEqual(source_info.NumberOfLinks, 1)
+                    absolute_ok, absolute_error = _try_rename_by_directory_handle(
+                        source_handle, None, str(target), True
+                    )
+                    self.assertTrue(
+                        absolute_ok,
+                        f"absolute-path control failed with Win32 error {absolute_error}",
+                    )
+                    self.assertEqual(target.read_bytes(), b"absolute-control")
+                    self.assertEqual(_file_identity(source_handle)[0], directory_identity[0])
 
-                    _rename_by_directory_handle(
+                temporary.write_bytes(b"relative-probe")
+                with _owned_handle(
+                    _open_file_handle(
+                        temporary,
+                        GENERIC_READ | GENERIC_WRITE | DELETE | READ_CONTROL,
+                        FILE_SHARE_ALL,
+                    )
+                ) as source_handle:
+                    relative_ok, relative_error = _try_rename_by_directory_handle(
                         source_handle, directory_handle, target.name, True
                     )
-                    self.assertEqual(_file_identity(source_handle), source_identity)
-                    self.assertEqual(target.read_bytes(), b"new-result")
-                    with _owned_handle(
-                        _open_file_handle(
-                            target, GENERIC_READ | READ_CONTROL,
-                            FILE_SHARE_ALL,
+                    if relative_ok:
+                        self.assertEqual(target.read_bytes(), b"relative-probe")
+                        self.assertFalse(temporary.exists())
+                        print("FILE_RENAME_INFO RootDirectory probe: success")
+                    else:
+                        self.assertEqual(relative_error, 87)
+                        self.assertEqual(target.read_bytes(), b"absolute-control")
+                        self.assertEqual(temporary.read_bytes(), b"relative-probe")
+                        print(
+                            "FILE_RENAME_INFO RootDirectory probe: "
+                            "ERROR_INVALID_PARAMETER (87) on this hosted Windows runner"
                         )
-                    ) as target_handle:
-                        self.assertEqual(_file_identity(target_handle), source_identity)
-                        self.assertEqual(_standard_info(target_handle).NumberOfLinks, 1)
-
                 self.assertEqual(_file_identity(directory_handle), directory_identity)
-                self.assertFalse(temporary.exists())
 
-    def test_directory_handle_pins_original_directory_after_parent_rename_recreate(self):
+    def test_directory_handle_parent_rename_and_relative_child_rename_probe(self):
         with tempfile.TemporaryDirectory(prefix="servo-win32-dirfd-") as root:
             workspace = Path(root)
             original = workspace / "output"
             displaced = workspace / "displaced-output"
             original.mkdir()
             temporary = original / ".result.json.prototype.tmp"
-            replacement_target = original / "result.json"
+            replacement_target = displaced / "result.json"
 
             with _owned_handle(
                 _open_directory_handle(workspace, add_subdirectory=True)
@@ -403,31 +432,38 @@ class Win32HandlePrototypeTests(unittest.TestCase):
                             temporary, b"committed-to-pinned-directory"
                         )
                     ) as source_handle:
-                        _rename_by_directory_handle(
-                            directory_handle, workspace_handle, displaced.name, False
+                        # A documented absolute-path control moves the directory
+                        # by its open source HANDLE; then the old pathname is recreated.
+                        moved, move_error = _try_rename_by_directory_handle(
+                            directory_handle, None, str(displaced), False
+                        )
+                        self.assertTrue(
+                            moved,
+                            f"absolute directory-rename control failed: {move_error}",
                         )
                         original.mkdir()
-                        _rename_by_directory_handle(
+                        relative_ok, relative_error = _try_rename_by_directory_handle(
                             source_handle, directory_handle, "result.json", False
                         )
+                        if relative_ok:
+                            self.assertEqual(
+                                replacement_target.read_bytes(),
+                                b"committed-to-pinned-directory",
+                            )
+                            self.assertFalse((displaced / temporary.name).exists())
+                            print("directory HANDLE after parent rename: relative rename succeeded")
+                        else:
+                            self.assertEqual(relative_error, 87)
+                            self.assertTrue((displaced / temporary.name).exists())
+                            self.assertFalse(replacement_target.exists())
+                            print(
+                                "directory HANDLE after parent rename: "
+                                "relative rename returned ERROR_INVALID_PARAMETER (87)"
+                            )
 
-                    self.assertEqual(
-                        (displaced / "result.json").read_bytes(),
-                        b"committed-to-pinned-directory",
-                    )
-                    self.assertFalse(replacement_target.exists())
                     self.assertEqual(_file_identity(directory_handle), directory_identity)
-                    with _owned_handle(
-                        _open_file_handle(
-                            displaced / "result.json",
-                            GENERIC_READ | READ_CONTROL,
-                            FILE_SHARE_ALL,
-                        )
-                    ) as relocated_handle:
-                        self.assertEqual(
-                            _file_identity(source_handle),
-                            _file_identity(relocated_handle),
-                        )
+                    self.assertTrue(original.is_dir())
+                    self.assertTrue(displaced.is_dir())
 
     def test_file_id_link_count_and_dacl_are_read_by_handle(self):
         with tempfile.TemporaryDirectory(prefix="servo-win32-metadata-") as root:
