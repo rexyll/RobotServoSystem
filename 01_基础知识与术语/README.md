@@ -1951,3 +1951,13 @@
 - 报告：`01.01_补充研究_56.278_POSIX逐组件dirfd生产加固与Win32RootDirectory错误87诊断.md`；CSV：`resources/datasets/servo-posix-parent-dirfd-and-win32-rename-diagnostics-56-278.csv`；Mermaid：`resources/diagrams/servo-posix-parent-dirfd-and-win32-rename-diagnostics-56-278.mmd`；POSIX/Windows研究摘要在`resources/webpages`；SRC-01-1131至1132已登记于`resources/sources.md`。
 - 不变项：V1.0 23/269冻结基线、checkpoint v2、lock metadata v1/Schema、flock、durability、算法和CLI参数保持；只用main，无新分支；未迁移MotionControlAlgorithms。
 - 下一步56.279：用Windows SDK原生C/C++最小程序对照SetFileInformationByHandle(FileRenameInfo)，定位87是否源自ctypes结构/调用层；继续分析POSIX `Path.resolve()`自身竞态和可信路径根目录策略。
+
+
+## 56.279 Win32原生FILE_RENAME_INFO对照（进行中）
+- 新增Windows SDK原生C++探针`resources/tools/win32_file_rename_rootdirectory_native_probe.cpp`，由MSVC编译并在Windows Server 2025 runner执行；跨目录相对basename + 非空目标目录HANDLE仍返回ERROR_INVALID_PARAMETER(87)，因此问题不只是Python ctypes独有。
+- 原生探针绝对路径NULL-root控制组成功；跨目录RootDirectory HANDLE即使追加UTF-16 NUL仍返回87。同目录NULL-root no-NUL结果尚不稳定，NUL variant返回TRUE，需进一步复核。
+- 运行环境通过RtlGetVersion确认10.0 build26100，NTFS；GetVersionEx无manifest时曾误报6.2，已改为RtlGetVersion。
+- POSIX方面明确Path.resolve(strict=False)仍在component walk前执行；当前修复没有证明resolve本身的竞态安全，也未定义可信应用根目录策略。本轮未改生产POSIX实现。
+- CI Run [48967921163](https://github.com/rexyll/RobotServoSystem/actions/runs/48967921163)三个job全部success：Linux/macOS各27项dirfd原型、4项祖先symlink回归和107项正式checkpoint/CLI；Windows原生SDK探针编译运行成功。Linux正式测试107/107；macOS 104通过、3项Linux专属skip。
+- 研究报告`01.01_补充研究_56.279_Win32原生FILE_RENAME_INFO对照与POSIX路径解析边界.md`、CSV、Mermaid、Windows网页摘要和SRC-01-1133至1135已归档。
+- 下一步：稳定同目录NULL-root no-NUL/NUL对照，使用ProcMon/WinDbg定位跨目录RootDirectory调用底层拒绝点；制定POSIX可信root FD输入策略及resolve阶段威胁模型。
