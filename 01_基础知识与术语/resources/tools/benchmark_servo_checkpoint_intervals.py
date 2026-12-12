@@ -233,6 +233,7 @@ def _run_interruption_recovery(case_path: Path, interval: int) -> dict:
                         "progress_callbacks_before_interruption": callback_count,
                         "durable_attempt_records": durable_attempts,
                         "in_memory_attempt_records": memory_attempts,
+                        "durable_checkpoint_file_bytes": checkpoint_path.stat().st_size,
                         "uncommitted_attempt_records": memory_attempts - durable_attempts,
                     })
                     raise _InjectedInterruption(
@@ -306,8 +307,9 @@ def _run_interruption_recovery(case_path: Path, interval: int) -> dict:
                 "interruption": {
                     **interruption,
                     "durable_checkpoint_attempt_records": durable_attempts,
-                    "durable_checkpoint_file_bytes": checkpoint_path.stat().st_size
-                    if False else None,
+                    "durable_checkpoint_file_bytes": interruption[
+                        "durable_checkpoint_file_bytes"
+                    ],
                 },
                 "recovery": {
                     **recorder.phase_summary("resume"),
