@@ -3067,3 +3067,18 @@
 - 本轮没有重跑生产checkpoint完整测试套件，也没有执行新的生产路径CI；未验证目标主机真实分布、ACL、NFS/SMB、Windows原生方案、同UID隔离或硬件行为。
 - 本轮未修改生产checkpoint代码、checkpoint v2 Schema、lock metadata v1 Schema、durability policy、flock生命周期、算法或CLI。V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中，01.02未启动；研究游标56.272。
 - 下一步56.273：提交最小生产补丁及正式集成测试方案，先实现sidecar owner/nlink与可信父目录检查，保持metadata v1；Windows仍单独设计和验收。
+
+
+## 56.273 checkpoint sidecar最小生产修复与正式回归
+- 状态：POSIX生产实现加固完成；正式Linux/macOS checkpoint回归及三平台相关workflow job全部成功。
+- 生产变更文件：`01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py`。新增父目录FD信任检查：目录必须为directory、owner为effective UID且mode & 0022为0；父目录使用O_DIRECTORY/O_NOFOLLOW固定FD；sidecar相对dirfd打开，不使用O_TRUNC。
+- sidecar变更前校验：FD/path均为regular file、dev/inode相同、owner为effective UID、st_nlink==1；成功flock后复查checkpoint自身单链接、父目录和sidecar身份；通过检查后才fchmod 0600、ftruncate、写原有lock metadata并fsync。异常路径释放flock和FD，不删除sidecar。
+- 保持不变：lock metadata v1六字段及Schema、checkpoint v2及Schema、flock互斥、sidecar持久生命周期、durability policy、算法及CLI参数。
+- 正式回归新增4项：预存sidecar hardlink拒绝且alias字节/权限不变；0777父目录在sidecar创建前拒绝；父目录owner mismatch注入拒绝；sidecar owner mismatch的fstat注入拒绝。原metadata exclusivity测试改用0755父目录，验证保守策略接受该常见用户目录。
+- 修复过程中CI暴露的问题：macOS Python的os.supports_dir_fd集合不能作为dir_fd实际能力的完整判据；已改为实际调用接口。恢复flock成功后checkpoint hard-link二次复核；身份不一致优先于旧FD的nlink=0错误。生产策略拒绝root-owned共享/tmp后，将Linux smoke改用RUNNER_TEMP下mktemp私有目录，macOS F_FULLFSYNC smoke改用TemporaryDirectory。
+- 最终CI Run [48938280189](https://github.com/rexyll/RobotServoSystem/actions/runs/48938280189)：Linux validate job [150516802308](https://github.com/rexyll/RobotServoSystem/actions/runs/48938280189/job/150516802308) success，51/51 steps；正式checkpoint测试99/99（46.827s）。macOS job [150516802038](https://github.com/rexyll/RobotServoSystem/actions/runs/48938280189/job/150516802038) success，12/12 steps；正式checkpoint测试99项，96通过/3项Linux专属进程控制测试skip；F_FULLFSYNC CLI smoke、4KiB持久化基准和artifact上传成功。Windows dir_fd probe job [150516802317](https://github.com/rexyll/RobotServoSystem/actions/runs/48938280189/job/150516802317) success，7/7；此job不代表Windows持久checkpoint锁已实现。
+- 生产实现提交：f1c75c26fdab4a88862781c962023d1afc9b900f；测试扩展：9a0cdbf92e2a5383f1c70c915c2d9c5ea9b4ad25；macOS兼容修正：fb75dc0efc64691d349cf7710982f2a873e27d6a；macOS smoke修正：d45930da545695da74d98a64fe6e6661fbf0f765；通用CLI smoke私有目录修正：b4cd9b6bab0cc848b6499bd92ae3831fcb60438c。
+- 报告：01_基础知识与术语/01.01_补充研究_56.273_checkpoint_sidecar最小生产修复与正式回归.md；CSV：resources/datasets/servo-checkpoint-sidecar-production-56-273.csv；Mermaid：resources/diagrams/servo-checkpoint-sidecar-production-56-273.mmd；来源SRC-01-1108至1109登记于resources/sources.md。
+- 边界：只将sidecar打开/stat/身份检查迁移至目录FD相对操作；checkpoint本体load、temp、replace与目录同步仍有路径式操作，父目录上级rename/recreate仍需后续验证。没有完成全路径symlink防护、ACL、NFS/SMB/跨主机验证；同UID/root主体不在owner/mode/nlink检查可隔离范围内。Windows CreateFileW/LockFileEx仍未实现，生产仍在无fcntl时拒绝持久checkpoint。
+- V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中、01.02未启动；研究游标56.273。
+- 下一步56.274：评估checkpoint读取、临时文件创建、原子replace/unlink和目录fsync全流程dirfd化；增加父目录上级重命名/重建竞态正式生产测试。
