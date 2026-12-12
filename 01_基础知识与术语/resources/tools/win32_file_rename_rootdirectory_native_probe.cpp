@@ -58,7 +58,7 @@ static bool rename_with_sdk_layout(
     if (name_bytes != 0) {
         std::memcpy(info->FileName, name.data(), name_bytes);
     }
-    if (append_terminator) info->FileName[name.size()] = L'\\0';
+    if (append_terminator) info->FileName[name.size()] = L'\0';
 
     std::wprintf(L"\nCASE %ls (append_terminator=%d)\n", label, append_terminator ? 1 : 0);
     std::wprintf(L"sizeof(FILE_RENAME_INFO)=%zu offsetof(FileName)=%zu total=%zu name_bytes=%zu\n",
