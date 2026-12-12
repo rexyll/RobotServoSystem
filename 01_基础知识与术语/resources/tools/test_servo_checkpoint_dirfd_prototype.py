@@ -5,6 +5,7 @@ from __future__ import annotations
 import errno
 import inspect
 import multiprocessing
+import sys
 import os
 import tempfile
 import time
@@ -716,6 +717,48 @@ class CheckpointDirectoryFdPrototypeTests(unittest.TestCase):
                 self.assertFalse((second / "checkpoint.lock").exists())
             finally:
                 os.close(dir_fd)
+
+
+    @unittest.skipUnless(
+        sys.platform == "darwin" and hasattr(os, "O_UNIQUE"),
+        "requires macOS O_UNIQUE exposed by Python",
+    )
+    def test_macos_o_unique_refuses_hardlinked_sidecar(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            original = parent / "unrelated-user-file.bin"
+            original.write_bytes(b"do not modify")
+            os.link(original, parent / "checkpoint.lock")
+            dir_fd = self._open_dir(parent)
+            try:
+                with self.assertRaises(OSError):
+                    os.open(
+                        "checkpoint.lock",
+                        os.O_RDWR | os.O_NOFOLLOW | os.O_UNIQUE,
+                        dir_fd=dir_fd,
+                    )
+                self.assertEqual(original.read_bytes(), b"do not modify")
+            finally:
+                os.close(dir_fd)
+
+    @unittest.skipUnless(
+        sys.platform == "darwin" and hasattr(os, "O_NOFOLLOW_ANY"),
+        "requires macOS O_NOFOLLOW_ANY exposed by Python",
+    )
+    def test_macos_o_nofollow_any_rejects_symlink_in_parent_path(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            real_dir = parent / "real"
+            alias_dir = parent / "alias"
+            real_dir.mkdir()
+            (real_dir / "checkpoint.lock").write_bytes(b"safe data")
+            alias_dir.symlink_to(real_dir, target_is_directory=True)
+            with self.assertRaises(OSError):
+                os.open(
+                    str(alias_dir / "checkpoint.lock"),
+                    os.O_RDONLY | os.O_NOFOLLOW_ANY,
+                )
+            self.assertEqual((real_dir / "checkpoint.lock").read_bytes(), b"safe data")
 
 
 if __name__ == "__main__":
