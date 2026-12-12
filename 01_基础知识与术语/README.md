@@ -1995,10 +1995,10 @@
 - CI专项Run 48981370282与总体验证Run 48981370287全部success；仍需本机WinDbg/ProcMon进一步验证用户环境。
 
 
-## 56.279 重命名后目录 HANDLE 复用的跨版本差异
-- 第三方Windows 10 build19045 / NTFS独立报告称，目录HANDLE自身rename后继续作为后续RootDirectory会STATUS_SHARING_VIOLATION，关闭重开后成功；其PR #2未合并。
-- 本仓库Windows Server 2025 build26100 / NTFS在精确匹配目录DesiredAccess 0x001100A1、ShareMode READ|WRITE、open flags与ctypes FILE_RENAME_INFO buffer结构后，old-handle复用和reopen两种方式均成功，目标身份与source匹配。
-- 该差异尚未解释，不否定Win10结果或直接采用reopen方案。归档CSV和方法说明见resources/datasets/win32-renamed-root-handle-lifecycle-56-279.csv、resources/webpages/windows-renamed-root-handle-lifecycle-56-279.md；来源SRC-01-1148至1150。
+## 56.279 重命名后目录 HANDLE 复用与DELETE权限跨版本差异
+- 第三方Windows 10 build19045 / NTFS独立报告称，目录HANDLE自身rename后沿用到下一层会STATUS_SHARING_VIOLATION，重开后成功；该PR尚未合并。
+- 本仓库Server2025 build26100 / NTFS精确匹配对方profile后old/reopen两种方式均成功；Server2022 build20348 / NTFS两种方式均失败，但新增2×2显示失败只与RootDirectory DesiredAccess含DELETE相关（两格均失败），FILE_SHARE_DELETE开关不影响，不含DELETE两格均成功。
+- 因此Server2022的old/reopen失败不能作为HANDLE生命周期本身的证据；不同Windows build表现不同，不否定第三方Win10报告，也不直接采用统一reopen方案。归档见resources/datasets/win32-renamed-root-handle-lifecycle-56-279.csv和resources/datasets/win32-rootdirectory-delete-access-share-matrix-56-279.csv；来源SRC-01-1148至1150、1153。
 
 
 ## 56.279 same-parent RootDirectory 0x81 实验
