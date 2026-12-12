@@ -383,3 +383,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 报告和CSV/Mermaid/API摘要见01_基础知识与术语。Linux/macOS最终CI待确认；Windows dir_fd probe只表示标准库能力探针通过。
 - V1.0 23/269冻结基线、checkpoint/lock Schema与协议、算法和CLI参数不变；main分支持续迭代，未创建新分支。
 - 当前研究游标56.276。下一步56.277：Windows原生HANDLE锁和目录句柄相对rename PoC及Windows CI验收。
+
+- 最终代码/测试验收Run [48942195483](https://github.com/rexyll/RobotServoSystem/actions/runs/48942195483) success：Linux 51/51 steps、checkpoint/CLI 106/106；macOS 12/12 steps、专项106项中103通过/3项Linux专属skip；Windows 7/7 steps仅Python标准库dir_fd能力探针，不是原生Win32 HANDLE测试。
