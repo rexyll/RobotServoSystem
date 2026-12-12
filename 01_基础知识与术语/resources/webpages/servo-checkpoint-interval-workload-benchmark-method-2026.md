@@ -30,7 +30,7 @@ python "01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_inte
 
 ## 中断模型
 
-恢复场景在第 interval+1 条 progress callback 已更新内存缓存、但没有触发下一次周期保存后抛出 BaseException。它绕过 CLI 的普通 Exception 保存分支，留下最近一次成功保存的 checkpoint，再启动 CLI 恢复。该方法验证 durable checkpoint 的恢复边界和未提交 attempt 重放；它不是操作系统 SIGKILL、内核崩溃或断电测试。文件锁会通过 Python finally 清理释放，不模拟进程被强制终止时的锁释放行为；独立的进程级 SIGKILL 测试继续提供该项覆盖。
+恢复场景在第 interval+1 条 attempt 已追加到内存缓存、且尚未调用 CLI 的 checkpoint persistence callback 时抛出 BaseException。第 interval 条 attempt 已触发一次周期保存，因此磁盘 checkpoint 保留 interval 条，内存多出 1 条。它绕过 CLI 的普通 Exception 保存分支，留下最近一次成功保存的 checkpoint，再启动 CLI 恢复。该方法验证 durable checkpoint 的恢复边界和未提交 attempt 重放；它不是操作系统 SIGKILL、内核崩溃或断电测试。文件锁会通过 Python finally 清理释放，不模拟进程被强制终止时的锁释放行为；独立的进程级 SIGKILL 测试继续提供该项覆盖。
 
 ## 限制和解释
 
