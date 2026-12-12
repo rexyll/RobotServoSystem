@@ -31,11 +31,13 @@
 ## 验证状态
 - 已通过 GitHub Contents API 更新测试文件并取得提交 SHA。
 - 本轮未在本地执行 pytest/unittest。
-- 本轮提交后的 CI 尚待查询；在获取明确 workflow run 和 job 结论前，不标记测试通过。
-- 该测试尚需在仓库现有 CI 测试发现机制中确认确实被收集执行；测试文件沿用现有 checkpoint 测试模块，不新建独立测试入口。
+- 已确认新增测试被 validate job 的正式步骤 `Test resumable thermal profile bootstrap replicate cache and checkpoint` 收集并执行。
+- 提交 `e52d794210b81b9dc0310051dded9c12d7829c6a` 对应的 push workflow：`Checkpoint POSIX dir_fd prototype` Run `48995154410` 和 `Robot Servo FRACAS and Taxonomy Validation` Run `48995154398` 均以 `success` 结束。
+- 四个平台的 HANDLE/dir_fd prototype jobs 全部成功；Ubuntu 与 macOS formal checkpoint/CLI regression 均成功；validate job 成功；macOS checkpoint directory/F_FULLFSYNC failure recovery 成功。
+- 本地未执行 pytest/unittest；验证结论来自上述 GitHub Actions jobs，不将其描述为本地测试。
 
 ## 后续
 1. 回读最新测试文件，确认新增类只出现一次、文件内容完整。
-2. 查询提交对应的 workflow runs/status；若没有 push workflow，检查工作流触发配置及现有 validate job 的测试收集命令。
-3. 如 CI 执行失败，依据具体失败修复测试，不改变生产实现，除非出现独立、可复现的生产缺陷证据。
+2. 已完成跨平台 CI 核验；后续若测试或生产代码变更，再按新提交核对对应 workflow。
+3. 不把原子 rename 误表述为对不合作写入者的 compare-and-swap；继续维护 checkpoint 的协作锁与目录权限信任边界记录。
 4. 保持 V1.0 冻结基线 23 个一级章节 / 269 个二级任务；01.01 继续进行，01.02 未启动；默认只在 main 工作。
