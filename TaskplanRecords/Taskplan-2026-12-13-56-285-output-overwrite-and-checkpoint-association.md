@@ -1,6 +1,6 @@
 # 56.285 — CLI 输出覆盖规则与 checkpoint 关联边界
 
-**状态：** 测试已提交；CI 运行中；生产实现与 checkpoint schema 未变更。
+**状态：** COMPLETED；测试及 CI 均通过；生产实现与 checkpoint schema 未变更。
 
 ## 审查范围
 
@@ -26,9 +26,9 @@
 
 - 首次运行已将 checkpoint 持久化为 `COMPLETED`，但输出 replace 失败；
 - 旧输出字节完全不变；
-- checkpoint 保持 `COMPLETED`，首次运行 `resume_count=0)；
+- checkpoint 保持 `COMPLETED`，首次运行 `resume_count=0`；
 - 清除故障后重试，成功结果替换旧输出；
-- retry 的 `resume_count=1)，且通过独立计数文件证明没有重新执行 bootstrap replicate simulations。
+- retry 的 `resume_count=1`，且通过独立计数文件证明没有重新执行 bootstrap replicate simulations。
 
 测试只在 POSIX flock 可用时运行；其他平台沿用 skip。未改生产代码、checkpoint schema、CLI 覆盖策略或 durability policy。
 
@@ -42,9 +42,12 @@
 
 - 已回读 GitHub main 上修改后的完整测试片段，确认旧输出 sentinel、replace 故障、重试替换与无重复模拟断言均存在。
 - 测试提交：`1205f0b7ca97697623c5d9792637ac9790e1a9a5`。
-- CI：提交时两个 push workflow 正在运行；最终结果待后续核验。
+- `Checkpoint POSIX dir_fd prototype` push workflow Run `48997933912`：completed / success；POSIX Ubuntu 与 macOS 测试、Windows latest 与 Windows 2022 HANDLE 测试均成功。
+- `Robot Servo FRACAS and Taxonomy Validation` push workflow Run `48997933899`：completed / success；正式 checkpoint regression suite、completed-checkpoint resume smoke test、schema validation 与其余验证步骤均成功。
+- 正式回归步骤 `Test resumable thermal profile bootstrap replicate cache and checkpoint` success；`Smoke-test resuming completed bootstrap precision checkpoint` success。
+- 本地未执行 pytest/unittest；测试通过依据为上述 GitHub Actions CI。
 - 本地未执行 pytest/unittest。
 
 ## 下一步
 
-核验两个 push workflow 的最终状态及 checkpoint regression test step；随后检查 main HEAD，并按实际结果补记 CI。
+后续若继续扩展 checkpoint 与输出的关联保证，应先确定消费者的审计需求，再设计可恢复的单文件身份字段或发布协议；避免未经需求确认直接引入双文件 manifest。
