@@ -35,11 +35,12 @@ static HANDLE open_directory(
 
 static HANDLE create_source(
     const fs::path& path,
-    DWORD share_mode = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
+    DWORD share_mode = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+    DWORD desired_access = GENERIC_READ | GENERIC_WRITE | DELETE | READ_CONTROL
 ) {
     return CreateFileW(
         path.c_str(),
-        GENERIC_READ | GENERIC_WRITE | DELETE | READ_CONTROL,
+        desired_access,
         share_mode,
         nullptr,
         CREATE_NEW,
@@ -320,7 +321,15 @@ static bool run_case(
         FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL | FILE_ADD_FILE,
     bool use_extended_information_class = false,
     DWORD rename_flags = 0,
-    bool run_native_diagnostic = false
+    bool run_native_diagnostic = false,
+    DWORD source_share_mode =
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+    DWORD source_desired_access =
+        GENERIC_READ | GENERIC_WRITE | DELETE | READ_CONTROL,
+    DWORD root_directory_share_mode =
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+    DWORD root_directory_open_flags =
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT
 ) {
     const fs::path actual_source_dir = same_directory ? target_dir : source_dir;
     const fs::path source_path =
@@ -328,7 +337,8 @@ static bool run_case(
     const fs::path target_path =
         target_dir / (std::wstring(L"target-") + file_stem + L".tmp");
 
-    HANDLE source = create_source(source_path);
+    HANDLE source = create_source(
+        source_path, source_share_mode, source_desired_access);
     if (source == INVALID_HANDLE_VALUE) {
         print_error(L"CreateFileW(source)", GetLastError());
         return false;
@@ -342,7 +352,9 @@ static bool run_case(
     if (use_root_handle) {
         std::wprintf(L"ROOT_DIRECTORY_DESIRED_ACCESS=0x%08lX\n",
             static_cast<unsigned long>(root_directory_access));
-        target_directory = open_directory(target_dir, root_directory_access);
+        target_directory = open_directory(
+            target_dir, root_directory_access,
+            root_directory_share_mode, root_directory_open_flags);
         if (target_directory == INVALID_HANDLE_VALUE) {
             print_error(L"CreateFileW(target directory)", GetLastError());
             CloseHandle(source);
@@ -758,6 +770,19 @@ int wmain() {
     );
     const bool renamed_root_directory_handle_reuse =
         run_renamed_root_directory_handle_reuse_case(source_dir, target_dir);
+    // Reproduce the same-parent access/buffer profile discussed in Microsoft
+    // Q&A: 0x81 = FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES (no TRAVERSE),
+    // source share READ, directory share READ|WRITE, no explicit NUL, and
+    // 20 + FileNameLength bytes. Compare wrapper with Native class 10.
+    const bool same_dir_root_handle_qna_0x81_no_nul = run_case(
+        source_dir, target_dir, L"same-dir-root-handle-qna-0x81-no-nul",
+        L"same-dir-root-handle-qna-0x81", true, true, false, false,
+        FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES, false, 0, true,
+        FILE_SHARE_READ,
+        GENERIC_READ | GENERIC_WRITE | DELETE,
+        FILE_SHARE_READ | FILE_SHARE_WRITE,
+        FILE_FLAG_BACKUP_SEMANTICS
+    );
 
     std::wprintf(
         L"\nSUMMARY absolute_null_root=%d same_dir_null_root_no_nul=%d "
@@ -768,7 +793,8 @@ int wmain() {
         L"cross_dir_root_handle_plus_read_control=%d "
         L"cross_dir_root_handle_plus_add_file=%d "
         L"cross_dir_extended_info_minimal_access_with_nul=%d "
-        L"renamed_root_directory_handle_reuse=%d\n",
+        L"renamed_root_directory_handle_reuse=%d "
+        L"same_dir_root_handle_qna_0x81_no_nul=%d\n",
         absolute_ok ? 1 : 0, same_dir_no_nul ? 1 : 0,
         same_dir_with_nul ? 1 : 0, same_dir_root_no_nul ? 1 : 0,
         same_dir_root_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
@@ -776,7 +802,8 @@ int wmain() {
         cross_dir_read_control_only_with_nul ? 1 : 0,
         cross_dir_add_file_only_with_nul ? 1 : 0,
         cross_dir_extended_info_minimal_access_with_nul ? 1 : 0,
-        renamed_root_directory_handle_reuse ? 1 : 0
+        renamed_root_directory_handle_reuse ? 1 : 0,
+        same_dir_root_handle_qna_0x81_no_nul ? 1 : 0
     );
     fs::remove_all(root, ec);
     std::wprintf(L"PROBE_ROOT_CLEANUP_OK=%d ERROR=%lu\n",
