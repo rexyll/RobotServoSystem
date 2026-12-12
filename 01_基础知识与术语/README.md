@@ -2015,3 +2015,8 @@
 ## 56.279 WinDbg本机调用边界采集准备
 - 已归档WinDbg x64命令模板`resources/tools/windbg_rootdirectory_capture_commands.txt`及解释`resources/webpages/windbg-rootdirectory-api-boundary-capture-56-279.md`，用于记录SetFileInformationByHandle wrapper参数与NtSetInformationFile调用/返回状态。
 - 这是待执行采集方案，不是已获取的本机WinDbg证据；只在临时诊断probe上运行，不修改生产Native调用路径。
+
+
+## 56.279 WinDbg本机采集模板
+- 已归档WinDbg x64 `$$<`脚本执行模板，使用`$$`注释和`bp /1` one-shot返回断点，并按实际buffer长度导出字段：`resources/tools/windbg_rootdirectory_capture_commands.txt`；步骤和解释矩阵：`resources/webpages/windbg-rootdirectory-api-boundary-capture-56-279.md`。
+- 语法已按Microsoft Learn核对；但还没有用户本机WinDbg trace，当前只完成采集准备，不是本机实测。
