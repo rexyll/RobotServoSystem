@@ -534,10 +534,19 @@ class Win32HandlePrototypeTests(unittest.TestCase):
                             )
                             diagnostic["source_directory"] = str(source_directory)
                             diagnostic["destination_directory"] = str(destination.parent)
-                            diagnostic["source_directory_id"] = _file_identity(
-                                _open_directory_handle(source_directory)
-                            )[1].hex() if source_directory != output else output_identity[1].hex()
-                            diagnostic["destination_directory_id"] = output_identity[1].hex()
+                            if source_directory == output:
+                                diagnostic["source_directory_file_id"] = output_identity[1].hex()
+                            else:
+                                with _owned_handle(
+                                    _open_directory_handle(source_directory)
+                                ) as source_directory_handle:
+                                    source_identity = _file_identity(source_directory_handle)
+                                diagnostic["source_directory_file_id"] = source_identity[1].hex()
+                            diagnostic["destination_directory_file_id"] = output_identity[1].hex()
+                            diagnostic["same_volume"] = (
+                                source_identity[0] == output_identity[0]
+                                if source_directory != output else True
+                            )
                             print("WIN32_RENAME_MATRIX_CASE " + json.dumps(diagnostic, sort_keys=True))
                             if succeeded:
                                 self.assertEqual(_read_handle_payload(source_handle), payload)
