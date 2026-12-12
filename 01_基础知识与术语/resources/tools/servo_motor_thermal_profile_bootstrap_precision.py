@@ -18,6 +18,8 @@ import sys
 import tempfile
 import time
 from contextlib import contextmanager, nullcontext
+
+_OS_OPEN_SUPPORTS_DIR_FD = os.open in getattr(os, "supports_dir_fd", set())
 from pathlib import Path
 
 try:
@@ -1824,19 +1826,63 @@ def _sync_output_directory_descriptor(parent_dir_fd):
         os.close(closing_fd)
 
 
-def _write_output_atomic_dirfd(output_path, rendered):
-    """Atomically publish output using one pinned parent-directory FD on POSIX."""
-    if not hasattr(os, "O_NOFOLLOW"):
+def _open_output_parent_directory_without_symlink_components(parent_path):
+    """Open an absolute directory path one no-follow component at a time.
+
+    Each openat-style call resolves exactly one component relative to an
+    already pinned directory FD. O_NOFOLLOW therefore applies to every
+    traversed component, not only to the final component of a multi-part path.
+    """
+    parent_path = Path(parent_path)
+    if not parent_path.is_absolute():
+        raise ValueError(
+            "POSIX CLI output parent directory must be an absolute resolved path"
+        )
+    nofollow_flag = getattr(os, "O_NOFOLLOW", 0)
+    directory_flag = getattr(os, "O_DIRECTORY", 0)
+    if not nofollow_flag or not directory_flag:
         raise RuntimeError(
-            "POSIX CLI output publication requires O_NOFOLLOW support"
+            "POSIX CLI output publication requires O_NOFOLLOW and O_DIRECTORY"
+        )
+    if not _OS_OPEN_SUPPORTS_DIR_FD:
+        raise RuntimeError(
+            "POSIX CLI output publication requires open() dir_fd support"
         )
 
+    flags = os.O_RDONLY | nofollow_flag | directory_flag
+    if hasattr(os, "O_CLOEXEC"):
+        flags |= os.O_CLOEXEC
+
+    current_fd = os.open(os.sep, flags)
+    try:
+        for component in parent_path.parts[1:]:
+            if component in ("", ".", os.sep):
+                continue
+            next_fd = os.open(component, flags, dir_fd=current_fd)
+            previous_fd, current_fd = current_fd, next_fd
+            try:
+                os.close(previous_fd)
+            except BaseException:
+                try:
+                    os.close(current_fd)
+                except OSError:
+                    pass
+                current_fd = None
+                raise
+        result_fd, current_fd = current_fd, None
+        return result_fd
+    finally:
+        if current_fd is not None:
+            os.close(current_fd)
+
+
+def _write_output_atomic_dirfd(output_path, rendered):
+    """Atomically publish output using one pinned parent-directory FD on POSIX."""
     parent_path = output_path.parent
     output_name = output_path.name
-    parent_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | os.O_NOFOLLOW
-    if hasattr(os, "O_CLOEXEC"):
-        parent_flags |= os.O_CLOEXEC
-    parent_dir_fd = os.open(str(parent_path), parent_flags)
+    parent_dir_fd = _open_output_parent_directory_without_symlink_components(
+        parent_path
+    )
     try:
         if not stat.S_ISDIR(os.fstat(parent_dir_fd).st_mode):
             raise OSError(
