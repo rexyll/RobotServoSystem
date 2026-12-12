@@ -242,11 +242,13 @@ static bool rename_with_sdk_layout(
     bool append_terminator = false,
     bool use_extended_information_class = false,
     DWORD rename_flags = 0,
-    bool run_native_diagnostic = false
+    bool run_native_diagnostic = false,
+    size_t trailing_padding_bytes = 0
 ) {
     const size_t name_bytes = name.size() * sizeof(wchar_t);
     const size_t prefix = offsetof(FILE_RENAME_INFO, FileName);
-    const size_t total = prefix + name_bytes + (append_terminator ? sizeof(wchar_t) : 0);
+    const size_t total = prefix + name_bytes +
+        (append_terminator ? sizeof(wchar_t) : 0) + trailing_padding_bytes;
     std::vector<unsigned char> storage(total, 0);
 
     auto* info = reinterpret_cast<FILE_RENAME_INFO*>(storage.data());
@@ -329,7 +331,8 @@ static bool run_case(
     DWORD root_directory_share_mode =
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
     DWORD root_directory_open_flags =
-        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+    size_t trailing_padding_bytes = 0
 ) {
     const fs::path actual_source_dir = same_directory ? target_dir : source_dir;
     const fs::path source_path =
@@ -396,7 +399,7 @@ static bool run_case(
         source, target_directory != INVALID_HANDLE_VALUE ? target_directory : nullptr,
         file_name, case_name, append_terminator,
         use_extended_information_class, rename_flags,
-        run_native_diagnostic
+        run_native_diagnostic, trailing_padding_bytes
     );
 
     // Verify absolute target visibility and source/target File ID identity while
@@ -783,6 +786,20 @@ int wmain() {
         FILE_SHARE_READ | FILE_SHARE_WRITE,
         FILE_FLAG_BACKUP_SEMANTICS
     );
+    // Identical Q&A profile and filename length, but satisfy the WDK DDI
+    // minimum buffer length sizeof(FILE_RENAME_INFO) + FileName bytes.
+    // On x64 this adds the four bytes between sizeof(struct)=24 and
+    // offsetof(FileName)=20; the zero-filled trailing padding is not a NUL.
+    const bool same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer = run_case(
+        source_dir, target_dir, L"same-dir-root-handle-qna-0x81-no-nul-wdk-min-buffer",
+        L"same-dir-root-handle-qna-0x81-wdk-min-buffer", true, true, false, false,
+        FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES, false, 0, true,
+        FILE_SHARE_READ,
+        GENERIC_READ | GENERIC_WRITE | DELETE,
+        FILE_SHARE_READ | FILE_SHARE_WRITE,
+        FILE_FLAG_BACKUP_SEMANTICS,
+        sizeof(FILE_RENAME_INFO) - offsetof(FILE_RENAME_INFO, FileName)
+    );
 
     std::wprintf(
         L"\nSUMMARY absolute_null_root=%d same_dir_null_root_no_nul=%d "
@@ -794,7 +811,8 @@ int wmain() {
         L"cross_dir_root_handle_plus_add_file=%d "
         L"cross_dir_extended_info_minimal_access_with_nul=%d "
         L"renamed_root_directory_handle_reuse=%d "
-        L"same_dir_root_handle_qna_0x81_no_nul=%d\n",
+        L"same_dir_root_handle_qna_0x81_no_nul=%d "
+        L"same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer=%d\n",
         absolute_ok ? 1 : 0, same_dir_no_nul ? 1 : 0,
         same_dir_with_nul ? 1 : 0, same_dir_root_no_nul ? 1 : 0,
         same_dir_root_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
@@ -803,7 +821,8 @@ int wmain() {
         cross_dir_add_file_only_with_nul ? 1 : 0,
         cross_dir_extended_info_minimal_access_with_nul ? 1 : 0,
         renamed_root_directory_handle_reuse ? 1 : 0,
-        same_dir_root_handle_qna_0x81_no_nul ? 1 : 0
+        same_dir_root_handle_qna_0x81_no_nul ? 1 : 0,
+        same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer ? 1 : 0
     );
     fs::remove_all(root, ec);
     std::wprintf(L"PROBE_ROOT_CLEANUP_OK=%d ERROR=%lu\n",
