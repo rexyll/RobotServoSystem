@@ -2156,6 +2156,9 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         properties = schema["properties"]
         with tempfile.TemporaryDirectory() as directory:
+            # A private user's 0755 directory is accepted by the conservative
+            # policy because only the owner has directory-entry write access.
+            os.chmod(directory, 0o755)
             path = Path(directory) / "bootstrap.json"
             case = _case()
             path.write_bytes(b"stable checkpoint bytes")
@@ -2365,6 +2368,106 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
                 self.assertEqual(stat.S_IMODE(lock_path.stat().st_mode), 0o600)
                 metadata = json.loads(lock_path.read_text(encoding="utf-8"))
                 self.assertEqual(metadata["pid"], os.getpid())
+
+    def test_checkpoint_lock_rejects_hardlinked_sidecar_before_mutating_alias(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            path.write_bytes(b"stable checkpoint bytes")
+            lock_path = Path(str(path) + ".lock")
+            alias = Path(directory) / "unrelated-user-file.bin"
+            lock_sentinel = b"preserve linked file bytes"
+            lock_path.write_bytes(lock_sentinel)
+            os.chmod(lock_path, 0o644)
+            os.link(lock_path, alias)
+            original_mode = stat.S_IMODE(lock_path.stat().st_mode)
+
+            with self.assertRaisesRegex(RuntimeError, "exactly one hard link"):
+                with _checkpoint_lock(path, _case()):
+                    self.fail("hard-linked sidecar unexpectedly entered lock context")
+
+            self.assertEqual(lock_path.read_bytes(), lock_sentinel)
+            self.assertEqual(alias.read_bytes(), lock_sentinel)
+            self.assertEqual(stat.S_IMODE(lock_path.stat().st_mode), original_mode)
+            self.assertTrue(os.path.samefile(lock_path, alias))
+            self.assertEqual(path.read_bytes(), b"stable checkpoint bytes")
+
+    def test_checkpoint_lock_rejects_group_or_world_writable_parent_before_sidecar_creation(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            path.write_bytes(b"stable checkpoint bytes")
+            lock_path = Path(str(path) + ".lock")
+            os.chmod(directory, 0o777)
+            try:
+                with self.assertRaisesRegex(RuntimeError, "must not be group/world writable"):
+                    with _checkpoint_lock(path, _case()):
+                        self.fail("writable parent unexpectedly accepted")
+                self.assertFalse(lock_path.exists())
+                self.assertEqual(path.read_bytes(), b"stable checkpoint bytes")
+            finally:
+                os.chmod(directory, 0o700)
+
+    def test_checkpoint_lock_rejects_parent_not_owned_by_effective_user(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            path.write_bytes(b"stable checkpoint bytes")
+            lock_path = Path(str(path) + ".lock")
+            current_uid = os.geteuid()
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.geteuid",
+                return_value=current_uid + 1,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "owned by the effective user"):
+                    with _checkpoint_lock(path, _case()):
+                        self.fail("parent with a different owner unexpectedly accepted")
+            self.assertFalse(lock_path.exists())
+            self.assertEqual(path.read_bytes(), b"stable checkpoint bytes")
+
+    def test_checkpoint_lock_rejects_sidecar_not_owned_by_effective_user(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("POSIX flock is unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap.json"
+            path.write_bytes(b"stable checkpoint bytes")
+            lock_path = Path(str(path) + ".lock")
+            real_open = os.open
+            real_fstat = os.fstat
+            opened = {}
+
+            def capture_sidecar_fd(file_path, flags, mode=0o777, *, dir_fd=None):
+                if dir_fd is None:
+                    return real_open(file_path, flags, mode)
+                fd = real_open(file_path, flags, mode, dir_fd=dir_fd)
+                opened["sidecar_fd"] = fd
+                return fd
+
+            def report_different_sidecar_owner(fd):
+                info = real_fstat(fd)
+                if fd == opened.get("sidecar_fd"):
+                    values = list(info)
+                    values[4] = os.geteuid() + 1
+                    return os.stat_result(values)
+                return info
+
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.open",
+                side_effect=capture_sidecar_fd,
+            ), patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.fstat",
+                side_effect=report_different_sidecar_owner,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "sidecar must be owned by the effective user"):
+                    with _checkpoint_lock(path, _case()):
+                        self.fail("sidecar with a different owner unexpectedly accepted")
+
+            self.assertTrue(lock_path.exists())
+            self.assertEqual(lock_path.read_bytes(), b"")
+            self.assertEqual(path.read_bytes(), b"stable checkpoint bytes")
 
     def test_checkpoint_lock_refuses_symlinked_sidecar_without_touching_target(self):
         if bootstrap_precision.fcntl is None:
