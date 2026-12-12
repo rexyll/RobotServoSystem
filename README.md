@@ -449,7 +449,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 ## 56.279 目录 HANDLE 自身重命名后的复用与权限影响
 - 独立Win10 build19045报告指出：目录自身rename后沿用旧HANDLE作下一层RootDirectory，Native class10可能返回STATUS_SHARING_VIOLATION；重开路径后成功。其PR #2截至2026-12-12仍未合并。
-- 本仓库Server2025 build26100 / NTFS上，匹配对方profile后old self-renamed HANDLE与reopened HANDLE均成功；Server2022 build20348 / NTFS上两者均失败，但后续2×2证明失败与RootDirectory DesiredAccess包含DELETE相关：含DELETE access两格都失败，不含DELETE的两格成功，FILE_SHARE_DELETE单独无影响。故不能把Server2022观测归因为“self-renamed HANDLE不可复用”。
+- 本仓库Server2025 build26100 / NTFS上，匹配对方profile后old self-renamed HANDLE与reopened HANDLE均成功；Server2022 build20348上旧/reopen两者均失败。后续2×2（在没有其它并发DELETE staging handle的前提下）显示RootDirectory自身含DELETE时失败；另一个并发实验进一步证明，即使RootDirectory自身不含DELETE，只要同目录对象上另一个DELETE-capable staging handle仍打开也会STATUS_SHARING_VIOLATION。关闭该staging handle后，同一个旧restricted RootDirectory handle无需重开即可成功。
 - 两个Windows build的行为不同；该结果不能否定第三方Win10报告，也不推出统一reopen策略。数据见resources/datasets/win32-renamed-root-handle-lifecycle-56-279.csv及resources/datasets/win32-rootdirectory-delete-access-share-matrix-56-279.csv。
 
 
@@ -461,8 +461,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 ## 56.279 WDK缓冲区与Windows版本 DELETE access差异
 - 跨目录RootDirectory case已补足WDK最小buffer：x64 `sizeof(FILE_RENAME_INFO)=24`、FileName offset20、name 88 bytes、buffer114 bytes；Server2022 build20348与Server2025 build26100上，Win32 legacy/Ex仍返回87，而同一buffer的Native class10/65均成功重命名，目标File ID与source匹配。因此之前少4 bytes不是87的充分解释。
-- RootDirectory HANDLE DELETE access/share 2×2：Server2022仅在DesiredAccess包含DELETE时STATUS_SHARING_VIOLATION (0xC0000043)，`FILE_SHARE_DELETE`单独开关无影响；不含DELETE access的两格success。Server2025四格success。WDK最小access 0xA0两版success。
-- 这也修正先前目录HANDLE lifecycle解读：Server2022 old/reopen两格都带DELETE access，不能因此证明self-renamed handle生命周期是根因。第三方Win10 build19045报告仍需单独看待。
+- RootDirectory HANDLE DELETE access/share 2×2（无其它同目录DELETE staging HANDLE并发打开）：Server2022仅在当前DesiredAccess包含DELETE时STATUS_SHARING_VIOLATION，`FILE_SHARE_DELETE`单独开关无影响；Server2025四格success。后续独立并发实验显示，即使当前RootDirectory不含DELETE，另一个DELETE staging HANDLE未关闭时也会发生sharing violation。
+- 这也修正先前目录HANDLE lifecycle解读：Server2022 old/reopen失败不等于self-renamed handle生命周期本身无效；同一目录对象上仍打开的DELETE-capable staging handle也是相关因素。第三方Win10 build19045报告仍需单独看待。
 - 归档见`resources/datasets/win32-rootdirectory-crossdir-wdk-minimum-buffer-56-279.csv`、`resources/datasets/win32-rootdirectory-delete-access-share-matrix-56-279.csv`及相应webpages；CI Runs 48984773964/48984773900、48984833709/48984833683全部success。生产writer和Native API策略不变。
 
 
