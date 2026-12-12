@@ -161,6 +161,24 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Test checkpoint interval workload benchmark helpers
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_interval_benchmark.py
+
+      - name: Benchmark checkpoint interval end-to-end workload and recovery
+        run: |
+          python "01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_intervals.py" \
+            --intervals 1,5,20,50,100 \
+            --output /tmp/servo-checkpoint-interval-benchmark.json
+
+      - name: Upload checkpoint interval workload benchmark observations
+        uses: actions/upload-artifact@v4
+        with:
+          name: servo-checkpoint-interval-benchmark
+          path: /tmp/servo-checkpoint-interval-benchmark.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Create private directory for checkpoint CLI smoke tests
         run: |
           checkpoint_dir="$(mktemp -d "${RUNNER_TEMP}/servo-thermal-bootstrap-checkpoint.XXXXXX")"
