@@ -26,10 +26,10 @@
 
 | Profile | DesiredAccess | Result | Target path | Source identity |
 |---|---|---|---|---|
-| WDK minimum | FILE_TRAVERSE | FILE_READ_ATTRIBUTES (0xA0) | FALSE / 87 | absent | unchanged |
-| minimum + READ_CONTROL | 0x200A0 | FALSE / 87 | absent | unchanged |
-| minimum + FILE_ADD_FILE | 0xA2 | FALSE / 87 | absent | unchanged |
-| legacy both extras | 0x200A2 | FALSE / 87 | absent | unchanged |
+| WDK minimum | FILE_TRAVERSE + FILE_READ_ATTRIBUTES (0xA0) | FALSE / 87 | absent | unchanged |
+| minimum + READ_CONTROL | FILE_TRAVERSE + FILE_READ_ATTRIBUTES + READ_CONTROL (0x200A0) | FALSE / 87 | absent | unchanged |
+| minimum + FILE_ADD_FILE | FILE_TRAVERSE + FILE_READ_ATTRIBUTES + FILE_ADD_FILE (0xA2) | FALSE / 87 | absent | unchanged |
+| legacy both extras | FILE_TRAVERSE + FILE_READ_ATTRIBUTES + READ_CONTROL + FILE_ADD_FILE (0x200A2) | FALSE / 87 | absent | unchanged |
 
 All four cases report stable source File ID, target absent, CWD restored and source/target cleanup successful. Windows HANDLE test job, MSVC build and native probe all succeeded in workflow Run 48979796885, job 150649719963.
 
