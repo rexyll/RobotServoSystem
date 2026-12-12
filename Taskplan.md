@@ -3002,3 +3002,14 @@
 - 新增workflow `.github/workflows/servo-checkpoint-dirfd-prototype.yml`，Linux/macOS矩阵运行独立unittest。提交后CI结果待获取，不提前标记通过。
 - 报告：`01_基础知识与术语/01.01_补充研究_56.267_POSIX_checkpoint目录描述符原型与目标名竞态边界.md`；CSV/Mermaid位于章节resources。
 - 下一步：检查Linux/macOS CI原始日志；通过后扩展创建、同步、replace、unlink及FD关闭异常注入。目标basename竞态仍需独立策略，不得声称dirfd消除全部TOCTOU。
+
+
+## 56.268 POSIX checkpoint dirfd异常路径与FD关闭边界
+- 状态：独立POSIX原型异常路径验证完成；生产checkpoint实现未修改。
+- 新增确定性测试：临时文件创建失败、写入失败、文件fsync失败、replace失败、unlink清理失败、close异常不重试、正常保存；连同56.267的父目录重命名和目标basename竞态反例，共9项。
+- 修正专用workflow矩阵表达式后，Run [48930316938](https://github.com/rexyll/RobotServoSystem/actions/runs/48930316938) Linux与macOS两个job均success，每个平台9/9。
+- 异常语义：清理unlink失败时清理错误传播且原始主操作错误保留于异常上下文；关闭路径先放弃本地FD所有权再close，避免盲目重试。close故障注入为真实close后再报告EIO，不代表内核EINTR语义。
+- 研究报告：01_基础知识与术语/01.01_补充研究_56.268_POSIX_checkpoint目录描述符异常路径与FD关闭边界.md；CSV与Mermaid位于本章resources。
+- 限制：目录FD不提供目标basename compare-and-swap；本原型不包含父目录fsync，不证明崩溃/掉电持久性、网络文件系统、恶意多进程压力、Windows等价能力或HIL/实机结果。
+- 下一步：单独评估目标basename竞态的生产协调策略，以及POSIX dirfd与Windows原生句柄保护等级；未经评审不迁移生产checkpoint路径。
+- V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中，01.02未启动；后续研究游标为56.269。
