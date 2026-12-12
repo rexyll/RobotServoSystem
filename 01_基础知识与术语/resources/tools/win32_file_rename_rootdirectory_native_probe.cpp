@@ -419,7 +419,7 @@ int wmain() {
         L"same_dir_null_root_with_nul=%d same_dir_root_handle_no_nul=%d "
         L"same_dir_root_handle_with_nul=%d cross_dir_root_handle_no_nul=%d "
         L"cross_dir_root_handle_with_nul=%d "
-        L"cross_dir_root_handle_minimal_access_with_nul=%d\\n",
+        L"cross_dir_root_handle_minimal_access_with_nul=%d\n",
         absolute_ok ? 1 : 0, same_dir_no_nul ? 1 : 0,
         same_dir_with_nul ? 1 : 0, same_dir_root_no_nul ? 1 : 0,
         same_dir_root_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
