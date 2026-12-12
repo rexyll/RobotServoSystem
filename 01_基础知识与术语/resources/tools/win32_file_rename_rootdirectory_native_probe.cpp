@@ -63,7 +63,7 @@ static bool same_file_id(const FILE_ID_INFO& left, const FILE_ID_INFO& right) {
 }
 
 static bool print_handle_final_path(HANDLE file, const wchar_t* label) {
-    std::vector<wchar_t> buffer(32768, L'\\0');
+    std::vector<wchar_t> buffer(32768, L'\0');
     SetLastError(ERROR_SUCCESS);
     const DWORD length = GetFinalPathNameByHandleW(
         file, buffer.data(), static_cast<DWORD>(buffer.size()),
@@ -74,9 +74,9 @@ static bool print_handle_final_path(HANDLE file, const wchar_t* label) {
     const bool ok = error == ERROR_SUCCESS && length > 0 &&
         length < buffer.size();
     if (ok) {
-        std::wprintf(L"%ls_OK=1 PATH=%ls\\n", label, buffer.data());
+        std::wprintf(L"%ls_OK=1 PATH=%ls\n", label, buffer.data());
     } else {
-        std::wprintf(L"%ls_OK=0 LENGTH=%lu ERROR=%lu\\n",
+        std::wprintf(L"%ls_OK=0 LENGTH=%lu ERROR=%lu\n",
             label, static_cast<unsigned long>(length), error);
     }
     return ok;
@@ -325,7 +325,7 @@ static bool run_case(
         source_identity_stable ? 1 : 0, cwd_restore_ok ? 1 : 0,
         source_cleanup_ok ? 1 : 0, target_cleanup_ok ? 1 : 0
     );
-    std::wprintf(L"SOURCE_FINAL_PATH_OBSERVED=%d\\n",
+    std::wprintf(L"SOURCE_FINAL_PATH_OBSERVED=%d\n",
         source_path_observed ? 1 : 0);
     return renamed && target_identity_matches && source_identity_stable &&
         cwd_restore_ok && source_cleanup_ok && target_cleanup_ok &&
