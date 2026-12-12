@@ -536,6 +536,173 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             self.assertTrue((displaced_parent / f"{path.name}.lock").exists())
             self.assertEqual(list(parent.iterdir()), [])
 
+    def test_atomic_checkpoint_dirfd_last_target_stat_is_not_compare_and_swap(self):
+        """A non-cooperating writer can replace the basename after our final stat."""
+        base_case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-DIRFD-NONCOOPERATING-WRITER",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory) / "checkpoint-dir"
+            parent.mkdir()
+            path = parent / "bootstrap-checkpoint.json"
+            displaced_name = "checkpoint-before-racing-writer.json"
+
+            with _checkpoint_lock(path, base_case) as parent_fd:
+                checkpoint, resumed = _load_or_create_checkpoint(
+                    path, base_case, parent_dir_fd=parent_fd
+                )
+                self.assertFalse(resumed)
+                _save_checkpoint_atomic(
+                    path, checkpoint, parent_dir_fd=parent_fd
+                )
+                original_bytes = path.read_bytes()
+                changed = dict(checkpoint)
+                changed["resume_count"] = 41
+
+                real_replace = os.replace
+                raced = {"value": False}
+
+                def replace_after_final_stat(
+                    source, destination, *, src_dir_fd=None, dst_dir_fd=None
+                ):
+                    if (
+                        not raced["value"]
+                        and src_dir_fd == parent_fd
+                        and dst_dir_fd == parent_fd
+                        and destination == path.name
+                    ):
+                        # Simulate a writer that ignores the advisory sidecar
+                        # lock and changes the target after the production
+                        # helper's final stat but before the actual replace.
+                        os.rename(
+                            destination,
+                            displaced_name,
+                            src_dir_fd=parent_fd,
+                            dst_dir_fd=parent_fd,
+                        )
+                        competing_fd = os.open(
+                            destination,
+                            os.O_CREAT | os.O_EXCL | os.O_WRONLY,
+                            0o600,
+                            dir_fd=parent_fd,
+                        )
+                        try:
+                            os.write(competing_fd, b"non-cooperating writer")
+                        finally:
+                            os.close(competing_fd)
+                        raced["value"] = True
+                    return real_replace(
+                        source,
+                        destination,
+                        src_dir_fd=src_dir_fd,
+                        dst_dir_fd=dst_dir_fd,
+                    )
+
+                with patch.object(
+                    bootstrap_precision,
+                    "os",
+                    wraps=os,
+                ), patch.object(
+                    os,
+                    "replace",
+                    side_effect=replace_after_final_stat,
+                ):
+                    _save_checkpoint_atomic(
+                        path, changed, parent_dir_fd=parent_fd
+                    )
+
+                self.assertTrue(raced["value"])
+                self.assertEqual(
+                    (parent / displaced_name).read_bytes(), original_bytes
+                )
+                committed = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(committed["resume_count"], 41)
+                self.assertNotEqual(path.read_bytes(), b"non-cooperating writer")
+
+    def test_atomic_checkpoint_dirfd_parent_rename_after_final_check_commits_to_displaced_directory_then_reports_error(self):
+        """A post-check directory rename keeps dirfd writes anchored but can expose a commit outside the original path."""
+        base_case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-DIRFD-PARENT-RENAME-AFTER-CHECK",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent = root / "checkpoint-dir"
+            parent.mkdir()
+            displaced_parent = root / "displaced-checkpoint-dir"
+            path = parent / "bootstrap-checkpoint.json"
+
+            with _checkpoint_lock(path, base_case) as parent_fd:
+                checkpoint, resumed = _load_or_create_checkpoint(
+                    path, base_case, parent_dir_fd=parent_fd
+                )
+                self.assertFalse(resumed)
+                _save_checkpoint_atomic(
+                    path, checkpoint, parent_dir_fd=parent_fd
+                )
+                original_bytes = path.read_bytes()
+                changed = dict(checkpoint)
+                changed["resume_count"] = 47
+
+                real_replace = os.replace
+                renamed = {"value": False}
+
+                def rename_parent_after_final_check(
+                    source, destination, *, src_dir_fd=None, dst_dir_fd=None
+                ):
+                    if (
+                        not renamed["value"]
+                        and src_dir_fd == parent_fd
+                        and dst_dir_fd == parent_fd
+                        and destination == path.name
+                    ):
+                        # This hook runs after the production helper's final
+                        # parent-path and target-inode checks, immediately
+                        # before the kernel renameat operation.
+                        os.rename(parent, displaced_parent)
+                        parent.mkdir()
+                        renamed["value"] = True
+                    return real_replace(
+                        source,
+                        destination,
+                        src_dir_fd=src_dir_fd,
+                        dst_dir_fd=dst_dir_fd,
+                    )
+
+                with patch.object(
+                    os,
+                    "replace",
+                    side_effect=rename_parent_after_final_check,
+                ):
+                    with self.assertRaisesRegex(
+                        RuntimeError,
+                        "parent directory changed during checkpoint I/O",
+                    ):
+                        _save_checkpoint_atomic(
+                            path, changed, parent_dir_fd=parent_fd
+                        )
+
+                self.assertTrue(renamed["value"])
+                committed = json.loads(
+                    (displaced_parent / path.name).read_text(encoding="utf-8")
+                )
+                self.assertEqual(committed["resume_count"], 47)
+                self.assertNotEqual(
+                    (displaced_parent / path.name).read_bytes(), original_bytes
+                )
+                self.assertEqual(list(parent.iterdir()), [])
+                self.assertTrue(
+                    (displaced_parent / f"{path.name}.lock").exists(),
+                    "the original lock sidecar remains with the pinned directory object",
+                )
+
     def test_atomic_checkpoint_rejects_target_inode_replacement_during_temporary_sync(self):
         base_case = {
             "operation": "bootstrap_profile_precision_assessment",
