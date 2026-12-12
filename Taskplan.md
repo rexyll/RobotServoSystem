@@ -3116,7 +3116,7 @@
 
 
 ## 56.276 CLI输出原子发布dirfd迁移与Windows句柄设计
-- 状态：POSIX生产输出路径已迁移到固定父目录FD；正式竞态/异常回归已新增；Windows原生HANDLE方案完成API设计研究，未实现。最终CI仍待修订HEAD对应的最新Run确认。
+- 状态：POSIX生产输出路径已迁移到固定父目录FD；正式竞态/异常回归已新增；Windows原生HANDLE方案完成API设计研究，未实现。最终代码/测试验收Run #48942195483 success。
 - 生产文件：01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py。新增_verify_output_parent_path、_output_entry_stat_at、_sync_output_directory_descriptor、_write_output_atomic_dirfd；保留_write_output_atomic_path作为Windows既有兼容实现，由_write_output_atomic按平台分流。
 - POSIX顺序：打开并验证输出parent FD；nofollow dirfd stat目标并记录初始dev/inode与权限；随机basename + O_CREAT|O_EXCL|O_WRONLY|O_NOFOLLOW创建0600 temp；UTF-8 partial-write loop；fchmod并fsync temp；close temp；再次检查parent路径/FD身份和目标inode；相对dirfd os.replace；dup parent FD fsync并close；post-check路径身份；异常finally用原FD相对unlink并关闭资源。existing regular-file mode bits保留；新结果文件0600。
 - 新测试：父目录在temp fsync期间rename/recreate时replace前拒绝并清理；最后parent检查后rename/recreate时相对replace提交至displaced原目录并在post-check报错；最终target stat前目标替换应拒绝；最终target stat后替换basename演示TOCTOU窗口；无效目录FD在temp创建前拒绝；CLI parent-open failure后完成态checkpoint保持并可重试。旧测试夹具同步调整为新的pre-publication目录验证语义。
