@@ -3082,3 +3082,21 @@
 - 边界：只将sidecar打开/stat/身份检查迁移至目录FD相对操作；checkpoint本体load、temp、replace与目录同步仍有路径式操作，父目录上级rename/recreate仍需后续验证。没有完成全路径symlink防护、ACL、NFS/SMB/跨主机验证；同UID/root主体不在owner/mode/nlink检查可隔离范围内。Windows CreateFileW/LockFileEx仍未实现，生产仍在无fcntl时拒绝持久checkpoint。
 - V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中、01.02未启动；研究游标56.273。
 - 下一步56.274：评估checkpoint读取、临时文件创建、原子replace/unlink和目录fsync全流程dirfd化；增加父目录上级重命名/重建竞态正式生产测试。
+
+
+## 56.274 checkpoint全流程dirfd化与父目录rename竞态
+- 状态：POSIX持久checkpoint CLI读/写生命周期的目录对象绑定加固完成；正式Linux/macOS回归与独立POSIX原型CI通过。
+- 生产代码：`servo_motor_thermal_profile_bootstrap_precision.py`的`_checkpoint_lock`持有父目录FD并yield给CLI；CLI所有checkpoint load、初始save、进度save、异常保存和completed save都传递该FD。
+- 读取：新增`_verify_checkpoint_parent_path`、`_checkpoint_entry_stat_at`和`_read_checkpoint_at`。通过dirfd相对nofollow stat/open读取checkpoint；校验regular file、st_nlink==1、FD/目录项dev+inode一致；读取前后复核目录路径和entry身份。
+- 保存：新增`_save_checkpoint_atomic_at`，生成随机临时basename，通过dirfd相对`O_CREAT|O_EXCL|O_WRONLY|O_NOFOLLOW`创建0600临时文件；写入和同步后关闭文件FD；replace前复核父目录路径仍指向pinned FD对应对象，并复核target regular/single-link及初始inode；通过dirfd相对os.replace提交；最后使用pinned dirfd的dup副本执行目录fsync/F_FULLFSYNC并关闭副本，finally通过dirfd相对unlink清理。
+- 目录同步关闭边界：新增`_sync_checkpoint_directory_descriptor`同步父目录FD的duplicate，在CLI结果发布前关闭它，使目录fsync/close error可见；原pinned parent FD仍保持到sidecar锁上下文退出。durability policy和F_FULLFSYNC语义未变。
+- 正式生产回归：新增`test_atomic_checkpoint_dirfd_parent_rename_during_sync_aborts_and_cleans_original_temp`。在temp file sync后rename父目录并重建原路径；生产代码检测parent FD/path identity mismatch，在replace前abort，原checkpoint字节不变、temp通过原dirfd清理、替代目录为空、持久sidecar留在原目录对象。
+- 独立POSIX原型：新增`test_parent_rename_during_dirfd_save_keeps_replace_in_original_directory_object`，验证dirfd相对replace即使目录rename/recreate仍作用在原目录对象，新的快照被发布在displaced路径，replacement目录不接收文件。这是dirfd对象身份对照实验；生产策略更保守，选择检测路径变化后中止。
+- 正式生产CI Run [48939404652](https://github.com/rexyll/RobotServoSystem/actions/runs/48939404652)：Linux validate [150520429830](https://github.com/rexyll/RobotServoSystem/actions/runs/48939404652/job/150520429830) success，51/51 steps，checkpoint测试100/100；macOS portability [150520430099](https://github.com/rexyll/RobotServoSystem/actions/runs/48939404652/job/150520430099) success，12/12 steps，checkpoint测试100项、97通过/3项Linux专属测试skip，F_FULLFSYNC smoke与benchmark artifact成功；Windows dir_fd capability probe [150520430156](https://github.com/rexyll/RobotServoSystem/actions/runs/48939404652/job/150520429156) success，7/7 steps，仅探针，不代表Windows原生checkpoint锁支持。
+- 独立原型CI Run [48939697285](https://github.com/rexyll/RobotServoSystem/actions/runs/48939697285)：Linux job [150521381565](https://github.com/rexyll/RobotServoSystem/actions/runs/48939697285/job/150521381565) success，7/7；macOS job [150521381286](https://github.com/rexyll/RobotServoSystem/actions/runs/48939697285/job/150521381286) success，7/7。首次prototype运行#48939633873因新测试缺少stat导入失败，补齐后以Run #48939697285作为验收结果。
+- 主要提交：生产dirfd读写9a84e7fef5268ab94f008c8fb7dbc0e9191ae5b8；dirfd预检cad20eb7fc9cd564af7ee8268b8490ba3e2d5b4f；正式rename竞态测试94c82abe8ee340717f41d16dc3e222732894aea3；目录同步duplicate close a9c4fe9bd45982a3a8470cac9332443f57ed72f3；故障注入适配b9a9e3a21771b70b630dca94a046ab06905a3aa3、fad359e3cba10e427cad7ac08bb3603680be89da、6230d2645a1412b11c24efdc4e7c4f354cc4b26c；prototype测试c3e432f68c85cceb42738715023e21f1638fc059及stat import修正ba54fe493b204713e88db0b2d46b9f8e6100c3bd。
+- 报告：01_基础知识与术语/01.01_补充研究_56.274_checkpoint全流程dirfd化与父目录rename竞态.md；CSV：resources/datasets/servo-checkpoint-dirfd-migration-56-274.csv；Mermaid：resources/diagrams/servo-checkpoint-dirfd-migration-56-274.mmd；来源SRC-01-1110至1111。
+- 保持不变：V1.0冻结基线23一级章节/269二级任务、checkpoint v2 Schema、lock metadata v1 Schema、flock协议、durability policy、算法和CLI参数。所有提交在main，没有新建分支。
+- 剩余边界：同一basename replace不提供目标inode compare-and-swap；最终身份检查后外部writer仍可替换target；父目录在最后复核后rename时，dirfd仍绑定原目录对象，replace可能已在displaced目录可见并随后报告路径变化。CLI输出仍使用独立路径式原子写；无parent_dir_fd的内部辅助调用保留路径式兼容分支。复杂ACL、NFS/SMB、sameUID/root威胁、Windows原生CreateFileW/LockFileEx及HIL/实机未验证。
+- 研究游标56.274；V1.0冻结基线23/269不变；01.01进行中，01.02未启动。
+- 下一步56.275：评估target basename最后身份检查到replace之间的窗口，以及CLI output path dirfd化；继续独立研究Windows原生句柄锁和DACL/分享模式。
