@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.270；56.267–56.270 POSIX dirfd与sidecar安全原型已在Linux/macOS CI通过，最新每个平台23项测试：Linux 21通过/2项平台skip，macOS 22通过/1项O_UNIQUE探针skip；发现生产sidecar未拒绝硬链接别名的内容完整性风险，已记录待评审，生产checkpoint实现尚未修改；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.271；POSIX sidecar修复设计已形成，独立父目录策略/同UID竞态原型在Linux/macOS CI通过：每个平台26项执行、平台专用探针按设计skip；生产checkpoint实现未修改；V1.0任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -319,3 +319,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 平台资料：Linux `openat2(RESOLVE_NO_SYMLINKS)`可约束全路径；macOS 26.7文档列出`O_NOFOLLOW_ANY`和`O_UNIQUE`，但本次Python运行时未暴露O_UNIQUE；Windows可用`FILE_FLAG_OPEN_REPARSE_POINT`、`GetFileInformationByHandle`和链接数/文件ID信息规划原生实现，未实测。
 - 报告、CSV、Mermaid和来源登记已归档；生产checkpoint代码、Schema、durability policy、flock生命周期与算法未修改。
 - 后续：先评审生产 sidecar 硬链接风险与父目录权限策略，明确威胁模型；用户授权前不直接修改生产checkpoint实现。
+
+
+## 56.271 checkpoint sidecar生产修复方案评审
+- 形成POSIX候选策略：固定父目录FD；父目录owner为effective UID并拒绝group/other写权限；相对打开sidecar；在任何fchmod/ftruncate/metadata write前验证普通文件、owner、st_nlink==1及FD/目录项身份；获取flock后再次验证；锁全生命周期不删除sidecar。
+- 证明策略边界：同UID进程仍可在最后链接数检查后建立硬链接并修改alias；同UID/root攻击者需账户隔离、沙箱或受控服务，不能靠有限次stat检查解决。
+- Windows方案单独规划：CreateFileW reparse-point检查、GetFileInformationByHandle链接数和文件ID、DACL、share mode不授予FILE_SHARE_DELETE、LockFileEx字节范围锁；尚未编码/实测，当前生产仍拒绝Windows checkpoint。
+- 新增候选父目录策略与同UID竞态测试；专用Run [48936001740](https://github.com/rexyll/RobotServoSystem/actions/runs/48936001740)：Linux 26项总计、24项通过/2项macOS专用skip；macOS 26项总计、25项通过/1项O_UNIQUE因Python未暴露常量skip，两个job均success。
+- 研究报告、CSV、Mermaid与SRC-01-1100至1105来源登记已归档。生产checkpoint代码、Schema、durability policy、flock生命周期与算法均未修改。
