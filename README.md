@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.270；56.267–56.270 POSIX dirfd与sidecar安全原型已在Linux/macOS CI通过，最新每个平台21项运行、全部通过（平台专用探针按设计skip）；发现生产sidecar未拒绝硬链接别名的内容完整性风险，已记录待评审，生产checkpoint实现尚未修改；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.270；56.267–56.270 POSIX dirfd与sidecar安全原型已在Linux/macOS CI通过，最新每个平台23项测试：Linux 21通过/2项平台skip，macOS 22通过/1项O_UNIQUE探针skip；发现生产sidecar未拒绝硬链接别名的内容完整性风险，已记录待评审，生产checkpoint实现尚未修改；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
