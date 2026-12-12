@@ -824,6 +824,12 @@ def _verify_checkpoint_lock_identity(fd, lock_name, dir_fd, lock_path):
         raise RuntimeError(
             f"checkpoint lock sidecar must remain a regular file: {lock_path}"
         )
+    if (descriptor_info.st_dev, descriptor_info.st_ino) != (
+        path_info.st_dev, path_info.st_ino
+    ):
+        raise RuntimeError(
+            f"checkpoint lock sidecar path changed during lock acquisition: {lock_path}"
+        )
     if descriptor_info.st_uid != os.geteuid() or path_info.st_uid != os.geteuid():
         raise RuntimeError(
             f"checkpoint lock sidecar must be owned by the effective user: {lock_path}"
@@ -832,12 +838,6 @@ def _verify_checkpoint_lock_identity(fd, lock_name, dir_fd, lock_path):
         raise RuntimeError(
             "checkpoint lock sidecar must have exactly one hard link: "
             f"{lock_path}"
-        )
-    if (descriptor_info.st_dev, descriptor_info.st_ino) != (
-        path_info.st_dev, path_info.st_ino
-    ):
-        raise RuntimeError(
-            f"checkpoint lock sidecar path changed during lock acquisition: {lock_path}"
         )
 
 
@@ -861,16 +861,9 @@ def _checkpoint_lock(path, case):
             "omit --checkpoint to run without persistent checkpointing"
         )
 
-    if (
-        not hasattr(os, "O_DIRECTORY")
-        or not hasattr(os, "O_NOFOLLOW")
-        or os.open not in os.supports_dir_fd
-        or os.stat not in os.supports_dir_fd
-        or os.stat not in os.supports_follow_symlinks
-    ):
+    if not hasattr(os, "O_DIRECTORY") or not hasattr(os, "O_NOFOLLOW"):
         raise RuntimeError(
-            "checkpoint locking requires POSIX directory-FD, O_DIRECTORY, "
-            "O_NOFOLLOW and no-follow stat support"
+            "checkpoint locking requires POSIX O_DIRECTORY and O_NOFOLLOW support"
         )
 
     checkpoint_path = _ensure_checkpoint_single_link(path)
@@ -903,7 +896,9 @@ def _checkpoint_lock(path, case):
                 raise
             acquired = True
 
-            # Recheck the pinned directory and sidecar after acquiring the kernel lock.
+            # Recheck checkpoint identity, the pinned directory and sidecar
+            # after acquiring the kernel lock, before mutating lock metadata.
+            _ensure_checkpoint_single_link(checkpoint_path)
             _validate_checkpoint_lock_parent(parent_fd, parent_path)
             _verify_checkpoint_lock_identity(fd, lock_name, parent_fd, lock_path)
             os.fchmod(fd, 0o600)
