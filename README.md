@@ -374,3 +374,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 边界：advisory flock只协调合作writer；dirfd避免操作漂移到重建后的目录，但不能阻止basename最后检查后被换；父目录最后检查后rename可能造成“数据已在displaced目录提交但CLI返回错误”。CLI `_write_output_atomic`仍是独立路径式实现；Windows原生CreateFileW/LockFileEx尚未实现；ACL、NFS/SMB、跨主机和同UID/root对抗均未覆盖。
 - 当前研究游标56.275；V1.0冻结基线23/269不变；01.01进行中，01.02未启动。
 - 下一步56.276：将CLI output atomic write迁移到固定父目录FD并补充rename/recreate及target竞态回归；继续Windows原生句柄锁、reparse point、File ID、DACL和share mode设计/实测。
+
+
+## 56.276 CLI输出原子发布dirfd迁移与Windows句柄设计
+- POSIX _write_output_atomic迁移到pinned parent-directory FD；临时文件创建、write/fsync、身份检查、replace、目录同步和异常清理均相对同一个目录FD执行。
+- 增加父目录rename/recreate与目标basename检查前/后竞态测试。目标stat不是CAS；最后检查后仍可能发生不合作writer替换；父目录最终检查后rename可能在displaced目录提交后返回路径变化错误。
+- Windows设计研究新增SetFileInformationByHandle(FileRenameInfo) + FILE_RENAME_INFO.RootDirectory相对目录HANDLE rename候选；结合CreateFileW/reparse、FileId/link count、LockFileEx、DACL和share mode。Windows原生路径尚未实现或测试。
+- 报告和CSV/Mermaid/API摘要见01_基础知识与术语。Linux/macOS最终CI待确认；Windows dir_fd probe只表示标准库能力探针通过。
+- V1.0 23/269冻结基线、checkpoint/lock Schema与协议、算法和CLI参数不变；main分支持续迭代，未创建新分支。
+- 当前研究游标56.276。下一步56.277：Windows原生HANDLE锁和目录句柄相对rename PoC及Windows CI验收。
