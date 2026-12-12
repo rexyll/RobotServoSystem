@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.271；POSIX sidecar修复设计已形成，独立父目录策略/同UID竞态原型在Linux/macOS CI通过：每个平台26项执行、平台专用探针按设计skip；生产checkpoint实现未修改；V1.0任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.272；sidecar metadata消费者及迁移影响面已盘点，独立父目录策略/同UID竞态原型在Linux/macOS CI通过：每个平台26项执行、平台专用探针按设计skip；生产checkpoint实现未修改；V1.0任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -327,3 +327,13 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - Windows方案单独规划：CreateFileW reparse-point检查、GetFileInformationByHandle链接数和文件ID、DACL、share mode不授予FILE_SHARE_DELETE、LockFileEx字节范围锁；尚未编码/实测，当前生产仍拒绝Windows checkpoint。
 - 新增候选父目录策略与同UID竞态测试；专用Run [48936001740](https://github.com/rexyll/RobotServoSystem/actions/runs/48936001740)：Linux 26项总计、24项通过/2项macOS专用skip；macOS 26项总计、25项通过/1项O_UNIQUE因Python未暴露常量skip，两个job均success。
 - 研究报告、CSV、Mermaid与SRC-01-1100至1105来源登记已归档。生产checkpoint代码、Schema、durability policy、flock生命周期与算法均未修改。
+
+
+## 56.272 checkpoint sidecar影响面盘点与兼容迁移
+- 审查生产锁实现、正式checkpoint测试与lock metadata v1 Schema：内核flock是互斥状态权威，metadata JSON为诊断记录；生产恢复路径不读取sidecar JSON，但正式测试校验v1六字段并使用PID观察CLI owner，因此本轮保持metadata v1不变。
+- 正式测试已覆盖sidecar 0644收紧至0600、过期诊断文本覆盖、symlink拒绝、FD/path inode替换检测和锁异常释放；生产实现尚未检查sidecar owner、st_nlink及父目录owner/mode。56.270/56.271候选保护仍仅在独立原型中。
+- 未取得用户部署主机的sidecar owner/mode/link-count分布、目录权限/ACL或文件系统类型。不得以GitHub runner临时目录推断用户历史分布，也不宣称仓库外部metadata消费者不存在。
+- 兼容策略：先只读审计；对不合规目录由部署者选择effective UID拥有的私有目录；停写、获取旧锁、字节级复制checkpoint并校验SHA-256，再用正式CLI验证恢复。禁止自动chmod/chown、自动搬迁checkpoint或unlink旧sidecar。
+- 专题报告：`01_基础知识与术语/01.01_补充研究_56.272_checkpoint_sidecar影响面盘点与兼容迁移.md`；CSV与Mermaid归档于本章resources。来源SRC-01-1106至1107登记在`resources/sources.md`。
+- 复核56.271 POSIX原型Run [48936001740](https://github.com/rexyll/RobotServoSystem/actions/runs/48936001740)：Linux 24项实际通过/2项平台skip；macOS 25项实际通过/1项O_UNIQUE skip；两job均success。该结果只验证独立原型，不等同生产实现已修复。
+- 本轮未修改生产checkpoint代码、checkpoint v2、lock metadata v1、durability policy、flock生命周期或CLI；未运行生产checkpoint完整回归套件。下一步56.273：形成最小生产补丁与正式集成测试方案，并保持Windows原生实现单独验收。
