@@ -480,3 +480,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 在Server2022 build20348 / NTFS上，同一目录对象同时持有一个带DELETE access的staging rename HANDLE和一个不带DELETE access的预打开RootDirectory HANDLE时，若staging HANDLE仍打开，nested rename也会STATUS_SHARING_VIOLATION；关闭staging HANDLE后，同一个旧RootDirectory HANDLE无需重开即可成功。按路径reopen同样成功。Server2025 build26100三个阶段均成功。
 - 因此Server2022至少有两个相关触发条件：RootDirectory自身DesiredAccess含DELETE，或同一目录对象上另一个DELETE-capable staging HANDLE仍保持打开。此前DELETE/share 2×2结果是在没有其它staging DELETE handle并发保留时测试的，范围需这样理解。
 - 另修正Native状态日志：负值NTSTATUS的IOSB raw字段不作为有效完成状态，non-pending时以调用返回值为准。数据与说明见`resources/datasets/win32-preopened-restricted-root-handle-concurrency-56-279.csv`和对应webpage；SRC-01-1157/1158。
+
+
+
+## 56.279 RootDirectory DELETE/share矩阵
+- Server 2022 build20348的reopened parent HANDLE 2×2显示：DesiredAccess含DELETE则失败，不含DELETE则成功；FILE_SHARE_DELETE单独加入不导致失败。Server 2025 build26100四种组合全部成功。
+- 这是独立的版本差异，不解释primary跨目录Win32 ERROR87；WDK minimum access下该case仍是Win32 87、Native class10/65 success。数据见`01_基础知识与术语/resources/datasets/win32-rootdirectory-delete-share-2x2-56-279.csv`。
