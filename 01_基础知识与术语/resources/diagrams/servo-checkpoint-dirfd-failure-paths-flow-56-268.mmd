@@ -1,0 +1,19 @@
+flowchart TD
+ A[Open parent directory FD] --> B[Create temp relative to directory FD]
+ B --> C{Creation succeeded?}
+ C -->|No| X[Propagate create error; do not unlink unconfirmed temp]
+ C -->|Yes| D[Write payload]
+ D --> E{Write and fsync succeeded?}
+ E -->|No| F[Relinquish owned FD and close once]
+ E -->|Yes| G[Relinquish owned FD and close once]
+ F --> H[Unlink temp using original directory FD]
+ G --> I[Replace target relative to original directory FD]
+ I --> J{Replace succeeded?}
+ J -->|Yes| K[Save completed in prototype]
+ J -->|No| H
+ H --> L{Cleanup succeeded?}
+ L -->|Yes| M[Propagate original operation or close error]
+ L -->|No| N[Propagate cleanup error; retain prior error in context; residue visible]
+ K --> O[Directory FD anchors parent object after parent rename]
+ O --> P[Target basename CAS remains unsolved]
+ P --> Q[dirfd replace can overwrite a competing target]
