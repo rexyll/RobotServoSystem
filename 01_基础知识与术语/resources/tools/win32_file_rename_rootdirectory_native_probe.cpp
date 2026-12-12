@@ -738,6 +738,224 @@ static bool run_reopened_root_handle_access_profile_case(
         source_cleanup && target_cleanup;
 }
 
+
+static bool run_preopened_restricted_root_handle_case(
+    const fs::path& source_dir,
+    const fs::path& target_dir
+) {
+    std::wprintf(L"\n=== PREOPENED_RESTRICTED_ROOT_HANDLE_MATRIX ===\n");
+
+    const fs::path staged_directory = target_dir / L"stage-restricted-root";
+    const fs::path published_directory = target_dir / L"published-restricted-root";
+    const fs::path old_anchor_source_path = source_dir / L"source-preopened-restricted-root.tmp";
+    const fs::path old_anchor_target_path =
+        published_directory / L"nested-preopened-restricted-root.tmp";
+    const fs::path reopened_source_path = source_dir / L"source-reopened-restricted-root.tmp";
+    const fs::path reopened_target_path =
+        published_directory / L"nested-reopened-restricted-root.tmp";
+
+    std::error_code ec;
+    fs::create_directories(staged_directory, ec);
+    if (ec) {
+        std::fprintf(stderr, "create restricted staged directory failed: %s\n",
+            ec.message().c_str());
+        return false;
+    }
+
+    const DWORD restricted_root_access =
+        FILE_LIST_DIRECTORY | FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE;
+    const DWORD staging_rename_access = restricted_root_access | DELETE;
+    const DWORD all_share_modes =
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+    const DWORD open_flags =
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT;
+
+    HANDLE parent_directory = open_directory(
+        target_dir, FILE_TRAVERSE | FILE_READ_ATTRIBUTES,
+        all_share_modes, open_flags);
+    HANDLE staging_rename_handle = open_directory(
+        staged_directory, staging_rename_access, all_share_modes, open_flags);
+    HANDLE preopened_restricted_root_handle = open_directory(
+        staged_directory, restricted_root_access, all_share_modes, open_flags);
+
+    if (parent_directory == INVALID_HANDLE_VALUE ||
+        staging_rename_handle == INVALID_HANDLE_VALUE ||
+        preopened_restricted_root_handle == INVALID_HANDLE_VALUE) {
+        print_error(L"Open restricted-root lifecycle handles", GetLastError());
+        if (parent_directory != INVALID_HANDLE_VALUE) CloseHandle(parent_directory);
+        if (staging_rename_handle != INVALID_HANDLE_VALUE) CloseHandle(staging_rename_handle);
+        if (preopened_restricted_root_handle != INVALID_HANDLE_VALUE) {
+            CloseHandle(preopened_restricted_root_handle);
+        }
+        return false;
+    }
+
+    FILE_ID_INFO staging_id_before{};
+    FILE_ID_INFO restricted_anchor_id_before{};
+    const bool staging_id_ok =
+        read_file_id(staging_rename_handle, staging_id_before, L"RESTRICTED_STAGE_BEFORE");
+    const bool anchor_id_ok =
+        read_file_id(preopened_restricted_root_handle, restricted_anchor_id_before,
+            L"PREOPENED_RESTRICTED_ROOT_BEFORE");
+    const bool same_directory_object_before =
+        staging_id_ok && anchor_id_ok &&
+        same_file_id(staging_id_before, restricted_anchor_id_before);
+
+    std::wprintf(
+        L"PREOPENED_RESTRICTED_ROOT_PROFILE DesiredAccess=0x%08lX "
+        L"ShareMode=0x%08lX OpenFlags=0x%08lX SAME_FILE_ID_BEFORE_RENAME=%d\n",
+        static_cast<unsigned long>(restricted_root_access),
+        static_cast<unsigned long>(all_share_modes),
+        static_cast<unsigned long>(open_flags),
+        same_directory_object_before ? 1 : 0);
+
+    const bool stage_rename_ok = native_rename_by_handle(
+        staging_rename_handle, parent_directory, L"published-restricted-root",
+        L"publish-staged-directory-for-restricted-root");
+    print_handle_final_path(
+        preopened_restricted_root_handle, L"PREOPENED_RESTRICTED_ROOT_FINAL_PATH");
+    FILE_ID_INFO staging_id_after{};
+    FILE_ID_INFO restricted_anchor_id_after{};
+    const bool staging_after_ok =
+        read_file_id(staging_rename_handle, staging_id_after, L"RESTRICTED_STAGE_AFTER");
+    const bool anchor_after_ok =
+        read_file_id(preopened_restricted_root_handle, restricted_anchor_id_after,
+            L"PREOPENED_RESTRICTED_ROOT_AFTER_RENAME");
+    const bool same_directory_object_after =
+        staging_after_ok && anchor_after_ok &&
+        same_file_id(staging_id_after, restricted_anchor_id_after);
+    const bool published_directory_visible = fs::is_directory(published_directory);
+
+    std::wprintf(
+        L"RESTRICTED_STAGE_RENAME_OK=%d SAME_OBJECT_AFTER_RENAME=%d "
+        L"PUBLISHED_DIRECTORY_VISIBLE=%d\n",
+        stage_rename_ok ? 1 : 0, same_directory_object_after ? 1 : 0,
+        published_directory_visible ? 1 : 0);
+
+    if (!stage_rename_ok || !same_directory_object_after ||
+        !published_directory_visible) {
+        CloseHandle(preopened_restricted_root_handle);
+        CloseHandle(staging_rename_handle);
+        CloseHandle(parent_directory);
+        return false;
+    }
+
+    HANDLE old_anchor_source = create_source(
+        old_anchor_source_path, FILE_SHARE_READ | FILE_SHARE_WRITE);
+    if (old_anchor_source == INVALID_HANDLE_VALUE) {
+        print_error(L"Create source for preopened restricted root", GetLastError());
+        CloseHandle(preopened_restricted_root_handle);
+        CloseHandle(staging_rename_handle);
+        CloseHandle(parent_directory);
+        return false;
+    }
+
+    FILE_ID_INFO old_anchor_source_before{};
+    const bool old_anchor_source_before_ok =
+        read_file_id(old_anchor_source, old_anchor_source_before,
+            L"PREOPENED_ROOT_SOURCE_BEFORE");
+    const bool rename_via_preopened_restricted_root = native_rename_by_handle(
+        old_anchor_source, preopened_restricted_root_handle,
+        L"nested-preopened-restricted-root.tmp",
+        L"rename-via-preopened-restricted-root-after-directory-move");
+    const bool old_anchor_target_matches = observe_target_before_cwd_restore(
+        old_anchor_target_path, old_anchor_source,
+        L"PREOPENED_RESTRICTED_ROOT_AFTER_DIRECTORY_MOVE");
+    FILE_ID_INFO old_anchor_source_after{};
+    const bool old_anchor_source_after_ok =
+        read_file_id(old_anchor_source, old_anchor_source_after,
+            L"PREOPENED_ROOT_SOURCE_AFTER");
+    const bool old_anchor_source_stable =
+        old_anchor_source_before_ok && old_anchor_source_after_ok &&
+        same_file_id(old_anchor_source_before, old_anchor_source_after);
+
+    std::wprintf(
+        L"PREOPENED_RESTRICTED_ROOT_RENAME_SUCCESS=%d TARGET_MATCH=%d "
+        L"SOURCE_IDENTITY_STABLE=%d\n",
+        rename_via_preopened_restricted_root ? 1 : 0,
+        old_anchor_target_matches ? 1 : 0, old_anchor_source_stable ? 1 : 0);
+
+    // Keep the old restricted handle open while opening another handle by the
+    // new path. Both handles are restricted (no DELETE DesiredAccess), so this
+    // comparison changes only when the handle was opened.
+    HANDLE reopened_restricted_root_handle = open_directory(
+        published_directory, restricted_root_access, all_share_modes, open_flags);
+    bool reopen_ok = reopened_restricted_root_handle != INVALID_HANDLE_VALUE;
+    bool reopened_rename_ok = false;
+    bool reopened_target_matches = false;
+    bool reopened_source_stable = false;
+
+    HANDLE reopened_source = INVALID_HANDLE_VALUE;
+    if (!reopen_ok) {
+        print_error(L"Reopen restricted root after move", GetLastError());
+    } else {
+        reopened_source = create_source(
+            reopened_source_path, FILE_SHARE_READ | FILE_SHARE_WRITE);
+        if (reopened_source == INVALID_HANDLE_VALUE) {
+            print_error(L"Create source for reopened restricted root", GetLastError());
+            reopen_ok = false;
+        } else {
+            FILE_ID_INFO reopened_source_before{};
+            const bool reopened_before_ok =
+                read_file_id(reopened_source, reopened_source_before,
+                    L"REOPENED_RESTRICTED_ROOT_SOURCE_BEFORE");
+            reopened_rename_ok = native_rename_by_handle(
+                reopened_source, reopened_restricted_root_handle,
+                L"nested-reopened-restricted-root.tmp",
+                L"rename-via-reopened-restricted-root-after-directory-move");
+            reopened_target_matches = observe_target_before_cwd_restore(
+                reopened_target_path, reopened_source, L"REOPENED_RESTRICTED_ROOT");
+            FILE_ID_INFO reopened_source_after{};
+            const bool reopened_after_ok =
+                read_file_id(reopened_source, reopened_source_after,
+                    L"REOPENED_RESTRICTED_ROOT_SOURCE_AFTER");
+            reopened_source_stable = reopened_before_ok && reopened_after_ok &&
+                same_file_id(reopened_source_before, reopened_source_after);
+        }
+    }
+
+    std::wprintf(
+        L"REOPENED_RESTRICTED_ROOT_RENAME_SUCCESS=%d TARGET_MATCH=%d "
+        L"SOURCE_IDENTITY_STABLE=%d\n",
+        reopened_rename_ok ? 1 : 0,
+        reopened_target_matches ? 1 : 0,
+        reopened_source_stable ? 1 : 0);
+
+    if (reopened_source != INVALID_HANDLE_VALUE) CloseHandle(reopened_source);
+    if (reopened_restricted_root_handle != INVALID_HANDLE_VALUE) {
+        CloseHandle(reopened_restricted_root_handle);
+    }
+    CloseHandle(old_anchor_source);
+    CloseHandle(preopened_restricted_root_handle);
+    CloseHandle(staging_rename_handle);
+    CloseHandle(parent_directory);
+
+    const bool cleanup_old_source = cleanup_probe_path(
+        old_anchor_source_path, L"PREOPENED_RESTRICTED_ROOT_SOURCE_FILE");
+    const bool cleanup_old_target = cleanup_probe_path(
+        old_anchor_target_path, L"PREOPENED_RESTRICTED_ROOT_TARGET_FILE");
+    const bool cleanup_reopened_source = cleanup_probe_path(
+        reopened_source_path, L"REOPENED_RESTRICTED_ROOT_SOURCE_FILE");
+    const bool cleanup_reopened_target = cleanup_probe_path(
+        reopened_target_path, L"REOPENED_RESTRICTED_ROOT_TARGET_FILE");
+    const bool cleanup_ok = cleanup_old_source && cleanup_old_target &&
+        cleanup_reopened_source && cleanup_reopened_target;
+
+    std::wprintf(
+        L"PREOPENED_RESTRICTED_ROOT_HANDLE_CASE_SUMMARY STAGE_RENAME=%d "
+        L"SAME_OBJECT=%d PREOPENED_HANDLE_RENAME=%d REOPENED_HANDLE_RENAME=%d "
+        L"CLEANUP_OK=%d\n",
+        stage_rename_ok ? 1 : 0, same_directory_object_after ? 1 : 0,
+        rename_via_preopened_restricted_root ? 1 : 0,
+        reopened_rename_ok ? 1 : 0, cleanup_ok ? 1 : 0);
+
+    return stage_rename_ok && same_directory_object_before &&
+        same_directory_object_after &&
+        rename_via_preopened_restricted_root && old_anchor_target_matches &&
+        old_anchor_source_stable && reopen_ok && reopened_rename_ok &&
+        reopened_target_matches && reopened_source_stable && cleanup_ok;
+}
+
 int wmain() {
     wchar_t temp[MAX_PATH] = {};
     const DWORD count = GetTempPathW(MAX_PATH, temp);
@@ -862,6 +1080,8 @@ int wmain() {
     );
     const bool renamed_root_directory_handle_reuse =
         run_renamed_root_directory_handle_reuse_case(source_dir, target_dir);
+    const bool preopened_restricted_root_handle =
+        run_preopened_restricted_root_handle_case(source_dir, target_dir);
     // Reproduce the same-parent access/buffer profile discussed in Microsoft
     // Q&A: 0x81 = FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES (no TRAVERSE),
     // source share READ, directory share READ|WRITE, no explicit NUL, and
@@ -934,6 +1154,7 @@ int wmain() {
         L"cross_dir_legacy_wdk_minimum_buffer=%d "
         L"cross_dir_ex_wdk_minimum_buffer=%d "
         L"renamed_root_directory_handle_reuse=%d "
+        L"preopened_restricted_root_handle=%d "
         L"same_dir_root_handle_qna_0x81_no_nul=%d "
         L"same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer=%d "
         L"profile_no_delete_access_no_delete_share=%d "
@@ -949,6 +1170,7 @@ int wmain() {
         cross_dir_legacy_wdk_minimum_buffer ? 1 : 0,
         cross_dir_ex_wdk_minimum_buffer ? 1 : 0,
         renamed_root_directory_handle_reuse ? 1 : 0,
+        preopened_restricted_root_handle ? 1 : 0,
         same_dir_root_handle_qna_0x81_no_nul ? 1 : 0,
         same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer ? 1 : 0,
         profile_no_delete_access_no_delete_share ? 1 : 0,
