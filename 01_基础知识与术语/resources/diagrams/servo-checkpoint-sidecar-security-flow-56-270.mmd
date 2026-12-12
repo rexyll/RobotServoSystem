@@ -16,6 +16,8 @@ flowchart TD
  K -->|No| M[Use lock for checkpoint lifecycle]
  M --> N[Do not unlink or recreate sidecar]
  N --> O[Restrict parent-directory write permissions]
+ O --> P[Mode 0500 blocks sidecar create and rename]
+ P --> Q[Existing sidecar may still be opened and locked if file mode permits]
  P[Linux openat2 RESOLVE_NO_SYMLINKS] --> B
  Q[macOS O_NOFOLLOW_ANY] --> B
  R[Windows CreateFileW reparse inspection] --> S[Separate Windows implementation/CI]
