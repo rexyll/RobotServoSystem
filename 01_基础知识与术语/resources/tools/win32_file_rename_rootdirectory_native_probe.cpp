@@ -393,8 +393,8 @@ int wmain() {
         L"same-dir-root-handle-ab", true, true, false, true
     );
     const bool absolute_ok = run_case(
-        source_dir, target_dir, L"absolute-null-root",
-        L"absolute-null-root", false, false, true, false
+        source_dir, target_dir, L"absolute-null-root-with-nul",
+        L"absolute-null-root", false, false, true, true
     );
     const bool cross_dir_no_nul = run_case(
         source_dir, target_dir, L"cross-dir-root-handle-no-nul",
