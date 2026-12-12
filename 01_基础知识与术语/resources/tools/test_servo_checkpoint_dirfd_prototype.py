@@ -391,7 +391,36 @@ class CheckpointDirectoryFdPrototypeTests(unittest.TestCase):
                 holder.join(15)
                 self.assertIsNotNone(holder.exitcode)
                 fcntl.flock(contender_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                fcntl.flock(contender_fd, fcntl.LOCK_UN)
+                try:
+                    parent_fd = self._open_dir(Path(root))
+                    try:
+                        (Path(root) / "checkpoint.json").write_bytes(b"old checkpoint")
+                        expected = os.stat(
+                            "checkpoint.json", dir_fd=parent_fd, follow_symlinks=False
+                        )
+                        self._write_at(
+                            parent_fd, ".checkpoint.json.cooperative.tmp", b"new checkpoint"
+                        )
+                        current = os.stat(
+                            "checkpoint.json", dir_fd=parent_fd, follow_symlinks=False
+                        )
+                        self.assertEqual(
+                            (expected.st_dev, expected.st_ino),
+                            (current.st_dev, current.st_ino),
+                        )
+                        os.replace(
+                            ".checkpoint.json.cooperative.tmp",
+                            "checkpoint.json",
+                            src_dir_fd=parent_fd,
+                            dst_dir_fd=parent_fd,
+                        )
+                        self.assertEqual(
+                            self._read_at(parent_fd, "checkpoint.json"), b"new checkpoint"
+                        )
+                    finally:
+                        os.close(parent_fd)
+                finally:
+                    fcntl.flock(contender_fd, fcntl.LOCK_UN)
                 self.assertTrue(Path(lock_path).exists())
             finally:
                 if holder.is_alive():
