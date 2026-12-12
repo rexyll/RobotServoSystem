@@ -674,6 +674,70 @@ static bool run_renamed_root_directory_handle_reuse_case(
         cleanup_reopened_source && cleanup_reopened_target;
 }
 
+static bool run_reopened_root_handle_access_profile_case(
+    const fs::path& source_dir,
+    const fs::path& target_dir,
+    const wchar_t* label,
+    DWORD root_desired_access,
+    DWORD root_share_mode,
+    DWORD root_open_flags
+) {
+    const fs::path published_directory = target_dir / L"published-child";
+    const std::wstring stem = std::wstring(L"source-") + label + L".tmp";
+    const std::wstring basename = std::wstring(L"nested-") + label + L".tmp";
+    const fs::path source_path = source_dir / stem;
+    const fs::path target_path = published_directory / basename;
+
+    std::wprintf(L"\n=== REOPENED_ROOT_PROFILE %ls ===\n", label);
+    std::wprintf(
+        L"ROOT_PROFILE DesiredAccess=0x%08lX ShareMode=0x%08lX Flags=0x%08lX\n",
+        static_cast<unsigned long>(root_desired_access),
+        static_cast<unsigned long>(root_share_mode),
+        static_cast<unsigned long>(root_open_flags));
+
+    HANDLE root = open_directory(
+        published_directory, root_desired_access, root_share_mode, root_open_flags);
+    if (root == INVALID_HANDLE_VALUE) {
+        print_error(L"OPEN_REOPENED_ROOT_PROFILE_ERROR", GetLastError());
+        return false;
+    }
+    HANDLE source = create_source(
+        source_path, FILE_SHARE_READ | FILE_SHARE_WRITE);
+    if (source == INVALID_HANDLE_VALUE) {
+        print_error(L"CREATE_PROFILE_SOURCE_ERROR", GetLastError());
+        CloseHandle(root);
+        return false;
+    }
+
+    FILE_ID_INFO source_before{};
+    const bool before_ok =
+        read_file_id(source, source_before, L"PROFILE_SOURCE_BEFORE");
+    const bool rename_ok = native_rename_by_handle(
+        source, root, basename, label);
+    const bool target_matches = observe_target_before_cwd_restore(
+        target_path, source, label);
+    FILE_ID_INFO source_after{};
+    const bool after_ok =
+        read_file_id(source, source_after, L"PROFILE_SOURCE_AFTER");
+    const bool identity_stable =
+        before_ok && after_ok && same_file_id(source_before, source_after);
+
+    CloseHandle(source);
+    CloseHandle(root);
+    const bool source_cleanup = cleanup_probe_path(
+        source_path, L"PROFILE_SOURCE_FILE");
+    const bool target_cleanup = cleanup_probe_path(
+        target_path, L"PROFILE_TARGET_FILE");
+
+    std::wprintf(
+        L"REOPENED_ROOT_PROFILE_SUMMARY %ls RENAME=%d TARGET_MATCH=%d "
+        L"SOURCE_ID_STABLE=%d CLEANUP_OK=%d\n",
+        label, rename_ok ? 1 : 0, target_matches ? 1 : 0,
+        identity_stable ? 1 : 0, source_cleanup && target_cleanup ? 1 : 0);
+    return rename_ok && target_matches && identity_stable &&
+        source_cleanup && target_cleanup;
+}
+
 int wmain() {
     wchar_t temp[MAX_PATH] = {};
     const DWORD count = GetTempPathW(MAX_PATH, temp);
@@ -801,6 +865,24 @@ int wmain() {
         sizeof(FILE_RENAME_INFO) - offsetof(FILE_RENAME_INFO, FileName)
     );
 
+    // Server 2022 initially reports STATUS_SHARING_VIOLATION for both the
+    // self-renamed and reopened handles with the ParaDev profile. Split the
+    // reopened-handle path into access/share factors: remove DELETE access,
+    // add FILE_SHARE_DELETE, then reduce access to the WDK minimum.
+    const bool profile_no_delete_access = run_reopened_root_handle_access_profile_case(
+        source_dir, target_dir, L"no-delete-access",
+        retained_directory_access, retained_directory_share,
+        retained_directory_flags);
+    const bool profile_with_delete_share = run_reopened_root_handle_access_profile_case(
+        source_dir, target_dir, L"with-delete-share",
+        staged_directory_access,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        retained_directory_flags);
+    const bool profile_wdk_minimum = run_reopened_root_handle_access_profile_case(
+        source_dir, target_dir, L"wdk-minimum-access",
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES,
+        retained_directory_share, retained_directory_flags);
+
     std::wprintf(
         L"\nSUMMARY absolute_null_root=%d same_dir_null_root_no_nul=%d "
         L"same_dir_null_root_with_nul=%d same_dir_root_handle_no_nul=%d "
@@ -812,7 +894,9 @@ int wmain() {
         L"cross_dir_extended_info_minimal_access_with_nul=%d "
         L"renamed_root_directory_handle_reuse=%d "
         L"same_dir_root_handle_qna_0x81_no_nul=%d "
-        L"same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer=%d\n",
+        L"same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer=%d "
+        L"profile_no_delete_access=%d profile_with_delete_share=%d "
+        L"profile_wdk_minimum=%d\n",
         absolute_ok ? 1 : 0, same_dir_no_nul ? 1 : 0,
         same_dir_with_nul ? 1 : 0, same_dir_root_no_nul ? 1 : 0,
         same_dir_root_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
@@ -822,7 +906,10 @@ int wmain() {
         cross_dir_extended_info_minimal_access_with_nul ? 1 : 0,
         renamed_root_directory_handle_reuse ? 1 : 0,
         same_dir_root_handle_qna_0x81_no_nul ? 1 : 0,
-        same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer ? 1 : 0
+        same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer ? 1 : 0,
+        profile_no_delete_access ? 1 : 0,
+        profile_with_delete_share ? 1 : 0,
+        profile_wdk_minimum ? 1 : 0
     );
     fs::remove_all(root, ec);
     std::wprintf(L"PROBE_ROOT_CLEANUP_OK=%d ERROR=%lu\n",
