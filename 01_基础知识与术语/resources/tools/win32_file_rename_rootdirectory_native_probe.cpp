@@ -453,8 +453,12 @@ static bool native_rename_by_handle(
     const wchar_t* label
 ) {
     const size_t name_bytes = basename.size() * sizeof(wchar_t);
-    const size_t prefix = offsetof(FILE_RENAME_INFO, FileName);
-    const size_t total = prefix + name_bytes + sizeof(wchar_t);
+    // Match ctypes.create_string_buffer(sizeof(_FILE_RENAME_INFO) + len(encoded)):
+    // FILE_NAME begins at byte offset 20, x64 struct size is 24, the zero-filled
+    // allocation therefore leaves four zero padding bytes after the name. The
+    // Win32 FileNameLength remains the exact UTF-16 byte count; no explicit NUL
+    // is included in that count.
+    const size_t total = sizeof(FILE_RENAME_INFO) + name_bytes;
     std::vector<unsigned char> storage(total, 0);
     auto* info = reinterpret_cast<FILE_RENAME_INFO*>(storage.data());
     info->ReplaceIfExists = FALSE;
@@ -463,12 +467,12 @@ static bool native_rename_by_handle(
     if (name_bytes != 0) {
         std::memcpy(info->FileName, basename.data(), name_bytes);
     }
-    info->FileName[basename.size()] = L'\\0';
     std::wprintf(
         L"NATIVE_RENAME_INPUT label=%ls ROOT=%p FileNameLength=%lu "
-        L"BUFFER_LENGTH=%zu basename=%ls\n",
+        L"BUFFER_LENGTH=%zu NAME_OFFSET=%zu STRUCT_SIZE=%zu basename=%ls\n",
         label, root_directory, static_cast<unsigned long>(info->FileNameLength),
-        total, basename.c_str());
+        total, offsetof(FILE_RENAME_INFO, FileName), sizeof(FILE_RENAME_INFO),
+        basename.c_str());
     return invoke_nt_set_information_file_diagnostic(
         source, info, static_cast<ULONG>(total), 10UL, label);
 }
