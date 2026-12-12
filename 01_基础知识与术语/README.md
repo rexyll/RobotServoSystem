@@ -1999,3 +1999,8 @@
 - 第三方Windows 10 build19045 / NTFS独立报告称，目录HANDLE自身rename后继续作为后续RootDirectory会STATUS_SHARING_VIOLATION，关闭重开后成功；其PR #2未合并。
 - 本仓库Windows Server 2025 build26100 / NTFS在精确匹配目录DesiredAccess 0x001100A1、ShareMode READ|WRITE、open flags与ctypes FILE_RENAME_INFO buffer结构后，old-handle复用和reopen两种方式均成功，目标身份与source匹配。
 - 该差异尚未解释，不否定Win10结果或直接采用reopen方案。归档CSV和方法说明见resources/datasets/win32-renamed-root-handle-lifecycle-56-279.csv、resources/webpages/windows-renamed-root-handle-lifecycle-56-279.md；来源SRC-01-1148至1150。
+
+
+## 56.279 same-parent RootDirectory 0x81 实验
+- Server2025 build26100 / NTFS上，same-parent非空RootDirectory 0x81（LIST_DIRECTORY|READ_ATTRIBUTES，无TRAVERSE）且无显式NUL时，Win32 FileRenameInfo仍返回87；同一HANDLE/缓冲区的Native class10返回STATUS_SUCCESS并完成rename，File ID匹配。
+- 当前runner的结果说明缺少FILE_TRAVERSE不能单独解释该87；本次100-byte buffer比WDK DDI最小长度说明短4 bytes，Native成功仅是观察，不是兼容性契约。归档CSV/方法见resources/datasets/win32-same-parent-rootdirectory-access-0x81-56-279.csv和resources/webpages/windows-same-parent-rootdirectory-access-0x81-56-279.md。
