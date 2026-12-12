@@ -3930,11 +3930,24 @@ runpy.run_path(tool_path, run_name="__main__")
                 owner_stdout, owner_stderr = owner.communicate(timeout=10)
                 self.assertEqual(owner.returncode, -signal.SIGKILL)
                 self.assertFalse(killed_output.exists())
-                interrupted = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+                interrupted_bytes = checkpoint_path.read_bytes()
+                interrupted = json.loads(interrupted_bytes.decode("utf-8"))
                 self.assertEqual(interrupted["status"], "IN_PROGRESS")
-                self.assertEqual(interrupted["replicate_cache"], checkpoint_before_kill["replicate_cache"])
+                interrupted_durable_attempts = sum(
+                    len(state.get("attempt_records", []))
+                    for state in interrupted.get("replicate_cache", {}).values()
+                    if isinstance(state, dict)
+                )
+                # The owner may finish another atomic checkpoint publication
+                # between our pre-kill snapshot and SIGKILL. Only require that
+                # the post-exit durable state does not regress; exact equality
+                # with the earlier observation is a scheduling race.
+                self.assertGreaterEqual(
+                    interrupted_durable_attempts, durable_attempts
+                )
                 with _checkpoint_lock(checkpoint_path, case):
                     self.assertTrue(lock_path.exists())
+                    self.assertEqual(checkpoint_path.read_bytes(), interrupted_bytes)
                 resumed = subprocess.run(
                     command + ["--output", str(recovered_output)],
                     cwd=str(module_dir), env=environment, capture_output=True,
