@@ -8,6 +8,7 @@ on:
       - "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py"
       - "01_基础知识与术语/resources/tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py"
       - "01_基础知识与术语/resources/tools/test_servo_win32_handle_prototype.py"
+      - "01_基础知识与术语/resources/tools/win32_file_rename_rootdirectory_native_probe.cpp"
       - ".github/workflows/servo-checkpoint-dirfd-prototype.yml"
   workflow_dispatch:
 permissions:
@@ -46,3 +47,15 @@ jobs:
           python-version: "3.x"
       - name: Run Win32 HANDLE metadata, lock and directory-relative rename tests
         run: python "01_基础知识与术语/resources/tools/test_servo_win32_handle_prototype.py"
+      - name: Configure MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Build native Win32 FILE_RENAME_INFO probe
+        shell: pwsh
+        run: |
+          cl /nologo /std:c++17 /EHsc /W4 "01_基础知识与术语/resources/tools/win32_file_rename_rootdirectory_native_probe.cpp" /Fe:win32_file_rename_rootdirectory_native_probe.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run native Win32 FILE_RENAME_INFO probe
+        shell: pwsh
+        run: |
+          .\win32_file_rename_rootdirectory_native_probe.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
