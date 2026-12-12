@@ -455,5 +455,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 ## 56.279 same-parent RootDirectory 0x81补充诊断
 - 在Windows Server 2025 build26100 / NTFS上，same-parent非空RootDirectory、DesiredAccess=0x81（LIST_DIRECTORY|READ_ATTRIBUTES，无TRAVERSE）、source share READ、root share READ|WRITE、无显式NUL的相对basename，Win32 wrapper仍返回87；相同HANDLE/缓冲区经Native class10返回NTSTATUS0并完成rename，target/source File ID匹配。
-- 因此当前runner中的87不能单独归因于RootDirectory缺少FILE_TRAVERSE。注意本次100-byte buffer短于WDK DDI长度说明4 bytes；仅记录为观察，不作为支持的长度契约。
+- 因此当前runner中的87不能单独归因于RootDirectory缺少FILE_TRAVERSE。Microsoft Q&A答复指出Win32文档允许relative FileName配non-null RootDirectory且未排除same-parent；WDK Native DDI的NULL-root guidance不是Win32禁止条款，因此此case不是已确认契约违规。注意本次100-byte buffer短于WDK DDI长度说明4 bytes；仅记录为观察，不作为支持的长度契约。
 - 数据与方法见resources/datasets/win32-same-parent-rootdirectory-access-0x81-56-279.csv和resources/webpages/windows-same-parent-rootdirectory-access-0x81-56-279.md；CI Run 48982896107与48982896164均success。
