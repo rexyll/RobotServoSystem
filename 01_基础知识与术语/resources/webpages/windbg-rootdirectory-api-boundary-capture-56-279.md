@@ -14,7 +14,7 @@ Microsoft Learn说明WinDbg可进行user-mode实时调试；`bp`/`bu`用于设�
 ## 安全边界
 
 - 只对隔离的`win32_file_rename_rootdirectory_native_probe.exe`运行，不附加生产服务或正在写checkpoint的进程。
-- 使用x64 WinDbg调试x64探针；以普通用户身份调试由同一用户启动的进程即可，若本机权限策略要求提升则按本机策略执行。 首次运行前创建日志目录`C:\Temp`，使`.logopen`能写入目标文件。
+- 使用x64 WinDbg调试x64探针；以普通用户身份调试由同一用户启动的进程即可，若本机权限策略要求提升则按本机策略执行。 首次运行前创建日志目录`C:\Temp`，使`.logopen`能写入目标文件。 首次运行前创建日志目录`C:\Temp`，以确保`.logopen`可以写入trace日志。
 - 探针仅在临时目录创建/重命名自有测试文件；不传入任意用户路径、不使用已有文件作为替换目标。
 - 不在生产代码中引入Native API。WinDbg捕获只用于识别Win32到Native的调用边界。
 
