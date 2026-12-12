@@ -8,4 +8,4 @@ Windows,FILE_RENAME_INFO_layout,SDK_definition,offsetof_FileName,not_applicable,
 Windows,os_version_probe,RtlGetVersion,not_applicable,not_applicable,NTFS,26100,10.0_build_26100,pass,GetVersionEx was misleading without manifest
 CI,win32_native_probe,MSVC_C++17,not_applicable,not_applicable,NTFS,26100,job_success,pass,Run 48967921163 Windows job
 CI,posix_macos,dirfd_and_formal_suite,not_applicable,not_applicable,APFS,macOS_runner,job_success,pass,Run 48967921163 macOS job
-CI,posix_linux,dirfd_and_formal_suite,not_applicable,not_applicable,ext4_runner,Ubuntu_runner,Run_48967808257_success;Run_48967921163_pending_at_record_time,partial,Run 48967808257 Linux formal suite 107 tests and ancestor suite 4 tests passed
+CI,posix_linux,dirfd_and_formal_suite,not_applicable,not_applicable,ext4_runner,Ubuntu_runner,Run_48967921163_success,pass,27 dirfd prototype tests with 2 skips; ancestor suite 4/4; formal checkpoint/CLI 107 tests
