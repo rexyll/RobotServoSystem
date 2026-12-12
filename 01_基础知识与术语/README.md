@@ -2027,3 +2027,9 @@
 - Server2022 build20348 / NTFS上，另一个仍打开的同目录DELETE-capable staging HANDLE会让不含DELETE的预打开RootDirectory HANDLE返回STATUS_SHARING_VIOLATION；关闭staging HANDLE后，同一旧RootDirectory句柄不重开即可成功，按路径reopen也成功。Server2025 build26100不受此条件影响。
 - 与之前2×2结合，Server2022至少存在两种相关sharing violation条件：RootDirectory自身含DELETE access，或同目录另一个DELETE-capable staging handle仍打开。2×2数据是在没有其它staging DELETE handle并发保留情况下测得。
 - 原始数据/说明见`resources/datasets/win32-preopened-restricted-root-handle-concurrency-56-279.csv`、`resources/webpages/windows-preopened-restricted-root-handle-concurrency-56-279.md`；SRC-01-1157/1158。Native IOSB对负值立即返回状态现标记无效，使用NTSTATUS返回值。
+
+
+
+## 56.279 RootDirectory DELETE/share矩阵
+- Server 2022 build20348：reopened parent HANDLE的DesiredAccess含DELETE时失败，不含DELETE时成功；FILE_SHARE_DELETE单独加入不触发失败。Server 2025 build26100四种组合均成功。
+- 不要将该版本差异误当成primary跨目录Win32 ERROR87根因；WDK minimum access下基础Win32 case仍87、Native class10/65成功。归档CSV：`resources/datasets/win32-rootdirectory-delete-share-2x2-56-279.csv`。
