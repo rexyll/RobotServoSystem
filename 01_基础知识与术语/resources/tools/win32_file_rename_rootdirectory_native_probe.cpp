@@ -156,10 +156,11 @@ static bool cleanup_probe_path(const fs::path& path, const wchar_t* label) {
     return removed != FALSE;
 }
 
-// Diagnostic-only mirror of the kernel DDI contract. This deliberately
-// resolves the ntdll export at runtime and is never used by production code.
-// The WDK documents NtSetInformationFile as a kernel-mode DDI; invoking the
-// native user-mode entry point here is an unsupported diagnostic experiment.
+// Diagnostic-only comparison against the Native system-service entry point.
+// The WDK NtSetInformationFile documentation says user-mode callers use the
+// Nt name (rather than Zw); this probe resolves the ntdll export at runtime.
+// It is outside the ordinary Win32 application API surface and is never used
+// by production code; no compatibility guarantee is assumed.
 struct NativeIoStatusBlockProbe {
     union {
         LONG Status;
