@@ -1,0 +1,71 @@
+; WinDbg x64 user-mode capture for the RootDirectory FILE_RENAME_INFO probe
+; Run this only against the disposable native probe, not a production process.
+; Start the probe from WinDbg so breakpoints are installed before its first API call.
+
+.symfix C:\Symbols
+.reload /f
+.logopen /t C:\Temp\rootdirectory-win32-native-trace.txt
+vertarget
+lm m kernelbase
+x kernelbase!*SetFileInformationByHandle*
+x ntdll!NtSetInformationFile
+
+; Deferred breakpoints: wrapper entry and Native system-service entry.
+bu KERNELBASE!SetFileInformationByHandle
+bu ntdll!NtSetInformationFile
+g
+
+; At KERNELBASE!SetFileInformationByHandle entry (x64):
+; RCX=source HANDLE, RDX=FILE_INFO_BY_HANDLE_CLASS, R8=buffer, R9=buffer length.
+; Save the wrapper return address, then set a one-shot breakpoint there.
+; Inspect the source HANDLE, RootDirectory HANDLE at buffer+8, FileNameLength at +0x10,
+; FileName at +0x14, and the complete 114-byte test buffer.
+; Commands to enter manually at this breakpoint:
+; .printf "\n=== WIN32 WRAPPER ENTRY ===\n"
+; r rcx rdx r8 r9
+; r @$t4 = poi(@rsp)
+; bp @$t4
+; !handle @rcx f
+; !handle poi(@r8+8) f
+; dd @r8 L5
+; db @r8 L72
+; du @r8+14
+; kb
+; g  ; if Native breakpoint fires first, inspect it before continuing
+
+; At ntdll!NtSetInformationFile entry (x64):
+; RCX=FileHandle, RDX=IO_STATUS_BLOCK*, R8=FILE_INFORMATION*, R9=Length,
+; fifth argument FILE_INFORMATION_CLASS is at [RSP+0x28] at function entry.
+; Save the IO_STATUS_BLOCK pointer before stepping out.
+; Commands to enter manually:
+; .printf "\n=== NATIVE SERVICE ENTRY ===\n"
+; r rcx rdx r8 r9
+; r @$t0 = @rdx
+; r @$t1 = @r8
+; r @$t2 = @r9
+; r @$t3 = poi(@rsp+28)
+; ? @$t3
+; !handle @rcx f
+; !handle poi(@r8+8) f
+; dd @r8 L5
+; db @r8 L72
+; du @r8+14
+; kb
+; gu  ; execute until NtSetInformationFile returns to its caller
+; .printf "\n=== NATIVE SERVICE RETURN ===\n"
+; r eax
+; dd @$t0 L1   ; IO_STATUS_BLOCK.Status / NTSTATUS
+; dq @$t0+8 L1 ; IO_STATUS_BLOCK.Information on x64
+; g
+
+; At the one-shot wrapper return breakpoint:
+; .printf "\n=== WIN32 WRAPPER RETURN ===\n"
+; r eax        ; BOOL result: zero means FALSE
+; kb
+; g            ; the probe immediately captures GetLastError after this call
+
+; Repeat for FileRenameInfo (Win32 class 3 / Native class 10) and
+; FileRenameInfoEx (Win32 class 22 / Native class 65).
+; At NtSetInformationFile, use `kb` to distinguish a call originating inside
+; KERNELBASE!SetFileInformationByHandle from the probe's direct diagnostic call.
+; Close the log with `.logclose` after the probe completes.
