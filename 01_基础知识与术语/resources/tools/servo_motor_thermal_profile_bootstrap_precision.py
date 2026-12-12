@@ -1578,6 +1578,18 @@ def _fsync_directory(directory_path, durability_mode="os-fsync"):
         os.close(directory_fd)
 
 
+def _sync_checkpoint_directory_descriptor(parent_dir_fd, durability_mode):
+    """Sync a duplicate of the pinned parent FD and close it before output publication."""
+    directory_fd = os.dup(parent_dir_fd)
+    try:
+        if not stat.S_ISDIR(os.fstat(directory_fd).st_mode):
+            raise OSError(errno.ENOTDIR, "pinned checkpoint descriptor is not a directory")
+        _sync_checkpoint_descriptor(directory_fd, durability_mode)
+    finally:
+        closing_fd, directory_fd = directory_fd, None
+        os.close(closing_fd)
+
+
 def _save_checkpoint_atomic_at(path, checkpoint_payload, durability_mode, parent_dir_fd):
     """Atomically save through one pinned directory FD, including cleanup and directory sync."""
     path = Path(path)
@@ -1652,7 +1664,7 @@ def _save_checkpoint_atomic_at(path, checkpoint_payload, durability_mode, parent
             dst_dir_fd=parent_dir_fd,
         )
         temporary_created = False
-        _sync_checkpoint_descriptor(parent_dir_fd, durability_mode)
+        _sync_checkpoint_directory_descriptor(parent_dir_fd, durability_mode)
         _verify_checkpoint_parent_path(parent_dir_fd, parent_path)
     finally:
         if temporary_fd is not None:
