@@ -399,16 +399,17 @@ class Win32HandlePrototypeTests(unittest.TestCase):
                     )
                     self.assertFalse(replacement_target.exists())
                     self.assertEqual(_file_identity(directory_handle), directory_identity)
-                    self.assertEqual(
-                        _file_identity(source_handle),
-                        _file_identity(
-                            _open_file_handle(
-                                displaced / "result.json",
-                                GENERIC_READ | READ_CONTROL,
-                                FILE_SHARE_ALL,
-                            )
-                        ),
-                    )
+                    with _owned_handle(
+                        _open_file_handle(
+                            displaced / "result.json",
+                            GENERIC_READ | READ_CONTROL,
+                            FILE_SHARE_ALL,
+                        )
+                    ) as relocated_handle:
+                        self.assertEqual(
+                            _file_identity(source_handle),
+                            _file_identity(relocated_handle),
+                        )
 
     def test_file_id_link_count_and_dacl_are_read_by_handle(self):
         with tempfile.TemporaryDirectory(prefix="servo-win32-metadata-") as root:
@@ -483,9 +484,10 @@ class Win32HandlePrototypeTests(unittest.TestCase):
             with _owned_handle(_open_directory_handle(link)) as link_handle:
                 info = _attribute_tag_info(link_handle)
                 self.assertTrue(info.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
-                self.assertEqual(_file_identity(link_handle)[0], _file_identity(
-                    _open_directory_handle(target)
-                )[0])
+                with _owned_handle(_open_directory_handle(target)) as target_handle:
+                    self.assertEqual(
+                        _file_identity(link_handle)[0], _file_identity(target_handle)[0]
+                    )
 
 
 def main():
