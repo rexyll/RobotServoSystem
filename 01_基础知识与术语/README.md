@@ -2003,4 +2003,4 @@
 
 ## 56.279 same-parent RootDirectory 0x81 实验
 - Server2025 build26100 / NTFS上，same-parent非空RootDirectory 0x81（LIST_DIRECTORY|READ_ATTRIBUTES，无TRAVERSE）且无显式NUL时，Win32 FileRenameInfo仍返回87；同一HANDLE/缓冲区的Native class10返回STATUS_SUCCESS并完成rename，File ID匹配。
-- 当前runner的结果说明缺少FILE_TRAVERSE不能单独解释该87；本次100-byte buffer比WDK DDI最小长度说明短4 bytes，Native成功仅是观察，不是兼容性契约。归档CSV/方法见resources/datasets/win32-same-parent-rootdirectory-access-0x81-56-279.csv和resources/webpages/windows-same-parent-rootdirectory-access-0x81-56-279.md。
+- 当前runner的结果说明缺少FILE_TRAVERSE不能单独解释该87。Microsoft Q&A答复指出Win32文档允许relative FileName配non-null RootDirectory且未排除same-parent；WDK Native DDI的NULL-root guidance不是Win32禁止条款。本次100-byte buffer比WDK DDI最小长度说明短4 bytes，Native成功仅是观察，不是兼容性契约。归档CSV/方法见resources/datasets/win32-same-parent-rootdirectory-access-0x81-56-279.csv和resources/webpages/windows-same-parent-rootdirectory-access-0x81-56-279.md。
