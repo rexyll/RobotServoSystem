@@ -3025,3 +3025,16 @@
 - 结论：当前POSIX CLI对协作参与者已有全生命周期互斥；需保持sidecar稳定且权限受控。advisory lock不阻止不合作的外部写入者，因此不能被视为强制安全边界。后续先做sidecar路径安全/目录权限威胁模型，再考虑生产改动。
 - 未修改生产checkpoint实现、checkpoint v2 Schema、durability policy、flock生命周期或算法；Windows LockFileEx仅文档调研，未编码和实测。
 - V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中，01.02未启动；后续研究游标56.270。
+
+
+## 56.270 checkpoint sidecar符号链接、硬链接与路径替换威胁模型
+- 状态：生产代码审查、独立POSIX sidecar安全原型和Linux/macOS CI完成；生产实现未修改。
+- 生产风险：`_verify_checkpoint_lock_identity`检查普通文件类型及FD/path inode身份，但未检查`st_nlink`；后续`fchmod(0600)`、`ftruncate(0)`和写锁元数据会影响硬链接别名指向的同一inode。本轮确定性原型重放该行为，证明未受保护的别名文件内容会被改写。
+- 当前末端symlink已有`O_NOFOLLOW`保护（平台暴露该标志时）；Linux普通O_NOFOLLOW不禁止路径前缀组件symlink。macOS 26.7有`O_NOFOLLOW_ANY`与`O_UNIQUE`文档能力；本轮macOS runner通过Python实际执行O_NOFOLLOW_ANY测试，但Python未暴露O_UNIQUE。Linux openat2 `RESOLVE_NO_SYMLINKS`作为全路径限制候选。Windows CreateFileW reparse-point和GetFileInformationByHandle API仅文档研究。
+- 独立原型覆盖：symlink拒绝、hardlink破坏复现、st_nlink==1候选拒绝、open后和flock后路径替换检测、最后检查至返回的锁域分裂反例、父目录symlink重定向时目录FD锚定。
+- CI Run [48934722878](https://github.com/rexyll/RobotServoSystem/actions/runs/48934722878)：Linux job [150505164347](https://github.com/rexyll/RobotServoSystem/actions/runs/48934722878/job/150505164347)，21项总计、19项通过、2项macOS专用探针skip；macOS job [150505164557](https://github.com/rexyll/RobotServoSystem/actions/runs/48934722878/job/150505164557)，21项总计、20项通过、1项O_UNIQUE因Python未暴露常量而skip；两个job均success。
+- 设计结论：硬链接计数检查应在锁元数据修改前完成，但不能单独抵御检查后新增硬链接；有限次路径身份复核不能关闭最后检查至use窗口。sidecar父目录必须属于可信写入边界，禁止不可信主体更改目录项；dirfd可固定目录对象，但不能阻止有权限者修改该目录中的basename。
+- 报告：01_基础知识与术语/01.01_补充研究_56.270_checkpoint_sidecar锁文件的符号链接硬链接与路径替换威胁模型.md；CSV/Mermaid见对应resources；来源登记见resources/sources.md。
+- Windows原生句柄和LockFileEx尚未实现或实测；目录权限动态变化、ACL和网络文件系统未覆盖。本轮不修改生产checkpoint代码、Schema、durability policy、flock生命周期或算法。
+- 后续先进行生产sidecar硬链接风险与父目录信任/权限设计评审，再决定是否提出受控的生产修复。
+- V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中，01.02未启动；后续研究游标56.271。
