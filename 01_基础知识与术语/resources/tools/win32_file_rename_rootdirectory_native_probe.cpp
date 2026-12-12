@@ -413,17 +413,31 @@ int wmain() {
         L"cross-dir-root-handle-minimal-access", true, false, false, true,
         FILE_TRAVERSE | FILE_READ_ATTRIBUTES
     );
+    const bool cross_dir_read_control_only_with_nul = run_case(
+        source_dir, target_dir, L"cross-dir-root-handle-plus-read-control",
+        L"cross-dir-root-handle-plus-read-control", true, false, false, true,
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL
+    );
+    const bool cross_dir_add_file_only_with_nul = run_case(
+        source_dir, target_dir, L"cross-dir-root-handle-plus-add-file",
+        L"cross-dir-root-handle-plus-add-file", true, false, false, true,
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES | FILE_ADD_FILE
+    );
 
     std::wprintf(
         L"\nSUMMARY absolute_null_root=%d same_dir_null_root_no_nul=%d "
         L"same_dir_null_root_with_nul=%d same_dir_root_handle_no_nul=%d "
         L"same_dir_root_handle_with_nul=%d cross_dir_root_handle_no_nul=%d "
         L"cross_dir_root_handle_with_nul=%d "
-        L"cross_dir_root_handle_minimal_access_with_nul=%d\n",
+        L"cross_dir_root_handle_minimal_access_with_nul=%d "
+        L"cross_dir_root_handle_plus_read_control=%d "
+        L"cross_dir_root_handle_plus_add_file=%d\\n",
         absolute_ok ? 1 : 0, same_dir_no_nul ? 1 : 0,
         same_dir_with_nul ? 1 : 0, same_dir_root_no_nul ? 1 : 0,
         same_dir_root_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
-        cross_dir_with_nul ? 1 : 0, cross_dir_minimal_access_with_nul ? 1 : 0
+        cross_dir_with_nul ? 1 : 0, cross_dir_minimal_access_with_nul ? 1 : 0,
+        cross_dir_read_control_only_with_nul ? 1 : 0,
+        cross_dir_add_file_only_with_nul ? 1 : 0
     );
     fs::remove_all(root, ec);
     std::wprintf(L"PROBE_ROOT_CLEANUP_OK=%d ERROR=%lu\n",
