@@ -1977,3 +1977,9 @@
 - Run [48979796885](https://github.com/rexyll/RobotServoSystem/actions/runs/48979796885)专项Linux/macOS/Windows job全部success；总体验证Run [48979796894](https://github.com/rexyll/RobotServoSystem/actions/runs/48979796894) success。
 - 资源：datasets/win32-rootdirectory-access-mask-matrix-56-279.csv；webpages/windows-rootdirectory-access-mask-matrix-56-279.md；来源SRC-01-1140。
 - 当前未定位错误87底层原因；尚需本地ProcMon/WinDbg证据；未修改生产writer或采用Native API workaround。
+
+## 56.279 Win32 FileRenameInfoEx 信息类A/B诊断
+- 原生C++探针新增扩展信息类FileRenameInfoEx，对照此前FileRenameInfo跨目录RootDirectory失败。两个case固定同一basename、同一source/target HANDLE访问与share、WDK最小目标目录权限0xA0、FileNameLength=88 bytes、dwBufferSize=110 bytes且追加UTF-16 NUL；扩展信息类Flags=0，legacy ReplaceIfExists=FALSE。
+- 本次只变更SetFileInformationByHandle信息类及其首DWORD解释，不使用replace/POSIX扩展标志；结果以Windows runner实际日志为准。
+- 代码提交02529883c7ce76cf7b4e11ca7ea2428726ed16d6；CI已触发，结果待回收。
+- 官方来源SRC-01-1141/1142，项目实测结果随后登记SRC-01-1143。当前无ProcMon/WinDbg原始trace或底层NTSTATUS；不修改生产writer或采用Native API替代。
