@@ -23,7 +23,7 @@ Microsoft Learn说明WinDbg可进行user-mode实时调试；`bp`/`bu`用于设�
 在x64 WinDbg中启动隔离探针（不要使用“启动后再附加”的方式，否则可能错过初始化阶段）。待WinDbg停在进程初始断点后，将命令模板文件checkout到本机，在命令窗口使用`$$<`按原样执行：
 
 ```text
-$< "C:\work\RobotServoSystem\01_基础知识与术语\resources\tools\windbg_rootdirectory_capture_commands.txt"
+$$< "C:\work\RobotServoSystem\01_基础知识与术语\resources\tools\windbg_rootdirectory_capture_commands.txt"
 ```
 
 `$$<`会逐行读取并执行脚本中的调试器命令；模板中的说明行以`$$`开头。不要使用`$$><`运行这份含多行注释的模板，因为`$$><`会把换行折叠成分号，而分号会终止`$$`注释并把后面的说明文本解析为命令。Microsoft文档：
