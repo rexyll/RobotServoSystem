@@ -2020,3 +2020,9 @@
 ## 56.279 WinDbg本机采集模板
 - 已归档WinDbg x64 `$$<`脚本执行模板，使用`$$`注释和`bp /1` one-shot返回断点，并按实际buffer长度导出字段：`resources/tools/windbg_rootdirectory_capture_commands.txt`；步骤和解释矩阵：`resources/webpages/windbg-rootdirectory-api-boundary-capture-56-279.md`。
 - 语法已按Microsoft Learn核对；但还没有用户本机WinDbg trace，当前只完成采集准备，不是本机实测。
+
+
+## 56.279 Server 2022 并发staging DELETE HANDLE影响
+- Server2022 build20348 / NTFS上，另一个仍打开的同目录DELETE-capable staging HANDLE会让不含DELETE的预打开RootDirectory HANDLE返回STATUS_SHARING_VIOLATION；关闭staging HANDLE后，同一旧RootDirectory句柄不重开即可成功，按路径reopen也成功。Server2025 build26100不受此条件影响。
+- 与之前2×2结合，Server2022至少存在两种相关sharing violation条件：RootDirectory自身含DELETE access，或同目录另一个DELETE-capable staging handle仍打开。2×2数据是在没有其它staging DELETE handle并发保留情况下测得。
+- 原始数据/说明见`resources/datasets/win32-preopened-restricted-root-handle-concurrency-56-279.csv`、`resources/webpages/windows-preopened-restricted-root-handle-concurrency-56-279.md`；SRC-01-1157/1158。Native IOSB对负值立即返回状态现标记无效，使用NTSTATUS返回值。
