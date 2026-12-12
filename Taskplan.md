@@ -3013,3 +3013,15 @@
 - 限制：目录FD不提供目标basename compare-and-swap；本原型不包含父目录fsync，不证明崩溃/掉电持久性、网络文件系统、恶意多进程压力、Windows等价能力或HIL/实机结果。
 - 下一步：单独评估目标basename竞态的生产协调策略，以及POSIX dirfd与Windows原生句柄保护等级；未经评审不迁移生产checkpoint路径。
 - V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中，01.02未启动；后续研究游标为56.269。
+
+
+## 56.269 checkpoint目标basename竞态的平台原语与sidecar锁协调
+- 状态：平台API调研与独立POSIX sidecar锁多进程原型完成；生产代码未修改。
+- 原语对比：Linux `renameat2(RENAME_NOREPLACE/RENAME_EXCHANGE)`、macOS `renameatx_np(RENAME_EXCL/RENAME_SWAP)`、Windows `ReplaceFileW`均不提供按预期目标inode/File ID条件替换的通用CAS语义。
+- 生产代码审查确认POSIX CLI已经通过持久的checkpoint.lock sidecar + `flock(LOCK_EX|LOCK_NB)`覆盖完整checkpoint加载/执行/保存生命周期，且对lock FD/path身份复核；sidecar不应被删除或重建。Windows因`fcntl`不可用而拒绝当前持久checkpoint模式。
+- 新增独立原型测试：进程间同一sidecar锁串行、锁持有进程终止后锁自动释放、unlink/recreate导致inode锁域分裂、绕过advisory lock的writer可替换目标。
+- CI Run [48932312421](https://github.com/rexyll/RobotServoSystem/actions/runs/48932312421)：Linux和macOS两个job均success，每个平台12/12。
+- 报告：01_基础知识与术语/01.01_补充研究_56.269_checkpoint目标basename竞态的平台原语比较与sidecar锁协调原型.md；CSV与Mermaid位于本章resources。
+- 结论：当前POSIX CLI对协作参与者已有全生命周期互斥；需保持sidecar稳定且权限受控。advisory lock不阻止不合作的外部写入者，因此不能被视为强制安全边界。后续先做sidecar路径安全/目录权限威胁模型，再考虑生产改动。
+- 未修改生产checkpoint实现、checkpoint v2 Schema、durability policy、flock生命周期或算法；Windows LockFileEx仅文档调研，未编码和实测。
+- V1.0冻结基线23个一级章节/269个二级任务不变；01.01进行中，01.02未启动；后续研究游标56.270。
