@@ -186,6 +186,7 @@ static bool run_case(
     const fs::path& source_dir,
     const fs::path& target_dir,
     const wchar_t* case_name,
+    const wchar_t* file_stem,
     bool use_root_handle,
     bool same_directory,
     bool use_absolute_name,
@@ -193,9 +194,9 @@ static bool run_case(
 ) {
     const fs::path actual_source_dir = same_directory ? target_dir : source_dir;
     const fs::path source_path =
-        actual_source_dir / (std::wstring(L"source-") + case_name + L".tmp");
+        actual_source_dir / (std::wstring(L"source-") + file_stem + L".tmp");
     const fs::path target_path =
-        target_dir / (std::wstring(L"target-") + case_name + L".tmp");
+        target_dir / (std::wstring(L"target-") + file_stem + L".tmp");
 
     HANDLE source = create_source(source_path);
     if (source == INVALID_HANDLE_VALUE) {
@@ -353,23 +354,23 @@ int wmain() {
     // helper path, with identical setup, observation, CWD restoration and cleanup.
     const bool same_dir_no_nul = run_case(
         target_dir, target_dir, L"same-dir-null-root-no-nul",
-        false, true, false, false
+        L"same-dir-null-root-ab", false, true, false, false
     );
     const bool same_dir_with_nul = run_case(
         target_dir, target_dir, L"same-dir-null-root-with-nul",
-        false, true, false, true
+        L"same-dir-null-root-ab", false, true, false, true
     );
     const bool absolute_ok = run_case(
         source_dir, target_dir, L"absolute-null-root",
-        false, false, true, false
+        L"absolute-null-root", false, false, true, false
     );
     const bool cross_dir_no_nul = run_case(
         source_dir, target_dir, L"cross-dir-root-handle-no-nul",
-        true, false, false, false
+        L"cross-dir-root-handle-ab", true, false, false, false
     );
     const bool cross_dir_with_nul = run_case(
         source_dir, target_dir, L"cross-dir-root-handle-with-nul",
-        true, false, false, true
+        L"cross-dir-root-handle-ab", true, false, false, true
     );
 
     std::wprintf(
