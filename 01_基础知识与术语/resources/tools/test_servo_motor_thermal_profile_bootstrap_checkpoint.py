@@ -3778,6 +3778,20 @@ cli_arguments = sys.argv[2:]
 sys.path.insert(0, os.path.dirname(tool_path))
 sys.argv = [tool_path] + cli_arguments
 
+# Record actual bootstrap simulations per CLI process. A retry from a
+# COMPLETED checkpoint must reuse the full cache without simulating again.
+import servo_motor_thermal_profile_bootstrap as bootstrap
+_real_simulate_runs = bootstrap._simulate_runs
+
+def _count_simulate_runs(prepared_runs, null_means, rng):
+    count_path = os.environ.get("SERVO_TEST_SIMULATION_COUNT_PATH")
+    if count_path:
+        with open(count_path, "a", encoding="utf-8") as count_file:
+            count_file.write("simulate\\n")
+    return _real_simulate_runs(prepared_runs, null_means, rng)
+
+bootstrap._simulate_runs = _count_simulate_runs
+
 _real_fsync = os.fsync
 
 def _inject_output_parent_fsync_failure(fd):
@@ -3798,8 +3812,11 @@ os.fsync = _inject_output_parent_fsync_failure
 runpy.run_path(tool_path, run_name="__main__")
 """
             environment = dict(os.environ)
+            first_simulation_count = root / "first-simulation-count.txt"
+            retry_simulation_count = root / "retry-simulation-count.txt"
             environment["SERVO_TEST_FAIL_OUTPUT_PARENT_FSYNC"] = "1"
             environment["SERVO_TEST_OUTPUT_PATH"] = str(output_path)
+            environment["SERVO_TEST_SIMULATION_COUNT_PATH"] = str(first_simulation_count)
             command = [
                 sys.executable,
                 "-c",
@@ -3837,6 +3854,11 @@ runpy.run_path(tool_path, run_name="__main__")
             failed_checkpoint = json.loads(checkpoint_bytes.decode("utf-8"))
             self.assertEqual(failed_checkpoint["status"], "COMPLETED")
             self.assertEqual(failed_checkpoint["resume_count"], 0)
+            self.assertGreater(
+                len(first_simulation_count.read_text(encoding="utf-8").splitlines()),
+                0,
+                "initial execution must perform bootstrap simulations",
+            )
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
             # A new process can acquire the same lock: the failed CLI released it.
@@ -3844,6 +3866,7 @@ runpy.run_path(tool_path, run_name="__main__")
                 self.assertEqual(checkpoint_path.read_bytes(), checkpoint_bytes)
 
             environment.pop("SERVO_TEST_FAIL_OUTPUT_PARENT_FSYNC")
+            environment["SERVO_TEST_SIMULATION_COUNT_PATH"] = str(retry_simulation_count)
             recovered = subprocess.run(
                 command,
                 cwd=str(module_dir),
@@ -3864,6 +3887,10 @@ runpy.run_path(tool_path, run_name="__main__")
             )
             self.assertEqual(completed_checkpoint["status"], "COMPLETED")
             self.assertEqual(completed_checkpoint["resume_count"], 1)
+            self.assertFalse(
+                retry_simulation_count.exists(),
+                "retry from a COMPLETED checkpoint must not rerun bootstrap simulations",
+            )
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
     def test_killed_cli_releases_lock_and_resumes_last_durable_checkpoint(self):
