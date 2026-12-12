@@ -437,6 +437,204 @@ static bool run_case(
         source_closed != FALSE;
 }
 
+static bool native_rename_by_handle(
+    HANDLE source,
+    HANDLE root_directory,
+    const std::wstring& basename,
+    const wchar_t* label
+) {
+    const size_t name_bytes = basename.size() * sizeof(wchar_t);
+    const size_t prefix = offsetof(FILE_RENAME_INFO, FileName);
+    const size_t total = prefix + name_bytes + sizeof(wchar_t);
+    std::vector<unsigned char> storage(total, 0);
+    auto* info = reinterpret_cast<FILE_RENAME_INFO*>(storage.data());
+    info->ReplaceIfExists = FALSE;
+    info->RootDirectory = root_directory;
+    info->FileNameLength = static_cast<DWORD>(name_bytes);
+    if (name_bytes != 0) {
+        std::memcpy(info->FileName, basename.data(), name_bytes);
+    }
+    info->FileName[basename.size()] = L'\\0';
+    std::wprintf(
+        L"NATIVE_RENAME_INPUT label=%ls ROOT=%p FileNameLength=%lu "
+        L"BUFFER_LENGTH=%zu basename=%ls\\n",
+        label, root_directory, static_cast<unsigned long>(info->FileNameLength),
+        total, basename.c_str());
+    return invoke_nt_set_information_file_diagnostic(
+        source, info, static_cast<ULONG>(total), 10UL, label);
+}
+
+static bool run_renamed_root_directory_handle_reuse_case(
+    const fs::path& source_dir,
+    const fs::path& target_dir
+) {
+    std::wprintf(L"\\n=== RENAMED_ROOT_DIRECTORY_HANDLE_REUSE_MATRIX ===\\n");
+    const fs::path staged_directory = target_dir / L"stage-child";
+    const fs::path published_directory = target_dir / L"published-child";
+    const fs::path old_handle_source_path = source_dir / L"source-old-root-handle.tmp";
+    const fs::path old_handle_target_path = published_directory / L"nested-old-root-handle.tmp";
+    const fs::path reopened_source_path = source_dir / L"source-reopened-root-handle.tmp";
+    const fs::path reopened_target_path = published_directory / L"nested-reopened-root-handle.tmp";
+
+    std::error_code ec;
+    fs::create_directories(staged_directory, ec);
+    if (ec) {
+        std::fprintf(stderr, "create staged directory failed: %s\\n", ec.message().c_str());
+        return false;
+    }
+
+    // The directory handle is opened with DELETE before its own rename, matching
+    // the retained staged-directory lifecycle under investigation. The old and
+    // reopened handles use identical DesiredAccess and share/open flags.
+    const DWORD directory_access = DELETE | FILE_TRAVERSE | FILE_READ_ATTRIBUTES;
+    HANDLE parent_directory = open_directory(
+        target_dir, FILE_TRAVERSE | FILE_READ_ATTRIBUTES);
+    HANDLE staged_directory_handle = open_directory(
+        staged_directory, directory_access);
+    if (parent_directory == INVALID_HANDLE_VALUE ||
+        staged_directory_handle == INVALID_HANDLE_VALUE) {
+        print_error(L"Open parent/staged directory", GetLastError());
+        if (parent_directory != INVALID_HANDLE_VALUE) CloseHandle(parent_directory);
+        if (staged_directory_handle != INVALID_HANDLE_VALUE) CloseHandle(staged_directory_handle);
+        return false;
+    }
+
+    FILE_ID_INFO staged_id_before{};
+    const bool staged_id_before_ok =
+        read_file_id(staged_directory_handle, staged_id_before, L"STAGED_DIR_BEFORE");
+    const bool stage_rename_ok = native_rename_by_handle(
+        staged_directory_handle, parent_directory, L"published-child",
+        L"publish-staged-directory");
+    print_handle_final_path(
+        staged_directory_handle, L"STAGED_DIR_HANDLE_AFTER_OWN_RENAME");
+    FILE_ID_INFO staged_id_after{};
+    const bool staged_id_after_ok =
+        read_file_id(staged_directory_handle, staged_id_after, L"STAGED_DIR_AFTER");
+    const bool staged_identity_stable = staged_id_before_ok && staged_id_after_ok &&
+        same_file_id(staged_id_before, staged_id_after);
+    const bool published_directory_visible = fs::is_directory(published_directory);
+    std::wprintf(
+        L"STAGED_DIRECTORY_RENAME_OK=%d IDENTITY_STABLE=%d "
+        L"PUBLISHED_DIRECTORY_VISIBLE=%d\\n",
+        stage_rename_ok ? 1 : 0, staged_identity_stable ? 1 : 0,
+        published_directory_visible ? 1 : 0);
+
+    if (!stage_rename_ok || !published_directory_visible) {
+        CloseHandle(staged_directory_handle);
+        CloseHandle(parent_directory);
+        return false;
+    }
+
+    HANDLE old_handle_source = create_source(old_handle_source_path);
+    if (old_handle_source == INVALID_HANDLE_VALUE) {
+        print_error(L"Create source for renamed-root-handle case", GetLastError());
+        CloseHandle(staged_directory_handle);
+        CloseHandle(parent_directory);
+        return false;
+    }
+    FILE_ID_INFO old_source_id{};
+    const bool old_source_id_ok =
+        read_file_id(old_handle_source, old_source_id, L"OLD_ROOT_SOURCE_BEFORE");
+    const bool rename_via_renamed_handle = native_rename_by_handle(
+        old_handle_source, staged_directory_handle, L"nested-old-root-handle.tmp",
+        L"reuse-root-handle-after-own-rename");
+    const bool old_target_matches = observe_target_before_cwd_restore(
+        old_handle_target_path, old_handle_source, L"REUSE_RENAMED_ROOT_HANDLE");
+    FILE_ID_INFO old_source_id_after{};
+    const bool old_source_id_after_ok =
+        read_file_id(old_handle_source, old_source_id_after, L"OLD_ROOT_SOURCE_AFTER");
+    const bool old_source_identity_stable =
+        old_source_id_ok && old_source_id_after_ok &&
+        same_file_id(old_source_id, old_source_id_after);
+    std::wprintf(
+        L"REUSE_RENAMED_ROOT_HANDLE_SUCCESS=%d TARGET_MATCH=%d "
+        L"SOURCE_IDENTITY_STABLE=%d\\n",
+        rename_via_renamed_handle ? 1 : 0, old_target_matches ? 1 : 0,
+        old_source_identity_stable ? 1 : 0);
+
+    // Close the HANDLE that was itself renamed before reopening the published
+    // directory by path. Access and share masks are intentionally identical.
+    SetLastError(ERROR_SUCCESS);
+    const BOOL staged_close_ok = CloseHandle(staged_directory_handle);
+    const DWORD staged_close_error = staged_close_ok ? ERROR_SUCCESS : GetLastError();
+    std::wprintf(L"CLOSE_SELF_RENAMED_ROOT_HANDLE_OK=%d ERROR=%lu\\n",
+        staged_close_ok ? 1 : 0, staged_close_error);
+
+    HANDLE reopened_directory_handle = open_directory(
+        published_directory, directory_access);
+    if (reopened_directory_handle == INVALID_HANDLE_VALUE) {
+        print_error(L"Reopen published directory by path", GetLastError());
+        CloseHandle(old_handle_source);
+        CloseHandle(parent_directory);
+        return false;
+    }
+
+    HANDLE reopened_source = old_handle_source;
+    fs::path reopened_source_path_actual = old_handle_source_path;
+    if (rename_via_renamed_handle) {
+        reopened_source = create_source(reopened_source_path);
+        if (reopened_source == INVALID_HANDLE_VALUE) {
+            print_error(L"Create source for reopened-root-handle case", GetLastError());
+            CloseHandle(reopened_directory_handle);
+            CloseHandle(old_handle_source);
+            CloseHandle(parent_directory);
+            return false;
+        }
+        reopened_source_path_actual = reopened_source_path;
+    }
+
+    FILE_ID_INFO reopened_source_id{};
+    const bool reopened_source_id_ok =
+        read_file_id(reopened_source, reopened_source_id, L"REOPENED_ROOT_SOURCE_BEFORE");
+    const bool rename_via_reopened_handle = native_rename_by_handle(
+        reopened_source, reopened_directory_handle,
+        L"nested-reopened-root-handle.tmp",
+        L"reuse-root-handle-after-reopen-by-path");
+    const bool reopened_target_matches = observe_target_before_cwd_restore(
+        reopened_target_path, reopened_source, L"REOPENED_ROOT_HANDLE");
+    FILE_ID_INFO reopened_source_id_after{};
+    const bool reopened_source_id_after_ok =
+        read_file_id(reopened_source, reopened_source_id_after, L"REOPENED_ROOT_SOURCE_AFTER");
+    const bool reopened_source_identity_stable =
+        reopened_source_id_ok && reopened_source_id_after_ok &&
+        same_file_id(reopened_source_id, reopened_source_id_after);
+    std::wprintf(
+        L"REOPENED_ROOT_HANDLE_RENAME_SUCCESS=%d TARGET_MATCH=%d "
+        L"SOURCE_IDENTITY_STABLE=%d\\n",
+        rename_via_reopened_handle ? 1 : 0, reopened_target_matches ? 1 : 0,
+        reopened_source_identity_stable ? 1 : 0);
+
+    CloseHandle(reopened_directory_handle);
+    if (reopened_source != old_handle_source) CloseHandle(reopened_source);
+    CloseHandle(old_handle_source);
+    CloseHandle(parent_directory);
+
+    const bool cleanup_old_source = cleanup_probe_path(
+        old_handle_source_path, L"OLD_ROOT_SOURCE_FILE");
+    const bool cleanup_old_target = cleanup_probe_path(
+        old_handle_target_path, L"OLD_ROOT_TARGET_FILE");
+    const bool cleanup_reopened_source = reopened_source_path_actual == old_handle_source_path
+        ? true
+        : cleanup_probe_path(reopened_source_path_actual, L"REOPENED_ROOT_SOURCE_FILE");
+    const bool cleanup_reopened_target = cleanup_probe_path(
+        reopened_target_path, L"REOPENED_ROOT_TARGET_FILE");
+
+    std::wprintf(
+        L"RENAMED_ROOT_HANDLE_REUSE_CASE_SUMMARY STAGE_RENAME=%d "
+        L"OLD_HANDLE_RENAME=%d REOPENED_HANDLE_RENAME=%d "
+        L"STAGED_IDENTITY_STABLE=%d CLEANUP_OK=%d\\n",
+        stage_rename_ok ? 1 : 0, rename_via_renamed_handle ? 1 : 0,
+        rename_via_reopened_handle ? 1 : 0, staged_identity_stable ? 1 : 0,
+        cleanup_old_source && cleanup_old_target &&
+        cleanup_reopened_source && cleanup_reopened_target ? 1 : 0);
+
+    return stage_rename_ok && staged_identity_stable &&
+        staged_close_ok != FALSE && rename_via_reopened_handle &&
+        reopened_target_matches && reopened_source_identity_stable &&
+        cleanup_old_source && cleanup_old_target &&
+        cleanup_reopened_source && cleanup_reopened_target;
+}
+
 int wmain() {
     wchar_t temp[MAX_PATH] = {};
     const DWORD count = GetTempPathW(MAX_PATH, temp);
@@ -534,6 +732,8 @@ int wmain() {
         L"cross-dir-root-handle-access-mask", true, false, false, true,
         FILE_TRAVERSE | FILE_READ_ATTRIBUTES, true, 0, true
     );
+    const bool renamed_root_directory_handle_reuse =
+        run_renamed_root_directory_handle_reuse_case(source_dir, target_dir);
 
     std::wprintf(
         L"\nSUMMARY absolute_null_root=%d same_dir_null_root_no_nul=%d "
@@ -543,14 +743,16 @@ int wmain() {
         L"cross_dir_root_handle_minimal_access_with_nul=%d "
         L"cross_dir_root_handle_plus_read_control=%d "
         L"cross_dir_root_handle_plus_add_file=%d "
-        L"cross_dir_extended_info_minimal_access_with_nul=%d\n",
+        L"cross_dir_extended_info_minimal_access_with_nul=%d "
+        L"renamed_root_directory_handle_reuse=%d\n",
         absolute_ok ? 1 : 0, same_dir_no_nul ? 1 : 0,
         same_dir_with_nul ? 1 : 0, same_dir_root_no_nul ? 1 : 0,
         same_dir_root_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
         cross_dir_with_nul ? 1 : 0, cross_dir_minimal_access_with_nul ? 1 : 0,
         cross_dir_read_control_only_with_nul ? 1 : 0,
         cross_dir_add_file_only_with_nul ? 1 : 0,
-        cross_dir_extended_info_minimal_access_with_nul ? 1 : 0
+        cross_dir_extended_info_minimal_access_with_nul ? 1 : 0,
+        renamed_root_directory_handle_reuse ? 1 : 0
     );
     fs::remove_all(root, ec);
     std::wprintf(L"PROBE_ROOT_CLEANUP_OK=%d ERROR=%lu\n",
