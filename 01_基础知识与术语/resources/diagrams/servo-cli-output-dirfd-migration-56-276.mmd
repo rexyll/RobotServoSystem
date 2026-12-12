@@ -1,0 +1,23 @@
+flowchart TD
+    A[CLI --output path] --> B{OS family}
+    B -->|POSIX| C[Resolve output path and open parent directory FD]
+    C --> D[fstat directory FD and verify path identity]
+    D --> E[dirfd-relative nofollow stat target]
+    E --> F[Create random temp basename with O_EXCL]
+    F --> G[Write UTF-8 bytes and fsync temp FD]
+    G --> H[Close temp FD]
+    H --> I[Recheck parent identity and target inode]
+    I -->|Changed| J[Abort and unlink temp via pinned dirfd]
+    I -->|Unchanged| K[dirfd-relative atomic replace]
+    K --> L[fsync duplicated parent FD and close]
+    L --> M[Post-check canonical parent path]
+    M --> N[Return success]
+    M --> O[Report path changed; output may already be committed]
+    K -. target stat is not CAS .-> P[Last-check TOCTOU remains]
+    B -->|Windows| Q[Current path-based compatibility writer]
+    Q --> R[Future Win32 HANDLE prototype]
+    R --> S[CreateFileW directory HANDLE and reparse inspection]
+    S --> T[LockFileEx sidecar + FileId/link-count/DACL checks]
+    T --> U[SetFileInformationByHandle FileRenameInfo]
+    U --> V[RootDirectory HANDLE + relative target basename]
+    V -. ReplaceIfExists is not FileId CAS .-> P
