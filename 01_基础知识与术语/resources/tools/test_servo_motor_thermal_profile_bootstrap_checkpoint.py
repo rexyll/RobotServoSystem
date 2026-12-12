@@ -3893,7 +3893,7 @@ runpy.run_path(tool_path, run_name="__main__")
             )
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
-    def test_completed_checkpoint_before_output_publication_can_retry_without_simulation(self):
+    def test_completed_checkpoint_preserves_existing_output_on_publish_failure_and_retries_without_simulation(self):
         if bootstrap_precision.fcntl is None:
             self.skipTest("requires POSIX checkpoint flock")
         module_dir = Path(__file__).resolve().parent
@@ -3911,6 +3911,8 @@ runpy.run_path(tool_path, run_name="__main__")
             output_path = root / "result.json"
             first_count_path = root / "first-simulation-count.txt"
             retry_count_path = root / "retry-simulation-count.txt"
+            previous_output = b'{"previous_run":"preserve-until-replace"}\n'
+            output_path.write_bytes(previous_output)
             input_path.write_text(json.dumps(case), encoding="utf-8")
 
             # Fail only the final output replace. The checkpoint replace has
@@ -3982,7 +3984,7 @@ runpy.run_path(tool_path, run_name="__main__")
             )
             self.assertNotEqual(failed.returncode, 0, failed.stdout + failed.stderr)
             self.assertIn("injected final output replace failure", failed.stderr)
-            self.assertFalse(output_path.exists())
+            self.assertEqual(output_path.read_bytes(), previous_output)
             failed_checkpoint = json.loads(
                 checkpoint_path.read_text(encoding="utf-8")
             )
@@ -4006,6 +4008,7 @@ runpy.run_path(tool_path, run_name="__main__")
             )
             self.assertEqual(recovered.returncode, 0, recovered.stderr)
             self.assertTrue(output_path.is_file())
+            self.assertNotEqual(output_path.read_bytes(), previous_output)
             result = json.loads(output_path.read_text(encoding="utf-8"))
             self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
             self.assertEqual(result["checkpointing"]["resume_count"], 1)
