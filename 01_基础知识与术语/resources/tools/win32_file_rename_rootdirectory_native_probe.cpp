@@ -1,0 +1,181 @@
+#define WIN32_LEAN_AND_MEAN
+#include <Windows.h>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <string>
+#include <vector>
+#include <cstddef>
+
+namespace fs = std::filesystem;
+
+static void print_error(const wchar_t* label, DWORD error) {
+    std::wprintf(L"%ls: %lu (0x%08lX)\n", label, error, error);
+}
+
+static HANDLE open_directory(const fs::path& path) {
+    return CreateFileW(
+        path.c_str(),
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL | FILE_ADD_FILE,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        nullptr,
+        OPEN_EXISTING,
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+        nullptr
+    );
+}
+
+static HANDLE create_source(const fs::path& path) {
+    return CreateFileW(
+        path.c_str(),
+        GENERIC_READ | GENERIC_WRITE | DELETE | READ_CONTROL,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        nullptr,
+        CREATE_NEW,
+        FILE_ATTRIBUTE_NORMAL,
+        nullptr
+    );
+}
+
+static bool rename_with_sdk_layout(
+    HANDLE source,
+    HANDLE root_directory,
+    const std::wstring& name,
+    const wchar_t* label
+) {
+    const size_t name_bytes = name.size() * sizeof(wchar_t);
+    const size_t prefix = offsetof(FILE_RENAME_INFO, FileName);
+    const size_t total = prefix + name_bytes;
+    std::vector<unsigned char> storage(total, 0);
+
+    auto* info = reinterpret_cast<FILE_RENAME_INFO*>(storage.data());
+    info->ReplaceIfExists = FALSE;
+    info->RootDirectory = root_directory;
+    info->FileNameLength = static_cast<DWORD>(name_bytes);
+    if (name_bytes != 0) {
+        std::memcpy(info->FileName, name.data(), name_bytes);
+    }
+
+    std::wprintf(L"\nCASE %ls\n", label);
+    std::wprintf(L"sizeof(FILE_RENAME_INFO)=%zu offsetof(FileName)=%zu total=%zu name_bytes=%zu\n",
+        sizeof(FILE_RENAME_INFO), prefix, total, name_bytes);
+    std::wprintf(L"RootDirectory=%p ReplaceIfExists=%u FileNameLength=%lu\n",
+        root_directory, static_cast<unsigned>(info->ReplaceIfExists),
+        static_cast<unsigned long>(info->FileNameLength));
+    std::printf("BUFFER_HEX=");
+    for (size_t i = 0; i < total; ++i) std::printf("%02X", storage[i]);
+    std::printf("\n");
+
+    SetLastError(ERROR_SUCCESS);
+    const BOOL ok = SetFileInformationByHandle(
+        source, FileRenameInfo, info, static_cast<DWORD>(total)
+    );
+    const DWORD error = ok ? ERROR_SUCCESS : GetLastError();
+    std::wprintf(L"SetFileInformationByHandle=%ls\n", ok ? L"TRUE" : L"FALSE");
+    print_error(L"GetLastError", error);
+    return ok != FALSE;
+}
+
+static bool run_case(
+    const fs::path& root,
+    const fs::path& source_dir,
+    const fs::path& target_dir,
+    const wchar_t* case_name,
+    bool use_root_handle,
+    bool same_directory,
+    bool use_absolute_name
+) {
+    const fs::path actual_source_dir = same_directory ? target_dir : source_dir;
+    const fs::path source_path = actual_source_dir / (std::wstring(L"source-") + case_name + L".tmp");
+    const fs::path target_path = target_dir / (std::wstring(L"target-") + case_name + L".tmp");
+    HANDLE source = create_source(source_path);
+    if (source == INVALID_HANDLE_VALUE) {
+        print_error(L"CreateFileW(source)", GetLastError());
+        return false;
+    }
+
+    HANDLE target = INVALID_HANDLE_VALUE;
+    if (use_root_handle) {
+        target = open_directory(target_dir);
+        if (target == INVALID_HANDLE_VALUE) {
+            print_error(L"CreateFileW(target directory)", GetLastError());
+            CloseHandle(source);
+            DeleteFileW(source_path.c_str());
+            return false;
+        }
+    }
+
+    const std::wstring file_name = use_absolute_name
+        ? target_path.wstring()
+        : target_path.filename().wstring();
+    const bool renamed = rename_with_sdk_layout(
+        source, use_root_handle ? target : nullptr, file_name, case_name
+    );
+
+    if (target != INVALID_HANDLE_VALUE) CloseHandle(target);
+    CloseHandle(source);
+    if (!renamed) DeleteFileW(source_path.c_str());
+    if (renamed && !fs::exists(target_path)) {
+        std::wprintf(L"ERROR: expected target path does not exist: %ls\n", target_path.c_str());
+        return false;
+    }
+    return renamed;
+}
+
+int wmain() {
+    wchar_t temp[MAX_PATH] = {};
+    const DWORD count = GetTempPathW(MAX_PATH, temp);
+    if (count == 0 || count >= MAX_PATH) {
+        print_error(L"GetTempPathW", GetLastError());
+        return 2;
+    }
+    const fs::path root = fs::path(temp) / L"servo-native-rename-probe";
+    const fs::path source_dir = root / L"source";
+    const fs::path target_dir = root / L"target";
+    std::error_code ec;
+    fs::remove_all(root, ec);
+    fs::create_directories(source_dir, ec);
+    if (ec) {
+        std::fwprintf(stderr, L"create source dir failed: %ls\n", ec.message().c_str());
+        return 2;
+    }
+    fs::create_directories(target_dir, ec);
+    if (ec) {
+        std::fwprintf(stderr, L"create target dir failed: %ls\n", ec.message().c_str());
+        return 2;
+    }
+
+    wchar_t volume[MAX_PATH] = {};
+    wchar_t filesystem[MAX_PATH] = {};
+    if (GetVolumePathNameW(root.c_str(), volume, MAX_PATH) &&
+        GetVolumeInformationW(volume, nullptr, 0, nullptr, nullptr, nullptr,
+                              filesystem, MAX_PATH)) {
+        std::wprintf(L"VOLUME=%ls FILESYSTEM=%ls\n", volume, filesystem);
+    }
+    OSVERSIONINFOW version{};
+    version.dwOSVersionInfoSize = sizeof(version);
+#pragma warning(push)
+#pragma warning(disable:4996)
+    if (GetVersionExW(&version)) {
+        std::wprintf(L"OS_VERSION=%lu.%lu BUILD=%lu\n",
+            version.dwMajorVersion, version.dwMinorVersion, version.dwBuildNumber);
+    }
+#pragma warning(pop)
+
+    const bool absolute_ok = run_case(
+        root, source_dir, target_dir, L"absolute-null-root", false, false, true
+    );
+    const bool current_relative_ok = run_case(
+        root, target_dir, target_dir, L"same-dir-null-root", false, true, false
+    );
+    const bool root_relative_ok = run_case(
+        root, source_dir, target_dir, L"cross-dir-root-handle", true, false, false
+    );
+    std::wprintf(L"\nSUMMARY absolute_null_root=%d same_dir_null_root=%d cross_dir_root_handle=%d\n",
+        absolute_ok, current_relative_ok, root_relative_ok);
+    fs::remove_all(root, ec);
+    // The two NULL-root controls are expected to succeed. The HANDLE-relative
+    // result is diagnostic: this probe records either result without assuming
+    // that a hosted runner's error code establishes the API contract.
+    return (absolute_ok && current_relative_ok) ? 0 : 1;
+}
