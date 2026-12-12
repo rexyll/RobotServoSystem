@@ -415,7 +415,16 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.279 Win32原生FILE_RENAME_INFO严格对照
 - Native C++ probe now records immediate API error, source HANDLE final path, target absolute-path visibility, File ID identity, CWD restoration and cleanup separately.
 - Valid NUL-terminated cases: NULL RootDirectory same-directory rename and absolute-path control succeed; same-directory and cross-directory non-NULL RootDirectory HANDLE cases return ERROR_INVALID_PARAMETER(87) on Windows Server 2025 build 26100 / NTFS. Root cause remains unresolved; this does not establish that the documented API form is unsupported.
-- no-NUL is only a negative diagnostic input because FILE_RENAME_INFO.FileName is NUL-terminated; FileNameLength excludes the terminator.
+- Win32 FILE_RENAME_INFO documentation has two phrasings: FileNameLength says a terminating NUL is not required, while FileName[1] is described as NUL-terminated. The probe retains no-NUL and NUL cases as measured variants; no-NUL is not pre-classified as invalid.
 - Specialized cross-platform run [48969369830](https://github.com/rexyll/RobotServoSystem/actions/runs/48969369830) passed on Linux, macOS and Windows; broad validation run [48969369752](https://github.com/rexyll/RobotServoSystem/actions/runs/48969369752) passed.
 - Follow-up CSV, Mermaid flow and evidence summary are archived under 01_基础知识与术语/resources.
 - 56.279 remains in progress pending local ProcMon/WinDbg evidence and product decisions for the POSIX trusted-root FD interface.
+
+
+## 56.279 WDK RootDirectory access-mask matrix
+- Microsoft WDK describes same-directory simple rename as RootDirectory=NULL and recommends FILE_TRAVERSE | FILE_READ_ATTRIBUTES on a cross-directory RootDirectory handle.
+- Native C++ probe tested four target-directory access masks (0xA0, 0x200A0, 0xA2, 0x200A2) with identical cross-directory basename, FileNameLength, buffer, source HANDLE and share modes. All returned ERROR_INVALID_PARAMETER(87); target remained absent and source HANDLE identity/path remained unchanged.
+- This does not support the hypothesis that excessive target-directory HANDLE access is the sole cause of 87. No ProcMon/WinDbg/NTSTATUS evidence yet.
+- Run [48979796885](https://github.com/rexyll/RobotServoSystem/actions/runs/48979796885) and validation Run [48979796894](https://github.com/rexyll/RobotServoSystem/actions/runs/48979796894) passed.
+- Dataset and summary archived under 01_基础知识与术语/resources; source SRC-01-1140.
+- The Win32 FileNameLength / FileName NUL wording is recorded as a documentation tension; no-NUL results are observations, not proof of invalid input.
