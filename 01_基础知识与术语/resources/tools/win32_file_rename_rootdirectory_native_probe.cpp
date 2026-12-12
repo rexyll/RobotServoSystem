@@ -146,9 +146,13 @@ static bool run_case(
     if (target != INVALID_HANDLE_VALUE) CloseHandle(target);
     CloseHandle(source);
     if (!renamed) DeleteFileW(source_path.c_str());
-    if (renamed && !fs::exists(target_path)) {
-        std::wprintf(L"ERROR: expected target path does not exist: %ls\n", target_path.c_str());
-        return false;
+    if (renamed) {
+        SetLastError(ERROR_SUCCESS);
+        const DWORD attributes = GetFileAttributesW(target_path.c_str());
+        const DWORD attribute_error = attributes == INVALID_FILE_ATTRIBUTES
+            ? GetLastError() : ERROR_SUCCESS;
+        std::wprintf(L"TARGET_PATH_EXISTS=%d ATTRIBUTE_ERROR=%lu\n",
+            attributes != INVALID_FILE_ATTRIBUTES, attribute_error);
     }
     return renamed;
 }
