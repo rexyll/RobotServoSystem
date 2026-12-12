@@ -469,3 +469,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.279 WinDbg本机采集步骤已准备
 - 已新增x64 WinDbg user-mode脚本模板`resources/tools/windbg_rootdirectory_capture_commands.txt`与说明`resources/webpages/windbg-rootdirectory-api-boundary-capture-56-279.md`，用于对比KERNELBASE SetFileInformationByHandle入口、ntdll NtSetInformationFile入口及Native NTSTATUS/IO_STATUS_BLOCK。
 - 该采集步骤尚未在用户本机Windows执行，当前没有本机trace；Native接口仍只作诊断，不进入生产路径。
+
+
+## 56.279 WinDbg采集脚本
+- WinDbg x64采集模板已按Microsoft官方语法校验：通过`$$<`逐行执行、`$$`注释、wrapper返回处`bp /1` one-shot断点，并按R9实际长度导出buffer。模板和说明见`resources/tools/windbg_rootdirectory_capture_commands.txt`、`resources/webpages/windbg-rootdirectory-api-boundary-capture-56-279.md`。
+- 当前尚无用户本机WinDbg trace；该步骤仍待在本机Windows隔离探针上执行。
