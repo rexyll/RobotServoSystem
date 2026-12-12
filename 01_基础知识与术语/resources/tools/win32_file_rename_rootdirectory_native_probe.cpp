@@ -384,6 +384,14 @@ int wmain() {
         target_dir, target_dir, L"same-dir-null-root-with-nul",
         L"same-dir-null-root-ab", false, true, false, true
     );
+    const bool same_dir_root_no_nul = run_case(
+        target_dir, target_dir, L"same-dir-root-handle-no-nul",
+        L"same-dir-root-handle-ab", true, true, false, false
+    );
+    const bool same_dir_root_with_nul = run_case(
+        target_dir, target_dir, L"same-dir-root-handle-with-nul",
+        L"same-dir-root-handle-ab", true, true, false, true
+    );
     const bool absolute_ok = run_case(
         source_dir, target_dir, L"absolute-null-root",
         L"absolute-null-root", false, false, true, false
@@ -399,10 +407,12 @@ int wmain() {
 
     std::wprintf(
         L"\nSUMMARY absolute_null_root=%d same_dir_null_root_no_nul=%d "
-        L"same_dir_null_root_with_nul=%d cross_dir_root_handle_no_nul=%d "
+        L"same_dir_null_root_with_nul=%d same_dir_root_handle_no_nul=%d "
+        L"same_dir_root_handle_with_nul=%d cross_dir_root_handle_no_nul=%d "
         L"cross_dir_root_handle_with_nul=%d\n",
         absolute_ok ? 1 : 0, same_dir_no_nul ? 1 : 0,
-        same_dir_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
+        same_dir_with_nul ? 1 : 0, same_dir_root_no_nul ? 1 : 0,
+        same_dir_root_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
         cross_dir_with_nul ? 1 : 0
     );
     fs::remove_all(root, ec);
