@@ -11,6 +11,7 @@ import math
 import os
 import platform
 import random
+import secrets
 import socket
 import stat
 import sys
@@ -929,7 +930,8 @@ def _checkpoint_lock(path, case):
             os.fsync(fd)
             _validate_checkpoint_lock_parent(parent_fd, parent_path)
             _verify_checkpoint_lock_identity(fd, lock_name, parent_fd, lock_path)
-            yield lock_path
+            _verify_checkpoint_parent_path(parent_fd, parent_path)
+            yield parent_fd
         finally:
             try:
                 if acquired:
@@ -1199,8 +1201,112 @@ def _checkpoint_replicate_cache(value):
 
     return normalized_cache
 
-def _load_or_create_checkpoint(path, case):
-    path = _ensure_checkpoint_single_link(path)
+def _verify_checkpoint_parent_path(dir_fd, parent_path):
+    """Require the canonical parent pathname to keep naming the pinned directory."""
+    descriptor_info = os.fstat(dir_fd)
+    try:
+        path_info = os.stat(str(parent_path))
+    except OSError as exc:
+        raise RuntimeError(
+            f"checkpoint parent directory changed during checkpoint I/O: {parent_path}"
+        ) from exc
+    if (
+        not stat.S_ISDIR(descriptor_info.st_mode)
+        or not stat.S_ISDIR(path_info.st_mode)
+        or (descriptor_info.st_dev, descriptor_info.st_ino)
+        != (path_info.st_dev, path_info.st_ino)
+    ):
+        raise RuntimeError(
+            f"checkpoint parent directory changed during checkpoint I/O: {parent_path}"
+        )
+    return descriptor_info
+
+
+def _checkpoint_entry_stat_at(dir_fd, checkpoint_name, checkpoint_path):
+    """Return a regular, single-link checkpoint entry relative to a pinned directory."""
+    try:
+        info = os.stat(
+            checkpoint_name, dir_fd=dir_fd, follow_symlinks=False
+        )
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError(
+            f"bootstrap checkpoint must be a regular file: {checkpoint_path}"
+        )
+    if info.st_nlink != 1:
+        raise ValueError(
+            "bootstrap checkpoint hard-link aliases are unsupported: "
+            f"expected exactly one hard link, found {info.st_nlink}: {checkpoint_path}"
+        )
+    return info
+
+
+def _read_checkpoint_at(dir_fd, checkpoint_path):
+    """Read and identity-check a checkpoint through its pinned parent directory FD."""
+    parent_path = checkpoint_path.parent
+    checkpoint_name = checkpoint_path.name
+    _verify_checkpoint_parent_path(dir_fd, parent_path)
+    initial_info = _checkpoint_entry_stat_at(
+        dir_fd, checkpoint_name, checkpoint_path
+    )
+    if initial_info is None:
+        return None
+
+    flags = os.O_RDONLY | os.O_NOFOLLOW
+    if hasattr(os, "O_CLOEXEC"):
+        flags |= os.O_CLOEXEC
+    fd = os.open(checkpoint_name, flags, dir_fd=dir_fd)
+    try:
+        descriptor_info = os.fstat(fd)
+        current_info = _checkpoint_entry_stat_at(
+            dir_fd, checkpoint_name, checkpoint_path
+        )
+        if (
+            current_info is None
+            or (descriptor_info.st_dev, descriptor_info.st_ino)
+            != (current_info.st_dev, current_info.st_ino)
+            or (initial_info.st_dev, initial_info.st_ino)
+            != (current_info.st_dev, current_info.st_ino)
+            or not stat.S_ISREG(descriptor_info.st_mode)
+            or descriptor_info.st_nlink != 1
+        ):
+            raise RuntimeError(
+                f"bootstrap checkpoint entry changed while opening: {checkpoint_path}"
+            )
+
+        stream_fd, fd = fd, None
+        with os.fdopen(stream_fd, "r", encoding="utf-8") as stream:
+            checkpoint = json.load(stream)
+
+        _verify_checkpoint_parent_path(dir_fd, parent_path)
+        final_info = _checkpoint_entry_stat_at(
+            dir_fd, checkpoint_name, checkpoint_path
+        )
+        if (
+            final_info is None
+            or (final_info.st_dev, final_info.st_ino)
+            != (initial_info.st_dev, initial_info.st_ino)
+        ):
+            raise RuntimeError(
+                f"bootstrap checkpoint entry changed while reading: {checkpoint_path}"
+            )
+        return checkpoint
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
+def _load_or_create_checkpoint(path, case, parent_dir_fd=None):
+    path = Path(path)
+    if parent_dir_fd is None:
+        path = _ensure_checkpoint_single_link(path)
+        checkpoint_exists = path.exists()
+    else:
+        _verify_checkpoint_parent_path(parent_dir_fd, path.parent)
+        checkpoint_exists = (
+            _checkpoint_entry_stat_at(parent_dir_fd, path.name, path) is not None
+        )
     schedule = _integer_list(
         case.get("bootstrap_replicate_schedule"),
         "bootstrap_replicate_schedule", 20, 500, 2, 8,
@@ -1216,9 +1322,12 @@ def _load_or_create_checkpoint(path, case):
     run_fingerprint = _checkpoint_run_fingerprint(case)
     source_fingerprint = _checkpoint_source_fingerprint()
     environment = _checkpoint_environment()
-    if path.exists():
+    if checkpoint_exists:
         try:
-            checkpoint = json.loads(path.read_text(encoding="utf-8"))
+            if parent_dir_fd is None:
+                checkpoint = json.loads(path.read_text(encoding="utf-8"))
+            else:
+                checkpoint = _read_checkpoint_at(parent_dir_fd, path)
         except (OSError, json.JSONDecodeError) as exc:
             raise ValueError(f"cannot read bootstrap checkpoint: {exc}") from exc
         if (
@@ -1469,7 +1578,94 @@ def _fsync_directory(directory_path, durability_mode="os-fsync"):
         os.close(directory_fd)
 
 
-def _save_checkpoint_atomic(path, checkpoint, durability_mode="os-fsync"):
+def _save_checkpoint_atomic_at(path, checkpoint_payload, durability_mode, parent_dir_fd):
+    """Atomically save through one pinned directory FD, including cleanup and directory sync."""
+    path = Path(path)
+    parent_path = path.parent
+    checkpoint_name = path.name
+    _verify_checkpoint_parent_path(parent_dir_fd, parent_path)
+    initial_info = _checkpoint_entry_stat_at(
+        parent_dir_fd, checkpoint_name, path
+    )
+    initial_identity = (
+        (initial_info.st_dev, initial_info.st_ino)
+        if initial_info is not None else None
+    )
+
+    temporary_name = None
+    temporary_fd = None
+    temporary_created = False
+    try:
+        flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW
+        if hasattr(os, "O_CLOEXEC"):
+            flags |= os.O_CLOEXEC
+        for _ in range(128):
+            candidate = f".{checkpoint_name}.{secrets.token_hex(8)}.tmp"
+            try:
+                temporary_fd = os.open(
+                    candidate, flags, 0o600, dir_fd=parent_dir_fd
+                )
+                temporary_name = candidate
+                temporary_created = True
+                break
+            except FileExistsError:
+                continue
+        if temporary_fd is None or temporary_name is None:
+            raise FileExistsError(
+                errno.EEXIST,
+                "unable to allocate a unique checkpoint temporary file",
+                str(path),
+            )
+
+        os.fchmod(temporary_fd, 0o600)
+        remaining = memoryview(checkpoint_payload)
+        while remaining:
+            written = os.write(temporary_fd, remaining)
+            if written is None or written <= 0:
+                raise OSError("checkpoint temporary write made no forward progress")
+            remaining = remaining[written:]
+        _sync_checkpoint_descriptor(temporary_fd, durability_mode)
+
+        closing_fd, temporary_fd = temporary_fd, None
+        os.close(closing_fd)
+
+        # Parent-path replacement is detected before replace. All operations,
+        # including the finally cleanup, remain anchored to the original directory.
+        _verify_checkpoint_parent_path(parent_dir_fd, parent_path)
+        current_info = _checkpoint_entry_stat_at(
+            parent_dir_fd, checkpoint_name, path
+        )
+        current_identity = (
+            (current_info.st_dev, current_info.st_ino)
+            if current_info is not None else None
+        )
+        if current_identity != initial_identity:
+            raise RuntimeError(
+                "bootstrap checkpoint target inode changed during atomic save: "
+                f"{path}"
+            )
+
+        os.replace(
+            temporary_name,
+            checkpoint_name,
+            src_dir_fd=parent_dir_fd,
+            dst_dir_fd=parent_dir_fd,
+        )
+        temporary_created = False
+        _sync_checkpoint_descriptor(parent_dir_fd, durability_mode)
+        _verify_checkpoint_parent_path(parent_dir_fd, parent_path)
+    finally:
+        if temporary_fd is not None:
+            closing_fd, temporary_fd = temporary_fd, None
+            os.close(closing_fd)
+        if temporary_created and temporary_name is not None:
+            try:
+                os.unlink(temporary_name, dir_fd=parent_dir_fd)
+            except FileNotFoundError:
+                pass
+
+
+def _save_checkpoint_atomic(path, checkpoint, durability_mode="os-fsync", parent_dir_fd=None):
     _validate_checkpoint_durability_mode(durability_mode)
     checkpoint["durability_policy"] = _checkpoint_durability_policy(
         durability_mode
@@ -1486,6 +1682,11 @@ def _save_checkpoint_atomic(path, checkpoint, durability_mode="os-fsync"):
     rendered = json.dumps(
         checkpoint, ensure_ascii=False, indent=2, allow_nan=False
     ) + "\n"
+    if parent_dir_fd is not None:
+        _save_checkpoint_atomic_at(
+            path, rendered.encode("utf-8"), durability_mode, parent_dir_fd
+        )
+        return
     temporary_path = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -1657,18 +1858,21 @@ def main():
             if args.checkpoint is not None
             else nullcontext()
         )
-        with lock_context:
+        with lock_context as checkpoint_parent_fd:
             cache = {}
             progress_callback = None
             if args.checkpoint is not None:
                 checkpoint, checkpoint_resumed = _load_or_create_checkpoint(
-                    args.checkpoint, case
+                    args.checkpoint, case, parent_dir_fd=checkpoint_parent_fd
                 )
                 args.checkpoint_durability = _resolve_checkpoint_durability_mode(
                     args.checkpoint_durability, checkpoint
                 )
                 cache = checkpoint["replicate_cache"]
-                _save_checkpoint_atomic(args.checkpoint, checkpoint, args.checkpoint_durability)
+                _save_checkpoint_atomic(
+                    args.checkpoint, checkpoint, args.checkpoint_durability,
+                    parent_dir_fd=checkpoint_parent_fd,
+                )
                 checkpoint_writes += 1
     
                 def _persist_progress(updated_cache):
@@ -1676,7 +1880,10 @@ def main():
                     checkpoint["replicate_cache"] = updated_cache
                     callback_count += 1
                     if callback_count >= interval:
-                        _save_checkpoint_atomic(args.checkpoint, checkpoint, args.checkpoint_durability)
+                        _save_checkpoint_atomic(
+                            args.checkpoint, checkpoint, args.checkpoint_durability,
+                            parent_dir_fd=checkpoint_parent_fd,
+                        )
                         checkpoint_writes += 1
                         callback_count = 0
     
@@ -1689,7 +1896,10 @@ def main():
             except Exception:
                 if checkpoint is not None:
                     checkpoint["replicate_cache"] = cache
-                    _save_checkpoint_atomic(args.checkpoint, checkpoint, args.checkpoint_durability)
+                    _save_checkpoint_atomic(
+                        args.checkpoint, checkpoint, args.checkpoint_durability,
+                        parent_dir_fd=checkpoint_parent_fd,
+                    )
                     checkpoint_writes += 1
                 raise
     
@@ -1697,7 +1907,10 @@ def main():
                 checkpoint["replicate_cache"] = cache
                 checkpoint["status"] = "COMPLETED"
                 checkpoint["completed_overall_status"] = result["overall_status"]
-                _save_checkpoint_atomic(args.checkpoint, checkpoint, args.checkpoint_durability)
+                _save_checkpoint_atomic(
+                    args.checkpoint, checkpoint, args.checkpoint_durability,
+                    parent_dir_fd=checkpoint_parent_fd,
+                )
                 checkpoint_writes += 1
                 result["checkpointing"] = {
                     "enabled": True,
