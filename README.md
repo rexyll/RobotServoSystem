@@ -447,10 +447,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 仍需本机WinDbg/ProcMon参数跟踪，验证用户部署环境；不修改POSIX writer、checkpoint/lock协议、durability或CLI。
 
 
-## 56.279 目录 HANDLE 自身重命名后的复用对照
+## 56.279 目录 HANDLE 自身重命名后的复用与权限影响
 - 独立Win10 build19045报告指出：目录自身rename后沿用旧HANDLE作下一层RootDirectory，Native class10可能返回STATUS_SHARING_VIOLATION；重开路径后成功。其PR #2截至2026-12-12仍未合并。
-- 本仓库在Windows Server 2025 build26100 / NTFS上，完全匹配对方目录DesiredAccess（staging 0x001100A1）、ShareMode READ|WRITE、open flags及ctypes x64 buffer布局后，old self-renamed HANDLE和reopened HANDLE两种nested rename均STATUS_SUCCESS，File ID匹配。
-- 当前是Win10/Server2025环境差异，不能否定第三方报告，也不能推出统一reopen策略。数据与说明见resources/datasets/win32-renamed-root-handle-lifecycle-56-279.csv与resources/webpages/windows-renamed-root-handle-lifecycle-56-279.md。
+- 本仓库Server2025 build26100 / NTFS上，匹配对方profile后old self-renamed HANDLE与reopened HANDLE均成功；Server2022 build20348 / NTFS上两者均失败，但后续2×2证明失败与RootDirectory DesiredAccess包含DELETE相关：含DELETE access两格都失败，不含DELETE的两格成功，FILE_SHARE_DELETE单独无影响。故不能把Server2022观测归因为“self-renamed HANDLE不可复用”。
+- 两个Windows build的行为不同；该结果不能否定第三方Win10报告，也不推出统一reopen策略。数据见resources/datasets/win32-renamed-root-handle-lifecycle-56-279.csv及resources/datasets/win32-rootdirectory-delete-access-share-matrix-56-279.csv。
 
 
 ## 56.279 same-parent RootDirectory 0x81补充诊断
