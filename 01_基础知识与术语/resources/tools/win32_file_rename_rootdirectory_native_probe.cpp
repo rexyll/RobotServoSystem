@@ -871,17 +871,20 @@ int wmain() {
     // add FILE_SHARE_DELETE, then reduce access to the WDK minimum.
     const bool profile_no_delete_access = run_reopened_root_handle_access_profile_case(
         source_dir, target_dir, L"no-delete-access",
-        retained_directory_access, retained_directory_share,
-        retained_directory_flags);
+        FILE_LIST_DIRECTORY | FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE,
+        FILE_SHARE_READ | FILE_SHARE_WRITE,
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT);
     const bool profile_with_delete_share = run_reopened_root_handle_access_profile_case(
         source_dir, target_dir, L"with-delete-share",
-        staged_directory_access,
+        FILE_LIST_DIRECTORY | FILE_TRAVERSE | FILE_READ_ATTRIBUTES |
+            SYNCHRONIZE | DELETE,
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-        retained_directory_flags);
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT);
     const bool profile_wdk_minimum = run_reopened_root_handle_access_profile_case(
         source_dir, target_dir, L"wdk-minimum-access",
         FILE_TRAVERSE | FILE_READ_ATTRIBUTES,
-        retained_directory_share, retained_directory_flags);
+        FILE_SHARE_READ | FILE_SHARE_WRITE,
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT);
 
     std::wprintf(
         L"\nSUMMARY absolute_null_root=%d same_dir_null_root_no_nul=%d "
