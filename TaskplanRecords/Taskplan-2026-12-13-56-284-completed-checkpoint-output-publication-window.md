@@ -32,7 +32,9 @@
 - 测试提交：`731b7a871b4e68c4dc8a08cd38f93ba8972f1359`。
 - launcher 计数换行修正：`5511056d74685033dca20bfbc978dcf9e00f5471`。
 - 已通过 GitHub Contents API 回读确认新测试、输出 replace 故障注入和 retry 零模拟调用断言存在。
-- 本轮未在本地执行 pytest/unittest；最新测试提交的 GitHub Actions 结果待查询。
+- GitHub Actions push workflow 已完成：`Checkpoint POSIX dir_fd prototype` Run `48996921656`（Ubuntu、macOS、Windows latest、Windows 2022）全部 success；`Robot Servo FRACAS and Taxonomy Validation` Run `48996921788` 的 validate、Windows capability probe、macOS directory-fsync portability 全部 success。
+- validate job 中正式步骤 `Test resumable thermal profile bootstrap replicate cache and checkpoint`（step 42）success；`Smoke-test resuming completed bootstrap precision checkpoint`（step 47）success。
+- 本轮未在本地执行 pytest/unittest；验证结论来自上述 GitHub Actions。
 
 ## 后续
 - 查询 CI 并核对新测试正式步骤结果。
