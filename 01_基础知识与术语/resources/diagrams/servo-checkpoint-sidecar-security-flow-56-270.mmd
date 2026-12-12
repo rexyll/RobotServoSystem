@@ -1,0 +1,21 @@
+flowchart TD
+ A[Select trusted parent directory] --> B[Open parent directory FD]
+ B --> C[Open sidecar basename with O_NOFOLLOW]
+ C --> D[Check descriptor and directory entry]
+ D --> E{Regular file and same identity?}
+ E -->|No| X[Close and reject]
+ E -->|Yes| F{st_nlink equals 1?}
+ F -->|No| X
+ F -->|Yes| G[Acquire exclusive flock]
+ G --> H[Recheck FD/path identity and link count]
+ H --> I{Still same single-link object?}
+ I -->|No| X
+ I -->|Yes| J[Final check-to-use window remains]
+ J --> K{Directory entry changed after check?}
+ K -->|Yes| L[Old and new inode locks can split]
+ K -->|No| M[Use lock for checkpoint lifecycle]
+ M --> N[Do not unlink or recreate sidecar]
+ N --> O[Restrict parent-directory write permissions]
+ P[Linux openat2 RESOLVE_NO_SYMLINKS] --> B
+ Q[macOS O_NOFOLLOW_ANY] --> B
+ R[Windows CreateFileW reparse inspection] --> S[Separate Windows implementation/CI]
