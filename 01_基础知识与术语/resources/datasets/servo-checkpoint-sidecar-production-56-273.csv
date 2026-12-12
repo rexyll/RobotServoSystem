@@ -1,0 +1,19 @@
+case_id,platform,scenario,expected_result,observed_result,verification_scope,limitation
+56.273-A,Linux/macOS,Owned parent directory mode 0755,Accept parent and acquire sidecar flock,Pass in formal checkpoint suite,Production path unit/integration test,Does not inspect every ACL model
+56.273-B,Linux/macOS,Owned parent directory mode 0777,Reject before sidecar creation,Pass in formal checkpoint suite,Production path deterministic permission test,Mode-bit policy only
+56.273-C,Linux/macOS,Parent owner differs from effective UID,Reject before sidecar creation,Pass with effective-UID mismatch injection,Production path deterministic mock,Not a real multi-UID integration test
+56.273-D,Linux/macOS,Sidecar is a pre-existing hard link to another file,Reject before chmod truncate or metadata write; alias bytes and mode unchanged,Pass in formal checkpoint suite,Real hard-link filesystem test,Same-UID post-check injection remains possible
+56.273-E,Linux/macOS,Sidecar descriptor reports owner different from effective UID,Reject before metadata mutation,Pass with fstat owner injection,Production path deterministic mock,Not a real cross-UID ACL test
+56.273-F,Linux/macOS,Sidecar basename is symlink,Reject with O_NOFOLLOW; target bytes unchanged,Existing regression passed,Production path test,Parent prefix symlink resolution is not fully constrained
+56.273-G,Linux/macOS,Sidecar path replaced after fchmod,Detect FD/path identity mismatch before yielding,Pass after validation-order correction,Production path deterministic race injection,Final same-UID check/use race cannot be eliminated by stat
+56.273-H,Linux/macOS,Checkpoint hard link added after successful flock,Recheck checkpoint nlink and release lock on failure,Pass after restoring post-flock checkpoint recheck,Production path deterministic injected race,Same-UID/root not isolated
+56.273-I,Linux/macOS,Existing owned singly-linked sidecar mode 0644,After full pre-mutation validation tighten to 0600 and refresh metadata,Existing regression passed,Production path integration test,Assumes parent directory policy passes
+56.273-J,Linux/macOS,Existing stale non-JSON sidecar metadata,Overwrite as diagnostic record only after validated lock acquisition,Existing regression passed,Production path integration test,Metadata is not lock authority
+56.273-K,Linux/macOS,Lock metadata contract,Retain six fields and format_version=1,Schema and emitted metadata tests passed,Production test + schema verification,No external third-party consumers inventory
+56.273-L,Linux,CLI smoke checkpoint directory,Use runner-owned private mktemp directory and resume same checkpoint,Final workflow passed,GitHub Actions Run 48938280189,Hosted-runner evidence only
+56.273-M,macOS,CLI checkpoint and F_FULLFSYNC smoke,Use Python TemporaryDirectory and verify durability policy metadata,Final workflow passed,GitHub Actions Run 48938280189,Not physical power-loss validation
+56.273-N,Windows,Standard library dir_fd capability probe,Probe completes successfully; POSIX flock remains unavailable in current production implementation,Probe job success,GitHub Actions Run 48938280189,Does not implement Windows sidecar locking
+56.273-O,Linux,Formal checkpoint test module,99 tests execute and pass,99/99 OK in 46.827s,GitHub Actions Run 48938280189 job 150516802308,Hosted runner only
+56.273-P,macOS,Formal checkpoint test module,99 total; 96 pass; 3 Linux-specific process-control tests skip,OK skipped=3 in 33.936s,GitHub Actions Run 48938280189 job 150516802038,Skip is by platform design
+56.273-Q,Directory binding,Only sidecar open/stat are pinned to directory FD; checkpoint load/temp/replace remain path-based,Known residual risk,Code review,Requires further dirfd migration in 56.274
+56.273-R,Threat model,Same effective UID or root can race after final checks,Not isolated by owner/mode/nlink/flock,Documented boundary,Account/sandbox/service isolation required for hostile same-UID code
