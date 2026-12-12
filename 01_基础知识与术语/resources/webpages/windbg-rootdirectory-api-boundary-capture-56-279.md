@@ -20,15 +20,15 @@ Microsoft Learn说明WinDbg可进行user-mode实时调试；`bp`/`bu`用于设�
 
 ## 启动和符号
 
-在x64 WinDbg中启动隔离探针（不要使用“启动后再附加”的方式，否则可能错过初始化阶段）。待WinDbg停在进程初始断点后，将命令模板文件checkout到本机，在命令窗口使用`$<`按原样执行：
+在x64 WinDbg中启动隔离探针（不要使用“启动后再附加”的方式，否则可能错过初始化阶段）。待WinDbg停在进程初始断点后，将命令模板文件checkout到本机，在命令窗口使用`$$<`按原样执行：
 
 ```text
-$< C:\work\RobotServoSystem\01_基础知识与术语\resources\tools\windbg_rootdirectory_capture_commands.txt
+$$< C:\work\RobotServoSystem\01_基础知识与术语\resources\tools\windbg_rootdirectory_capture_commands.txt
 ```
 
-`$<`会逐行读取并执行脚本中的调试器命令；模板中的说明行以`$`开头。不要使用`$><`运行这份含多行注释的模板，因为`$><`会把换行折叠成分号，而分号会终止`$`注释并把后面的说明文本解析为命令。Microsoft文档：
-- `$<` / `$><`运行脚本文件：https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-----------------------a---run-script-file-
-- `$`注释语法：https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-----comment-specifier-
+`$$<`会逐行读取并执行脚本中的调试器命令；模板中的说明行以`$$`开头。不要使用`$$><`运行这份含多行注释的模板，因为`$$><`会把换行折叠成分号，而分号会终止`$$`注释并把后面的说明文本解析为命令。Microsoft文档：
+- `$$<` / `$$><`运行脚本文件：https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-----------------------a---run-script-file-
+- `$$`注释语法：https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-----comment-specifier-
 - 分号是命令分隔符：https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/----command-separator-
 
 脚本会配置符号、开启日志、安装KernelBase/ntdll延迟断点，最后执行`g`继续目标进程。首次命中断点后，按下方各节列出的手动命令操作。
@@ -43,7 +43,7 @@ x64 Windows调用约定下，`SetFileInformationByHandle`入口寄存器参数�
 .printf "\n=== WIN32 WRAPPER ENTRY ===\n"
 r rcx rdx r8 r9
 r @$t4 = poi(@rsp)
-bp @$t4
+bp /1 @$t4
 !handle @rcx f
 !handle poi(@r8+8) f
 dd @r8 L5
@@ -52,7 +52,10 @@ du @r8+14
 kb
 ```
 
-`FILE_RENAME_INFO` x64布局：RootDirectory在偏移0x08；FileNameLength在0x10；FileName在0x14。对完整WDK-minimum跨目录case，`R9=114` bytes；`db @r8 L@r9`按当前调用实际长度转储，不会越过较短的其它case buffer。`RDX`预期legacy=3或extended=22。`@$t4`保存wrapper return address，临时断点用于观察BOOL返回；同一调用点后续被再次执行时也可能再次命中，必要时用`bl`查看并用`bc <id>`清除。
+`FILE_RENAME_INFO` x64布局：RootDirectory在偏移0x08；FileNameLength在0x10；FileName在0x14。对完整WDK-minimum跨目录case，`R9=114` bytes；`db @r8 L@r9`按当前调用实际长度转储，不会越过较短的其它case buffer。`RDX`预期legacy=3或extended=22。`@$t4`保存wrapper return address，使用`bp /1 @$t4`设置one-shot断点，命中后自动删除。
+
+对wrapper return address设置的断点使用`bp /1 @$t4`，命中后会自动删除，避免后续重命名case反复触发。此选项由WinDbg `bp`命令正式支持，见：https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/bp--bu--bm--set-breakpoint-。
+
 
 ## Native service入口与返回
 
