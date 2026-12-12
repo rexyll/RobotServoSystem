@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.260；56.239～56.260相关checkpoint/结果发布补充研究已完成Linux/macOS CI验收；56.260 Linux专项91/91通过，macOS专项88通过/3项Linux专用测试按设计跳过；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.268；56.267 POSIX dirfd原型与56.268异常路径测试已在Linux/macOS双平台CI通过，每个平台9/9；生产checkpoint实现未修改；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -292,3 +292,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 测试覆盖父目录重命名后通过原目录FD清理临时文件，以及目标basename被竞争替换后dirfd replace仍会覆盖当前目标的反例。
 - 新增Linux/macOS GitHub Actions workflow：`.github/workflows/servo-checkpoint-dirfd-prototype.yml`。本次提交后尚未取得该workflow运行结果，CI状态pending。
 - 研究报告、CSV和Mermaid流程图已归档；研究游标56.267，V1.0冻结基线23/269不变，01.01进行中。
+
+
+## 56.268 POSIX checkpoint dirfd异常路径与FD关闭边界
+- 将独立POSIX dirfd原型扩展到临时文件创建、写入、fsync、replace、unlink和FD关闭异常，并验证正常保存闭环；生产checkpoint实现未修改。
+- 修正专用workflow中的矩阵表达式转义后，Run [48930316938](https://github.com/rexyll/RobotServoSystem/actions/runs/48930316938) 的Linux与macOS job均success，每个平台9/9测试通过。
+- 清理unlink失败时清理错误可见、原始写入错误保留在异常上下文；close异常路径通过真实close后注入错误验证不重试。该close注入不等价于所有内核close失败/EINTR语义。
+- dirfd固定父目录对象并支持可靠定位同一目录中的临时文件，但不提供目标basename compare-and-swap；尚未证明目录持久性、掉电恢复、网络文件系统或HIL/实机行为。
+- 研究报告、CSV与Mermaid流程图归档于01_基础知识与术语及对应resources目录。
