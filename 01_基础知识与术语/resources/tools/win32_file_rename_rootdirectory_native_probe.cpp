@@ -62,6 +62,26 @@ static bool same_file_id(const FILE_ID_INFO& left, const FILE_ID_INFO& right) {
                     sizeof(left.FileId.Identifier)) == 0;
 }
 
+static bool print_handle_final_path(HANDLE file, const wchar_t* label) {
+    std::vector<wchar_t> buffer(32768, L'\\0');
+    SetLastError(ERROR_SUCCESS);
+    const DWORD length = GetFinalPathNameByHandleW(
+        file, buffer.data(), static_cast<DWORD>(buffer.size()),
+        FILE_NAME_NORMALIZED | VOLUME_NAME_DOS
+    );
+    const DWORD error = length == 0 || length >= buffer.size()
+        ? GetLastError() : ERROR_SUCCESS;
+    const bool ok = error == ERROR_SUCCESS && length > 0 &&
+        length < buffer.size();
+    if (ok) {
+        std::wprintf(L"%ls_OK=1 PATH=%ls\\n", label, buffer.data());
+    } else {
+        std::wprintf(L"%ls_OK=0 LENGTH=%lu ERROR=%lu\\n",
+            label, static_cast<unsigned long>(length), error);
+    }
+    return ok;
+}
+
 static bool observe_target_before_cwd_restore(
     const fs::path& target_path,
     HANDLE source,
@@ -256,6 +276,8 @@ static bool run_case(
     // Verify absolute target visibility and source/target File ID identity while
     // the original CWD is still active. This separates API success from namespace
     // visibility and identity outcomes.
+    const bool source_path_observed =
+        print_handle_final_path(source, L"SOURCE_HANDLE_FINAL_PATH");
     const bool target_identity_matches = observe_target_before_cwd_restore(
         target_path, source, case_name
     );
@@ -303,6 +325,8 @@ static bool run_case(
         source_identity_stable ? 1 : 0, cwd_restore_ok ? 1 : 0,
         source_cleanup_ok ? 1 : 0, target_cleanup_ok ? 1 : 0
     );
+    std::wprintf(L"SOURCE_FINAL_PATH_OBSERVED=%d\\n",
+        source_path_observed ? 1 : 0);
     return renamed && target_identity_matches && source_identity_stable &&
         cwd_restore_ok && source_cleanup_ok && target_cleanup_ok &&
         source_closed != FALSE;
