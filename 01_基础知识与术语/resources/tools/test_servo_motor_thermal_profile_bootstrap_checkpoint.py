@@ -2940,6 +2940,149 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
                     competitor.kill()
                     competitor.communicate(timeout=5)
 
+    def test_atomic_output_parent_rename_during_temp_sync_aborts_and_cleans_original_temp(self):
+        if os.name != "posix":
+            self.skipTest("pinned parent directory descriptor requires POSIX semantics")
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            root = workspace / "output-dir"
+            displaced = workspace / "displaced-output-dir"
+            root.mkdir()
+            output = root / "result.json"
+            output.write_bytes(b"previous committed output\n")
+            real_fsync = os.fsync
+            state = {"renamed": False}
+
+            def fsync_then_rename_parent(fd):
+                result = real_fsync(fd)
+                if not state["renamed"]:
+                    os.rename(root, displaced)
+                    root.mkdir()
+                    state["renamed"] = True
+                return result
+
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.fsync",
+                side_effect=fsync_then_rename_parent,
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "CLI output parent directory changed"
+                ):
+                    _write_output_atomic(output, '{"status":"new"}\n')
+
+            self.assertTrue(state["renamed"])
+            self.assertEqual(
+                (displaced / output.name).read_bytes(),
+                b"previous committed output\n",
+            )
+            self.assertFalse((root / output.name).exists())
+            self.assertEqual(list(displaced.glob(".result.json.*.tmp")), [])
+            self.assertEqual(list(root.iterdir()), [])
+
+    def test_atomic_output_parent_rename_after_final_check_commits_to_displaced_directory_then_reports_error(self):
+        if os.name != "posix":
+            self.skipTest("pinned parent directory descriptor requires POSIX semantics")
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            root = workspace / "output-dir"
+            displaced = workspace / "displaced-output-dir"
+            root.mkdir()
+            output = root / "result.json"
+            real_replace = os.replace
+            state = {"renamed": False}
+
+            def rename_parent_after_final_check(src, dst, *args, **kwargs):
+                if not state["renamed"] and kwargs.get("src_dir_fd") is not None:
+                    os.rename(root, displaced)
+                    root.mkdir()
+                    state["renamed"] = True
+                return real_replace(src, dst, *args, **kwargs)
+
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.replace",
+                side_effect=rename_parent_after_final_check,
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "CLI output parent directory changed"
+                ):
+                    _write_output_atomic(output, '{"status":"committed"}\n')
+
+            self.assertTrue(state["renamed"])
+            self.assertEqual(
+                (displaced / output.name).read_text(encoding="utf-8"),
+                '{"status":"committed"}\n',
+            )
+            self.assertFalse((root / output.name).exists())
+            self.assertEqual(list(displaced.glob(".result.json.*.tmp")), [])
+            self.assertEqual(list(root.iterdir()), [])
+
+    def test_atomic_output_target_replacement_before_final_check_is_rejected(self):
+        if os.name != "posix":
+            self.skipTest("pinned parent directory descriptor requires POSIX semantics")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "result.json"
+            displaced = root / "original-result.json"
+            output.write_bytes(b"previous committed output\n")
+            real_fsync = os.fsync
+            state = {"replaced": False}
+
+            def fsync_then_replace_target(fd):
+                result = real_fsync(fd)
+                if not state["replaced"]:
+                    os.rename(output, displaced)
+                    output.write_bytes(b"concurrent writer result\n")
+                    state["replaced"] = True
+                return result
+
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.fsync",
+                side_effect=fsync_then_replace_target,
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "CLI output target changed during atomic save"
+                ):
+                    _write_output_atomic(output, '{"status":"new"}\n')
+
+            self.assertTrue(state["replaced"])
+            self.assertEqual(displaced.read_bytes(), b"previous committed output\n")
+            self.assertEqual(output.read_bytes(), b"concurrent writer result\n")
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
+    def test_atomic_output_last_target_stat_is_not_compare_and_swap(self):
+        if os.name != "posix":
+            self.skipTest("dir_fd relative replace requires POSIX semantics")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "result.json"
+            displaced = root / "original-result.json"
+            competing = root / "competing-result-at-commit.json"
+            output.write_bytes(b"previous committed output\n")
+            real_replace = os.replace
+            state = {"raced": False}
+
+            def replace_after_competing_writer(src, dst, *args, **kwargs):
+                if not state["raced"] and kwargs.get("src_dir_fd") is not None:
+                    os.rename(output, displaced)
+                    output.write_bytes(b"concurrent basename replacement\n")
+                    os.rename(output, competing)
+                    state["raced"] = True
+                return real_replace(src, dst, *args, **kwargs)
+
+            with patch(
+                "servo_motor_thermal_profile_bootstrap_precision.os.replace",
+                side_effect=replace_after_competing_writer,
+            ):
+                _write_output_atomic(output, '{"status":"our-result"}\n')
+
+            self.assertTrue(state["raced"])
+            self.assertEqual(displaced.read_bytes(), b"previous committed output\n")
+            self.assertEqual(competing.read_bytes(), b"concurrent basename replacement\n")
+            self.assertEqual(
+                output.read_text(encoding="utf-8"), '{"status":"our-result"}\n'
+            )
+            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
     def test_atomic_output_file_fsync_failure_preserves_previous_result(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -2997,9 +3140,9 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             self.assertEqual(descriptor_kinds, [False, True])
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
-    def test_atomic_output_directory_fsync_fallback_rejects_non_directory_after_visible_replace(self):
+    def test_atomic_output_directory_open_fallback_rejects_non_directory_before_publish(self):
         if os.name != "posix":
-            self.skipTest("directory fsync fallback requires POSIX semantics")
+            self.skipTest("directory open fallback requires POSIX semantics")
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             output = root / "result.json"
@@ -3022,12 +3165,10 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
                 side_effect=redirect_directory_open,
             ):
                 with self.assertRaises(OSError) as caught:
-                    _write_output_atomic(output, '{"status":"visible"}\n')
+                    _write_output_atomic(output, '{"status":"not-published"}\n')
 
             self.assertEqual(caught.exception.errno, errno.ENOTDIR)
-            self.assertEqual(
-                output.read_text(encoding="utf-8"), '{"status":"visible"}\n'
-            )
+            self.assertFalse(output.exists())
             self.assertEqual(not_directory.read_bytes(), b"sentinel")
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
             self.assertEqual(len(redirected_fds), 1)
