@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.272；sidecar metadata消费者及迁移影响面已盘点，独立父目录策略/同UID竞态原型在Linux/macOS CI通过：每个平台26项执行、平台专用探针按设计skip；生产checkpoint实现未修改；V1.0任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.273；POSIX checkpoint sidecar生产加固已落地并通过Linux/macOS正式回归；Windows原生锁仍未实现；V1.0任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -337,3 +337,15 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 专题报告：`01_基础知识与术语/01.01_补充研究_56.272_checkpoint_sidecar影响面盘点与兼容迁移.md`；CSV与Mermaid归档于本章resources。来源SRC-01-1106至1107登记在`resources/sources.md`。
 - 复核56.271 POSIX原型Run [48936001740](https://github.com/rexyll/RobotServoSystem/actions/runs/48936001740)：Linux 24项实际通过/2项平台skip；macOS 25项实际通过/1项O_UNIQUE skip；两job均success。该结果只验证独立原型，不等同生产实现已修复。
 - 本轮未修改生产checkpoint代码、checkpoint v2、lock metadata v1、durability policy、flock生命周期或CLI；未运行生产checkpoint完整回归套件。下一步56.273：形成最小生产补丁与正式集成测试方案，并保持Windows原生实现单独验收。
+
+
+## 56.273 checkpoint sidecar最小生产修复与正式回归
+- POSIX生产锁路径现固定父目录FD并相对打开sidecar；父目录必须由effective UID拥有且不允许group/other写入；sidecar要求普通文件、owner匹配、st_nlink==1且FD/目录项身份一致；flock后复查checkpoint hard-link状态。任何chmod、truncate或metadata写入前执行对象验证。
+- metadata v1六字段、checkpoint v2、flock生命周期、durability policy、算法与CLI参数保持不变；sidecar解锁后仍保留，不删除/重建。
+- 正式测试新增sidecar硬链接别名拒绝、0777父目录拒绝、父目录owner不匹配、sidecar owner不匹配，并将0755父目录纳入metadata/lock成功回归。旧sidecar 0644收紧至0600、stale metadata覆盖、symlink拒绝、inode替换、异常释放与并发互斥等既有测试继续通过。
+- 最终CI Run [48938280189](https://github.com/rexyll/RobotServoSystem/actions/runs/48938280189)：Linux validate 51/51 steps success，checkpoint专项99/99；macOS portability 12/12 steps success，checkpoint专项99项、3项Linux专属测试skip，F_FULLFSYNC smoke与benchmark artifact上传成功；Windows dir_fd能力探针7/7 steps success。
+- CI初次暴露macOS的os.supports_dir_fd集合不完整反映实际dir_fd支持、flock后漏掉checkpoint hard-link二次复核，以及CI smoke直接使用root-owned /tmp。均已修正：实际调用dir_fd接口、恢复post-flock检查、Linux与macOS smoke使用私有临时目录。最终结果仅采用Run 48938280189。
+- 生产实现、测试、workflow提交：f1c75c26fdab4a88862781c962023d1afc9b900f、9a0cdbf92e2a5383f1c70c915c2d9c5ea9b4ad25、fb75dc0efc64691d349cf7710982f2a873e27d6a、d45930da545695da74d98a64fe6e6661fbf0f765、b4cd9b6bab0cc848b6499bd92ae3831fcb60438c。
+- 报告：01_基础知识与术语/01.01_补充研究_56.273_checkpoint_sidecar最小生产修复与正式回归.md；CSV/Mermaid归档于resources；来源SRC-01-1108至1109登记在resources/sources.md。
+- 边界：sidecar使用dirfd相对打开与身份核验，但checkpoint load/temp/replace仍部分路径式；父目录上级路径替换、全路径symlink、ACL、NFS/SMB和同UID/root恶意主体仍未解决。Windows原生CreateFileW/LockFileEx方案未实现，仍保持无fcntl时拒绝持久checkpoint。
+- V1.0冻结基线23/269不变；01.01继续进行中，01.02未启动；研究游标56.273。下一步56.274评估checkpoint读写/原子替换全流程dirfd化及父目录上级重命名竞态。
