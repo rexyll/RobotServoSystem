@@ -1961,3 +1961,11 @@
 - CI Run [48967921163](https://github.com/rexyll/RobotServoSystem/actions/runs/48967921163)三个job全部success：Linux/macOS各27项dirfd原型、4项祖先symlink回归和107项正式checkpoint/CLI；Windows原生SDK探针编译运行成功。Linux正式测试107/107；macOS 104通过、3项Linux专属skip。
 - 研究报告`01.01_补充研究_56.279_Win32原生FILE_RENAME_INFO对照与POSIX路径解析边界.md`、CSV、Mermaid、Windows网页摘要和SRC-01-1133至1135已归档。
 - 下一步：稳定同目录NULL-root no-NUL/NUL对照，使用ProcMon/WinDbg定位跨目录RootDirectory调用底层拒绝点；制定POSIX可信root FD输入策略及resolve阶段威胁模型。
+
+## 56.279 Win32 FILE_RENAME_INFO严格对照补充
+- 原生C++探针增加source HANDLE最终路径、File ID交叉验证、同目录非空RootDirectory对照；同目录NULL-root A/B使用相同basename与FileNameLength，仅缓冲区是否包含UTF-16 NUL不同。
+- 明确FILE_RENAME_INFO.FileName为NUL终止字符串，FileNameLength不包含NUL；no-NUL变体仅为负向诊断。
+- 有效NUL输入：同目录NULL-root和绝对路径NULL-root成功；同目录、跨目录非空RootDirectory HANDLE均观察到ERROR_INVALID_PARAMETER(87)，根因未定位。
+- Run [48969369830](https://github.com/rexyll/RobotServoSystem/actions/runs/48969369830) Linux/macOS/Windows三个专项job全部success；正式checkpoint/CLI Linux107/107，macOS104通过/3项Linux专属skip；Windows原生SDK C++探针编译和执行成功。
+- 资源：datasets/win32-file-rename-rootdirectory-probe-followup-56-279.csv；diagrams/win32-file-rename-rootdirectory-probe-sequence-56-279.mmd；webpages/windows-native-file-rename-rootdirectory-probe-followup-56-279.md；来源SRC-01-1138。
+- 仍需本地ProcMon/WinDbg确定错误87底层状态；POSIX可信root FD语义未决，未修改生产writer。
