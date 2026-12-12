@@ -393,3 +393,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 报告/CSV/Mermaid与Windows/POSIX API摘要归档于01_基础知识与术语。最终CI Run [48951137724](https://github.com/rexyll/RobotServoSystem/actions/runs/48951137724)三个job全部success。
 - V1.0 23/269基线、Schema、flock/durability与CLI参数不变；所有修改只进入main。
 - 当前研究游标56.277。下一步56.278：Windows RootDirectory错误87诊断，以及POSIX逐级parent dirfd打开最小生产补丁评审。
+
+
+## 56.278 POSIX逐组件dirfd生产加固与Win32 rename错误87诊断
+- POSIX CLI输出目录改为从`/`开始逐组件打开，每个路径组件相对已固定父目录FD使用`O_DIRECTORY | O_NOFOLLOW`；生产竞态测试验证resolve之后祖先被换为symlink时中止发布，不会把结果写到redirected目录。
+- Linux与macOS专项CI均通过：祖先路径回归4/4，正式checkpoint/CLI测试各107项通过（macOS 3项Linux专属skip）；POSIX dirfd原型各27项，平台专属skip单列。
+- Windows Server 2025/NTFS诊断：NULL RootDirectory绝对路径控制组和当前目录相对basename成功；非空目录HANDLE+相对basename在四种访问/打开变体下仍返回ERROR_INVALID_PARAMETER(87)。FILE_RENAME_INFO结构偏移和完整缓冲区信息已记录；87原因未确认，也不能据此说Win32不支持该形式。
+- 报告、CSV、Mermaid、POSIX/Windows摘要归档于`01_基础知识与术语`；来源SRC-01-1131至1132已登记。专项CI Run [48962004152](https://github.com/rexyll/RobotServoSystem/actions/runs/48962004152)三个job全部success。
+- 保持V1.0 23/269冻结基线、checkpoint/lock Schema与协议、durability、算法及CLI参数不变；只在main提交，无新分支。
+- 当前研究游标56.278。下一步56.279：使用Windows SDK原生C/C++对照程序诊断RootDirectory相对rename的87；并评估POSIX resolve自身竞态与可信路径锚点策略。
