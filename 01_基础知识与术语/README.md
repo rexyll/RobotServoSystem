@@ -1993,3 +1993,9 @@
 - 这说明文件系统/Native rename路径能够完成该操作，Win32 SetFileInformationByHandle调用路径有不同表现；具体参数验证/封送/内部调用步骤仍需API跟踪，不能只凭此结果确定单一根因。Native接口只用于诊断，不作为生产替代。
 - 归档CSV和方法说明见resources/datasets/win32-ntsetinformationfile-status-diagnostic-56-279.csv、resources/webpages/windows-native-ntstatus-diagnostic-56-279.md；官方来源SRC-01-1144至1146、项目证据SRC-01-1147。
 - CI专项Run 48981370282与总体验证Run 48981370287全部success；仍需本机WinDbg/ProcMon进一步验证用户环境。
+
+
+## 56.279 重命名后目录 HANDLE 复用的跨版本差异
+- 第三方Windows 10 build19045 / NTFS独立报告称，目录HANDLE自身rename后继续作为后续RootDirectory会STATUS_SHARING_VIOLATION，关闭重开后成功；其PR #2未合并。
+- 本仓库Windows Server 2025 build26100 / NTFS在精确匹配目录DesiredAccess 0x001100A1、ShareMode READ|WRITE、open flags与ctypes FILE_RENAME_INFO buffer结构后，old-handle复用和reopen两种方式均成功，目标身份与source匹配。
+- 该差异尚未解释，不否定Win10结果或直接采用reopen方案。归档CSV和方法说明见resources/datasets/win32-renamed-root-handle-lifecycle-56-279.csv、resources/webpages/windows-renamed-root-handle-lifecycle-56-279.md；来源SRC-01-1148至1150。
