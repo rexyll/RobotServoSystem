@@ -1,0 +1,12 @@
+flowchart TD
+    A[Begin checkpoint save] --> B[Create and sync temporary file]
+    B --> C[Verify parent path and target inode]
+    C --> D{External namespace change after check?}
+    D -->|Target basename replaced| E[dirfd os.replace uses current basename]
+    E --> F[Competing target is replaced; no inode CAS]
+    D -->|Parent directory renamed| G[dirfd replace remains on original directory object]
+    G --> H[New checkpoint visible in displaced directory]
+    H --> I[Post-check detects original path mismatch]
+    I --> J[Caller receives RuntimeError although commit is visible]
+    D -->|No race| K[Normal replace and directory sync]
+    K --> L[Save completes]
