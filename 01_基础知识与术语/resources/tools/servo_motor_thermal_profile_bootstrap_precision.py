@@ -788,18 +788,50 @@ def _ensure_checkpoint_single_link(path):
     return checkpoint_path
 
 
-def _verify_checkpoint_lock_identity(fd, lock_path):
-    """Fail closed if the sidecar path no longer names the locked regular file."""
+def _validate_checkpoint_lock_parent(dir_fd, parent_path):
+    """Require the opened parent directory to be owned and not group/world writable."""
+    directory_info = os.fstat(dir_fd)
+    if not stat.S_ISDIR(directory_info.st_mode):
+        raise RuntimeError(
+            f"checkpoint lock parent is not a directory: {parent_path}"
+        )
+    if directory_info.st_uid != os.geteuid():
+        raise RuntimeError(
+            "checkpoint lock parent directory must be owned by the effective user: "
+            f"{parent_path}"
+        )
+    if directory_info.st_mode & 0o022:
+        raise RuntimeError(
+            "checkpoint lock parent directory must not be group/world writable: "
+            f"{parent_path}"
+        )
+    return directory_info
+
+
+def _verify_checkpoint_lock_identity(fd, lock_name, dir_fd, lock_path):
+    """Fail closed unless the sidecar is owned, singly linked, regular and still named."""
     descriptor_info = os.fstat(fd)
     try:
-        path_info = os.stat(str(lock_path), follow_symlinks=False)
+        path_info = os.stat(
+            lock_name, dir_fd=dir_fd, follow_symlinks=False
+        )
     except OSError as exc:
         raise RuntimeError(
             f"checkpoint lock sidecar path changed during lock acquisition: {lock_path}"
         ) from exc
+
     if not stat.S_ISREG(descriptor_info.st_mode) or not stat.S_ISREG(path_info.st_mode):
         raise RuntimeError(
             f"checkpoint lock sidecar must remain a regular file: {lock_path}"
+        )
+    if descriptor_info.st_uid != os.geteuid() or path_info.st_uid != os.geteuid():
+        raise RuntimeError(
+            f"checkpoint lock sidecar must be owned by the effective user: {lock_path}"
+        )
+    if descriptor_info.st_nlink != 1 or path_info.st_nlink != 1:
+        raise RuntimeError(
+            "checkpoint lock sidecar must have exactly one hard link: "
+            f"{lock_path}"
         )
     if (descriptor_info.st_dev, descriptor_info.st_ino) != (
         path_info.st_dev, path_info.st_ino
@@ -813,9 +845,15 @@ def _verify_checkpoint_lock_identity(fd, lock_path):
 def _checkpoint_lock(path, case):
     """Hold an exclusive process lock for one checkpoint's full run lifecycle.
 
+    The persistent sidecar is opened relative to a pinned parent-directory FD.
+    The parent must be owned by the effective UID and not group/world writable;
+    the sidecar must be an owned, singly-linked regular file before it is
+    chmodded or its diagnostic metadata is changed.
+
     The sidecar file is intentionally persistent: deleting it after unlock can
     split cooperating processes across different inodes. Kernel lock ownership,
-    not sidecar existence or its diagnostic JSON, is authoritative.
+    not sidecar existence or its diagnostic JSON, is authoritative. These
+    checks do not isolate malicious processes running as the same UID or root.
     """
     if fcntl is None:
         raise RuntimeError(
@@ -823,61 +861,88 @@ def _checkpoint_lock(path, case):
             "omit --checkpoint to run without persistent checkpointing"
         )
 
+    if (
+        not hasattr(os, "O_DIRECTORY")
+        or not hasattr(os, "O_NOFOLLOW")
+        or os.open not in os.supports_dir_fd
+        or os.stat not in os.supports_dir_fd
+        or os.stat not in os.supports_follow_symlinks
+    ):
+        raise RuntimeError(
+            "checkpoint locking requires POSIX directory-FD, O_DIRECTORY, "
+            "O_NOFOLLOW and no-follow stat support"
+        )
+
     checkpoint_path = _ensure_checkpoint_single_link(path)
-    lock_path = checkpoint_path.with_name(checkpoint_path.name + ".lock")
-    flags = os.O_CREAT | os.O_RDWR
+    parent_path = checkpoint_path.parent
+    lock_name = checkpoint_path.name + ".lock"
+    lock_path = parent_path / lock_name
+
+    parent_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     if hasattr(os, "O_CLOEXEC"):
-        flags |= os.O_CLOEXEC
-    if hasattr(os, "O_NOFOLLOW"):
-        flags |= os.O_NOFOLLOW
-    fd = os.open(str(lock_path), flags, 0o600)
-    acquired = False
+        parent_flags |= os.O_CLOEXEC
+    parent_fd = os.open(str(parent_path), parent_flags)
     try:
-        _verify_checkpoint_lock_identity(fd, lock_path)
+        _validate_checkpoint_lock_parent(parent_fd, parent_path)
+
+        flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW
+        if hasattr(os, "O_CLOEXEC"):
+            flags |= os.O_CLOEXEC
+        fd = os.open(lock_name, flags, 0o600, dir_fd=parent_fd)
+        acquired = False
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError as exc:
-            if exc.errno in (errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK):
-                raise RuntimeError(
-                    f"checkpoint is already locked by another process: {lock_path}"
-                ) from exc
-            raise
-        acquired = True
-        # Recheck after the kernel lock is acquired to narrow path-mutation races.
-        _ensure_checkpoint_single_link(checkpoint_path)
-        _verify_checkpoint_lock_identity(fd, lock_path)
-        os.fchmod(fd, 0o600)
-        _verify_checkpoint_lock_identity(fd, lock_path)
-        metadata = {
-            "format": "robot-servo-bootstrap-checkpoint-lock",
-            "format_version": 1,
-            "pid": os.getpid(),
-            "hostname": socket.gethostname(),
-            "started_at_utc": time.strftime(
-                "%Y-%m-%dT%H:%M:%SZ", time.gmtime()
-            ),
-            "run_definition_sha256": _checkpoint_run_fingerprint(case),
-        }
-        payload = (
-            json.dumps(metadata, ensure_ascii=False, sort_keys=True) + "\n"
-        ).encode("utf-8")
-        os.ftruncate(fd, 0)
-        os.lseek(fd, 0, os.SEEK_SET)
-        view = memoryview(payload)
-        while view:
-            written = os.write(fd, view)
-            if written <= 0:
-                raise OSError("failed to write checkpoint lock metadata")
-            view = view[written:]
-        os.fsync(fd)
-        _verify_checkpoint_lock_identity(fd, lock_path)
-        yield lock_path
-    finally:
-        try:
-            if acquired:
-                fcntl.flock(fd, fcntl.LOCK_UN)
+            _validate_checkpoint_lock_parent(parent_fd, parent_path)
+            _verify_checkpoint_lock_identity(fd, lock_name, parent_fd, lock_path)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as exc:
+                if exc.errno in (errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK):
+                    raise RuntimeError(
+                        f"checkpoint is already locked by another process: {lock_path}"
+                    ) from exc
+                raise
+            acquired = True
+
+            # Recheck the pinned directory and sidecar after acquiring the kernel lock.
+            _validate_checkpoint_lock_parent(parent_fd, parent_path)
+            _verify_checkpoint_lock_identity(fd, lock_name, parent_fd, lock_path)
+            os.fchmod(fd, 0o600)
+            _validate_checkpoint_lock_parent(parent_fd, parent_path)
+            _verify_checkpoint_lock_identity(fd, lock_name, parent_fd, lock_path)
+
+            metadata = {
+                "format": "robot-servo-bootstrap-checkpoint-lock",
+                "format_version": 1,
+                "pid": os.getpid(),
+                "hostname": socket.gethostname(),
+                "started_at_utc": time.strftime(
+                    "%Y-%m-%dT%H:%M:%SZ", time.gmtime()
+                ),
+                "run_definition_sha256": _checkpoint_run_fingerprint(case),
+            }
+            payload = (
+                json.dumps(metadata, ensure_ascii=False, sort_keys=True) + "\n"
+            ).encode("utf-8")
+            os.ftruncate(fd, 0)
+            os.lseek(fd, 0, os.SEEK_SET)
+            view = memoryview(payload)
+            while view:
+                written = os.write(fd, view)
+                if written <= 0:
+                    raise OSError("failed to write checkpoint lock metadata")
+                view = view[written:]
+            os.fsync(fd)
+            _validate_checkpoint_lock_parent(parent_fd, parent_path)
+            _verify_checkpoint_lock_identity(fd, lock_name, parent_fd, lock_path)
+            yield lock_path
         finally:
-            os.close(fd)
+            try:
+                if acquired:
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+            finally:
+                os.close(fd)
+    finally:
+        os.close(parent_fd)
 
 
 def _checkpoint_nonnegative_integer(value):
