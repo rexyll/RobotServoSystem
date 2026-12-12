@@ -43,11 +43,12 @@ static bool rename_with_sdk_layout(
     HANDLE source,
     HANDLE root_directory,
     const std::wstring& name,
-    const wchar_t* label
+    const wchar_t* label,
+    bool append_terminator = false
 ) {
     const size_t name_bytes = name.size() * sizeof(wchar_t);
     const size_t prefix = offsetof(FILE_RENAME_INFO, FileName);
-    const size_t total = prefix + name_bytes;
+    const size_t total = prefix + name_bytes + (append_terminator ? sizeof(wchar_t) : 0);
     std::vector<unsigned char> storage(total, 0);
 
     auto* info = reinterpret_cast<FILE_RENAME_INFO*>(storage.data());
@@ -57,8 +58,9 @@ static bool rename_with_sdk_layout(
     if (name_bytes != 0) {
         std::memcpy(info->FileName, name.data(), name_bytes);
     }
+    if (append_terminator) info->FileName[name.size()] = L'\\0';
 
-    std::wprintf(L"\nCASE %ls\n", label);
+    std::wprintf(L"\nCASE %ls (append_terminator=%d)\n", label, append_terminator ? 1 : 0);
     std::wprintf(L"sizeof(FILE_RENAME_INFO)=%zu offsetof(FileName)=%zu total=%zu name_bytes=%zu\n",
         sizeof(FILE_RENAME_INFO), prefix, total, name_bytes);
     std::wprintf(L"RootDirectory=%p ReplaceIfExists=%u FileNameLength=%lu\n",
@@ -79,7 +81,6 @@ static bool rename_with_sdk_layout(
 }
 
 static bool run_case(
-    const fs::path& root,
     const fs::path& source_dir,
     const fs::path& target_dir,
     const wchar_t* case_name,
@@ -166,12 +167,12 @@ int wmain() {
     fs::remove_all(root, ec);
     fs::create_directories(source_dir, ec);
     if (ec) {
-        std::fwprintf(stderr, L"create source dir failed: %ls\n", ec.message().c_str());
+        std::fprintf(stderr, "create source dir failed: %s\n", ec.message().c_str());
         return 2;
     }
     fs::create_directories(target_dir, ec);
     if (ec) {
-        std::fwprintf(stderr, L"create target dir failed: %ls\n", ec.message().c_str());
+        std::fprintf(stderr, "create target dir failed: %s\n", ec.message().c_str());
         return 2;
     }
 
@@ -195,16 +196,49 @@ int wmain() {
     }
 
     const bool absolute_ok = run_case(
-        root, source_dir, target_dir, L"absolute-null-root", false, false, true
+        source_dir, target_dir, L"absolute-null-root", false, false, true
     );
     const bool current_relative_ok = run_case(
-        root, target_dir, target_dir, L"same-dir-null-root", false, true, false
+        target_dir, target_dir, L"same-dir-null-root", false, true, false
     );
     const bool root_relative_ok = run_case(
-        root, source_dir, target_dir, L"cross-dir-root-handle", true, false, false
+        source_dir, target_dir, L"cross-dir-root-handle", true, false, false
     );
-    std::wprintf(L"\nSUMMARY absolute_null_root=%d same_dir_null_root=%d cross_dir_root_handle=%d\n",
-        absolute_ok, current_relative_ok, root_relative_ok);
+    // NUL-terminated A/B variants: FileNameLength remains the UTF-16 byte
+    // length excluding the terminator, while dwBufferSize includes it.
+    const fs::path same_nul_source = target_dir / L"source-same-dir-null-root-nul.tmp";
+    HANDLE same_nul_handle = create_source(same_nul_source);
+    bool same_nul_ok = false;
+    if (same_nul_handle != INVALID_HANDLE_VALUE) {
+        wchar_t previous[MAX_PATH] = {};
+        const DWORD n = GetCurrentDirectoryW(MAX_PATH, previous);
+        if (n && n < MAX_PATH && SetCurrentDirectoryW(target_dir.c_str())) {
+            same_nul_ok = rename_with_sdk_layout(
+                same_nul_handle, nullptr, L"target-same-dir-null-root-nul.tmp",
+                L"same-dir-null-root-with-nul", true
+            );
+            SetCurrentDirectoryW(previous);
+        }
+        CloseHandle(same_nul_handle);
+        if (!same_nul_ok) DeleteFileW(same_nul_source.c_str());
+    }
+    const fs::path cross_nul_source = source_dir / L"source-cross-dir-root-handle-nul.tmp";
+    HANDLE cross_nul_handle = create_source(cross_nul_source);
+    bool cross_nul_ok = false;
+    if (cross_nul_handle != INVALID_HANDLE_VALUE) {
+        HANDLE target_nul = open_directory(target_dir);
+        if (target_nul != INVALID_HANDLE_VALUE) {
+            cross_nul_ok = rename_with_sdk_layout(
+                cross_nul_handle, target_nul, L"target-cross-dir-root-handle-nul.tmp",
+                L"cross-dir-root-handle-with-nul", true
+            );
+            CloseHandle(target_nul);
+        }
+        CloseHandle(cross_nul_handle);
+        if (!cross_nul_ok) DeleteFileW(cross_nul_source.c_str());
+    }
+    std::wprintf(L"\nSUMMARY absolute_null_root=%d same_dir_null_root=%d cross_dir_root_handle=%d same_dir_null_root_nul=%d cross_dir_root_handle_nul=%d\n",
+        absolute_ok, current_relative_ok, root_relative_ok, same_nul_ok, cross_nul_ok);
     fs::remove_all(root, ec);
     // The two NULL-root controls are expected to succeed. The HANDLE-relative
     // result is diagnostic: this probe records either result without assuming
