@@ -222,8 +222,6 @@ def _run_interruption_recovery(case_path: Path, interval: int) -> dict:
 
             def progress(updated_cache):
                 nonlocal callback_count
-                if checkpoint_callback is not None:
-                    checkpoint_callback(updated_cache)
                 callback_count += 1
                 if callback_count == interval + 1:
                     durable = json.loads(checkpoint_path.read_text(encoding="utf-8"))
@@ -237,8 +235,10 @@ def _run_interruption_recovery(case_path: Path, interval: int) -> dict:
                         "uncommitted_attempt_records": memory_attempts - durable_attempts,
                     })
                     raise _InjectedInterruption(
-                        "controlled interruption immediately after one post-checkpoint attempt"
+                        "controlled interruption after in-memory progress and before the next CLI checkpoint callback"
                     )
+                if checkpoint_callback is not None:
+                    checkpoint_callback(updated_cache)
 
             return original_assessment(
                 case, bootstrap_replicate_cache, progress
