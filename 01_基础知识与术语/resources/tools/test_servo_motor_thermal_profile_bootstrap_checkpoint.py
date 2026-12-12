@@ -3925,6 +3925,12 @@ runpy.run_path(tool_path, run_name="__main__")
                     time.sleep(0.01)
                 self.assertGreater(durable_attempts, 0, "owner did not persist any Bootstrap attempts before deadline")
                 checkpoint_before_kill = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+                pre_kill_durable_attempts = sum(
+                    len(state.get("attempt_records", []))
+                    for state in checkpoint_before_kill.get("replicate_cache", {}).values()
+                    if isinstance(state, dict)
+                )
+                self.assertGreater(pre_kill_durable_attempts, 0)
                 os.kill(owner.pid, signal.SIGKILL)
                 killed = True
                 owner_stdout, owner_stderr = owner.communicate(timeout=10)
@@ -3943,7 +3949,7 @@ runpy.run_path(tool_path, run_name="__main__")
                 # the post-exit durable state does not regress; exact equality
                 # with the earlier observation is a scheduling race.
                 self.assertGreaterEqual(
-                    interrupted_durable_attempts, durable_attempts
+                    interrupted_durable_attempts, pre_kill_durable_attempts
                 )
                 with _checkpoint_lock(checkpoint_path, case):
                     self.assertTrue(lock_path.exists())
