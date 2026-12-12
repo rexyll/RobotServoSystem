@@ -1001,127 +1001,78 @@ runpy.run_path(tool_path, run_name="__main__")
             # deterministic close-boundary EIO. This exercises the with-block
             # unwind before os.replace without pretending to reproduce a
             # kernel close(2) failure.
+            # Patch close() for the actual dir_fd-created temporary file.
+            # The wrapper performs the real close, then reports a deterministic
+            # close-boundary error before os.replace.
             launcher = """import errno
 import json
 import os
 import runpy
 import stat
 import sys
-import tempfile
 
 tool_path = sys.argv[1]
 cli_arguments = sys.argv[2:]
 sys.path.insert(0, os.path.dirname(tool_path))
 sys.argv = [tool_path] + cli_arguments
 
+_real_close = os.close
 _real_fstat = os.fstat
-_real_named_temporary_file = tempfile.NamedTemporaryFile
-expected_parent = os.environ["SERVO_TEST_CHECKPOINT_PARENT"]
 _injected_close_failure = False
 
-class _CloseBoundaryWrapper:
-    def __init__(self, wrapped):
-        self._wrapped = wrapped
-        self._entered_file = None
+def _inject_checkpoint_temp_close(fd):
+    global _injected_close_failure
+    if (
+        os.environ.get("SERVO_TEST_FAIL_PROGRESS_CHECKPOINT_FILE_CLOSE") == "1"
+        and not _injected_close_failure
+    ):
+        info = _real_fstat(fd)
+        if stat.S_ISREG(info.st_mode):
+            try:
+                raw = os.pread(fd, 16 * 1024 * 1024, 0)
+                snapshot = json.loads(raw.decode("utf-8"))
+            except (OSError, UnicodeDecodeError, ValueError, TypeError):
+                snapshot = None
+            if isinstance(snapshot, dict) and snapshot.get("status") == "IN_PROGRESS":
+                cache = snapshot.get("replicate_cache")
+                populated = (
+                    [(key, state) for key, state in cache.items()
+                     if isinstance(state, dict)
+                     and isinstance(state.get("attempt_records"), list)
+                     and state["attempt_records"]]
+                    if isinstance(cache, dict) else []
+                )
+                if populated:
+                    cache_key, state = populated[0]
+                    first_attempt = state["attempt_records"][0]
+                    _real_close(fd)
+                    try:
+                        _real_fstat(fd)
+                        descriptor_closed = False
+                    except OSError as error:
+                        descriptor_closed = error.errno == errno.EBADF
+                    _injected_close_failure = True
+                    with open(os.environ["SERVO_TEST_CLOSE_MARKER"], "w", encoding="utf-8") as stream:
+                        json.dump({
+                            "real_close_returned": True,
+                            "descriptor_closed_after_real_close": descriptor_closed,
+                            "close_error_reported_after_close": True,
+                            "checkpoint_status": snapshot["status"],
+                            "resume_count": snapshot["resume_count"],
+                            "attempt_count": sum(
+                                len(item.get("attempt_records", []))
+                                for item in cache.values() if isinstance(item, dict)
+                            ),
+                            "cache_key": cache_key,
+                            "first_attempt": first_attempt,
+                        }, stream)
+                    raise OSError(
+                        errno.EIO,
+                        "injected IN_PROGRESS checkpoint temporary-file close boundary failure",
+                    )
+    return _real_close(fd)
 
-    def __enter__(self):
-        self._entered_file = self._wrapped.__enter__()
-        return self._entered_file
-
-    def __getattr__(self, name):
-        return getattr(self._wrapped, name)
-
-    def __exit__(self, exc_type, exc_value, traceback):
-        global _injected_close_failure
-        fd = None
-        try:
-            if self._entered_file is not None:
-                fd = self._entered_file.fileno()
-        except (OSError, ValueError):
-            fd = None
-        result = self._wrapped.__exit__(exc_type, exc_value, traceback)
-        if (
-            exc_type is not None
-            or _injected_close_failure
-            or fd is None
-            or os.environ.get("SERVO_TEST_FAIL_PROGRESS_CHECKPOINT_FILE_CLOSE") != "1"
-        ):
-            return result
-
-        temporary_path = self._wrapped.name
-        parent = os.path.dirname(os.path.abspath(temporary_path))
-        basename = os.path.basename(temporary_path)
-        if (
-            parent != expected_parent
-            or not basename.startswith(".checkpoint.json.")
-            or not basename.endswith(".tmp")
-        ):
-            return result
-
-        try:
-            with open(temporary_path, encoding="utf-8") as stream:
-                snapshot = json.load(stream)
-        except (OSError, ValueError, TypeError):
-            return result
-        if snapshot.get("status") != "IN_PROGRESS":
-            return result
-        cache = snapshot.get("replicate_cache")
-        if not isinstance(cache, dict):
-            return result
-        populated = [
-            (key, state)
-            for key, state in cache.items()
-            if isinstance(state, dict)
-            and isinstance(state.get("attempt_records"), list)
-            and state["attempt_records"]
-        ]
-        if not populated:
-            return result
-
-        cache_key, state = populated[0]
-        first_attempt = state["attempt_records"][0]
-        try:
-            _real_fstat(fd)
-            descriptor_closed = False
-        except OSError as error:
-            descriptor_closed = error.errno == errno.EBADF
-        if not descriptor_closed:
-            raise AssertionError("real temporary checkpoint descriptor remained open")
-
-        _injected_close_failure = True
-        with open(
-            os.environ["SERVO_TEST_CLOSE_MARKER"],
-            "w",
-            encoding="utf-8",
-        ) as marker_stream:
-            json.dump(
-                {
-                    "real_close_returned": True,
-                    "descriptor_closed_after_real_close": descriptor_closed,
-                    "close_error_reported_after_close": True,
-                    "temporary_file_still_named_at_close_boundary": os.path.exists(temporary_path),
-                    "temporary_filename": basename,
-                    "checkpoint_status": snapshot["status"],
-                    "resume_count": snapshot["resume_count"],
-                    "attempt_count": sum(
-                        len(item.get("attempt_records", []))
-                        for item in cache.values()
-                        if isinstance(item, dict)
-                    ),
-                    "cache_key": cache_key,
-                    "first_attempt": first_attempt,
-                },
-                marker_stream,
-            )
-        raise OSError(
-            errno.EIO,
-            "injected IN_PROGRESS checkpoint temporary-file close boundary failure",
-        )
-
-def _wrap_named_temporary_file(*args, **kwargs):
-    return _CloseBoundaryWrapper(_real_named_temporary_file(*args, **kwargs))
-
-tempfile.NamedTemporaryFile = _wrap_named_temporary_file
+os.close = _inject_checkpoint_temp_close
 runpy.run_path(tool_path, run_name="__main__")
 """
             environment = dict(os.environ)
@@ -1250,6 +1201,9 @@ runpy.run_path(tool_path, run_name="__main__")
             # Fail only the first atomic replace whose source is a real
             # checkpoint temporary file containing a completed attempt.
             # The exception handler's follow-up checkpoint save is allowed.
+            # Intercept the dir_fd-relative replace for a checkpoint temp
+            # containing a committed attempt; permit the exception handler's
+            # follow-up save.
             launcher = """import errno
 import json
 import os
@@ -1262,25 +1216,32 @@ sys.path.insert(0, os.path.dirname(tool_path))
 sys.argv = [tool_path] + cli_arguments
 
 _real_replace = os.replace
-expected_checkpoint = os.path.realpath(os.environ["SERVO_TEST_CHECKPOINT_PATH"])
-expected_parent = os.path.dirname(expected_checkpoint)
+_real_open = os.open
 _injected_replace_failure = False
+expected_checkpoint_name = "checkpoint.json"
+expected_parent = os.path.realpath(os.environ["SERVO_TEST_CHECKPOINT_PARENT"])
 
-def _inject_progress_checkpoint_replace_failure(source, destination):
+def _inject_progress_checkpoint_replace_failure(source, destination, *args, **kwargs):
     global _injected_replace_failure
-    source_path = os.path.realpath(os.fspath(source))
-    destination_path = os.path.realpath(os.fspath(destination))
-    basename = os.path.basename(source_path)
+    source_dir_fd = kwargs.get("src_dir_fd")
+    destination_dir_fd = kwargs.get("dst_dir_fd")
     if (
         os.environ.get("SERVO_TEST_FAIL_PROGRESS_CHECKPOINT_REPLACE") == "1"
         and not _injected_replace_failure
-        and destination_path == expected_checkpoint
-        and os.path.dirname(source_path) == expected_parent
-        and basename.startswith(".checkpoint.json.")
-        and basename.endswith(".tmp")
+        and source_dir_fd is not None
+        and destination_dir_fd == source_dir_fd
+        and isinstance(source, str)
+        and source.startswith(".checkpoint.json.")
+        and source.endswith(".tmp")
+        and destination == expected_checkpoint_name
     ):
         try:
-            with open(source_path, encoding="utf-8") as stream:
+            parent_info = os.fstat(source_dir_fd)
+            expected_info = os.stat(expected_parent)
+            if (parent_info.st_dev, parent_info.st_ino) != (expected_info.st_dev, expected_info.st_ino):
+                return _real_replace(source, destination, *args, **kwargs)
+            fd = _real_open(source, os.O_RDONLY, dir_fd=source_dir_fd)
+            with os.fdopen(fd, "r", encoding="utf-8") as stream:
                 snapshot = json.load(stream)
         except (OSError, ValueError, TypeError):
             snapshot = None
@@ -1288,8 +1249,7 @@ def _inject_progress_checkpoint_replace_failure(source, destination):
             cache = snapshot.get("replicate_cache")
             if isinstance(cache, dict):
                 populated = [
-                    (key, state)
-                    for key, state in cache.items()
+                    (key, state) for key, state in cache.items()
                     if isinstance(state, dict)
                     and isinstance(state.get("attempt_records"), list)
                     and state["attempt_records"]
@@ -1297,32 +1257,24 @@ def _inject_progress_checkpoint_replace_failure(source, destination):
                 if populated:
                     cache_key, state = populated[0]
                     _injected_replace_failure = True
-                    with open(
-                        os.environ["SERVO_TEST_FAILURE_MARKER"],
-                        "w",
-                        encoding="utf-8",
-                    ) as marker_stream:
-                        json.dump(
-                            {
-                                "injected_before_real_replace": True,
-                                "temporary_filename": basename,
-                                "checkpoint_status": snapshot["status"],
-                                "resume_count": snapshot["resume_count"],
-                                "attempt_count": sum(
-                                    len(item.get("attempt_records", []))
-                                    for item in cache.values()
-                                    if isinstance(item, dict)
-                                ),
-                                "cache_key": cache_key,
-                                "first_attempt": state["attempt_records"][0],
-                            },
-                            marker_stream,
-                        )
+                    with open(os.environ["SERVO_TEST_FAILURE_MARKER"], "w", encoding="utf-8") as stream:
+                        json.dump({
+                            "injected_before_real_replace": True,
+                            "temporary_filename": source,
+                            "checkpoint_status": snapshot["status"],
+                            "resume_count": snapshot["resume_count"],
+                            "attempt_count": sum(
+                                len(item.get("attempt_records", []))
+                                for item in cache.values() if isinstance(item, dict)
+                            ),
+                            "cache_key": cache_key,
+                            "first_attempt": state["attempt_records"][0],
+                        }, stream)
                     raise OSError(
                         errno.EIO,
                         "injected IN_PROGRESS checkpoint temporary-file replace failure",
                     )
-    return _real_replace(source, destination)
+    return _real_replace(source, destination, *args, **kwargs)
 
 os.replace = _inject_progress_checkpoint_replace_failure
 runpy.run_path(tool_path, run_name="__main__")
