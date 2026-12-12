@@ -1981,5 +1981,8 @@
 ## 56.279 Win32 FileRenameInfoEx 信息类A/B诊断
 - 原生C++探针新增扩展信息类FileRenameInfoEx，对照此前FileRenameInfo跨目录RootDirectory失败。两个case固定同一basename、同一source/target HANDLE访问与share、WDK最小目标目录权限0xA0、FileNameLength=88 bytes、dwBufferSize=110 bytes且追加UTF-16 NUL；扩展信息类Flags=0，legacy ReplaceIfExists=FALSE。
 - 本次只变更SetFileInformationByHandle信息类及其首DWORD解释，不使用replace/POSIX扩展标志；结果以Windows runner实际日志为准。
-- 代码提交02529883c7ce76cf7b4e11ca7ea2428726ed16d6；CI已触发，结果待回收。
+- 代码提交02529883c7ce76cf7b4e11ca7ea2428726ed16d6；专项Run 48980896735和验证Run 48980896788均success，Windows原生C++ job通过。
 - 官方来源SRC-01-1141/1142，项目实测结果随后登记SRC-01-1143。当前无ProcMon/WinDbg原始trace或底层NTSTATUS；不修改生产writer或采用Native API替代。
+
+- 实测结果：Windows Server 2025 build26100 / NTFS，legacy FileRenameInfo(3)与FileRenameInfoEx(22, Flags=0)跨目录相对basename + 非空RootDirectory HANDLE均返回ERROR_INVALID_PARAMETER(87)；目标文件不存在，source File ID稳定且HANDLE最终路径不变，cleanup成功。此处仅排除“只换成扩展类就成功”，不能定位底层原因。
+- CSV与方法摘要见resources/datasets/win32-file-renameinfo-class-ab-56-279.csv、resources/webpages/windows-file-renameinfo-class-ab-56-279.md；仍未取得本地ProcMon/WinDbg或NTSTATUS。
