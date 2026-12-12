@@ -2010,3 +2010,8 @@
 - 跨目录case已使用WDK最小结构长度buffer114 bytes（sizeof FILE_RENAME_INFO 24 + FileName 88 + UTF16 NUL 2），Server2022 build20348和Server2025 build26100上Win32 FileRenameInfo(3)/FileRenameInfoEx(22)仍87；Native class10/65均STATUS_SUCCESS并完成rename。排除buffer少4 bytes作为跨目录87的充分解释。
 - RootDirectory HANDLE DesiredAccess中的DELETE × ShareMode中的FILE_SHARE_DELETE 2×2：Server2022含DELETE access的两格0xC0000043、不含DELETE的两格success；share-delete开关不改变结果。Server2025四格均success。WDK最小access 0xA0两版success。
 - 先前Server2022 self-renamed旧HANDLE和reopened HANDLE均失败，是因为两格共同含DELETE access，不能据此宣称句柄生命周期本身是原因。数据见`resources/datasets/win32-rootdirectory-delete-access-share-matrix-56-279.csv`与`resources/datasets/win32-rootdirectory-crossdir-wdk-minimum-buffer-56-279.csv`；方法与来源SRC-01-1152/1153。
+
+
+## 56.279 WinDbg本机调用边界采集准备
+- 已归档WinDbg x64命令模板`resources/tools/windbg_rootdirectory_capture_commands.txt`及解释`resources/webpages/windbg-rootdirectory-api-boundary-capture-56-279.md`，用于记录SetFileInformationByHandle wrapper参数与NtSetInformationFile调用/返回状态。
+- 这是待执行采集方案，不是已获取的本机WinDbg证据；只在临时诊断probe上运行，不修改生产Native调用路径。
