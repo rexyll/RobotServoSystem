@@ -15,10 +15,10 @@ static void print_error(const wchar_t* label, DWORD error) {
     std::wprintf(L"%ls: %lu (0x%08lX)\n", label, error, error);
 }
 
-static HANDLE open_directory(const fs::path& path) {
+static HANDLE open_directory(const fs::path& path, DWORD desired_access) {
     return CreateFileW(
         path.c_str(),
-        FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL | FILE_ADD_FILE,
+        desired_access,
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
         nullptr,
         OPEN_EXISTING,
@@ -210,7 +210,9 @@ static bool run_case(
     bool use_root_handle,
     bool same_directory,
     bool use_absolute_name,
-    bool append_terminator
+    bool append_terminator,
+    DWORD root_directory_access =
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL | FILE_ADD_FILE
 ) {
     const fs::path actual_source_dir = same_directory ? target_dir : source_dir;
     const fs::path source_path =
@@ -230,7 +232,9 @@ static bool run_case(
 
     HANDLE target_directory = INVALID_HANDLE_VALUE;
     if (use_root_handle) {
-        target_directory = open_directory(target_dir);
+        std::wprintf(L"ROOT_DIRECTORY_DESIRED_ACCESS=0x%08lX\\n",
+            static_cast<unsigned long>(root_directory_access));
+        target_directory = open_directory(target_dir, root_directory_access);
         if (target_directory == INVALID_HANDLE_VALUE) {
             print_error(L"CreateFileW(target directory)", GetLastError());
             CloseHandle(source);
@@ -404,16 +408,22 @@ int wmain() {
         source_dir, target_dir, L"cross-dir-root-handle-with-nul",
         L"cross-dir-root-handle-ab", true, false, false, true
     );
+    const bool cross_dir_minimal_access_with_nul = run_case(
+        source_dir, target_dir, L"cross-dir-root-handle-minimal-access-with-nul",
+        L"cross-dir-root-handle-minimal-access", true, false, false, true,
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES
+    );
 
     std::wprintf(
         L"\nSUMMARY absolute_null_root=%d same_dir_null_root_no_nul=%d "
         L"same_dir_null_root_with_nul=%d same_dir_root_handle_no_nul=%d "
         L"same_dir_root_handle_with_nul=%d cross_dir_root_handle_no_nul=%d "
-        L"cross_dir_root_handle_with_nul=%d\n",
+        L"cross_dir_root_handle_with_nul=%d "
+        L"cross_dir_root_handle_minimal_access_with_nul=%d\\n",
         absolute_ok ? 1 : 0, same_dir_no_nul ? 1 : 0,
         same_dir_with_nul ? 1 : 0, same_dir_root_no_nul ? 1 : 0,
         same_dir_root_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
-        cross_dir_with_nul ? 1 : 0
+        cross_dir_with_nul ? 1 : 0, cross_dir_minimal_access_with_nul ? 1 : 0
     );
     fs::remove_all(root, ec);
     std::wprintf(L"PROBE_ROOT_CLEANUP_OK=%d ERROR=%lu\n",
