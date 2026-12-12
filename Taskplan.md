@@ -3125,7 +3125,7 @@
 - Windows API边界：FILE_RENAME_INFO的ReplaceIfExists只按basename替换，没有expected FileId/CAS参数；GetSecurityInfo文档声明不处理security descriptor并发修改；无FILE_SHARE_DELETE是分享模式约束而非管理员/内核/远端文件系统强安全边界；临时文件创建如何相对目录HANDLE定位、同卷替换、ACL继承、打开目标句柄冲突均需原型实测。
 - 官方资料：SRC-01-1115至1125；摘要归档resources/webpages/windows-native-handle-file-operations-56-276.md。报告01_基础知识与术语/01.01_补充研究_56.276_CLI输出原子发布dirfd迁移与Windows句柄设计.md；CSV resources/datasets/servo-cli-output-dirfd-and-win32-56-276.csv；Mermaid resources/diagrams/servo-cli-output-dirfd-migration-56-276.mmd。
 - 提交：生产ce54433f6be51ecd15c78cb5233da7536029d2ae；测试5f2d2d871df5e56d40d3db1e182e84991226f061、09dc59953c4b2b3a317c03d1f9db281f28bf0cec、0fb25446366f30818e78438ea03ed133eb05d30f、845d407cabc49538ee779d642b2ba6307ad32de8、9c9492c0c9e6f56f1150fb8b5a1ecdcdcf6af864。
-- CI：较早Run #48942172910曾因一次性故障注入环境变量继承到恢复子进程而失败；9c9492后再跑的最终状态需重新确认。此前macOS换行字节串夹具问题已修正；最终结果未确认前不得宣称通过。Windows标准库dir_fd capability probe success不等于Win32 HANDLE功能成功。
+- 最终CI Run [48942195483](https://github.com/rexyll/RobotServoSystem/actions/runs/48942195483) success，head SHA 9c9492c0c9e6f56f1150fb8b5a1ecdcdcf6af864：Linux validate job 150529569370 success，51/51 steps、checkpoint/CLI专项106/106；macOS job 150529569618 success，12/12 steps、106项中103通过/3项Linux专属skip，F_FULLFSYNC smoke及4 KiB benchmark/artifact成功；Windows job 150529569592 success，7/7 steps，仅Python标准库dir_fd能力探针。首轮失败中的环境变量恢复注入和换行字节串夹具已修正。
 - 不变项：V1.0冻结基线23个一级章节/269个二级任务；checkpoint v2、lock metadata v1及Schema、flock协议、durability policy、算法和CLI参数均未改；只使用main，不建分支；未迁移MotionControlAlgorithms。
 - 边界：本轮没有完整约束POSIX从可信根到parent的全部路径祖先；复杂ACL、NFS/SMB、跨主机、sameUID/root攻击、真实掉电、HIL与实机伺服均未验证。
 - 研究游标56.276；01.01进行中、01.02未启动。下一步56.277：Windows原生HANDLE/LockFileEx/FILE_RENAME_INFO相对目录rename原型与Windows CI验收；补全POSIX祖先路径符号链接/目录信任边界验证。
