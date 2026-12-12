@@ -411,3 +411,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - CI Run [48967921163](https://github.com/rexyll/RobotServoSystem/actions/runs/48967921163)三个job全部success：Linux/macOS正式checkpoint/CLI 107项（Linux全通过，macOS 3项Linux专属skip）、祖先路径4/4；Windows原生C++探针编译执行成功。
 - 详细报告、CSV、Mermaid、网页摘要和SRC-01-1133至1135已登记。V1.0 23/269冻结基线、checkpoint/lock协议与Schema、flock、durability、算法和CLI参数均不变；只使用main，不建分支，不迁移MotionControlAlgorithms。
 - 56.279继续进行：下一步稳定同目录NUL A/B、ProcMon/WinDbg诊断和POSIX可信root路径策略。
+
+## 56.279 Win32原生FILE_RENAME_INFO严格对照
+- Native C++ probe now records immediate API error, source HANDLE final path, target absolute-path visibility, File ID identity, CWD restoration and cleanup separately.
+- Valid NUL-terminated cases: NULL RootDirectory same-directory rename and absolute-path control succeed; same-directory and cross-directory non-NULL RootDirectory HANDLE cases return ERROR_INVALID_PARAMETER(87) on Windows Server 2025 build 26100 / NTFS. Root cause remains unresolved; this does not establish that the documented API form is unsupported.
+- no-NUL is only a negative diagnostic input because FILE_RENAME_INFO.FileName is NUL-terminated; FileNameLength excludes the terminator.
+- Specialized cross-platform run [48969369830](https://github.com/rexyll/RobotServoSystem/actions/runs/48969369830) passed on Linux, macOS and Windows; broad validation run [48969369752](https://github.com/rexyll/RobotServoSystem/actions/runs/48969369752) passed.
+- Follow-up CSV, Mermaid flow and evidence summary are archived under 01_基础知识与术语/resources.
+- 56.279 remains in progress pending local ProcMon/WinDbg evidence and product decisions for the POSIX trusted-root FD interface.
