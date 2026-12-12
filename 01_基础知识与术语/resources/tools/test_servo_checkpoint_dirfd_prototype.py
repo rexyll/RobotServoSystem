@@ -7,6 +7,7 @@ import inspect
 import multiprocessing
 import sys
 import os
+import stat
 import tempfile
 import time
 import unittest
