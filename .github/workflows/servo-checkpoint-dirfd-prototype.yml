@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - "01_基础知识与术语/resources/tools/test_servo_checkpoint_dirfd_prototype.py"
+      - "01_基础知识与术语/resources/tools/test_servo_output_parent_ancestor_symlink.py"
+      - "01_基础知识与术语/resources/tools/test_servo_win32_handle_prototype.py"
       - ".github/workflows/servo-checkpoint-dirfd-prototype.yml"
   workflow_dispatch:
 permissions:
@@ -25,3 +27,18 @@ jobs:
           python-version: "3.x"
       - name: Run deterministic directory descriptor prototype tests
         run: python "01_基础知识与术语/resources/tools/test_servo_checkpoint_dirfd_prototype.py"
+      - name: Test POSIX output parent ancestor symlink threat model
+        run: python "01_基础知识与术语/resources/tools/test_servo_output_parent_ancestor_symlink.py"
+
+  win32-handle-prototype:
+    name: Win32 HANDLE prototype
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run Win32 HANDLE metadata, lock and directory-relative rename tests
+        run: python "01_基础知识与术语/resources/tools/test_servo_win32_handle_prototype.py"
