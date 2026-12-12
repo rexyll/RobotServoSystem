@@ -1774,14 +1774,166 @@ def _validate_cli_checkpoint_output_paths(checkpoint_path, output_path):
             )
 
 
-def _write_output_atomic(path, rendered):
-    """Atomically replace a CLI result file after syncing its contents.
+def _verify_output_parent_path(dir_fd, parent_path):
+    """Require the resolved output parent pathname to keep naming the pinned directory."""
+    descriptor_info = os.fstat(dir_fd)
+    try:
+        path_info = os.stat(str(parent_path))
+    except OSError as exc:
+        raise RuntimeError(
+            f"CLI output parent directory changed during publication: {parent_path}"
+        ) from exc
+    if (
+        not stat.S_ISDIR(descriptor_info.st_mode)
+        or not stat.S_ISDIR(path_info.st_mode)
+        or (descriptor_info.st_dev, descriptor_info.st_ino)
+        != (path_info.st_dev, path_info.st_ino)
+    ):
+        raise RuntimeError(
+            f"CLI output parent directory changed during publication: {parent_path}"
+        )
+    return descriptor_info
 
-    Existing regular-file permission bits are preserved. New result files are
-    owner-only (0600). A failure before os.replace leaves the old file intact;
-    a directory-fsync failure after replace means the new file is visible but
-    its crash durability could not be confirmed.
-    """
+
+def _output_entry_stat_at(parent_dir_fd, output_name, output_path):
+    """Return a regular output entry relative to its pinned parent directory."""
+    try:
+        info = os.stat(
+            output_name, dir_fd=parent_dir_fd, follow_symlinks=False
+        )
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode):
+        raise OSError(
+            errno.EINVAL,
+            "CLI output target must be a regular file",
+            str(output_path),
+        )
+    return info
+
+
+def _sync_output_directory_descriptor(parent_dir_fd):
+    """Sync and close a duplicate of the pinned output directory descriptor."""
+    directory_fd = os.dup(parent_dir_fd)
+    try:
+        if not stat.S_ISDIR(os.fstat(directory_fd).st_mode):
+            raise OSError(errno.ENOTDIR, "pinned CLI output descriptor is not a directory")
+        os.fsync(directory_fd)
+    finally:
+        closing_fd, directory_fd = directory_fd, None
+        os.close(closing_fd)
+
+
+def _write_output_atomic_dirfd(output_path, rendered):
+    """Atomically publish output using one pinned parent-directory FD on POSIX."""
+    if not hasattr(os, "O_NOFOLLOW"):
+        raise RuntimeError(
+            "POSIX CLI output publication requires O_NOFOLLOW support"
+        )
+
+    parent_path = output_path.parent
+    output_name = output_path.name
+    parent_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | os.O_NOFOLLOW
+    if hasattr(os, "O_CLOEXEC"):
+        parent_flags |= os.O_CLOEXEC
+    parent_dir_fd = os.open(str(parent_path), parent_flags)
+    try:
+        if not stat.S_ISDIR(os.fstat(parent_dir_fd).st_mode):
+            raise OSError(
+                errno.ENOTDIR,
+                f"opened CLI output parent is not a directory: {parent_path}",
+                str(parent_path),
+            )
+        _verify_output_parent_path(parent_dir_fd, parent_path)
+
+        initial_info = _output_entry_stat_at(
+            parent_dir_fd, output_name, output_path
+        )
+        initial_identity = (
+            (initial_info.st_dev, initial_info.st_ino)
+            if initial_info is not None else None
+        )
+        output_mode = (
+            stat.S_IMODE(initial_info.st_mode)
+            if initial_info is not None else 0o600
+        )
+
+        temporary_name = None
+        temporary_fd = None
+        temporary_created = False
+        try:
+            flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW
+            if hasattr(os, "O_CLOEXEC"):
+                flags |= os.O_CLOEXEC
+            for _ in range(128):
+                candidate = f".{output_name}.{secrets.token_hex(8)}.tmp"
+                try:
+                    temporary_fd = os.open(
+                        candidate, flags, 0o600, dir_fd=parent_dir_fd
+                    )
+                    temporary_name = candidate
+                    temporary_created = True
+                    break
+                except FileExistsError:
+                    continue
+            if temporary_fd is None or temporary_name is None:
+                raise FileExistsError(
+                    errno.EEXIST,
+                    "unable to allocate a unique CLI output temporary file",
+                    str(output_path),
+                )
+
+            os.fchmod(temporary_fd, output_mode)
+            remaining = memoryview(rendered.encode("utf-8"))
+            while remaining:
+                written = os.write(temporary_fd, remaining)
+                if written is None or written <= 0:
+                    raise OSError("CLI output temporary write made no forward progress")
+                remaining = remaining[written:]
+            os.fsync(temporary_fd)
+
+            closing_fd, temporary_fd = temporary_fd, None
+            os.close(closing_fd)
+
+            # Detect a directory-path or target-inode change before publication.
+            # This is a precondition check, not an atomic compare-and-swap.
+            _verify_output_parent_path(parent_dir_fd, parent_path)
+            current_info = _output_entry_stat_at(
+                parent_dir_fd, output_name, output_path
+            )
+            current_identity = (
+                (current_info.st_dev, current_info.st_ino)
+                if current_info is not None else None
+            )
+            if current_identity != initial_identity:
+                raise RuntimeError(
+                    f"CLI output target changed during atomic save: {output_path}"
+                )
+
+            os.replace(
+                temporary_name,
+                output_name,
+                src_dir_fd=parent_dir_fd,
+                dst_dir_fd=parent_dir_fd,
+            )
+            temporary_created = False
+            _sync_output_directory_descriptor(parent_dir_fd)
+            _verify_output_parent_path(parent_dir_fd, parent_path)
+        finally:
+            if temporary_fd is not None:
+                closing_fd, temporary_fd = temporary_fd, None
+                os.close(closing_fd)
+            if temporary_created and temporary_name is not None:
+                try:
+                    os.unlink(temporary_name, dir_fd=parent_dir_fd)
+                except FileNotFoundError:
+                    pass
+    finally:
+        os.close(parent_dir_fd)
+
+
+def _write_output_atomic_path(path, rendered):
+    """Keep the existing Windows path-based implementation pending native handle work."""
     output_path = Path(path).expanduser().resolve(strict=False)
     if output_path.exists():
         output_info = output_path.stat()
@@ -1804,17 +1956,29 @@ def _write_output_atomic(path, rendered):
             os.fsync(temporary.fileno())
         os.replace(temporary_path, output_path)
         temporary_path = None
-        if os.name == "posix":
-            # Use the same directory-sync helper as checkpoint persistence.
-            # When O_DIRECTORY is unavailable, it opens read-only and verifies
-            # the descriptor is a directory before issuing fsync.
-            _fsync_directory(output_path.parent)
     finally:
         if temporary_path is not None:
             try:
                 temporary_path.unlink()
             except FileNotFoundError:
                 pass
+
+
+def _write_output_atomic(path, rendered):
+    """Atomically publish CLI output, pinning the parent directory on POSIX.
+
+    Existing regular-file permission bits are preserved. New result files are
+    owner-only (0600). POSIX temp creation, replace, directory sync and cleanup
+    are relative to one pinned parent-directory FD. Windows retains the prior
+    path-based implementation until a native HANDLE design is implemented and
+    validated. A failure after replace can leave a visible result whose
+    directory-entry crash durability is unconfirmed.
+    """
+    output_path = Path(path).expanduser().resolve(strict=False)
+    if os.name == "posix":
+        _write_output_atomic_dirfd(output_path, rendered)
+    else:
+        _write_output_atomic_path(output_path, rendered)
 
 
 def main():
