@@ -3159,3 +3159,16 @@
 - 验证边界：GitHub-hosted runner本地文件系统/API软件测试；不代表NFS/SMB、多机、复杂ACL、第三方过滤驱动、真实掉电、HIL或实机伺服。
 - 研究游标56.278；01.01进行中、01.02未启动。
 - 下一步56.279：编写Windows SDK原生C/C++最小对照程序，以同样source HANDLE、target directory HANDLE、访问权、相对basename和FILE_RENAME_INFO布局重跑RootDirectory探针；若仍返回87，再考虑ProcMon/WinDbg定位底层拒绝点。并单独设计`Path.resolve()`内部竞态的路径信任策略与测试，不把当前component-walk修复扩大表述为完整路径来源认证。
+
+
+## 56.279 Win32原生FILE_RENAME_INFO对照与POSIX路径解析边界（进行中）
+- 状态：已新增Windows SDK原生C++诊断探针并纳入MSVC CI；跨目录相对basename + 非空RootDirectory目录HANDLE在原生C++中仍返回ERROR_INVALID_PARAMETER(87)，故ctypes不是唯一可能原因；Windows根因仍未定位。POSIX resolve阶段可信路径策略尚未实现。
+- 新增文件：`01_基础知识与术语/resources/tools/win32_file_rename_rootdirectory_native_probe.cpp`。使用Windows SDK FILE_RENAME_INFO定义、CreateFileW、SetFileInformationByHandle；通过offsetof取FileName位置；记录结构大小、缓冲区、UTF-16内容、FileNameLength、GetLastError、卷文件系统及RtlGetVersion系统版本。
+- Windows测试夹具：源HANDLE包含DELETE，目标目录HANDLE包含FILE_TRAVERSE、FILE_READ_ATTRIBUTES、READ_CONTROL、FILE_ADD_FILE；本地NTFS同卷。绝对路径+NULL root成功；跨目录RootDirectory HANDLE + basename在无NUL和附加UTF-16 NUL两种情况下均返回87。同目录NULL-root no-NUL在多次执行中观察不稳定；附加NUL版本返回TRUE。不能将其归因于API要求NUL，因为Win32文档对FileNameLength明确写明NUL不是必需，需继续控制变量。
+- OS版本：GetVersionExW在无manifest runner上曾显示6.2 build9200；已改用ntdll!RtlGetVersion，正确报告10.0 build26100。该诊断只用来采集OS版本，不调用NtSetInformationFile。
+- workflow新增MSVC环境配置、C++17 /W4编译和运行步骤。诊断变体以绝对路径控制组成功作为job通过条件，错误87作为观察结果记录，不因API行为未知而让CI误报失败。
+- 最终专项CI Run [48967921163](https://github.com/rexyll/RobotServoSystem/actions/runs/48967921163)三个job全部success：Windows原生probe编译/运行成功；Linux 27项dirfd原型（2 skip）、祖先回归4/4、正式checkpoint/CLI107/107；macOS 27项原型（1 skip）、祖先4/4、正式107项中104通过/3项Linux专属skip。
+- 新增研究报告`01.01_补充研究_56.279_Win32原生FILE_RENAME_INFO对照与POSIX路径解析边界.md`；CSV `resources/datasets/win32-native-file-rename-rootdirectory-56-279.csv`；Mermaid `resources/diagrams/win32-native-file-rename-rootdirectory-56-279.mmd`；网页摘要`resources/webpages/windows-native-file-rename-rootdirectory-probe-56-279.md`；SRC-01-1133至1135登记于sources.md；根README与章节README同步。
+- POSIX边界：生产调用仍先执行`Path.expanduser().resolve(strict=False)`，再从`/`逐组件dirfd walk。逐组件walk保护resolve完成后的组件替换，但本轮没有证明resolve执行中的并发路径变更安全，也未定义应用可信root FD策略；不修改现有生产行为。
+- 下一步仍属56.279：稳定同目录NULL-root no-NUL/NUL A/B及目标可见性；用ProcMon/WinDbg检查跨目录RootDirectory失败路径，记录底层NTSTATUS但不猜测原因；设计POSIX可信根目录输入策略与resolve阶段威胁模型。若未明确symlink、..、挂载点、目录rename和路径授权语义，不贸然替换生产路径接口。
+- 不变项：V1.0冻结基线23/269、checkpoint v2、lock metadata v1/Schema、flock、durability、算法与CLI参数不变；只用main，不创建分支，不迁移MotionControlAlgorithms。
