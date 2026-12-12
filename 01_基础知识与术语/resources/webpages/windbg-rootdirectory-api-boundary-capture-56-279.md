@@ -49,12 +49,12 @@ bp @$t4
 !handle @rcx f
 !handle poi(@r8+8) f
 dd @r8 L5
-db @r8 L72
+db @r8 L@r9
 du @r8+14
 kb
 ```
 
-`FILE_RENAME_INFO` x64布局：RootDirectory在偏移0x08；FileNameLength在0x10；FileName在0x14。当前完整WDK-minimum test buffer是114 bytes，因此`db @r8 L72`按十六进制输出0x72 bytes。`RDX`预期legacy=3或extended=22。`@$t4`保存wrapper return address，临时断点用于观察BOOL返回。
+`FILE_RENAME_INFO` x64布局：RootDirectory在偏移0x08；FileNameLength在0x10；FileName在0x14。对完整WDK-minimum跨目录case，`R9=114` bytes；`db @r8 L@r9`按当前调用实际长度转储，不会越过较短的其它case buffer。`RDX`预期legacy=3或extended=22。`@$t4`保存wrapper return address，临时断点用于观察BOOL返回；同一调用点后续被再次执行时也可能再次命中，必要时用`bl`查看并用`bc <id>`清除。
 
 ## Native service入口与返回
 
@@ -71,7 +71,7 @@ r @$t3 = poi(@rsp+28)
 !handle @rcx f
 !handle poi(@r8+8) f
 dd @r8 L5
-db @r8 L72
+db @r8 L@r9
 du @r8+14
 kb
 gu
