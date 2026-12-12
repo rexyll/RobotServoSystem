@@ -1,0 +1,28 @@
+flowchart TD
+    A([CLI requests persistent checkpoint]) --> B{"POSIX flock available?"}
+    B -- No --> X["Fail closed; Windows native lock path not implemented"]
+    B -- Yes --> C{"O_DIRECTORY and O_NOFOLLOW available?"}
+    C -- No --> X
+    C -- Yes --> D["Canonicalize checkpoint path; reject multi-link checkpoint"]
+    D --> E["Open parent directory FD with O_DIRECTORY and O_NOFOLLOW"]
+    E --> F["fstat directory FD: require directory, owner == effective UID, mode & 0022 == 0"]
+    F --> G{"Trusted parent?"}
+    G -- No --> X
+    G -- Yes --> H["Open sidecar basename relative to dirfd: O_CREAT | O_RDWR | O_NOFOLLOW; no O_TRUNC"]
+    H --> I["fstat + dirfd stat: regular, same dev/inode, owner == effective UID, nlink == 1"]
+    I --> J{"Sidecar valid?"}
+    J -- No --> Y["Fail closed; do not chmod, truncate, or write metadata"]
+    J -- Yes --> K["Acquire flock LOCK_EX | LOCK_NB"]
+    K --> L["Recheck checkpoint nlink, parent FD policy and sidecar identity"]
+    L --> M{"All checks pass?"}
+    M -- No --> N["Unlock/close; retain sidecar; report failure"]
+    M -- Yes --> O["fchmod sidecar to 0600"]
+    O --> P["Recheck directory and sidecar identity"]
+    P --> Q["Write unchanged lock metadata v1; fsync"]
+    Q --> R["Final parent/sidecar verification"]
+    R --> S["Yield: hold same flock + parent FD through checkpoint run"]
+    S --> T["Unlock and close sidecar FD; close parent FD; never unlink sidecar"]
+    P -->|Identity or nlink changed| N
+    R -->|Verification fails| N
+    F -->|Same-UID/root threat out of scope| U["Use account, sandbox or service isolation for hostile same-UID code"]
+    T --> V["Residual: checkpoint file load/temp/replace still path-based; complete dirfd migration remains"]
