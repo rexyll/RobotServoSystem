@@ -156,6 +156,73 @@ static bool cleanup_probe_path(const fs::path& path, const wchar_t* label) {
     return removed != FALSE;
 }
 
+// Diagnostic-only mirror of the kernel DDI contract. This deliberately
+// resolves the ntdll export at runtime and is never used by production code.
+// The WDK documents NtSetInformationFile as a kernel-mode DDI; invoking the
+// native user-mode entry point here is an unsupported diagnostic experiment.
+struct NativeIoStatusBlockProbe {
+    union {
+        LONG Status;
+        void* Pointer;
+    } value;
+    ULONG_PTR Information;
+};
+
+using NtSetInformationFileProbeFn = LONG (NTAPI*)(
+    HANDLE,
+    NativeIoStatusBlockProbe*,
+    void*,
+    ULONG,
+    ULONG
+);
+using RtlNtStatusToDosErrorProbeFn = ULONG (NTAPI*)(LONG);
+
+static bool invoke_nt_set_information_file_diagnostic(
+    HANDLE source,
+    void* information,
+    ULONG information_length,
+    ULONG native_information_class,
+    const wchar_t* label
+) {
+    const HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+    const auto nt_set_information_file = ntdll
+        ? reinterpret_cast<NtSetInformationFileProbeFn>(
+            GetProcAddress(ntdll, "NtSetInformationFile"))
+        : nullptr;
+    const auto rtl_nt_status_to_dos_error = ntdll
+        ? reinterpret_cast<RtlNtStatusToDosErrorProbeFn>(
+            GetProcAddress(ntdll, "RtlNtStatusToDosError"))
+        : nullptr;
+
+    if (!nt_set_information_file) {
+        std::wprintf(
+            L"NATIVE_NTSET_%ls AVAILABLE=0 NTDLL=%p\n", label,
+            static_cast<void*>(ntdll));
+        return false;
+    }
+
+    NativeIoStatusBlockProbe io_status{};
+    const LONG status = nt_set_information_file(
+        source, &io_status, information, information_length,
+        native_information_class);
+    const bool pending = static_cast<ULONG>(status) == 0x00000103UL;
+    const ULONG mapped_error = rtl_nt_status_to_dos_error
+        ? rtl_nt_status_to_dos_error(status)
+        : ERROR_MR_MID_NOT_FOUND;
+
+    std::wprintf(
+        L"NATIVE_NTSET_%ls AVAILABLE=1 INFORMATION_CLASS=%lu "
+        L"RETURN_NTSTATUS=0x%08lX IO_STATUS_VALID=%d "
+        L"IO_STATUS_NTSTATUS=0x%08lX IO_INFORMATION=%llu "
+        L"NTSTATUS_TO_DOS_ERROR=%lu PENDING=%d\n",
+        label, static_cast<unsigned long>(native_information_class),
+        static_cast<unsigned long>(status), pending ? 0 : 1,
+        static_cast<unsigned long>(io_status.value.Status),
+        static_cast<unsigned long long>(io_status.Information),
+        static_cast<unsigned long>(mapped_error), pending ? 1 : 0);
+    return !pending && status >= 0;
+}
+
 static bool rename_with_sdk_layout(
     HANDLE source,
     HANDLE root_directory,
@@ -163,7 +230,8 @@ static bool rename_with_sdk_layout(
     const wchar_t* label,
     bool append_terminator = false,
     bool use_extended_information_class = false,
-    DWORD rename_flags = 0
+    DWORD rename_flags = 0,
+    bool run_native_diagnostic = false
 ) {
     const size_t name_bytes = name.size() * sizeof(wchar_t);
     const size_t prefix = offsetof(FILE_RENAME_INFO, FileName);
@@ -215,6 +283,17 @@ static bool rename_with_sdk_layout(
     const DWORD error = ok ? ERROR_SUCCESS : GetLastError();
     std::wprintf(L"SetFileInformationByHandle=%ls\n", ok ? L"TRUE" : L"FALSE");
     print_error(L"SetFileInformationByHandle_ERROR", error);
+
+    // Only for selected failed RootDirectory cases, compare the Win32 wrapper
+    // against the ntdll native entry point using the same HANDLE, buffer bytes,
+    // length and native information class. This is diagnostic only.
+    if (ok == FALSE && run_native_diagnostic) {
+        const ULONG native_information_class =
+            use_extended_information_class ? 65UL : 10UL;
+        invoke_nt_set_information_file_diagnostic(
+            source, info, static_cast<ULONG>(total),
+            native_information_class, label);
+    }
     return ok != FALSE;
 }
 
@@ -230,7 +309,8 @@ static bool run_case(
     DWORD root_directory_access =
         FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL | FILE_ADD_FILE,
     bool use_extended_information_class = false,
-    DWORD rename_flags = 0
+    DWORD rename_flags = 0,
+    bool run_native_diagnostic = false
 ) {
     const fs::path actual_source_dir = same_directory ? target_dir : source_dir;
     const fs::path source_path =
@@ -293,7 +373,8 @@ static bool run_case(
     const bool renamed = rename_with_sdk_layout(
         source, target_directory != INVALID_HANDLE_VALUE ? target_directory : nullptr,
         file_name, case_name, append_terminator,
-        use_extended_information_class, rename_flags
+        use_extended_information_class, rename_flags,
+        run_native_diagnostic
     );
 
     // Verify absolute target visibility and source/target File ID identity while
@@ -430,7 +511,8 @@ int wmain() {
     const bool cross_dir_minimal_access_with_nul = run_case(
         source_dir, target_dir, L"cross-dir-root-handle-minimal-access-with-nul",
         L"cross-dir-root-handle-access-mask", true, false, false, true,
-        FILE_TRAVERSE | FILE_READ_ATTRIBUTES
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES,
+        false, 0, true
     );
     const bool cross_dir_read_control_only_with_nul = run_case(
         source_dir, target_dir, L"cross-dir-root-handle-plus-read-control",
@@ -449,7 +531,7 @@ int wmain() {
     const bool cross_dir_extended_info_minimal_access_with_nul = run_case(
         source_dir, target_dir, L"cross-dir-root-handle-file-rename-info-ex",
         L"cross-dir-root-handle-access-mask", true, false, false, true,
-        FILE_TRAVERSE | FILE_READ_ATTRIBUTES, true, 0
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES, true, 0, true
     );
 
     std::wprintf(
