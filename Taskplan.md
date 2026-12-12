@@ -3113,3 +3113,19 @@
 - 边界：advisory flock只协调合作writer；dirfd避免操作漂移到重建后的目录，但不能阻止basename最后检查后被换；父目录最后检查后rename可能造成“数据已在displaced目录提交但CLI返回错误”。CLI `_write_output_atomic`仍是独立路径式实现；Windows原生CreateFileW/LockFileEx尚未实现；ACL、NFS/SMB、跨主机和同UID/root对抗均未覆盖。
 - 当前研究游标56.275；V1.0冻结基线23/269不变；01.01进行中，01.02未启动。
 - 下一步56.276：将CLI output atomic write迁移到固定父目录FD并补充rename/recreate及target竞态回归；继续Windows原生句柄锁、reparse point、File ID、DACL和share mode设计/实测。
+
+
+## 56.276 CLI输出原子发布dirfd迁移与Windows句柄设计
+- 状态：POSIX生产输出路径已迁移到固定父目录FD；正式竞态/异常回归已新增；Windows原生HANDLE方案完成API设计研究，未实现。最终CI仍待修订HEAD对应的最新Run确认。
+- 生产文件：01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py。新增_verify_output_parent_path、_output_entry_stat_at、_sync_output_directory_descriptor、_write_output_atomic_dirfd；保留_write_output_atomic_path作为Windows既有兼容实现，由_write_output_atomic按平台分流。
+- POSIX顺序：打开并验证输出parent FD；nofollow dirfd stat目标并记录初始dev/inode与权限；随机basename + O_CREAT|O_EXCL|O_WRONLY|O_NOFOLLOW创建0600 temp；UTF-8 partial-write loop；fchmod并fsync temp；close temp；再次检查parent路径/FD身份和目标inode；相对dirfd os.replace；dup parent FD fsync并close；post-check路径身份；异常finally用原FD相对unlink并关闭资源。existing regular-file mode bits保留；新结果文件0600。
+- 新测试：父目录在temp fsync期间rename/recreate时replace前拒绝并清理；最后parent检查后rename/recreate时相对replace提交至displaced原目录并在post-check报错；最终target stat前目标替换应拒绝；最终target stat后替换basename演示TOCTOU窗口；无效目录FD在temp创建前拒绝；CLI parent-open failure后完成态checkpoint保持并可重试。旧测试夹具同步调整为新的pre-publication目录验证语义。
+- 竞态结论：pinned dirfd固定目录对象，不固定其原路径名；若rename发生在最终path check之后，replace仍可能在displaced目录已提交并随即报告路径变化。目标inode stat到replace之间仍有窗口，不能作为CAS。replace成功后的目录fsync失败表示新文件可见但崩溃持久性未确认。不得因为收到错误而盲目重试。
+- Windows候选：CreateFileW + FILE_FLAG_BACKUP_SEMANTICS打开目录HANDLE；FILE_FLAG_OPEN_REPARSE_POINT检测最终reparse point；GetFileInformationByHandleEx读取FILE_ID_INFO(volume serial + 128-bit FileId)、FILE_STANDARD_INFO(NumberOfLinks)及FILE_ATTRIBUTE_TAG_INFO；GetSecurityInfo按HANDLE审阅DACL/READ_CONTROL；LockFileEx在sidecar HANDLE上申请独占范围锁；share mode研究不授予FILE_SHARE_DELETE以约束协作rename/delete；SetFileInformationByHandle(FileRenameInfo)配合FILE_RENAME_INFO.RootDirectory使用目录HANDLE解析相对target basename。
+- Windows API边界：FILE_RENAME_INFO的ReplaceIfExists只按basename替换，没有expected FileId/CAS参数；GetSecurityInfo文档声明不处理security descriptor并发修改；无FILE_SHARE_DELETE是分享模式约束而非管理员/内核/远端文件系统强安全边界；临时文件创建如何相对目录HANDLE定位、同卷替换、ACL继承、打开目标句柄冲突均需原型实测。
+- 官方资料：SRC-01-1115至1125；摘要归档resources/webpages/windows-native-handle-file-operations-56-276.md。报告01_基础知识与术语/01.01_补充研究_56.276_CLI输出原子发布dirfd迁移与Windows句柄设计.md；CSV resources/datasets/servo-cli-output-dirfd-and-win32-56-276.csv；Mermaid resources/diagrams/servo-cli-output-dirfd-migration-56-276.mmd。
+- 提交：生产ce54433f6be51ecd15c78cb5233da7536029d2ae；测试5f2d2d871df5e56d40d3db1e182e84991226f061、09dc59953c4b2b3a317c03d1f9db281f28bf0cec、0fb25446366f30818e78438ea03ed133eb05d30f、845d407cabc49538ee779d642b2ba6307ad32de8、9c9492c0c9e6f56f1150fb8b5a1ecdcdcf6af864。
+- CI：较早Run #48942172910曾因一次性故障注入环境变量继承到恢复子进程而失败；9c9492后再跑的最终状态需重新确认。此前macOS换行字节串夹具问题已修正；最终结果未确认前不得宣称通过。Windows标准库dir_fd capability probe success不等于Win32 HANDLE功能成功。
+- 不变项：V1.0冻结基线23个一级章节/269个二级任务；checkpoint v2、lock metadata v1及Schema、flock协议、durability policy、算法和CLI参数均未改；只使用main，不建分支；未迁移MotionControlAlgorithms。
+- 边界：本轮没有完整约束POSIX从可信根到parent的全部路径祖先；复杂ACL、NFS/SMB、跨主机、sameUID/root攻击、真实掉电、HIL与实机伺服均未验证。
+- 研究游标56.276；01.01进行中、01.02未启动。下一步56.277：Windows原生HANDLE/LockFileEx/FILE_RENAME_INFO相对目录rename原型与Windows CI验收；补全POSIX祖先路径符号链接/目录信任边界验证。
