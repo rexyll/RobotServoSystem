@@ -24,12 +24,12 @@ $$ Commands to enter manually at this breakpoint:
 $$ .printf "\n=== WIN32 WRAPPER ENTRY ===\n"
 $$ r rcx rdx r8 r9
 $$ r @$t4 = poi(@rsp)
-$$ bp @$t4
+$$ bp /1 @$t4
 $$ !handle @rcx f
 $$ !handle poi(@r8+8) f
 $$ dd @r8 L5
 $$ db @r8 L@r9
-$$ du @r8+14
+$$ du @r8+0x14
 $$ kb
 $$ g  (if Native breakpoint fires first, inspect it before continuing)
 
@@ -43,13 +43,13 @@ $$ r rcx rdx r8 r9
 $$ r @$t0 = @rdx
 $$ r @$t1 = @r8
 $$ r @$t2 = @r9
-$$ r @$t3 = poi(@rsp+28)
+$$ r @$t3 = poi(@rsp+0x28)
 $$ ? @$t3
 $$ !handle @rcx f
 $$ !handle poi(@r8+8) f
 $$ dd @r8 L5
 $$ db @r8 L@r9
-$$ du @r8+14
+$$ du @r8+0x14
 $$ kb
 $$ gu  (execute until NtSetInformationFile returns to its caller)
 $$ .printf "\n=== NATIVE SERVICE RETURN ===\n"
