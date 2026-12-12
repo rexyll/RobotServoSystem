@@ -1964,8 +1964,16 @@
 
 ## 56.279 Win32 FILE_RENAME_INFO严格对照补充
 - 原生C++探针增加source HANDLE最终路径、File ID交叉验证、同目录非空RootDirectory对照；同目录NULL-root A/B使用相同basename与FileNameLength，仅缓冲区是否包含UTF-16 NUL不同。
-- 明确FILE_RENAME_INFO.FileName为NUL终止字符串，FileNameLength不包含NUL；no-NUL变体仅为负向诊断。
+- Win32 FILE_RENAME_INFO文档对NUL存在两处表述：FileNameLength明确说不要求终止NUL，FileName[1]又描述为NUL-terminated；no-NUL和NUL变体均保留为实测对照，不预先判定no-NUL无效。
 - 有效NUL输入：同目录NULL-root和绝对路径NULL-root成功；同目录、跨目录非空RootDirectory HANDLE均观察到ERROR_INVALID_PARAMETER(87)，根因未定位。
 - Run [48969369830](https://github.com/rexyll/RobotServoSystem/actions/runs/48969369830) Linux/macOS/Windows三个专项job全部success；正式checkpoint/CLI Linux107/107，macOS104通过/3项Linux专属skip；Windows原生SDK C++探针编译和执行成功。
 - 资源：datasets/win32-file-rename-rootdirectory-probe-followup-56-279.csv；diagrams/win32-file-rename-rootdirectory-probe-sequence-56-279.mmd；webpages/windows-native-file-rename-rootdirectory-probe-followup-56-279.md；来源SRC-01-1138。
 - 仍需本地ProcMon/WinDbg确定错误87底层状态；POSIX可信root FD语义未决，未修改生产writer。
+
+
+## 56.279 WDK RootDirectory access-mask矩阵
+- WDK规定同目录简单改名使用RootDirectory=NULL；跨目录相对basename使用非空目标目录HANDLE，并建议HANDLE只申请FILE_TRAVERSE | FILE_READ_ATTRIBUTES。
+- 同一跨目录basename、FileNameLength 88 bytes、NUL终止、buffer 110 bytes、source/share flags一致条件下，0xA0、0x200A0、0xA2、0x200A2四档目标目录访问权限均返回ERROR_INVALID_PARAMETER(87)。目标未出现，source HANDLE身份不变。
+- Run [48979796885](https://github.com/rexyll/RobotServoSystem/actions/runs/48979796885)专项Linux/macOS/Windows job全部success；总体验证Run [48979796894](https://github.com/rexyll/RobotServoSystem/actions/runs/48979796894) success。
+- 资源：datasets/win32-rootdirectory-access-mask-matrix-56-279.csv；webpages/windows-rootdirectory-access-mask-matrix-56-279.md；来源SRC-01-1140。
+- 当前未定位错误87底层原因；尚需本地ProcMon/WinDbg证据；未修改生产writer或采用Native API workaround。
