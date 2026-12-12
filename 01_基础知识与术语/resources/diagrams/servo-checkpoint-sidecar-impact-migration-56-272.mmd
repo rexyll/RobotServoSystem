@@ -1,0 +1,26 @@
+flowchart TD
+    A([开始：现有 checkpoint / sidecar]) --> B["只读盘点父目录、checkpoint 与 sidecar"]
+    B --> C{"父目录 owner 为 effective UID？"}
+    C -- 否 --> X["拒绝自动修改；部署者选择服务账号/私有目录"]
+    C -- 是 --> D{"父目录 mode & 0022 == 0？"}
+    D -- 否 --> X
+    D -- 是 --> E{"sidecar 是否已存在？"}
+    E -- 否 --> F["通过 dirfd 创建稳定 sidecar；不使用 O_TRUNC"]
+    E -- 是 --> G["相对打开并只读检查 FD / 目录项"]
+    G --> H{"regular、owner匹配、nlink==1、身份一致？"}
+    H -- 否 --> Y["fail closed；不 fchmod / truncate / 写metadata"]
+    H -- 是 --> I["尝试 LOCK_EX | LOCK_NB"]
+    F --> I
+    I --> J{"flock 成功？"}
+    J -- 否 --> Z["报告已有协作锁；不清理或重建sidecar"]
+    J -- 是 --> K["再次核验父目录、owner、nlink和FD/目录项身份"]
+    K --> L{"复核全部通过？"}
+    L -- 否 --> Y
+    L -- 是 --> M["fchmod 0600；更新现有 lock metadata v1"]
+    M --> N["保持同一 sidecar FD/flock 覆盖完整 checkpoint 生命周期"]
+    N --> O["完成后 unlock + close；sidecar inode 保留"]
+    X --> P["停写旧客户端；复制checkpoint字节到私有目录"]
+    P --> Q["校验SHA-256并由正式CLI恢复验证"]
+    Q --> R["切换所有调用方；旧sidecar仅在停写确认后人工归档"]
+    Y --> S["输出诊断和迁移指引；不自动chmod/chown/unlink"]
+    Z --> S
