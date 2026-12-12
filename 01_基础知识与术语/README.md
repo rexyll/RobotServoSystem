@@ -1986,3 +1986,10 @@
 
 - 实测结果：Windows Server 2025 build26100 / NTFS，legacy FileRenameInfo(3)与FileRenameInfoEx(22, Flags=0)跨目录相对basename + 非空RootDirectory HANDLE均返回ERROR_INVALID_PARAMETER(87)；目标文件不存在，source File ID稳定且HANDLE最终路径不变，cleanup成功。此处仅排除“只换成扩展类就成功”，不能定位底层原因。
 - CSV与方法摘要见resources/datasets/win32-file-renameinfo-class-ab-56-279.csv、resources/webpages/windows-file-renameinfo-class-ab-56-279.md；仍未取得本地ProcMon/WinDbg或NTSTATUS。
+
+
+## 56.279 Win32 wrapper 与 Native service 状态差异
+- Windows Server 2025 build26100 / NTFS上，Win32 FileRenameInfo(3)与FileRenameInfoEx(22)跨目录RootDirectory case均FALSE/87；同一source/target HANDLE和缓冲区随后经NtSetInformationFile Native class 10/65均返回NTSTATUS=0并实际完成重命名，target File ID与原source一致。
+- 这说明文件系统/Native rename路径能够完成该操作，Win32 SetFileInformationByHandle调用路径有不同表现；具体参数验证/封送/内部调用步骤仍需API跟踪，不能只凭此结果确定单一根因。Native接口只用于诊断，不作为生产替代。
+- 归档CSV和方法说明见resources/datasets/win32-ntsetinformationfile-status-diagnostic-56-279.csv、resources/webpages/windows-native-ntstatus-diagnostic-56-279.md；官方来源SRC-01-1144至1146、项目证据SRC-01-1147。
+- CI专项Run 48981370282与总体验证Run 48981370287全部success；仍需本机WinDbg/ProcMon进一步验证用户环境。
