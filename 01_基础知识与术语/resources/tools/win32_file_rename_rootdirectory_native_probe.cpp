@@ -457,7 +457,7 @@ static bool native_rename_by_handle(
     info->FileName[basename.size()] = L'\\0';
     std::wprintf(
         L"NATIVE_RENAME_INPUT label=%ls ROOT=%p FileNameLength=%lu "
-        L"BUFFER_LENGTH=%zu basename=%ls\\n",
+        L"BUFFER_LENGTH=%zu basename=%ls\n",
         label, root_directory, static_cast<unsigned long>(info->FileNameLength),
         total, basename.c_str());
     return invoke_nt_set_information_file_diagnostic(
@@ -468,7 +468,7 @@ static bool run_renamed_root_directory_handle_reuse_case(
     const fs::path& source_dir,
     const fs::path& target_dir
 ) {
-    std::wprintf(L"\\n=== RENAMED_ROOT_DIRECTORY_HANDLE_REUSE_MATRIX ===\\n");
+    std::wprintf(L"\n=== RENAMED_ROOT_DIRECTORY_HANDLE_REUSE_MATRIX ===\n");
     const fs::path staged_directory = target_dir / L"stage-child";
     const fs::path published_directory = target_dir / L"published-child";
     const fs::path old_handle_source_path = source_dir / L"source-old-root-handle.tmp";
@@ -479,7 +479,7 @@ static bool run_renamed_root_directory_handle_reuse_case(
     std::error_code ec;
     fs::create_directories(staged_directory, ec);
     if (ec) {
-        std::fprintf(stderr, "create staged directory failed: %s\\n", ec.message().c_str());
+        std::fprintf(stderr, "create staged directory failed: %s\n", ec.message().c_str());
         return false;
     }
 
@@ -515,7 +515,7 @@ static bool run_renamed_root_directory_handle_reuse_case(
     const bool published_directory_visible = fs::is_directory(published_directory);
     std::wprintf(
         L"STAGED_DIRECTORY_RENAME_OK=%d IDENTITY_STABLE=%d "
-        L"PUBLISHED_DIRECTORY_VISIBLE=%d\\n",
+        L"PUBLISHED_DIRECTORY_VISIBLE=%d\n",
         stage_rename_ok ? 1 : 0, staged_identity_stable ? 1 : 0,
         published_directory_visible ? 1 : 0);
 
@@ -548,7 +548,7 @@ static bool run_renamed_root_directory_handle_reuse_case(
         same_file_id(old_source_id, old_source_id_after);
     std::wprintf(
         L"REUSE_RENAMED_ROOT_HANDLE_SUCCESS=%d TARGET_MATCH=%d "
-        L"SOURCE_IDENTITY_STABLE=%d\\n",
+        L"SOURCE_IDENTITY_STABLE=%d\n",
         rename_via_renamed_handle ? 1 : 0, old_target_matches ? 1 : 0,
         old_source_identity_stable ? 1 : 0);
 
@@ -557,7 +557,7 @@ static bool run_renamed_root_directory_handle_reuse_case(
     SetLastError(ERROR_SUCCESS);
     const BOOL staged_close_ok = CloseHandle(staged_directory_handle);
     const DWORD staged_close_error = staged_close_ok ? ERROR_SUCCESS : GetLastError();
-    std::wprintf(L"CLOSE_SELF_RENAMED_ROOT_HANDLE_OK=%d ERROR=%lu\\n",
+    std::wprintf(L"CLOSE_SELF_RENAMED_ROOT_HANDLE_OK=%d ERROR=%lu\n",
         staged_close_ok ? 1 : 0, staged_close_error);
 
     HANDLE reopened_directory_handle = open_directory(
@@ -600,7 +600,7 @@ static bool run_renamed_root_directory_handle_reuse_case(
         same_file_id(reopened_source_id, reopened_source_id_after);
     std::wprintf(
         L"REOPENED_ROOT_HANDLE_RENAME_SUCCESS=%d TARGET_MATCH=%d "
-        L"SOURCE_IDENTITY_STABLE=%d\\n",
+        L"SOURCE_IDENTITY_STABLE=%d\n",
         rename_via_reopened_handle ? 1 : 0, reopened_target_matches ? 1 : 0,
         reopened_source_identity_stable ? 1 : 0);
 
@@ -613,16 +613,15 @@ static bool run_renamed_root_directory_handle_reuse_case(
         old_handle_source_path, L"OLD_ROOT_SOURCE_FILE");
     const bool cleanup_old_target = cleanup_probe_path(
         old_handle_target_path, L"OLD_ROOT_TARGET_FILE");
-    const bool cleanup_reopened_source = reopened_source_path_actual == old_handle_source_path
-        ? true
-        : cleanup_probe_path(reopened_source_path_actual, L"REOPENED_ROOT_SOURCE_FILE");
+    const bool cleanup_reopened_source = cleanup_probe_path(
+        reopened_source_path_actual, L"REOPENED_ROOT_SOURCE_FILE");
     const bool cleanup_reopened_target = cleanup_probe_path(
         reopened_target_path, L"REOPENED_ROOT_TARGET_FILE");
 
     std::wprintf(
         L"RENAMED_ROOT_HANDLE_REUSE_CASE_SUMMARY STAGE_RENAME=%d "
         L"OLD_HANDLE_RENAME=%d REOPENED_HANDLE_RENAME=%d "
-        L"STAGED_IDENTITY_STABLE=%d CLEANUP_OK=%d\\n",
+        L"STAGED_IDENTITY_STABLE=%d CLEANUP_OK=%d\n",
         stage_rename_ok ? 1 : 0, rename_via_renamed_handle ? 1 : 0,
         rename_via_reopened_handle ? 1 : 0, staged_identity_stable ? 1 : 0,
         cleanup_old_source && cleanup_old_target &&
