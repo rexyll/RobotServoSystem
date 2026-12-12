@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include <cstddef>
+#include <cstring>
 
 namespace fs = std::filesystem;
 
@@ -62,9 +63,9 @@ static bool rename_with_sdk_layout(
     std::wprintf(L"RootDirectory=%p ReplaceIfExists=%u FileNameLength=%lu\n",
         root_directory, static_cast<unsigned>(info->ReplaceIfExists),
         static_cast<unsigned long>(info->FileNameLength));
-    std::printf("BUFFER_HEX=");
-    for (size_t i = 0; i < total; ++i) std::printf("%02X", storage[i]);
-    std::printf("\n");
+    std::wprintf(L"BUFFER_HEX=");
+    for (size_t i = 0; i < total; ++i) std::wprintf(L"%02X", storage[i]);
+    std::wprintf(L"\n");
 
     SetLastError(ERROR_SUCCESS);
     const BOOL ok = SetFileInformationByHandle(
