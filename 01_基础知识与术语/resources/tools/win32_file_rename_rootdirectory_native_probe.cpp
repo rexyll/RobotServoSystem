@@ -217,6 +217,10 @@ static bool invoke_nt_set_information_file_diagnostic(
         source, &io_status, information, information_length,
         native_information_class);
     const bool pending = static_cast<ULONG>(status) == 0x00000103UL;
+    // IO_STATUS_BLOCK is final/usable for synchronous success here. On a
+    // negative immediate NTSTATUS, do not interpret its zero-initialized raw
+    // fields as a completion result; retain them only as raw diagnostic bytes.
+    const bool io_status_valid = !pending && status >= 0;
     const ULONG mapped_error = rtl_nt_status_to_dos_error
         ? rtl_nt_status_to_dos_error(status)
         : ERROR_MR_MID_NOT_FOUND;
@@ -224,10 +228,10 @@ static bool invoke_nt_set_information_file_diagnostic(
     std::wprintf(
         L"NATIVE_NTSET_%ls AVAILABLE=1 INFORMATION_CLASS=%lu "
         L"RETURN_NTSTATUS=0x%08lX IO_STATUS_VALID=%d "
-        L"IO_STATUS_NTSTATUS=0x%08lX IO_INFORMATION=%llu "
+        L"IO_STATUS_RAW_NTSTATUS=0x%08lX IO_INFORMATION_RAW=%llu "
         L"NTSTATUS_TO_DOS_ERROR=%lu PENDING=%d\n",
         label, static_cast<unsigned long>(native_information_class),
-        static_cast<unsigned long>(status), pending ? 0 : 1,
+        static_cast<unsigned long>(status), io_status_valid ? 1 : 0,
         static_cast<unsigned long>(io_status.value.Status),
         static_cast<unsigned long long>(io_status.Information),
         static_cast<unsigned long>(mapped_error), pending ? 1 : 0);
