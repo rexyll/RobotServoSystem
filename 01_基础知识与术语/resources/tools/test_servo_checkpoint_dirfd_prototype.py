@@ -94,6 +94,62 @@ def _atomic_save_at(
 
 
 
+def _verify_sidecar_at(dir_fd, lock_name, fd):
+    """Require a regular, singly-linked sidecar still named by the same directory entry."""
+    import stat
+
+    descriptor_info = os.fstat(fd)
+    try:
+        path_info = os.stat(
+            lock_name, dir_fd=dir_fd, follow_symlinks=False
+        )
+    except OSError as exc:
+        raise RuntimeError("sidecar path disappeared or became inaccessible") from exc
+
+    if not stat.S_ISREG(descriptor_info.st_mode):
+        raise RuntimeError("opened sidecar descriptor is not a regular file")
+    if not stat.S_ISREG(path_info.st_mode):
+        raise RuntimeError("sidecar path is not a regular file")
+    if descriptor_info.st_nlink != 1 or path_info.st_nlink != 1:
+        raise RuntimeError("sidecar must have exactly one hard link")
+    if (descriptor_info.st_dev, descriptor_info.st_ino) != (
+        path_info.st_dev, path_info.st_ino
+    ):
+        raise RuntimeError("sidecar directory entry no longer names opened file")
+
+
+def _open_verified_sidecar_at(
+    dir_fd, lock_name, *, after_open=None, after_lock=None
+):
+    """POSIX-only research helper; return an exclusively flock-locked sidecar FD."""
+    import fcntl
+
+    if not hasattr(os, "O_NOFOLLOW"):
+        raise NotImplementedError("O_NOFOLLOW is required by this prototype")
+    flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW
+    if hasattr(os, "O_CLOEXEC"):
+        flags |= os.O_CLOEXEC
+    fd = os.open(lock_name, flags, 0o600, dir_fd=dir_fd)
+    locked = False
+    try:
+        if after_open is not None:
+            after_open()
+        _verify_sidecar_at(dir_fd, lock_name, fd)
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        locked = True
+        if after_lock is not None:
+            after_lock()
+        _verify_sidecar_at(dir_fd, lock_name, fd)
+        return fd
+    except BaseException:
+        try:
+            if locked:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+        raise
+
+
 def _hold_sidecar_lock_until_terminated(lock_path, ready_sender):
     """Child-process helper: hold one exclusive advisory lock until killed."""
     fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
@@ -491,6 +547,174 @@ class CheckpointDirectoryFdPrototypeTests(unittest.TestCase):
             finally:
                 fcntl.flock(lock_fd, fcntl.LOCK_UN)
                 os.close(lock_fd)
+                os.close(dir_fd)
+
+
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_sidecar_symlink_is_rejected_without_touching_target(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            target = parent / "sensitive-data.bin"
+            target.write_bytes(b"preserve this file")
+            os.symlink(target.name, parent / "checkpoint.lock")
+            dir_fd = self._open_dir(parent)
+            try:
+                with self.assertRaises(OSError):
+                    _open_verified_sidecar_at(dir_fd, "checkpoint.lock")
+                self.assertEqual(target.read_bytes(), b"preserve this file")
+                self.assertTrue((parent / "checkpoint.lock").is_symlink())
+            finally:
+                os.close(dir_fd)
+
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_hardlinked_sidecar_alias_would_be_mutated_without_nlink_guard(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            original = parent / "unrelated-user-file.bin"
+            original.write_bytes(b"valuable unrelated bytes")
+            os.link(original, parent / "checkpoint.lock")
+            dir_fd = self._open_dir(parent)
+            fd = None
+            try:
+                # Reproduce the current production checks: O_NOFOLLOW, regular-file
+                # type, and FD/path inode equality. Those checks do not reject links.
+                flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW
+                fd = os.open("checkpoint.lock", flags, 0o600, dir_fd=dir_fd)
+                info = os.fstat(fd)
+                path_info = os.stat(
+                    "checkpoint.lock", dir_fd=dir_fd, follow_symlinks=False
+                )
+                import stat
+                self.assertTrue(stat.S_ISREG(info.st_mode))
+                self.assertEqual(
+                    (info.st_dev, info.st_ino), (path_info.st_dev, path_info.st_ino)
+                )
+                self.assertEqual(info.st_nlink, 2)
+
+                os.ftruncate(fd, 0)
+                os.write(fd, b"checkpoint lock metadata")
+                os.fsync(fd)
+                self.assertEqual(original.read_bytes(), b"checkpoint lock metadata")
+            finally:
+                if fd is not None:
+                    os.close(fd)
+                os.close(dir_fd)
+
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_verified_sidecar_rejects_hardlink_before_any_content_mutation(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            original = parent / "unrelated-user-file.bin"
+            original.write_bytes(b"keep exact original bytes")
+            os.link(original, parent / "checkpoint.lock")
+            dir_fd = self._open_dir(parent)
+            try:
+                with self.assertRaisesRegex(RuntimeError, "exactly one hard link"):
+                    _open_verified_sidecar_at(dir_fd, "checkpoint.lock")
+                self.assertEqual(original.read_bytes(), b"keep exact original bytes")
+            finally:
+                os.close(dir_fd)
+
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_verified_sidecar_rejects_path_replacement_after_open(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            (parent / "checkpoint.lock").write_bytes(b"original sidecar")
+            dir_fd = self._open_dir(parent)
+
+            def replace_sidecar():
+                os.rename(
+                    "checkpoint.lock", "checkpoint.displaced.lock",
+                    src_dir_fd=dir_fd, dst_dir_fd=dir_fd,
+                )
+                self._write_at(dir_fd, "checkpoint.lock", b"replacement sidecar")
+
+            try:
+                with self.assertRaisesRegex(RuntimeError, "no longer names opened file"):
+                    _open_verified_sidecar_at(
+                        dir_fd, "checkpoint.lock", after_open=replace_sidecar
+                    )
+                self.assertEqual(
+                    self._read_at(dir_fd, "checkpoint.displaced.lock"), b"original sidecar"
+                )
+                self.assertEqual(
+                    self._read_at(dir_fd, "checkpoint.lock"), b"replacement sidecar"
+                )
+            finally:
+                os.close(dir_fd)
+
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_verified_sidecar_rechecks_identity_after_lock_acquisition(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            (parent / "checkpoint.lock").write_bytes(b"original sidecar")
+            dir_fd = self._open_dir(parent)
+
+            def replace_sidecar():
+                os.rename(
+                    "checkpoint.lock", "checkpoint.displaced.lock",
+                    src_dir_fd=dir_fd, dst_dir_fd=dir_fd,
+                )
+                self._write_at(dir_fd, "checkpoint.lock", b"replacement sidecar")
+
+            try:
+                with self.assertRaisesRegex(RuntimeError, "no longer names opened file"):
+                    _open_verified_sidecar_at(
+                        dir_fd, "checkpoint.lock", after_lock=replace_sidecar
+                    )
+                # Failed acquisition must release the lock and close its FD.
+                displaced_fd = os.open(
+                    "checkpoint.displaced.lock", os.O_RDWR, dir_fd=dir_fd
+                )
+                try:
+                    import fcntl
+                    fcntl.flock(displaced_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(displaced_fd, fcntl.LOCK_UN)
+                finally:
+                    os.close(displaced_fd)
+            finally:
+                os.close(dir_fd)
+
+    @unittest.skipUnless(
+        _has_posix_dirfd_support() and hasattr(os, "O_NOFOLLOW"),
+        "requires POSIX dir_fd and O_NOFOLLOW",
+    )
+    def test_directory_fd_keeps_sidecar_in_original_directory_after_symlink_retarget(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            first, second, alias = root / "first", root / "second", root / "parent-link"
+            first.mkdir()
+            second.mkdir()
+            alias.symlink_to(first, target_is_directory=True)
+            dir_fd = self._open_dir(alias)
+            try:
+                alias.unlink()
+                alias.symlink_to(second, target_is_directory=True)
+                fd = _open_verified_sidecar_at(dir_fd, "checkpoint.lock")
+                try:
+                    os.write(fd, b"sidecar anchored to original directory")
+                finally:
+                    import fcntl
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+                    os.close(fd)
+                self.assertTrue((first / "checkpoint.lock").exists())
+                self.assertFalse((second / "checkpoint.lock").exists())
+            finally:
                 os.close(dir_fd)
 
 
