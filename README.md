@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.268；56.267 POSIX dirfd原型与56.268异常路径测试已在Linux/macOS双平台CI通过，每个平台9/9；生产checkpoint实现未修改；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.269；56.267–56.269 POSIX dirfd、异常路径与sidecar锁协调原型已在Linux/macOS CI通过，最新每个平台12/12；生产checkpoint实现未修改；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -300,3 +300,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 清理unlink失败时清理错误可见、原始写入错误保留在异常上下文；close异常路径通过真实close后注入错误验证不重试。该close注入不等价于所有内核close失败/EINTR语义。
 - dirfd固定父目录对象并支持可靠定位同一目录中的临时文件，但不提供目标basename compare-and-swap；尚未证明目录持久性、掉电恢复、网络文件系统或HIL/实机行为。
 - 研究报告、CSV与Mermaid流程图归档于01_基础知识与术语及对应resources目录。
+
+
+## 56.269 checkpoint目标basename竞态与sidecar锁协调原型
+- 对比Linux `renameat2`、macOS `renameatx_np`、Windows `ReplaceFileW`及各平台文件锁原语；没有找到可直接按预期inode/File ID执行条件替换的通用原子rename参数。
+- 审查生产代码：POSIX CLI已通过持久 `.lock` sidecar + `flock(LOCK_EX)`覆盖完整checkpoint生命周期，并在锁获取前后检查sidecar路径与FD身份；Windows因无POSIX fcntl当前明确不支持持久checkpoint。
+- 新增独立POSIX多进程原型：同一sidecar锁串行化协作写入、持锁进程终止后锁释放、删除重建sidecar导致锁身份分裂、绕过advisory lock的外部writer仍能替换目标。
+- 专项CI Run [48932312421](https://github.com/rexyll/RobotServoSystem/actions/runs/48932312421)：Linux 12/12、macOS 12/12，两个job均success。
+- 结论：现有锁协议足以协调遵守协议的POSIX CLI参与者；必须保持sidecar稳定不删除。对绕过锁的外部写入者仍无目标basename CAS；应依靠目录权限/受控写入服务或改变存储架构，不得将advisory lock视为强制安全边界。
+- 报告、平台矩阵CSV和Mermaid已归档于01_基础知识与术语及resources。生产checkpoint代码、Schema、durability policy、flock实现与算法均未修改。
