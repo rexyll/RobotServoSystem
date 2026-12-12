@@ -1,6 +1,6 @@
 $$ WinDbg x64 user-mode capture for the RootDirectory FILE_RENAME_INFO probe
 $$ Run this only against the disposable native probe, not a production process.
-$ Start the probe in WinDbg, stop at the initial process breakpoint, then run this file with $<.
+$$ Start the probe in WinDbg, stop at the initial process breakpoint, then run this file with $<.
 
 .symfix C:\Symbols
 .reload /f
@@ -31,7 +31,7 @@ $$ dd @r8 L5
 $$ db @r8 L@r9
 $$ du @r8+14
 $$ kb
-$ g  (if Native breakpoint fires first, inspect it before continuing)
+$$ g  (if Native breakpoint fires first, inspect it before continuing)
 
 $$ At ntdll!NtSetInformationFile entry (x64):
 $$ RCX=FileHandle, RDX=IO_STATUS_BLOCK*, R8=FILE_INFORMATION*, R9=Length,
@@ -51,18 +51,18 @@ $$ dd @r8 L5
 $$ db @r8 L@r9
 $$ du @r8+14
 $$ kb
-$ gu  (execute until NtSetInformationFile returns to its caller)
+$$ gu  (execute until NtSetInformationFile returns to its caller)
 $$ .printf "\n=== NATIVE SERVICE RETURN ===\n"
 $$ r eax
-$ dd @$t0 L1   (IO_STATUS_BLOCK.Status / NTSTATUS)
-$ dq @$t0+8 L1 (IO_STATUS_BLOCK.Information on x64)
+$$ dd @$t0 L1   (IO_STATUS_BLOCK.Status / NTSTATUS)
+$$ dq @$t0+8 L1 (IO_STATUS_BLOCK.Information on x64)
 $$ g
 
 $$ At the one-shot wrapper return breakpoint:
 $$ .printf "\n=== WIN32 WRAPPER RETURN ===\n"
-$ r eax        (BOOL result: zero means FALSE)
+$$ r eax        (BOOL result: zero means FALSE)
 $$ kb
-$ g            (the probe immediately captures GetLastError after this call)
+$$ g            (the probe immediately captures GetLastError after this call)
 
 $$ Repeat for FileRenameInfo (Win32 class 3 / Native class 10) and
 $$ FileRenameInfoEx (Win32 class 22 / Native class 65).
