@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.274；CLI checkpoint读取、临时文件、replace、目录同步及清理已统一采用pinned dirfd；父目录rename/recreate正式回归和Linux/macOS CI通过；Windows原生锁仍未实现；V1.0任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.275；POSIX CLI checkpoint读写生命周期已dirfd化；新增两项正式竞态回归验证最终basename stat后仍非CAS、父目录最终检查后rename可“已提交但报错”；Linux/macOS checkpoint CI通过；Windows原生锁仍未实现；V1.0任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -361,3 +361,16 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 报告：`01_基础知识与术语/01.01_补充研究_56.274_checkpoint全流程dirfd化与父目录rename竞态.md`；CSV：`resources/datasets/servo-checkpoint-dirfd-migration-56-274.csv`；Mermaid：`resources/diagrams/servo-checkpoint-dirfd-migration-56-274.mmd`；来源SRC-01-1110至1111登记在`resources/sources.md`。
 - 边界：同一basename replace仍不提供target inode CAS；最后身份检查之后的不合作writer仍可替换target；父目录rename若发生在最后复核之后，操作仍锚定原目录对象，但replace可能已在displaced目录可见并随后报告路径身份变化。CLI输出文件仍为独立路径式实现；无parent_dir_fd的内部helper兼容分支保留。复杂ACL、NFS/SMB、sameUID/root威胁、Windows原生锁及HIL/实机均未覆盖。
 - V1.0冻结基线23/269不变；01.01继续进行中，01.02未启动；研究游标56.274。下一步56.275评估target basename最后检查至replace之间的竞态/输出文件路径绑定，并继续评估Windows原生句柄锁。
+
+
+## 56.275 checkpoint目标basename竞态与父目录最终检查后rename验证
+- 状态：两个“最后身份检查之后”竞态已加入正式checkpoint回归并通过Linux/macOS CI；本轮不修改生产保存算法。
+- 新测试 `test_atomic_checkpoint_dirfd_last_target_stat_is_not_compare_and_swap`：在最后target stat之后、os.replace之前模拟绕过sidecar flock的writer改名原checkpoint并创建竞争basename；dirfd replace继续覆盖当前basename，证明inode预检不是CAS。
+- 新测试 `test_atomic_checkpoint_dirfd_parent_rename_after_final_check_commits_to_displaced_directory_then_reports_error`：在最后父目录路径/target检查后rename原父目录并重建原路径；相对dirfd replace在displaced原目录对象提交checkpoint，目录同步后post-check检测路径身份变化并抛RuntimeError。异常并不代表未提交，必须先定位原目录对象/检查checkpoint后再恢复，不能盲目重试。
+- 平台API核对：Linux `renameat2(RENAME_NOREPLACE)`仅拒绝已存在目标、`RENAME_EXCHANGE`交换目录项；macOS `RENAME_EXCL`检查目标是否存在、`RENAME_SWAP`交换目录项且依赖卷支持；Windows `ReplaceFileW`按文件名替换且未提供预期旧File ID条件。没有可直接代替跨平台target inode CAS的原子rename选项。SRC-01-1112至1114登记于`resources/sources.md`。
+- CI Run [48940397505](https://github.com/rexyll/RobotServoSystem/actions/runs/48940397505)：Linux validate [150523688821](https://github.com/rexyll/RobotServoSystem/actions/runs/48940397505/job/150523688821) success，51/51 workflow steps，checkpoint测试102/102；macOS portability [150523688936](https://github.com/rexyll/RobotServoSystem/actions/runs/48940397505/job/150523688936) success，12/12 steps，checkpoint测试102项/99通过/3项Linux专属skip，F_FULLFSYNC smoke、benchmark和artifact成功；Windows dir_fd probe [150523688972](https://github.com/rexyll/RobotServoSystem/actions/runs/48940397505/job/150523688972) success，7/7（仅能力探针）。
+- 测试提交：`e3109f2ea8a8ee46f5eb2d4773276fc149455d91`；测试注入清理：`86b7f4c969be4a43be0402f32ed9498542138c55`。报告：`01_基础知识与术语/01.01_补充研究_56.275_checkpoint目标basename竞态与父目录最终检查后rename.md`；CSV：`resources/datasets/servo-checkpoint-basename-race-56-275.csv`；Mermaid：`resources/diagrams/servo-checkpoint-basename-race-56-275.mmd`。
+- 保持不变：checkpoint v2、lock metadata v1及Schema、flock协议、durability policy、CLI参数、算法和V1.0冻结基线23/269。所有变更继续直接进入main，没有新建分支。
+- 边界：advisory flock只协调合作writer；dirfd避免操作漂移到重建后的目录，但不能阻止basename最后检查后被换；父目录最后检查后rename可能造成“数据已在displaced目录提交但CLI返回错误”。CLI `_write_output_atomic`仍是独立路径式实现；Windows原生CreateFileW/LockFileEx尚未实现；ACL、NFS/SMB、跨主机和同UID/root对抗均未覆盖。
+- 当前研究游标56.275；V1.0冻结基线23/269不变；01.01进行中，01.02未启动。
+- 下一步56.276：将CLI output atomic write迁移到固定父目录FD并补充rename/recreate及target竞态回归；继续Windows原生句柄锁、reparse point、File ID、DACL和share mode设计/实测。
