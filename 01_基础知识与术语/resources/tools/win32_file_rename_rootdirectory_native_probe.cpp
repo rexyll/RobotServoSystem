@@ -835,6 +835,31 @@ int wmain() {
         L"cross-dir-root-handle-access-mask", true, false, false, true,
         FILE_TRAVERSE | FILE_READ_ATTRIBUTES, true, 0, true
     );
+    // Repeat the exact cross-directory legacy and Ex inputs with the four
+    // bytes needed to satisfy sizeof(FILE_RENAME_INFO) + FileNameLength.
+    // The earlier cells used offset(FileName) + nameBytes + UTF-16 NUL.
+    const size_t wdk_structure_tail_padding =
+        sizeof(FILE_RENAME_INFO) - offsetof(FILE_RENAME_INFO, FileName);
+    const bool cross_dir_legacy_wdk_minimum_buffer = run_case(
+        source_dir, target_dir, L"cross-dir-root-handle-legacy-wdk-minimum-buffer",
+        L"cross-dir-root-handle-access-mask", true, false, false, true,
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES, false, 0, true,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        GENERIC_READ | GENERIC_WRITE | DELETE | READ_CONTROL,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+        wdk_structure_tail_padding
+    );
+    const bool cross_dir_ex_wdk_minimum_buffer = run_case(
+        source_dir, target_dir, L"cross-dir-root-handle-ex-wdk-minimum-buffer",
+        L"cross-dir-root-handle-access-mask", true, false, false, true,
+        FILE_TRAVERSE | FILE_READ_ATTRIBUTES, true, 0, true,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        GENERIC_READ | GENERIC_WRITE | DELETE | READ_CONTROL,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+        wdk_structure_tail_padding
+    );
     const bool renamed_root_directory_handle_reuse =
         run_renamed_root_directory_handle_reuse_case(source_dir, target_dir);
     // Reproduce the same-parent access/buffer profile discussed in Microsoft
@@ -895,6 +920,8 @@ int wmain() {
         L"cross_dir_root_handle_plus_read_control=%d "
         L"cross_dir_root_handle_plus_add_file=%d "
         L"cross_dir_extended_info_minimal_access_with_nul=%d "
+        L"cross_dir_legacy_wdk_minimum_buffer=%d "
+        L"cross_dir_ex_wdk_minimum_buffer=%d "
         L"renamed_root_directory_handle_reuse=%d "
         L"same_dir_root_handle_qna_0x81_no_nul=%d "
         L"same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer=%d "
@@ -907,6 +934,8 @@ int wmain() {
         cross_dir_read_control_only_with_nul ? 1 : 0,
         cross_dir_add_file_only_with_nul ? 1 : 0,
         cross_dir_extended_info_minimal_access_with_nul ? 1 : 0,
+        cross_dir_legacy_wdk_minimum_buffer ? 1 : 0,
+        cross_dir_ex_wdk_minimum_buffer ? 1 : 0,
         renamed_root_directory_handle_reuse ? 1 : 0,
         same_dir_root_handle_qna_0x81_no_nul ? 1 : 0,
         same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer ? 1 : 0,
