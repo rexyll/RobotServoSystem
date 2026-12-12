@@ -1,0 +1,24 @@
+flowchart TD
+ A[Canonical checkpoint path] --> B[Open and pin parent directory handle]
+ B --> C[Validate directory owner and write policy]
+ C --> D{Trusted directory?}
+ D -->|No| X[Fail closed and explain migration]
+ D -->|Yes| E[Open sidecar relative to directory handle]
+ E --> F[No-follow open; no truncate]
+ F --> G[Check regular file, owner, nlink=1 and FD/path identity]
+ G --> H{All checks pass?}
+ H -->|No| X
+ H -->|Yes| I[Acquire exclusive flock]
+ I --> J[Recheck parent and sidecar identity]
+ J --> K{Still trusted?}
+ K -->|No| X
+ K -->|Yes| L[Apply mode and write lock metadata]
+ L --> M[Hold sidecar handle across full checkpoint lifecycle]
+ M --> N[Perform checkpoint IO using same directory handle]
+ N --> O[Release lock; retain persistent sidecar]
+ P[Same-UID/root actor] --> Q[Can still mutate directory after checks]
+ Q --> R[Require process/account isolation]
+ S[Windows native design] --> T[CreateFileW reparse inspection and share mode]
+ T --> U[GetFileInformationByHandle link count and File ID]
+ U --> V[LockFileEx exclusive range]
+ V --> W[Windows-specific CI and filesystem validation]
