@@ -1,0 +1,17 @@
+flowchart TD
+ A[Checkpoint writer starts] --> B[Open stable sidecar lock object]
+ B --> C[Verify FD and path identity]
+ C --> D{Exclusive lock acquired?}
+ D -->|No| E[Reject concurrent cooperating writer]
+ D -->|Yes| F[Hold lock for full checkpoint lifecycle]
+ F --> G[Read and validate target identity]
+ G --> H[Write and sync temporary snapshot]
+ H --> I[Recheck target identity under lock]
+ I --> J[Atomic replace and sync parent]
+ J --> K[Release lock and close FD]
+ F --> L{Sidecar path unlinked or recreated?}
+ L -->|Yes| M[New path may name a different inode; lock domains split]
+ F --> N{External writer ignores lock?}
+ N -->|Yes| O[External replace can still change target basename]
+ O --> P[No target inode CAS; advisory lock is not mandatory]
+ N -->|No| G
