@@ -432,6 +432,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.279 Win32 FileRenameInfoEx诊断对照（CI待回收）
 - 根据Microsoft公开Win32信息类枚举，原生C++探针新增FileRenameInfoEx扩展类与legacy FileRenameInfo对照。
 - 两个跨目录case使用同一basename、相同RootDirectory目标目录HANDLE及WDK最小权限0xA0、相同source/target handle与sharing flags、相同FileNameLength=88 bytes和110-byte缓冲区；扩展类Flags=0，legacy ReplaceIfExists=FALSE。唯一变量是Win32信息类。
-- 代码提交：02529883c7ce76cf7b4e11ca7ea2428726ed16d6。专项与总体验证CI运行中；结果未回收前不宣称该对照通过。
+- 代码提交：02529883c7ce76cf7b4e11ca7ea2428726ed16d6。专项Run [48980896735](https://github.com/rexyll/RobotServoSystem/actions/runs/48980896735)和总体验证Run [48980896788](https://github.com/rexyll/RobotServoSystem/actions/runs/48980896788)均success；Windows native C++ job success。
 - 官方依据：Microsoft Learn FILE_INFO_BY_HANDLE_CLASS、MS-FSCC FileRenameInformationEx；来源登记补充于章节source register。
 - 生产writer、checkpoint/锁协议及POSIX可信root设计均未因此改变；底层错误87原因仍未定位。
+
+- Windows Server 2025 build 26100 / NTFS实际运行中，legacy FileRenameInfo(3)与FileRenameInfoEx(22, Flags=0)跨目录RootDirectory case均返回FALSE/87；basename、0xA0目录HANDLE权限、88-byte FileNameLength、110-byte NUL-terminated buffer相同。目标不存在，source File ID/HANDLE最终路径保持，cleanup成功。扩展类未绕过错误87。
+- 数据集与方法摘要已归档到resources/datasets/win32-file-renameinfo-class-ab-56-279.csv和resources/webpages/windows-file-renameinfo-class-ab-56-279.md。根因未定位；尚无本机ProcMon/WinDbg或底层NTSTATUS。
