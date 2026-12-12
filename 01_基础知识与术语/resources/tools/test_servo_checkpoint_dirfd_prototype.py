@@ -2,10 +2,18 @@
 """Standalone POSIX dir_fd checkpoint prototype tests; never touches production code."""
 from __future__ import annotations
 
+import errno
 import inspect
+import multiprocessing
 import os
 import tempfile
+import time
 import unittest
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - POSIX workflow only
+    fcntl = None
 from pathlib import Path
 
 
@@ -83,6 +91,20 @@ def _atomic_save_at(
                 unlink_fn(temp_name, dir_fd=dir_fd)
         raise
 
+
+
+
+def _hold_sidecar_lock_until_terminated(lock_path, ready_sender):
+    """Child-process helper: hold one exclusive advisory lock until killed."""
+    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        ready_sender.send("locked")
+        ready_sender.close()
+        while True:
+            time.sleep(60)
+    finally:
+        os.close(fd)
 
 @unittest.skipUnless(_has_posix_dirfd_support(), "requires POSIX dir_fd operations")
 class CheckpointDirectoryFdPrototypeTests(unittest.TestCase):
@@ -338,6 +360,108 @@ class CheckpointDirectoryFdPrototypeTests(unittest.TestCase):
                 )
                 self._assert_missing_at(dir_fd, ".checkpoint.json.prototype.tmp")
             finally:
+                os.close(dir_fd)
+
+
+    @unittest.skipUnless(fcntl is not None, "requires POSIX flock support")
+    def test_stable_sidecar_lock_serializes_cooperators_and_releases_on_process_exit(self):
+        with tempfile.TemporaryDirectory() as root:
+            lock_path = str(Path(root) / "checkpoint.lock")
+            ctx = multiprocessing.get_context("spawn")
+            ready_receiver, ready_sender = ctx.Pipe(duplex=False)
+            holder = ctx.Process(
+                target=_hold_sidecar_lock_until_terminated,
+                args=(lock_path, ready_sender),
+            )
+            holder.start()
+            ready_sender.close()
+            contender_fd = None
+            try:
+                self.assertTrue(ready_receiver.poll(15), "lock holder did not become ready")
+                self.assertEqual(ready_receiver.recv(), "locked")
+                contender_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+                with self.assertRaises(OSError) as caught:
+                    fcntl.flock(contender_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.assertIn(caught.exception.errno, (errno.EACCES, errno.EAGAIN))
+                self.assertTrue(Path(lock_path).exists(), "lock sidecar must remain present")
+
+                # Terminating the owner closes its kernel handle; the persistent
+                # sidecar remains, but the kernel lock is released.
+                holder.terminate()
+                holder.join(15)
+                self.assertIsNotNone(holder.exitcode)
+                fcntl.flock(contender_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.flock(contender_fd, fcntl.LOCK_UN)
+                self.assertTrue(Path(lock_path).exists())
+            finally:
+                if holder.is_alive():
+                    holder.terminate()
+                    holder.join(15)
+                if contender_fd is not None:
+                    os.close(contender_fd)
+                ready_receiver.close()
+
+    @unittest.skipUnless(fcntl is not None, "requires POSIX flock support")
+    def test_unlinking_and_recreating_sidecar_splits_lock_identity(self):
+        with tempfile.TemporaryDirectory() as root:
+            lock_path = Path(root) / "checkpoint.lock"
+            first_fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+            second_fd = None
+            try:
+                fcntl.flock(first_fd, fcntl.LOCK_EX)
+                first_identity = os.fstat(first_fd)
+                lock_path.unlink()
+
+                second_fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+                second_identity = os.fstat(second_fd)
+                self.assertNotEqual(
+                    (first_identity.st_dev, first_identity.st_ino),
+                    (second_identity.st_dev, second_identity.st_ino),
+                )
+
+                # The new pathname resolves to a different inode, so its lock
+                # does not conflict with the still-held lock on the unlinked inode.
+                fcntl.flock(second_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.flock(second_fd, fcntl.LOCK_UN)
+                self.assertTrue(lock_path.exists())
+            finally:
+                if second_fd is not None:
+                    os.close(second_fd)
+                os.close(first_fd)
+
+    @unittest.skipUnless(fcntl is not None, "requires POSIX flock support")
+    def test_noncooperating_writer_can_replace_target_while_sidecar_is_locked(self):
+        with tempfile.TemporaryDirectory() as root:
+            parent = Path(root)
+            target = parent / "checkpoint.json"
+            target.write_bytes(b"managed checkpoint")
+            dir_fd = self._open_dir(parent)
+            lock_fd = os.open(
+                parent / "checkpoint.lock", os.O_CREAT | os.O_RDWR, 0o600
+            )
+            try:
+                fcntl.flock(lock_fd, fcntl.LOCK_EX)
+                before = os.stat("checkpoint.json", dir_fd=dir_fd, follow_symlinks=False)
+
+                # This writer intentionally ignores checkpoint.lock.
+                self._write_at(dir_fd, ".uncooperative-writer.tmp", b"unmanaged replacement")
+                os.replace(
+                    ".uncooperative-writer.tmp",
+                    "checkpoint.json",
+                    src_dir_fd=dir_fd,
+                    dst_dir_fd=dir_fd,
+                )
+
+                after = os.stat("checkpoint.json", dir_fd=dir_fd, follow_symlinks=False)
+                self.assertNotEqual((before.st_dev, before.st_ino), (after.st_dev, after.st_ino))
+                self.assertEqual(
+                    self._read_at(dir_fd, "checkpoint.json"), b"unmanaged replacement"
+                )
+                # flock is advisory: it only coordinates writers that acquire
+                # the same lock object and honor the protocol.
+            finally:
+                fcntl.flock(lock_fd, fcntl.LOCK_UN)
+                os.close(lock_fd)
                 os.close(dir_fd)
 
 
