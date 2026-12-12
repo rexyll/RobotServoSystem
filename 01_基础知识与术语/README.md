@@ -2004,3 +2004,9 @@
 ## 56.279 same-parent RootDirectory 0x81 实验
 - Server2025 build26100 / NTFS上，same-parent非空RootDirectory 0x81（LIST_DIRECTORY|READ_ATTRIBUTES，无TRAVERSE）且无显式NUL时，Win32 FileRenameInfo仍返回87；同一HANDLE/缓冲区的Native class10返回STATUS_SUCCESS并完成rename，File ID匹配。
 - 当前runner的结果说明缺少FILE_TRAVERSE不能单独解释该87。Microsoft Q&A答复指出Win32文档允许relative FileName配non-null RootDirectory且未排除same-parent；WDK Native DDI的NULL-root guidance不是Win32禁止条款。本次100-byte buffer比WDK DDI最小长度说明短4 bytes，Native成功仅是观察，不是兼容性契约。归档CSV/方法见resources/datasets/win32-same-parent-rootdirectory-access-0x81-56-279.csv和resources/webpages/windows-same-parent-rootdirectory-access-0x81-56-279.md。
+
+
+## 56.279 WDK缓冲区与RootDirectory DELETE权限跨版本矩阵
+- 跨目录case已使用WDK最小结构长度buffer114 bytes（sizeof FILE_RENAME_INFO 24 + FileName 88 + UTF16 NUL 2），Server2022 build20348和Server2025 build26100上Win32 FileRenameInfo(3)/FileRenameInfoEx(22)仍87；Native class10/65均STATUS_SUCCESS并完成rename。排除buffer少4 bytes作为跨目录87的充分解释。
+- RootDirectory HANDLE DesiredAccess中的DELETE × ShareMode中的FILE_SHARE_DELETE 2×2：Server2022含DELETE access的两格0xC0000043、不含DELETE的两格success；share-delete开关不改变结果。Server2025四格均success。WDK最小access 0xA0两版success。
+- 先前Server2022 self-renamed旧HANDLE和reopened HANDLE均失败，是因为两格共同含DELETE access，不能据此宣称句柄生命周期本身是原因。数据见`resources/datasets/win32-rootdirectory-delete-access-share-matrix-56-279.csv`与`resources/datasets/win32-rootdirectory-crossdir-wdk-minimum-buffer-56-279.csv`；方法与来源SRC-01-1152/1153。
