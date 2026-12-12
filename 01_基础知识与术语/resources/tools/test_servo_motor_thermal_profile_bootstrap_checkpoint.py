@@ -1219,7 +1219,7 @@ _real_replace = os.replace
 _real_open = os.open
 _injected_replace_failure = False
 expected_checkpoint_name = "checkpoint.json"
-expected_parent = os.path.realpath(os.environ["SERVO_TEST_CHECKPOINT_PARENT"])
+expected_parent = os.path.dirname(os.path.realpath(os.environ["SERVO_TEST_CHECKPOINT_PATH"]))
 
 def _inject_progress_checkpoint_replace_failure(source, destination, *args, **kwargs):
     global _injected_replace_failure
