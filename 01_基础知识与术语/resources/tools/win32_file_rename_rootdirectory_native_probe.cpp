@@ -890,21 +890,32 @@ int wmain() {
         sizeof(FILE_RENAME_INFO) - offsetof(FILE_RENAME_INFO, FileName)
     );
 
-    // Server 2022 initially reports STATUS_SHARING_VIOLATION for both the
-    // self-renamed and reopened handles with the ParaDev profile. Split the
-    // reopened-handle path into access/share factors: remove DELETE access,
-    // add FILE_SHARE_DELETE, then reduce access to the WDK minimum.
-    const bool profile_no_delete_access = run_reopened_root_handle_access_profile_case(
-        source_dir, target_dir, L"no-delete-access",
-        FILE_LIST_DIRECTORY | FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE,
-        FILE_SHARE_READ | FILE_SHARE_WRITE,
-        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT);
-    const bool profile_with_delete_share = run_reopened_root_handle_access_profile_case(
-        source_dir, target_dir, L"with-delete-share",
-        FILE_LIST_DIRECTORY | FILE_TRAVERSE | FILE_READ_ATTRIBUTES |
-            SYNCHRONIZE | DELETE,
-        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT);
+    // Full 2x2 on the two independent directory-HANDLE dimensions:
+    // DesiredAccess contains DELETE or not; ShareMode contains FILE_SHARE_DELETE
+    // or not. This avoids attributing a mixed-factor failure to either factor.
+    const DWORD profile_base_access =
+        FILE_LIST_DIRECTORY | FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE;
+    const DWORD profile_base_share = FILE_SHARE_READ | FILE_SHARE_WRITE;
+    const DWORD profile_open_flags =
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT;
+    const bool profile_no_delete_access_no_delete_share =
+        run_reopened_root_handle_access_profile_case(
+            source_dir, target_dir, L"no-delete-access-no-delete-share",
+            profile_base_access, profile_base_share, profile_open_flags);
+    const bool profile_delete_access_only =
+        run_reopened_root_handle_access_profile_case(
+            source_dir, target_dir, L"delete-access-only",
+            profile_base_access | DELETE, profile_base_share, profile_open_flags);
+    const bool profile_delete_share_only =
+        run_reopened_root_handle_access_profile_case(
+            source_dir, target_dir, L"delete-share-only",
+            profile_base_access, profile_base_share | FILE_SHARE_DELETE,
+            profile_open_flags);
+    const bool profile_delete_access_and_share =
+        run_reopened_root_handle_access_profile_case(
+            source_dir, target_dir, L"delete-access-and-share",
+            profile_base_access | DELETE,
+            profile_base_share | FILE_SHARE_DELETE, profile_open_flags);
     const bool profile_wdk_minimum = run_reopened_root_handle_access_profile_case(
         source_dir, target_dir, L"wdk-minimum-access",
         FILE_TRAVERSE | FILE_READ_ATTRIBUTES,
@@ -925,8 +936,9 @@ int wmain() {
         L"renamed_root_directory_handle_reuse=%d "
         L"same_dir_root_handle_qna_0x81_no_nul=%d "
         L"same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer=%d "
-        L"profile_no_delete_access=%d profile_with_delete_share=%d "
-        L"profile_wdk_minimum=%d\n",
+        L"profile_no_delete_access_no_delete_share=%d "
+        L"profile_delete_access_only=%d profile_delete_share_only=%d "
+        L"profile_delete_access_and_share=%d profile_wdk_minimum=%d\n",
         absolute_ok ? 1 : 0, same_dir_no_nul ? 1 : 0,
         same_dir_with_nul ? 1 : 0, same_dir_root_no_nul ? 1 : 0,
         same_dir_root_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
@@ -939,8 +951,10 @@ int wmain() {
         renamed_root_directory_handle_reuse ? 1 : 0,
         same_dir_root_handle_qna_0x81_no_nul ? 1 : 0,
         same_dir_root_handle_qna_0x81_no_nul_wdk_min_buffer ? 1 : 0,
-        profile_no_delete_access ? 1 : 0,
-        profile_with_delete_share ? 1 : 0,
+        profile_no_delete_access_no_delete_share ? 1 : 0,
+        profile_delete_access_only ? 1 : 0,
+        profile_delete_share_only ? 1 : 0,
+        profile_delete_access_and_share ? 1 : 0,
         profile_wdk_minimum ? 1 : 0
     );
     fs::remove_all(root, ec);
