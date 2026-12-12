@@ -39,6 +39,103 @@ static HANDLE create_source(const fs::path& path) {
     );
 }
 
+static bool read_file_id(HANDLE file, FILE_ID_INFO& identity, const wchar_t* label) {
+    std::memset(&identity, 0, sizeof(identity));
+    SetLastError(ERROR_SUCCESS);
+    const BOOL ok = GetFileInformationByHandleEx(
+        file, FileIdInfo, &identity, static_cast<DWORD>(sizeof(identity))
+    );
+    const DWORD error = ok ? ERROR_SUCCESS : GetLastError();
+    std::wprintf(L"%ls_FILE_ID_OK=%d ERROR=%lu VOLUME=%llu ID=",
+        label, ok ? 1 : 0, error,
+        static_cast<unsigned long long>(identity.VolumeSerialNumber));
+    for (unsigned char byte : identity.FileId.Identifier) {
+        std::wprintf(L"%02X", static_cast<unsigned>(byte));
+    }
+    std::wprintf(L"\n");
+    return ok != FALSE;
+}
+
+static bool same_file_id(const FILE_ID_INFO& left, const FILE_ID_INFO& right) {
+    return left.VolumeSerialNumber == right.VolumeSerialNumber &&
+        std::memcmp(left.FileId.Identifier, right.FileId.Identifier,
+                    sizeof(left.FileId.Identifier)) == 0;
+}
+
+static bool observe_target_before_cwd_restore(
+    const fs::path& target_path,
+    HANDLE source,
+    const wchar_t* label
+) {
+    // Both queries use an absolute path and run before the caller restores CWD.
+    SetLastError(ERROR_SUCCESS);
+    const DWORD attributes = GetFileAttributesW(target_path.c_str());
+    const DWORD attributes_error = attributes == INVALID_FILE_ATTRIBUTES
+        ? GetLastError() : ERROR_SUCCESS;
+
+    SetLastError(ERROR_SUCCESS);
+    HANDLE target = CreateFileW(
+        target_path.c_str(),
+        FILE_READ_ATTRIBUTES,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        nullptr,
+        OPEN_EXISTING,
+        FILE_ATTRIBUTE_NORMAL,
+        nullptr
+    );
+    const DWORD target_open_error = target == INVALID_HANDLE_VALUE
+        ? GetLastError() : ERROR_SUCCESS;
+
+    FILE_ID_INFO source_id{};
+    FILE_ID_INFO target_id{};
+    const bool source_id_ok = read_file_id(source, source_id, L"SOURCE_AFTER_API");
+    bool target_id_ok = false;
+    bool identity_match = false;
+    if (target != INVALID_HANDLE_VALUE) {
+        target_id_ok = read_file_id(target, target_id, L"TARGET_BY_ABSOLUTE_PATH");
+        identity_match = source_id_ok && target_id_ok &&
+            same_file_id(source_id, target_id);
+    }
+
+    std::wprintf(
+        L"OBSERVE_%ls TARGET_PATH=%ls ATTRIBUTES_OK=%d ATTRIBUTES_ERROR=%lu "
+        L"TARGET_OPEN_OK=%d TARGET_OPEN_ERROR=%lu SOURCE_ID_OK=%d "
+        L"TARGET_ID_OK=%d IDENTITY_MATCH=%d\n",
+        label, target_path.c_str(),
+        attributes != INVALID_FILE_ATTRIBUTES ? 1 : 0, attributes_error,
+        target != INVALID_HANDLE_VALUE ? 1 : 0, target_open_error,
+        source_id_ok ? 1 : 0, target_id_ok ? 1 : 0, identity_match ? 1 : 0
+    );
+
+    if (target != INVALID_HANDLE_VALUE) {
+        SetLastError(ERROR_SUCCESS);
+        const BOOL closed = CloseHandle(target);
+        const DWORD close_error = closed ? ERROR_SUCCESS : GetLastError();
+        std::wprintf(L"TARGET_OBSERVATION_HANDLE_CLOSE_OK=%d ERROR=%lu\n",
+            closed ? 1 : 0, close_error);
+    }
+    return attributes != INVALID_FILE_ATTRIBUTES &&
+        target != INVALID_HANDLE_VALUE && source_id_ok &&
+        target_id_ok && identity_match;
+}
+
+static bool cleanup_probe_path(const fs::path& path, const wchar_t* label) {
+    SetLastError(ERROR_SUCCESS);
+    const DWORD attributes = GetFileAttributesW(path.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES) {
+        const DWORD error = GetLastError();
+        std::wprintf(L"CLEANUP_%ls=ALREADY_ABSENT ERROR=%lu\n", label, error);
+        return error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND;
+    }
+
+    SetLastError(ERROR_SUCCESS);
+    const BOOL removed = DeleteFileW(path.c_str());
+    const DWORD error = removed ? ERROR_SUCCESS : GetLastError();
+    std::wprintf(L"CLEANUP_%ls_OK=%d ERROR=%lu\n",
+        label, removed ? 1 : 0, error);
+    return removed != FALSE;
+}
+
 static bool rename_with_sdk_layout(
     HANDLE source,
     HANDLE root_directory,
@@ -60,23 +157,28 @@ static bool rename_with_sdk_layout(
     }
     if (append_terminator) info->FileName[name.size()] = L'\0';
 
-    std::wprintf(L"\nCASE %ls (append_terminator=%d)\n", label, append_terminator ? 1 : 0);
-    std::wprintf(L"sizeof(FILE_RENAME_INFO)=%zu offsetof(FileName)=%zu total=%zu name_bytes=%zu\n",
+    std::wprintf(L"\nCASE %ls (append_terminator=%d)\n",
+        label, append_terminator ? 1 : 0);
+    std::wprintf(
+        L"sizeof(FILE_RENAME_INFO)=%zu offsetof(FileName)=%zu total=%zu name_bytes=%zu\n",
         sizeof(FILE_RENAME_INFO), prefix, total, name_bytes);
     std::wprintf(L"RootDirectory=%p ReplaceIfExists=%u FileNameLength=%lu\n",
         root_directory, static_cast<unsigned>(info->ReplaceIfExists),
         static_cast<unsigned long>(info->FileNameLength));
     std::wprintf(L"BUFFER_HEX=");
-    for (size_t i = 0; i < total; ++i) std::wprintf(L"%02X", storage[i]);
+    for (size_t i = 0; i < total; ++i) {
+        std::wprintf(L"%02X", static_cast<unsigned>(storage[i]));
+    }
     std::wprintf(L"\n");
 
     SetLastError(ERROR_SUCCESS);
     const BOOL ok = SetFileInformationByHandle(
         source, FileRenameInfo, info, static_cast<DWORD>(total)
     );
+    // Capture GetLastError immediately; all later observations may overwrite it.
     const DWORD error = ok ? ERROR_SUCCESS : GetLastError();
     std::wprintf(L"SetFileInformationByHandle=%ls\n", ok ? L"TRUE" : L"FALSE");
-    print_error(L"GetLastError", error);
+    print_error(L"SetFileInformationByHandle_ERROR", error);
     return ok != FALSE;
 }
 
@@ -86,24 +188,32 @@ static bool run_case(
     const wchar_t* case_name,
     bool use_root_handle,
     bool same_directory,
-    bool use_absolute_name
+    bool use_absolute_name,
+    bool append_terminator
 ) {
     const fs::path actual_source_dir = same_directory ? target_dir : source_dir;
-    const fs::path source_path = actual_source_dir / (std::wstring(L"source-") + case_name + L".tmp");
-    const fs::path target_path = target_dir / (std::wstring(L"target-") + case_name + L".tmp");
+    const fs::path source_path =
+        actual_source_dir / (std::wstring(L"source-") + case_name + L".tmp");
+    const fs::path target_path =
+        target_dir / (std::wstring(L"target-") + case_name + L".tmp");
+
     HANDLE source = create_source(source_path);
     if (source == INVALID_HANDLE_VALUE) {
         print_error(L"CreateFileW(source)", GetLastError());
         return false;
     }
 
-    HANDLE target = INVALID_HANDLE_VALUE;
+    FILE_ID_INFO source_id_before{};
+    const bool source_id_before_ok =
+        read_file_id(source, source_id_before, L"SOURCE_BEFORE_API");
+
+    HANDLE target_directory = INVALID_HANDLE_VALUE;
     if (use_root_handle) {
-        target = open_directory(target_dir);
-        if (target == INVALID_HANDLE_VALUE) {
+        target_directory = open_directory(target_dir);
+        if (target_directory == INVALID_HANDLE_VALUE) {
             print_error(L"CreateFileW(target directory)", GetLastError());
             CloseHandle(source);
-            DeleteFileW(source_path.c_str());
+            cleanup_probe_path(source_path, L"SOURCE_AFTER_SETUP_FAILURE");
             return false;
         }
     }
@@ -115,9 +225,9 @@ static bool run_case(
         if (cwd_length == 0 || cwd_length >= MAX_PATH ||
             !SetCurrentDirectoryW(target_dir.c_str())) {
             print_error(L"SetCurrentDirectoryW(target)", GetLastError());
-            if (target != INVALID_HANDLE_VALUE) CloseHandle(target);
+            if (target_directory != INVALID_HANDLE_VALUE) CloseHandle(target_directory);
             CloseHandle(source);
-            DeleteFileW(source_path.c_str());
+            cleanup_probe_path(source_path, L"SOURCE_AFTER_CWD_FAILURE");
             return false;
         }
         changed_directory = true;
@@ -132,29 +242,69 @@ static bool run_case(
         std::wprintf(L"CWD_BEFORE_RENAME=%ls\n", cwd);
     }
     if (GetFullPathNameW(file_name.c_str(), MAX_PATH, resolved_name, nullptr)) {
-        std::wprintf(L"RELATIVE_NAME_RESOLVES_TO=%ls\n", resolved_name);
+        std::wprintf(L"PROCESS_CWD_RESOLVED_NAME=%ls\n", resolved_name);
     }
     std::wprintf(L"SOURCE_PATH=%ls\nTARGET_PATH=%ls\n",
         source_path.c_str(), target_path.c_str());
+
     const bool renamed = rename_with_sdk_layout(
-        source, use_root_handle ? target : nullptr, file_name, case_name
+        source, target_directory != INVALID_HANDLE_VALUE ? target_directory : nullptr,
+        file_name, case_name, append_terminator
     );
 
-    if (changed_directory && !SetCurrentDirectoryW(previous_directory)) {
-        print_error(L"SetCurrentDirectoryW(restore)", GetLastError());
-    }
-    if (target != INVALID_HANDLE_VALUE) CloseHandle(target);
-    CloseHandle(source);
-    if (!renamed) DeleteFileW(source_path.c_str());
-    if (renamed) {
+    // Verify absolute target visibility and source/target File ID identity while
+    // the original CWD is still active. This separates API success from namespace
+    // visibility and identity outcomes.
+    const bool target_identity_matches = observe_target_before_cwd_restore(
+        target_path, source, case_name
+    );
+    FILE_ID_INFO source_id_after{};
+    const bool source_id_after_ok =
+        read_file_id(source, source_id_after, L"SOURCE_FINAL");
+    const bool source_identity_stable = source_id_before_ok && source_id_after_ok &&
+        same_file_id(source_id_before, source_id_after);
+    std::wprintf(L"SOURCE_IDENTITY_STABLE=%d\n",
+        source_identity_stable ? 1 : 0);
+
+    bool cwd_restore_ok = true;
+    DWORD cwd_restore_error = ERROR_SUCCESS;
+    if (changed_directory) {
         SetLastError(ERROR_SUCCESS);
-        const DWORD attributes = GetFileAttributesW(target_path.c_str());
-        const DWORD attribute_error = attributes == INVALID_FILE_ATTRIBUTES
-            ? GetLastError() : ERROR_SUCCESS;
-        std::wprintf(L"TARGET_PATH_EXISTS=%d ATTRIBUTE_ERROR=%lu\n",
-            attributes != INVALID_FILE_ATTRIBUTES, attribute_error);
+        const BOOL restored = SetCurrentDirectoryW(previous_directory);
+        cwd_restore_ok = restored != FALSE;
+        cwd_restore_error = restored ? ERROR_SUCCESS : GetLastError();
+        std::wprintf(L"CWD_RESTORE_OK=%d ERROR=%lu PATH=%ls\n",
+            cwd_restore_ok ? 1 : 0, cwd_restore_error, previous_directory);
     }
-    return renamed;
+
+    if (target_directory != INVALID_HANDLE_VALUE) {
+        SetLastError(ERROR_SUCCESS);
+        const BOOL closed = CloseHandle(target_directory);
+        const DWORD close_error = closed ? ERROR_SUCCESS : GetLastError();
+        std::wprintf(L"TARGET_DIRECTORY_HANDLE_CLOSE_OK=%d ERROR=%lu\n",
+            closed ? 1 : 0, close_error);
+    }
+    SetLastError(ERROR_SUCCESS);
+    const BOOL source_closed = CloseHandle(source);
+    const DWORD source_close_error = source_closed ? ERROR_SUCCESS : GetLastError();
+    std::wprintf(L"SOURCE_HANDLE_CLOSE_OK=%d ERROR=%lu\n",
+        source_closed ? 1 : 0, source_close_error);
+
+    const bool source_cleanup_ok = cleanup_probe_path(
+        source_path, L"SOURCE_FILE");
+    const bool target_cleanup_ok = cleanup_probe_path(
+        target_path, L"TARGET_FILE");
+    std::wprintf(
+        L"CASE_SUMMARY %ls API_OK=%d TARGET_IDENTITY_MATCH=%d "
+        L"SOURCE_IDENTITY_STABLE=%d CWD_RESTORE_OK=%d "
+        L"SOURCE_CLEANUP_OK=%d TARGET_CLEANUP_OK=%d\n",
+        case_name, renamed ? 1 : 0, target_identity_matches ? 1 : 0,
+        source_identity_stable ? 1 : 0, cwd_restore_ok ? 1 : 0,
+        source_cleanup_ok ? 1 : 0, target_cleanup_ok ? 1 : 0
+    );
+    return renamed && target_identity_matches && source_identity_stable &&
+        cwd_restore_ok && source_cleanup_ok && target_cleanup_ok &&
+        source_closed != FALSE;
 }
 
 int wmain() {
@@ -199,55 +349,42 @@ int wmain() {
             version.dwMajorVersion, version.dwMinorVersion, version.dwBuildNumber);
     }
 
+    // Keep the NULL-root same-directory no-NUL and NUL cases on the exact same
+    // helper path, with identical setup, observation, CWD restoration and cleanup.
+    const bool same_dir_no_nul = run_case(
+        target_dir, target_dir, L"same-dir-null-root-no-nul",
+        false, true, false, false
+    );
+    const bool same_dir_with_nul = run_case(
+        target_dir, target_dir, L"same-dir-null-root-with-nul",
+        false, true, false, true
+    );
     const bool absolute_ok = run_case(
-        source_dir, target_dir, L"absolute-null-root", false, false, true
+        source_dir, target_dir, L"absolute-null-root",
+        false, false, true, false
     );
-    const bool current_relative_ok = run_case(
-        target_dir, target_dir, L"same-dir-null-root", false, true, false
+    const bool cross_dir_no_nul = run_case(
+        source_dir, target_dir, L"cross-dir-root-handle-no-nul",
+        true, false, false, false
     );
-    const bool root_relative_ok = run_case(
-        source_dir, target_dir, L"cross-dir-root-handle", true, false, false
+    const bool cross_dir_with_nul = run_case(
+        source_dir, target_dir, L"cross-dir-root-handle-with-nul",
+        true, false, false, true
     );
-    // NUL-terminated A/B variants: FileNameLength remains the UTF-16 byte
-    // length excluding the terminator, while dwBufferSize includes it.
-    const fs::path same_nul_source = target_dir / L"source-same-dir-null-root-nul.tmp";
-    HANDLE same_nul_handle = create_source(same_nul_source);
-    bool same_nul_ok = false;
-    if (same_nul_handle != INVALID_HANDLE_VALUE) {
-        wchar_t previous[MAX_PATH] = {};
-        const DWORD n = GetCurrentDirectoryW(MAX_PATH, previous);
-        if (n && n < MAX_PATH && SetCurrentDirectoryW(target_dir.c_str())) {
-            same_nul_ok = rename_with_sdk_layout(
-                same_nul_handle, nullptr, L"target-same-dir-null-root-nul.tmp",
-                L"same-dir-null-root-with-nul", true
-            );
-            SetCurrentDirectoryW(previous);
-        }
-        CloseHandle(same_nul_handle);
-        if (!same_nul_ok) DeleteFileW(same_nul_source.c_str());
-    }
-    const fs::path cross_nul_source = source_dir / L"source-cross-dir-root-handle-nul.tmp";
-    HANDLE cross_nul_handle = create_source(cross_nul_source);
-    bool cross_nul_ok = false;
-    if (cross_nul_handle != INVALID_HANDLE_VALUE) {
-        HANDLE target_nul = open_directory(target_dir);
-        if (target_nul != INVALID_HANDLE_VALUE) {
-            cross_nul_ok = rename_with_sdk_layout(
-                cross_nul_handle, target_nul, L"target-cross-dir-root-handle-nul.tmp",
-                L"cross-dir-root-handle-with-nul", true
-            );
-            CloseHandle(target_nul);
-        }
-        CloseHandle(cross_nul_handle);
-        if (!cross_nul_ok) DeleteFileW(cross_nul_source.c_str());
-    }
-    std::wprintf(L"\nSUMMARY absolute_null_root=%d same_dir_null_root=%d cross_dir_root_handle=%d same_dir_null_root_nul=%d cross_dir_root_handle_nul=%d\n",
-        absolute_ok, current_relative_ok, root_relative_ok, same_nul_ok, cross_nul_ok);
+
+    std::wprintf(
+        L"\nSUMMARY absolute_null_root=%d same_dir_null_root_no_nul=%d "
+        L"same_dir_null_root_with_nul=%d cross_dir_root_handle_no_nul=%d "
+        L"cross_dir_root_handle_with_nul=%d\n",
+        absolute_ok ? 1 : 0, same_dir_no_nul ? 1 : 0,
+        same_dir_with_nul ? 1 : 0, cross_dir_no_nul ? 1 : 0,
+        cross_dir_with_nul ? 1 : 0
+    );
     fs::remove_all(root, ec);
-    // The two NULL-root controls are expected to succeed. The HANDLE-relative
-    // result is diagnostic: this probe records either result without assuming
-    // that a hosted runner's error code establishes the API contract.
-    // The absolute-path case is the required positive control. Relative cases
-    // are diagnostic observations and may fail without failing this probe.
+    std::wprintf(L"PROBE_ROOT_CLEANUP_OK=%d ERROR=%lu\n",
+        ec ? 0 : 1, static_cast<unsigned long>(ec.value()));
+
+    // Diagnostic variants may produce documented or environment-specific errors.
+    // Only the absolute-path positive control is a CI pass/fail requirement.
     return absolute_ok ? 0 : 1;
 }
