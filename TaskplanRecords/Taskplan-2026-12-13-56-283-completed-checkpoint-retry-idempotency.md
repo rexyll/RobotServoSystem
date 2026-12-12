@@ -25,7 +25,9 @@
 ## 提交与验证
 - 测试提交：`eb2fc61f15cc7caf3feab90e15414228e8ba1378` — `test: assert completed checkpoint retry skips simulations`。
 - 已通过 GitHub Contents API 回读确认 launcher 包装、首次调用计数、retry 零调用断言存在。
-- 本轮未在本地执行 pytest/unittest；提交后的 GitHub Actions 状态待查询。
+- GitHub Actions push workflow 已完成：`Checkpoint POSIX dir_fd prototype` Run `48996202923`（Ubuntu、macOS、Windows latest、Windows 2022）全部 success；`Robot Servo FRACAS and Taxonomy Validation` Run `48996202967` 的 validate、Windows capability probe、macOS directory-fsync portability 全部 success。
+- validate job 中正式步骤 `Test resumable thermal profile bootstrap replicate cache and checkpoint`（step 42）为 success，新增的 retry 零模拟调用断言随该测试模块执行通过。
+- 本轮未在本地执行 pytest/unittest；验证结论来自上述 GitHub Actions。
 
 ## 后续
 - 检查新测试的实际 CI job 结果；如失败，先确认 wrapper 是否捕获生产模块实际调用，再决定测试修正。
