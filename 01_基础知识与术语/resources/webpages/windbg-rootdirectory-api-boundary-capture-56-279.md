@@ -20,20 +20,18 @@ Microsoft Learn说明WinDbg可进行user-mode实时调试；`bp`/`bu`用于设�
 
 ## 启动和符号
 
-在x64 WinDbg中直接启动测试程序，避免进程在断点安装前已经通过。命令窗口中：
+在x64 WinDbg中启动隔离探针（不要使用“启动后再附加”的方式，否则可能错过初始化阶段）。待WinDbg停在进程初始断点后，将命令模板文件checkout到本机，在命令窗口使用`$<`按原样执行：
 
 ```text
-.symfix C:\Symbols
-.reload /f
-.logopen /t C:\Temp\rootdirectory-win32-native-trace.txt
-vertarget
-lm m kernelbase
-x kernelbase!*SetFileInformationByHandle*
-x ntdll!NtSetInformationFile
-bu KERNELBASE!SetFileInformationByHandle
-bu ntdll!NtSetInformationFile
-g
+$< C:\work\RobotServoSystem\01_基础知识与术语\resources\tools\windbg_rootdirectory_capture_commands.txt
 ```
+
+`$<`会逐行读取并执行脚本中的调试器命令；模板中的说明行以`$`开头。不要使用`$><`运行这份含多行注释的模板，因为`$><`会把换行折叠成分号，而分号会终止`$`注释并把后面的说明文本解析为命令。Microsoft文档：
+- `$<` / `$><`运行脚本文件：https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-----------------------a---run-script-file-
+- `$`注释语法：https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/-----comment-specifier-
+- 分号是命令分隔符：https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/----command-separator-
+
+脚本会配置符号、开启日志、安装KernelBase/ntdll延迟断点，最后执行`g`继续目标进程。首次命中断点后，按下方各节列出的手动命令操作。
 
 如果`x kernelbase!*SetFileInformationByHandle*`未找到符号，先确认KernelBase模块是否加载、符号是否下载；再对`kernel32`和`KernelBase`导出做检查。不要仅因某一个符号别名未解析就将其解释为wrapper没有执行。
 
