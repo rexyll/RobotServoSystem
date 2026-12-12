@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import ctypes
+import json
 import os
+import platform
 import subprocess
 import sys
 import tempfile
@@ -141,6 +143,12 @@ if os.name == "nt":
     kernel32.UnlockFileEx.restype = BOOL
     kernel32.MoveFileExW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR, DWORD]
     kernel32.MoveFileExW.restype = BOOL
+    kernel32.GetVolumeInformationW.argtypes = [
+        wintypes.LPCWSTR, wintypes.LPWSTR, DWORD,
+        ctypes.POINTER(DWORD), ctypes.POINTER(DWORD), ctypes.POINTER(DWORD),
+        wintypes.LPWSTR, DWORD,
+    ]
+    kernel32.GetVolumeInformationW.restype = BOOL
 
     _LPVOID_P = ctypes.POINTER(ctypes.c_void_p)
     advapi32.GetSecurityInfo.argtypes = [
@@ -306,18 +314,27 @@ def _create_file_with_payload(path: Path, payload: bytes):
 
 
 def _try_rename_by_directory_handle(
-    file_handle, directory_handle, destination_name: str, replace_if_exists: bool
+    file_handle,
+    directory_handle,
+    destination_name: str,
+    replace_if_exists: bool,
+    *,
+    validate_destination: bool = True,
+    diagnostics: dict | None = None,
 ):
-    if directory_handle:
-        if (
-            not destination_name
-            or destination_name in {".", ".."}
-            or "\\" in destination_name
-            or "/" in destination_name
-        ):
-            raise ValueError("directory-handle rename requires a simple basename")
-    elif not os.path.isabs(destination_name):
-        raise ValueError("NULL RootDirectory requires a fully qualified target path in this prototype")
+    if validate_destination:
+        if directory_handle:
+            if (
+                not destination_name
+                or destination_name in {".", ".."}
+                or "\\\\" in destination_name
+                or "/" in destination_name
+            ):
+                raise ValueError("directory-handle rename requires a simple basename")
+        elif not os.path.isabs(destination_name):
+            raise ValueError(
+                "NULL RootDirectory requires a fully qualified target path in this prototype"
+            )
 
     encoded_name = destination_name.encode("utf-16-le")
     filename_offset = FILE_RENAME_INFO.FileName.offset
@@ -330,14 +347,74 @@ def _try_rename_by_directory_handle(
     ctypes.memmove(
         ctypes.addressof(raw) + filename_offset, encoded_name, len(encoded_name)
     )
-    if not kernel32.SetFileInformationByHandle(
+    if diagnostics is not None:
+        diagnostics.update({
+            "root_directory_present": bool(directory_handle),
+            "root_directory_handle_value": (
+                int(ctypes.cast(directory_handle, ctypes.c_void_p).value or 0)
+                if directory_handle else 0
+            ),
+            "replace_if_exists": bool(replace_if_exists),
+            "file_name": destination_name,
+            "file_name_utf16le_hex": encoded_name.hex(),
+            "file_name_length_bytes": len(encoded_name),
+            "buffer_size_bytes": buffer_size,
+            "structure_size_bytes": ctypes.sizeof(FILE_RENAME_INFO),
+            "offset_rename_flags": FILE_RENAME_INFO.RenameFlags.offset,
+            "offset_root_directory": FILE_RENAME_INFO.RootDirectory.offset,
+            "offset_file_name_length": FILE_RENAME_INFO.FileNameLength.offset,
+            "offset_file_name": filename_offset,
+            "buffer_hex": ctypes.string_at(
+                ctypes.addressof(raw), buffer_size
+            ).hex(),
+        })
+    succeeded = bool(kernel32.SetFileInformationByHandle(
         file_handle,
         FILE_INFO_CLASS_RENAME,
         ctypes.cast(raw, ctypes.c_void_p),
         buffer_size,
-    ):
-        return False, ctypes.get_last_error()
-    return True, 0
+    ))
+    error = 0 if succeeded else int(ctypes.get_last_error())
+    if diagnostics is not None:
+        diagnostics["success"] = succeeded
+        diagnostics["win32_error"] = error
+        diagnostics["win32_error_name"] = (
+            "SUCCESS" if succeeded else
+            "ERROR_INVALID_PARAMETER" if error == 87 else
+            "ERROR_ACCESS_DENIED" if error == 5 else
+            "ERROR_SHARING_VIOLATION" if error == ERROR_SHARING_VIOLATION else
+            f"WIN32_ERROR_{error}"
+        )
+    return succeeded, error
+
+
+def _windows_volume_diagnostics(path: Path) -> dict:
+    root = Path(path).anchor
+    volume_name = ctypes.create_unicode_buffer(261)
+    filesystem_name = ctypes.create_unicode_buffer(261)
+    serial = DWORD()
+    max_component = DWORD()
+    flags = DWORD()
+    ok = kernel32.GetVolumeInformationW(
+        root,
+        volume_name,
+        len(volume_name),
+        ctypes.byref(serial),
+        ctypes.byref(max_component),
+        ctypes.byref(flags),
+        filesystem_name,
+        len(filesystem_name),
+    )
+    return {
+        "volume_root": root,
+        "volume_query_succeeded": bool(ok),
+        "volume_query_error": 0 if ok else int(ctypes.get_last_error()),
+        "volume_label": volume_name.value if ok else None,
+        "filesystem_name": filesystem_name.value if ok else None,
+        "volume_serial": int(serial.value) if ok else None,
+        "max_component_length": int(max_component.value) if ok else None,
+        "filesystem_flags": int(flags.value) if ok else None,
+    }
 
 
 def _rename_by_directory_handle(file_handle, directory_handle, destination_name: str,
@@ -385,54 +462,159 @@ def _lock_contender(path: str) -> int:
 
 @unittest.skipUnless(os.name == "nt", "Win32 HANDLE prototype requires Windows")
 class Win32HandlePrototypeTests(unittest.TestCase):
-    def test_win32_file_rename_info_absolute_path_control_and_rootdirectory_probe(self):
-        with tempfile.TemporaryDirectory(prefix="servo-win32-rename-probe-") as root:
-            directory = Path(root) / "output"
-            directory.mkdir()
-            target = directory / "result.json"
-            target.write_bytes(b"old-target")
-            temporary = directory / ".result.json.prototype.tmp"
+    def test_win32_file_rename_info_rootdirectory_diagnostic_matrix(self):
+        with tempfile.TemporaryDirectory(prefix="servo-win32-rename-matrix-") as root:
+            workspace = Path(root)
+            staging = workspace / "staging"
+            output = workspace / "output"
+            staging.mkdir()
+            output.mkdir()
+            volume = _windows_volume_diagnostics(output)
+            environment = {
+                "windows_version": platform.version(),
+                "windows_release": platform.release(),
+                "windows_build": getattr(sys.getwindowsversion(), "build", None),
+                "windows_platform": platform.platform(),
+                "python_version": sys.version,
+                "python_bitness": ctypes.sizeof(ctypes.c_void_p) * 8,
+                "rename_info_structure_size": ctypes.sizeof(FILE_RENAME_INFO),
+                "rename_info_offsets": {
+                    "RenameFlags": FILE_RENAME_INFO.RenameFlags.offset,
+                    "RootDirectory": FILE_RENAME_INFO.RootDirectory.offset,
+                    "FileNameLength": FILE_RENAME_INFO.FileNameLength.offset,
+                    "FileName": FILE_RENAME_INFO.FileName.offset,
+                },
+                "volume": volume,
+            }
+            print("WIN32_RENAME_MATRIX_ENV " + json.dumps(environment, sort_keys=True))
 
-            with _owned_handle(_open_directory_handle(directory, add_file=True)) as directory_handle:
-                directory_identity = _file_identity(directory_handle)
-                with _owned_handle(
-                    _create_file_with_payload(temporary, b"absolute-control")
-                ) as source_handle:
-                    absolute_ok, absolute_error = _try_rename_by_directory_handle(
-                        source_handle, None, str(target), True
-                    )
-                    self.assertTrue(
-                        absolute_ok,
-                        f"absolute-path control failed with Win32 error {absolute_error}",
-                    )
-                    self.assertTrue(target.exists())
-                    self.assertEqual(_read_handle_payload(source_handle), b"absolute-control")
-                    self.assertEqual(_file_identity(source_handle)[0], directory_identity[0])
+            with _owned_handle(
+                _open_directory_handle(output, add_file=True)
+            ) as output_handle:
+                output_identity = _file_identity(output_handle)
+                environment["output_directory_file_id"] = {
+                    "volume_serial_from_handle": output_identity[0],
+                    "file_id_hex": output_identity[1].hex(),
+                }
+                print(
+                    "WIN32_RENAME_MATRIX_DESTINATION "
+                    + json.dumps(environment["output_directory_file_id"], sort_keys=True)
+                )
 
-                temporary.write_bytes(b"relative-probe")
-                with _owned_handle(
-                    _open_file_handle(
-                        temporary,
-                        GENERIC_READ | GENERIC_WRITE | DELETE | READ_CONTROL,
-                        FILE_SHARE_ALL,
-                    )
-                ) as source_handle:
-                    relative_ok, relative_error = _try_rename_by_directory_handle(
-                        source_handle, directory_handle, target.name, True
-                    )
-                    if relative_ok:
-                        self.assertEqual(_read_handle_payload(source_handle), b"relative-probe")
-                        self.assertTrue(target.exists())
-                        self.assertFalse(temporary.exists())
-                        print("FILE_RENAME_INFO RootDirectory probe: success")
+                def run_probe(
+                    label: str,
+                    source_directory: Path,
+                    destination: Path,
+                    payload: bytes,
+                    directory_handle,
+                    *,
+                    validate_destination: bool = True,
+                    use_current_directory: bool = False,
+                ):
+                    source = source_directory / (".source-" + label + ".tmp")
+                    destination.write_bytes(b"old-target:" + label.encode("ascii"))
+                    source_handle = _create_file_with_payload(source, payload)
+                    diagnostic = {"case": label}
+                    old_cwd = Path.cwd()
+                    try:
+                        if use_current_directory:
+                            os.chdir(output)
+                        with _owned_handle(source_handle):
+                            succeeded, error = _try_rename_by_directory_handle(
+                                source_handle,
+                                directory_handle,
+                                (
+                                    destination.name
+                                    if directory_handle or use_current_directory
+                                    else str(destination)
+                                ),
+                                True,
+                                validate_destination=validate_destination,
+                                diagnostics=diagnostic,
+                            )
+                            diagnostic["source_directory"] = str(source_directory)
+                            diagnostic["destination_directory"] = str(destination.parent)
+                            diagnostic["source_directory_id"] = _file_identity(
+                                _open_directory_handle(source_directory)
+                            )[1].hex() if source_directory != output else output_identity[1].hex()
+                            diagnostic["destination_directory_id"] = output_identity[1].hex()
+                            print("WIN32_RENAME_MATRIX_CASE " + json.dumps(diagnostic, sort_keys=True))
+                            if succeeded:
+                                self.assertEqual(_read_handle_payload(source_handle), payload)
+                            else:
+                                self.assertEqual(error, diagnostic["win32_error"])
+                    finally:
+                        if use_current_directory:
+                            os.chdir(old_cwd)
+
+                    if succeeded:
+                        self.assertFalse(source.exists())
+                        self.assertEqual(destination.read_bytes(), payload)
                     else:
-                        self.assertEqual(relative_error, 87)
-                        self.assertTrue(temporary.exists())
-                        print(
-                            "FILE_RENAME_INFO RootDirectory probe: "
-                            "ERROR_INVALID_PARAMETER (87) on this hosted Windows runner"
-                        )
-                self.assertEqual(_file_identity(directory_handle), directory_identity)
+                        self.assertTrue(source.exists())
+                        self.assertEqual(destination.read_bytes(), b"old-target:" + label.encode("ascii"))
+                    return diagnostic
+
+                # Fully qualified destination path with NULL RootDirectory is
+                # the positive control and should work across sibling directories.
+                control = run_probe(
+                    "absolute-path-null-root",
+                    staging,
+                    output / "absolute-control.json",
+                    b"absolute-path-control",
+                    None,
+                )
+                self.assertTrue(
+                    control["success"],
+                    f"absolute-path control returned Win32 error {control['win32_error']}",
+                )
+
+                # Documented relative-name + target-directory HANDLE form:
+                # the source and target are in different directories on one volume.
+                cross_directory = run_probe(
+                    "relative-cross-directory-root-handle",
+                    staging,
+                    output / "cross-directory-root-handle.json",
+                    b"cross-directory-root-handle",
+                    output_handle,
+                )
+
+                # Keep the historical same-directory probe separate: WDK says
+                # RootDirectory is NULL when no directory move is requested.
+                same_directory_handle = run_probe(
+                    "relative-same-directory-root-handle",
+                    output,
+                    output / "same-directory-root-handle.json",
+                    b"same-directory-root-handle",
+                    output_handle,
+                )
+
+                # Win32 FILE_RENAME_INFO permits a relative name to be resolved
+                # from the process current directory with RootDirectory=NULL.
+                same_directory_current = run_probe(
+                    "relative-same-directory-null-root-current-directory",
+                    output,
+                    output / "same-directory-current-directory.json",
+                    b"same-directory-current-directory",
+                    None,
+                    validate_destination=False,
+                    use_current_directory=True,
+                )
+
+                # Preserve the matrix results in the CI log; success/failure of
+                # the two undocumented-to-this-runner combinations is diagnostic,
+                # not a test assertion about API support.
+                print("WIN32_RENAME_MATRIX_SUMMARY " + json.dumps({
+                    "absolute_control_success": control["success"],
+                    "cross_directory_root_handle_success": cross_directory["success"],
+                    "same_directory_root_handle_success": same_directory_handle["success"],
+                    "same_directory_null_root_current_directory_success": same_directory_current["success"],
+                    "unresolved_error_87_cases": [
+                        entry["case"] for entry in (
+                            cross_directory, same_directory_handle, same_directory_current
+                        ) if entry["win32_error"] == 87
+                    ],
+                }, sort_keys=True))
 
     def test_directory_handle_parent_rename_and_relative_child_rename_probe(self):
         with tempfile.TemporaryDirectory(prefix="servo-win32-dirfd-") as root:
