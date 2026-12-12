@@ -603,10 +603,6 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
                     )
 
                 with patch.object(
-                    bootstrap_precision,
-                    "os",
-                    wraps=os,
-                ), patch.object(
                     os,
                     "replace",
                     side_effect=replace_after_final_stat,
