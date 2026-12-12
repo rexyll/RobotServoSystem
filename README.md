@@ -438,3 +438,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - Windows Server 2025 build 26100 / NTFS实际运行中，legacy FileRenameInfo(3)与FileRenameInfoEx(22, Flags=0)跨目录RootDirectory case均返回FALSE/87；basename、0xA0目录HANDLE权限、88-byte FileNameLength、110-byte NUL-terminated buffer相同。目标不存在，source File ID/HANDLE最终路径保持，cleanup成功。扩展类未绕过错误87。
 - 数据集与方法摘要已归档到resources/datasets/win32-file-renameinfo-class-ab-56-279.csv和resources/webpages/windows-file-renameinfo-class-ab-56-279.md。根因未定位；尚无本机ProcMon/WinDbg或底层NTSTATUS。
+
+
+## 56.279 Win32 / Native rename 状态差异诊断
+- 在同一source HANDLE、目标目录HANDLE、同一缓冲区和长度上，Win32 SetFileInformationByHandle的FileRenameInfo(3)和FileRenameInfoEx(22)均返回FALSE/87；紧接着的ntdll!NtSetInformationFile相应Native class 10与65均返回NTSTATUS=0、IO_STATUS_BLOCK.Status=0，且实际完成rename，目标File ID与原source一致。
+- 这将研究收敛到Win32调用路径与Native system-service路径之间的校验/封送/信息类映射差异；未取得API内部trace，因此不宣称已定位具体wrapper字段或内部函数。Native调用仅作诊断，不进入生产路径。
+- 专项Run [48981370282](https://github.com/rexyll/RobotServoSystem/actions/runs/48981370282)与总体验证Run [48981370287](https://github.com/rexyll/RobotServoSystem/actions/runs/48981370287)均success。数据和方法见resources/datasets/win32-ntsetinformationfile-status-diagnostic-56-279.csv及resources/webpages/windows-native-ntstatus-diagnostic-56-279.md。
+- 仍需本机WinDbg/ProcMon参数跟踪，验证用户部署环境；不修改POSIX writer、checkpoint/lock协议、durability或CLI。
