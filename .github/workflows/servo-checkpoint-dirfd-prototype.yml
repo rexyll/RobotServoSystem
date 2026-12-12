@@ -5,6 +5,8 @@ on:
     paths:
       - "01_基础知识与术语/resources/tools/test_servo_checkpoint_dirfd_prototype.py"
       - "01_基础知识与术语/resources/tools/test_servo_output_parent_ancestor_symlink.py"
+      - "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py"
+      - "01_基础知识与术语/resources/tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py"
       - "01_基础知识与术语/resources/tools/test_servo_win32_handle_prototype.py"
       - ".github/workflows/servo-checkpoint-dirfd-prototype.yml"
   workflow_dispatch:
@@ -29,6 +31,8 @@ jobs:
         run: python "01_基础知识与术语/resources/tools/test_servo_checkpoint_dirfd_prototype.py"
       - name: Test POSIX output parent ancestor symlink threat model
         run: python "01_基础知识与术语/resources/tools/test_servo_output_parent_ancestor_symlink.py"
+      - name: Run formal checkpoint and CLI regression suite
+        run: python "01_基础知识与术语/resources/tools/test_servo_motor_thermal_profile_bootstrap_checkpoint.py"
 
   win32-handle-prototype:
     name: Win32 HANDLE prototype
