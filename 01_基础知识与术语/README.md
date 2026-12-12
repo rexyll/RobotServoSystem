@@ -1924,3 +1924,5 @@
 - 本轮不改变V1.0冻结基线23/269、checkpoint v2、lock metadata v1、flock协议、durability policy、算法或CLI参数；仍只改main，没有新建分支。
 - 本轮仅为POSIX本地文件系统软件测试与Windows API方案研究；不代表真实断电、HIL、实机伺服或用户生产文件系统验证。
 - 当前研究游标56.276；01.01进行中，01.02未启动。下一步56.277：Windows原生HANDLE/LockFileEx/FILE_RENAME_INFO相对目录rename原型与Windows CI矩阵验证，并补全POSIX路径祖先reparse/symlink威胁模型。
+
+- 最终CI Run [48942195483](https://github.com/rexyll/RobotServoSystem/actions/runs/48942195483) success：Linux validate 51/51 workflow steps、checkpoint/CLI专项106/106；macOS portability 12/12 steps、专项106项中103通过/3项Linux专属skip，F_FULLFSYNC smoke和4 KiB benchmark artifact成功；Windows 7/7 steps仅验证Python标准库dir_fd能力，不代表Win32原生HANDLE锁实现。
