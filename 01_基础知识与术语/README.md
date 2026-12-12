@@ -1920,7 +1920,7 @@
 - 保持新文件0600、既有permission bits保留；replace后目录fsync失败表示结果可能可见但崩溃持久性未确认。Windows仍走旧路径式兼容writer。
 - Windows API研究确认FILE_RENAME_INFO.RootDirectory可以用目录HANDLE解析相对target basename；结合SetFileInformationByHandle(FileRenameInfo)形成未来原生发布候选。研究还覆盖CreateFileW reparse/share mode、FileId/link count、LockFileEx和按HANDLE读取DACL。候选设计未实现、未在Windows runner验证。
 - 报告：01.01_补充研究_56.276_CLI输出原子发布dirfd迁移与Windows句柄设计.md；CSV：resources/datasets/servo-cli-output-dirfd-and-win32-56-276.csv；Mermaid：resources/diagrams/servo-cli-output-dirfd-migration-56-276.mmd；Windows API摘要：resources/webpages/windows-native-handle-file-operations-56-276.md；SRC-01-1115至1125登记于resources/sources.md。
-- Linux/macOS最终CI待确认；Windows dir_fd probe只验证Python标准库能力，不代表原生Win32 HANDLE锁/rename已实现。
+- 最终代码/测试验收Run #48942195483成功；Linux/macOS测试通过，Windows job仅为标准库dir_fd能力探针，不代表原生Win32 HANDLE锁/rename已实现。
 - 本轮不改变V1.0冻结基线23/269、checkpoint v2、lock metadata v1、flock协议、durability policy、算法或CLI参数；仍只改main，没有新建分支。
 - 本轮仅为POSIX本地文件系统软件测试与Windows API方案研究；不代表真实断电、HIL、实机伺服或用户生产文件系统验证。
 - 当前研究游标56.276；01.01进行中，01.02未启动。下一步56.277：Windows原生HANDLE/LockFileEx/FILE_RENAME_INFO相对目录rename原型与Windows CI矩阵验证，并补全POSIX路径祖先reparse/symlink威胁模型。
