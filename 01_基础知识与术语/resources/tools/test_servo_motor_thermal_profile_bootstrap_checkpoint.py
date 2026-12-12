@@ -6576,3 +6576,77 @@ sys.platform = "linux"
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BootstrapReplicateProgressSnapshotTests(unittest.TestCase):
+    def test_progress_callback_receives_attempt_and_matching_rng_snapshot(self):
+        case = _case(20)
+        callback_snapshots = []
+        rng_states_after_simulation = []
+        real_simulate_runs = bootstrap._simulate_runs
+
+        def capture_rng_after_simulation(prepared_runs, null_means, rng):
+            simulated = real_simulate_runs(prepared_runs, null_means, rng)
+            rng_states_after_simulation.append(
+                bootstrap._random_state_to_json(rng.getstate())
+            )
+            return simulated
+
+        def capture_progress_snapshot(updated_state):
+            snapshot_index = len(callback_snapshots)
+            self.assertEqual(
+                len(updated_state["attempt_records"]),
+                snapshot_index + 1,
+            )
+            self.assertEqual(
+                updated_state["rng_state"],
+                rng_states_after_simulation[snapshot_index],
+                "progress callback must observe the RNG state after the same attempt",
+            )
+            callback_snapshots.append(
+                json.loads(json.dumps(updated_state))
+            )
+
+        with patch.object(
+            bootstrap,
+            "_simulate_runs",
+            side_effect=capture_rng_after_simulation,
+        ):
+            uninterrupted = calibrate_profile_likelihood_thresholds_incremental(
+                case, {}, capture_progress_snapshot
+            )
+
+        self.assertEqual(len(callback_snapshots), 20)
+        self.assertEqual(len(rng_states_after_simulation), 20)
+        for index, snapshot in enumerate(callback_snapshots, start=1):
+            self.assertEqual(len(snapshot["attempt_records"]), index)
+            self.assertEqual(
+                snapshot["rng_state"],
+                rng_states_after_simulation[index - 1],
+            )
+
+        # Restore a serialized mid-run snapshot. The suffix must be identical
+        # to the uninterrupted execution, with only the uncached suffix run.
+        restored = json.loads(json.dumps(callback_snapshots[6]))
+        with patch(
+            "servo_motor_thermal_profile_bootstrap._simulate_runs",
+            wraps=bootstrap._simulate_runs,
+        ) as resumed_simulation:
+            resumed = calibrate_profile_likelihood_thresholds_incremental(
+                case, restored
+            )
+
+        self.assertEqual(resumed_simulation.call_count, 13)
+        self.assertEqual(len(restored["attempt_records"]), 20)
+        self.assertEqual(
+            resumed["null_value_calibrations"][0][
+                "bootstrap_likelihood_ratio_statistics"
+            ],
+            uninterrupted["null_value_calibrations"][0][
+                "bootstrap_likelihood_ratio_statistics"
+            ],
+        )
+        self.assertEqual(
+            restored["rng_state"],
+            callback_snapshots[-1]["rng_state"],
+        )
