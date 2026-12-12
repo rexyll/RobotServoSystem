@@ -1939,3 +1939,15 @@
 - 本轮未修改生产代码、checkpoint v2、lock metadata v1、flock、durability policy、算法或CLI参数；V1.0 23/269冻结基线保持；仅main分支，无新分支；未迁移MotionControlAlgorithms。
 - 本轮验证仅为GitHub-hosted runner本地文件系统/API软件实验，不代表NFS/SMB、复杂ACL、多机、真实掉电、HIL或实机伺服。
 - 研究游标56.277；01.01继续进行中，01.02未启动。下一步56.278：对Win32 relative RootDirectory错误87做一变量诊断（内存转储、结构/访问/文件系统/path类型、Process Monitor/WinDbg）并评估是否需要单独Native API diagnostic PoC；同时设计逐级parent dirfd打开的最小生产补丁与正式CLI竞态回归。
+
+
+
+## 56.278 POSIX逐组件dirfd生产加固与Win32 RootDirectory错误87诊断
+- POSIX CLI输出的父目录打开从一次完整路径`O_NOFOLLOW`调整为从`/`起步、逐组件相对已固定parent FD执行`O_DIRECTORY | O_NOFOLLOW`。正式竞态测试在`Path.resolve()`之后注入祖先目录rename+symlink替换，要求writer fail closed、旧输出字节不变、redirected目录没有结果文件或临时文件。
+- 保留原有pinned parent FD原子发布序列：temp O_EXCL/no-follow创建、write/fsync、target/parent身份检查、dirfd相对replace、目录fsync和相对unlink；不改变checkpoint v2、lock metadata v1、flock、durability policy、算法与CLI参数。
+- 限制：当前`Path.resolve(strict=False)`仍先于组件遍历；本轮证明的是resolve之后的祖先替换被拒绝，不证明resolve执行本身不存在竞态，也不代表应用路径根目录授权/全路径CAS。
+- Windows诊断矩阵：Windows Server 2025 build 26100、Python 3.15.2 64-bit、NTFS。RootDirectory=NULL全限定路径和NULL-root当前目录相对basename成功；非空目录HANDLE+相对basename在跨目录、同目录、去除OPEN_REPARSE_POINT和增加FILE_LIST_DIRECTORY四个变体均返回87。结构大小24、字段偏移0/8/16/20、UTF-16字节长度和buffer hex均写入runner日志。Win32公开文档仍允许RootDirectory相对名称，不能将87推断为API不支持或确认根因。
+- 最终专项CI Run [48962004152](https://github.com/rexyll/RobotServoSystem/actions/runs/48962004152)三个job全部success：Linux正式checkpoint/CLI 107/107、macOS 107项中104通过/3项Linux专属skip；两平台祖先symlink测试4/4。Windows HANDLE 5项/4通过/1项移动打开目录测试因ERROR_ACCESS_DENIED环境skip。
+- 报告：`01.01_补充研究_56.278_POSIX逐组件dirfd生产加固与Win32RootDirectory错误87诊断.md`；CSV：`resources/datasets/servo-posix-parent-dirfd-and-win32-rename-diagnostics-56-278.csv`；Mermaid：`resources/diagrams/servo-posix-parent-dirfd-and-win32-rename-diagnostics-56-278.mmd`；POSIX/Windows研究摘要在`resources/webpages`；SRC-01-1131至1132已登记于`resources/sources.md`。
+- 不变项：V1.0 23/269冻结基线、checkpoint v2、lock metadata v1/Schema、flock、durability、算法和CLI参数保持；只用main，无新分支；未迁移MotionControlAlgorithms。
+- 下一步56.279：用Windows SDK原生C/C++最小程序对照SetFileInformationByHandle(FileRenameInfo)，定位87是否源自ctypes结构/调用层；继续分析POSIX `Path.resolve()`自身竞态和可信路径根目录策略。
