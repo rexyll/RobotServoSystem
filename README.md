@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.269；56.267–56.269 POSIX dirfd、异常路径与sidecar锁协调原型已在Linux/macOS CI通过，最新每个平台12/12；生产checkpoint实现未修改；V1.0二级任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.270；56.267–56.270 POSIX dirfd与sidecar安全原型已在Linux/macOS CI通过，最新每个平台21项运行、全部通过（平台专用探针按设计skip）；发现生产sidecar未拒绝硬链接别名的内容完整性风险，已记录待评审，生产checkpoint实现尚未修改；V1.0二级任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -309,3 +309,13 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 专项CI Run [48932312421](https://github.com/rexyll/RobotServoSystem/actions/runs/48932312421)：Linux 12/12、macOS 12/12，两个job均success。
 - 结论：现有锁协议足以协调遵守协议的POSIX CLI参与者；必须保持sidecar稳定不删除。对绕过锁的外部写入者仍无目标basename CAS；应依靠目录权限/受控写入服务或改变存储架构，不得将advisory lock视为强制安全边界。
 - 报告、平台矩阵CSV和Mermaid已归档于01_基础知识与术语及resources。生产checkpoint代码、Schema、durability policy、flock实现与算法均未修改。
+
+
+## 56.270 checkpoint sidecar符号链接、硬链接与路径替换威胁模型
+- 审查生产 `_checkpoint_lock`：末端sidecar符号链接在平台暴露`O_NOFOLLOW`时会被拒绝；但锁文件身份校验未检查`st_nlink`。若sidecar预先为其他可写文件的硬链接，后续`fchmod(0600)`、`ftruncate(0)`和锁元数据写入会改变该别名文件的权限与内容。已在独立原型中复现，未修改生产实现。
+- 候选保护原型要求sidecar为普通文件、`st_nlink==1`，FD与目录项身份一致，并在获取锁后复查；覆盖open后/锁后路径替换、最终身份检查至返回之间的窗口，以及父目录symlink重定向。
+- 最终路径替换测试证明：攻击者若有父目录写权限，可在最后身份检查后替换sidecar，使新旧inode分别被独占锁定；有限次stat检查不能消除该窗口，父目录写权限必须纳入信任边界。
+- Linux/macOS最终专项 Run [48934722878](https://github.com/rexyll/RobotServoSystem/actions/runs/48934722878) 两个job均success：Linux 21项总计、19项通过/2项macOS专用skip；macOS 21项总计、20项通过/1项O_UNIQUE因Python未暴露常量而skip。macOS `O_NOFOLLOW_ANY`探针实际通过。
+- 平台资料：Linux `openat2(RESOLVE_NO_SYMLINKS)`可约束全路径；macOS 26.7文档列出`O_NOFOLLOW_ANY`和`O_UNIQUE`，但本次Python运行时未暴露O_UNIQUE；Windows可用`FILE_FLAG_OPEN_REPARSE_POINT`、`GetFileInformationByHandle`和链接数/文件ID信息规划原生实现，未实测。
+- 报告、CSV、Mermaid和来源登记已归档；生产checkpoint代码、Schema、durability policy、flock生命周期与算法未修改。
+- 后续：先评审生产 sidecar 硬链接风险与父目录权限策略，明确威胁模型；用户授权前不直接修改生产checkpoint实现。
