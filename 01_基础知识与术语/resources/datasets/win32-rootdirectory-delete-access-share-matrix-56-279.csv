@@ -1,0 +1,11 @@
+os_version,build,filesystem,case,root_desired_access,root_share_mode,root_open_flags,delete_access_requested,file_share_delete_enabled,native_information_class,return_ntstatus,io_status_ntstatus,io_information,ntstatus_to_dos_error,target_exists,target_file_id_matches_source,source_file_id_stable,cleanup_ok
+Windows Server 2022,20348,NTFS,no-delete-access-no-delete-share,0x001000A1,0x00000003,0x02200000,false,false,10,0x00000000,0x00000000,0,0,true,true,true,true
+Windows Server 2022,20348,NTFS,delete-access-only,0x001100A1,0x00000003,0x02200000,true,false,10,0xC0000043,0x00000000,0,32,false,false,true,true
+Windows Server 2022,20348,NTFS,delete-share-only,0x001000A1,0x00000007,0x02200000,false,true,10,0x00000000,0x00000000,0,0,true,true,true,true
+Windows Server 2022,20348,NTFS,delete-access-and-share,0x001100A1,0x00000007,0x02200000,true,true,10,0xC0000043,0x00000000,0,32,false,false,true,true
+Windows Server 2022,20348,NTFS,wdk-minimum-access,0x000000A0,0x00000003,0x02200000,false,false,10,0x00000000,0x00000000,0,0,true,true,true,true
+Windows Server 2025,26100,NTFS,no-delete-access-no-delete-share,0x001000A1,0x00000003,0x02200000,false,false,10,0x00000000,0x00000000,0,0,true,true,true,true
+Windows Server 2025,26100,NTFS,delete-access-only,0x001100A1,0x00000003,0x02200000,true,false,10,0x00000000,0x00000000,0,0,true,true,true,true
+Windows Server 2025,26100,NTFS,delete-share-only,0x001000A1,0x00000007,0x02200000,false,true,10,0x00000000,0x00000000,0,0,true,true,true,true
+Windows Server 2025,26100,NTFS,delete-access-and-share,0x001100A1,0x00000007,0x02200000,true,true,10,0x00000000,0x00000000,0,0,true,true,true,true
+Windows Server 2025,26100,NTFS,wdk-minimum-access,0x000000A0,0x00000003,0x02200000,false,false,10,0x00000000,0x00000000,0,0,true,true,true,true
