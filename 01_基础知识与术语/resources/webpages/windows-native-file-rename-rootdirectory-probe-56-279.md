@@ -23,6 +23,10 @@ Microsoft's SetFileInformationByHandle page maps Win32 FileRenameInfo to class v
 
 A Microsoft External Staff Moderator notes that error 87 does not identify the rejected structure member and suggests WinDbg inspection as a diagnostic: <https://learn.microsoft.com/en-us/answers/questions/6055920/setfileinformationbyhandle-filerenameinfo-returns>.
 
+## CI confirmation
+
+Run <https://github.com/rexyll/RobotServoSystem/actions/runs/48967921163> completed with all three jobs successful. Linux and macOS each ran 27 dirfd prototype tests (2 and 1 platform skips respectively), the 4-test ancestor symlink suite (4/4), and the 107-test formal checkpoint/CLI suite (Linux 107 pass; macOS 104 pass plus 3 Linux-only skips). Windows compiled and ran the native SDK probe successfully; the observed cross-directory RootDirectory result remained error 87.
+
 ## Next experiments
 
 1. Stabilize the same-directory NULL-root no-NUL vs NUL A/B, preserving exact API error before any CWD restoration.
