@@ -32,6 +32,10 @@ class CheckpointSnapshotBenchmarkTests(unittest.TestCase):
     def test_empty_cache_is_valid(self):
         self.assertEqual(benchmark._synthetic_replicate_cache(0, 0), {})
 
+    def test_rewrite_factor_is_not_reported_without_cache_entries(self):
+        self.assertIsNone(benchmark._snapshot_rewrite_factor(2640, 2, 0))
+        self.assertEqual(benchmark._snapshot_rewrite_factor(600, 100, 1), 6.0)
+
     def test_synthetic_cache_enforces_production_attempt_limit(self):
         with self.assertRaisesRegex(ValueError, "1 through 500"):
             benchmark._synthetic_replicate_cache(1, 501)
