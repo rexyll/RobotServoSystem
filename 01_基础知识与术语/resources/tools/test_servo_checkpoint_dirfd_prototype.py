@@ -232,6 +232,47 @@ class CheckpointDirectoryFdPrototypeTests(unittest.TestCase):
             finally:
                 os.close(dir_fd)
 
+    def test_parent_rename_during_dirfd_save_keeps_replace_in_original_directory_object(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            parent = root / "checkpoint-dir"
+            displaced = root / "displaced-checkpoint-dir"
+            parent.mkdir()
+            (parent / "checkpoint.json").write_bytes(b"old checkpoint")
+            dir_fd = self._open_dir(parent)
+            renamed = {"value": False}
+
+            def rename_parent_after_temp_sync(fd):
+                result = os.fsync(fd)
+                if stat.S_ISREG(os.fstat(fd).st_mode) and not renamed["value"]:
+                    os.rename(parent, displaced)
+                    parent.mkdir()
+                    renamed["value"] = True
+                return result
+
+            try:
+                _atomic_save_at(
+                    dir_fd,
+                    "checkpoint.json",
+                    b"new checkpoint",
+                    fsync_fn=rename_parent_after_temp_sync,
+                )
+                self.assertTrue(renamed["value"])
+                self.assertEqual(
+                    (displaced / "checkpoint.json").read_bytes(),
+                    b"new checkpoint",
+                )
+                self.assertFalse(
+                    list(displaced.glob(".checkpoint.json.*.tmp")),
+                    "dirfd replace must consume the temp entry in the pinned directory",
+                )
+                self.assertEqual(
+                    list(parent.iterdir()), [],
+                    "the replacement pathname must not receive files from the pinned directory",
+                )
+            finally:
+                os.close(dir_fd)
+
     def test_dirfd_replace_does_not_provide_compare_and_swap(self):
         with tempfile.TemporaryDirectory() as root:
             parent = Path(root)
