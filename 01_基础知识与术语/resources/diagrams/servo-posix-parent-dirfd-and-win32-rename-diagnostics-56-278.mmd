@@ -1,0 +1,23 @@
+flowchart TD
+    A["CLI output path"] --> B["Path.expanduser / resolve"]
+    B --> C["Open / as root directory FD"]
+    C --> D{"Next path component?"}
+    D -->|Yes| E["openat(component, O_DIRECTORY | O_NOFOLLOW, dir_fd=current)"]
+    E --> F{"Open succeeded?"}
+    F -->|No| X["Fail closed; no temp/result published"]
+    F -->|Yes| G["Close previous FD; pin new directory FD"]
+    G --> D
+    D -->|No| H["Final pinned parent FD"]
+    H --> I["Create random temp via dir_fd + O_EXCL + O_NOFOLLOW"]
+    I --> J["Write and fsync temp"]
+    J --> K["Recheck parent / target identity"]
+    K --> L["dir_fd-relative replace"]
+    L --> M["fsync pinned parent directory"]
+    M --> N["Post-check path identity; close FD"]
+    O["Win32 SetFileInformationByHandle(FileRenameInfo)"] --> P["RootDirectory NULL / absolute path"]
+    O --> Q["RootDirectory HANDLE / relative basename"]
+    P --> R["Success on hosted Windows Server 2025"]
+    Q --> S["ERROR_INVALID_PARAMETER (87) in four diagnostic variants"]
+    S --> T["Native C/C++ A/B probe next; no production workaround"]
+    U["Security boundary"] --> V["Resolve-time race / symlink policy still open"]
+    N --> U
