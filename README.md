@@ -385,3 +385,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 当前研究游标56.276。下一步56.277：Windows原生HANDLE锁和目录句柄相对rename PoC及Windows CI验收。
 
 - 最终代码/测试验收Run [48942195483](https://github.com/rexyll/RobotServoSystem/actions/runs/48942195483) success：Linux 51/51 steps、checkpoint/CLI 106/106；macOS 12/12 steps、专项106项中103通过/3项Linux专属skip；Windows 7/7 steps仅Python标准库dir_fd能力探针，不是原生Win32 HANDLE测试。
+
+
+## 56.277 Win32 HANDLE原型与POSIX祖先路径符号链接边界
+- POSIX逐级目录FD原型在Linux/macOS通过：每个祖先分量相对父FD使用O_DIRECTORY|O_NOFOLLOW打开，可拒绝静态和解析期间注入的中间symlink。对照实验也复现了当前生产输出writer在Path.resolve与最终parent open之间的祖先symlink重定向窗口；本轮未改生产代码。
+- Windows Win32 HANDLE原型通过FileId/link count、DACL、LockFileEx、FILE_SHARE_DELETE禁用、reparse tag等测试。FileRenameInfo绝对路径控制组成功；非空RootDirectory+相对basename在hosted Windows runner返回ERROR_INVALID_PARAMETER(87)，与Win32文档表述存在待诊断差异，不能据此说API不支持。移动仍打开的目录HANDLE测试因ERROR_ACCESS_DENIED(5)跳过。
+- 报告/CSV/Mermaid与Windows/POSIX API摘要归档于01_基础知识与术语。最终CI Run [48951137724](https://github.com/rexyll/RobotServoSystem/actions/runs/48951137724)三个job全部success。
+- V1.0 23/269基线、Schema、flock/durability与CLI参数不变；所有修改只进入main。
+- 当前研究游标56.277。下一步56.278：Windows RootDirectory错误87诊断，以及POSIX逐级parent dirfd打开最小生产补丁评审。
