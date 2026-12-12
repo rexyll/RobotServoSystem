@@ -451,3 +451,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 独立Win10 build19045报告指出：目录自身rename后沿用旧HANDLE作下一层RootDirectory，Native class10可能返回STATUS_SHARING_VIOLATION；重开路径后成功。其PR #2截至2026-12-12仍未合并。
 - 本仓库在Windows Server 2025 build26100 / NTFS上，完全匹配对方目录DesiredAccess（staging 0x001100A1）、ShareMode READ|WRITE、open flags及ctypes x64 buffer布局后，old self-renamed HANDLE和reopened HANDLE两种nested rename均STATUS_SUCCESS，File ID匹配。
 - 当前是Win10/Server2025环境差异，不能否定第三方报告，也不能推出统一reopen策略。数据与说明见resources/datasets/win32-renamed-root-handle-lifecycle-56-279.csv与resources/webpages/windows-renamed-root-handle-lifecycle-56-279.md。
+
+
+## 56.279 same-parent RootDirectory 0x81补充诊断
+- 在Windows Server 2025 build26100 / NTFS上，same-parent非空RootDirectory、DesiredAccess=0x81（LIST_DIRECTORY|READ_ATTRIBUTES，无TRAVERSE）、source share READ、root share READ|WRITE、无显式NUL的相对basename，Win32 wrapper仍返回87；相同HANDLE/缓冲区经Native class10返回NTSTATUS0并完成rename，target/source File ID匹配。
+- 因此当前runner中的87不能单独归因于RootDirectory缺少FILE_TRAVERSE。注意本次100-byte buffer短于WDK DDI长度说明4 bytes；仅记录为观察，不作为支持的长度契约。
+- 数据与方法见resources/datasets/win32-same-parent-rootdirectory-access-0x81-56-279.csv和resources/webpages/windows-same-parent-rootdirectory-access-0x81-56-279.md；CI Run 48982896107与48982896164均success。
