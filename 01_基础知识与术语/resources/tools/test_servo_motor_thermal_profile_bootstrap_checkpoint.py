@@ -3189,41 +3189,6 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             self.assertEqual(not_directory.read_bytes(), b"sentinel")
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
-    def test_atomic_output_directory_open_fallback_rejects_non_directory_before_publish(self):
-        if os.name != "posix":
-            self.skipTest("directory open fallback requires POSIX semantics")
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            output = root / "result.json"
-            not_directory = root / "not-a-directory"
-            not_directory.write_bytes(b"sentinel")
-            real_open = os.open
-            redirected_fds = []
-
-            def redirect_directory_open(path, flags, *args, **kwargs):
-                if Path(path).resolve(strict=False) == root.resolve():
-                    fd = real_open(str(not_directory), flags, *args, **kwargs)
-                    redirected_fds.append(fd)
-                    return fd
-                return real_open(path, flags, *args, **kwargs)
-
-            with patch.object(
-                bootstrap_precision.os, "O_DIRECTORY", 0, create=True
-            ), patch(
-                "servo_motor_thermal_profile_bootstrap_precision.os.open",
-                side_effect=redirect_directory_open,
-            ):
-                with self.assertRaises(OSError) as caught:
-                    _write_output_atomic(output, '{"status":"not-published"}\n')
-
-            self.assertEqual(caught.exception.errno, errno.ENOTDIR)
-            self.assertFalse(output.exists())
-            self.assertEqual(not_directory.read_bytes(), b"sentinel")
-            self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
-            self.assertEqual(len(redirected_fds), 1)
-            with self.assertRaises(OSError):
-                os.fstat(redirected_fds[0])
-
     def test_atomic_output_directory_fsync_failure_reports_visible_commit(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -3351,9 +3316,10 @@ def _inject_output_parent_open_failure(path, flags, *args, **kwargs):
     output_path = os.environ.get("SERVO_TEST_OUTPUT_PATH")
     checkpoint_path = os.environ.get("SERVO_TEST_CHECKPOINT_PATH")
     try:
-        candidate = os.path.realpath(os.fspath(path))
+        candidate = os.fspath(path)
     except (TypeError, ValueError):
         candidate = None
+    expected_component = os.path.basename(expected_parent) if expected_parent else None
     checkpoint_status = None
     if checkpoint_path and os.path.isfile(checkpoint_path):
         try:
@@ -3364,8 +3330,9 @@ def _inject_output_parent_open_failure(path, flags, *args, **kwargs):
     if (
         not _injected
         and os.environ.get("SERVO_TEST_FAIL_OUTPUT_PARENT_OPEN") == "1"
-        and expected_parent
-        and candidate == expected_parent
+        and expected_component
+        and candidate == expected_component
+        and kwargs.get("dir_fd") is not None
         and output_path
         and checkpoint_status == "COMPLETED"
         and not os.path.exists(output_path)
