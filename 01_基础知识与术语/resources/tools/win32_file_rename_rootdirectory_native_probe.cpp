@@ -402,7 +402,7 @@ int wmain() {
     );
     const bool cross_dir_no_nul = run_case(
         source_dir, target_dir, L"cross-dir-root-handle-no-nul",
-        L"cross-dir-root-handle-ab", true, false, false, false
+        L"cross-dir-root-handle-access-mask", true, false, false, false
     );
     const bool cross_dir_with_nul = run_case(
         source_dir, target_dir, L"cross-dir-root-handle-with-nul",
@@ -410,16 +410,16 @@ int wmain() {
     );
     const bool cross_dir_minimal_access_with_nul = run_case(
         source_dir, target_dir, L"cross-dir-root-handle-minimal-access-with-nul",
-        L"cross-dir-root-handle-minimal-access", true, false, false, true,
+        L"cross-dir-root-handle-access-mask", true, false, false, true,
         FILE_TRAVERSE | FILE_READ_ATTRIBUTES
     );
     const bool cross_dir_read_control_only_with_nul = run_case(
-        source_dir, target_dir, L"cross-dir-root-handle-plus-read-control",
+        source_dir, target_dir, L"cross-dir-root-handle-access-mask",
         L"cross-dir-root-handle-plus-read-control", true, false, false, true,
         FILE_TRAVERSE | FILE_READ_ATTRIBUTES | READ_CONTROL
     );
     const bool cross_dir_add_file_only_with_nul = run_case(
-        source_dir, target_dir, L"cross-dir-root-handle-plus-add-file",
+        source_dir, target_dir, L"cross-dir-root-handle-access-mask",
         L"cross-dir-root-handle-plus-add-file", true, false, false, true,
         FILE_TRAVERSE | FILE_READ_ATTRIBUTES | FILE_ADD_FILE
     );
