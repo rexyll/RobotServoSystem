@@ -306,6 +306,9 @@ def _run_interruption_recovery(case_path: Path, interval: int) -> dict:
                 ),
                 "interruption": {
                     **interruption,
+                    "pre_interruption_checkpoint_io": recorder.phase_summary(
+                        "interrupted_first_run"
+                    ),
                     "durable_checkpoint_attempt_records": durable_attempts,
                     "durable_checkpoint_file_bytes": interruption[
                         "durable_checkpoint_file_bytes"
@@ -372,8 +375,8 @@ def run_benchmark(
             "case_input": str(case_path),
             "intervals": intervals,
             "complete_workload": "one fresh, complete precision CLI run per interval",
-            "recovery_workload": "one controlled interruption after interval+1 completed attempt callbacks, then resume to COMPLETED",
-            "interruption_semantics": "BaseException is raised after the progress callback returns; it bypasses CLI Exception persistence and exercises durable-checkpoint recovery. It is not an OS SIGKILL or power-loss test.",
+            "recovery_workload": "one controlled interruption at progress callback interval+1 after the updated cache contains the attempt but before the CLI checkpoint callback is invoked, then resume to COMPLETED",
+            "interruption_semantics": "BaseException is raised inside the progress wrapper after the current attempt has been added to the in-memory cache but before the CLI persistence callback is invoked; it bypasses CLI Exception persistence and exercises durable-checkpoint recovery. It is not an OS SIGKILL or power-loss test.",
             "snapshot_write_bytes": "sum of actual checkpoint file sizes after every successful call to production _save_checkpoint_atomic",
             "save_wall_time": "sum of production checkpoint save function wall times, excluding CLI computation",
             "total_cli_wall_time": "wall time around the real precision CLI main() invocation, including startup, compute, checkpoint saves and result publication",
