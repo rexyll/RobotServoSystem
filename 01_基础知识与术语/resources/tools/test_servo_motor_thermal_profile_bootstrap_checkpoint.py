@@ -3378,6 +3378,7 @@ runpy.run_path(tool_path, run_name="__main__")
             with _checkpoint_lock(checkpoint_path, case):
                 self.assertEqual(checkpoint_path.read_bytes(), checkpoint_bytes)
 
+            environment.pop("SERVO_TEST_FAIL_OUTPUT_PARENT_OPEN", None)
             recovered = subprocess.run(
                 command,
                 cwd=str(module_dir),
