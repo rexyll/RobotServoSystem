@@ -3065,7 +3065,7 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
                 if not state["raced"] and kwargs.get("src_dir_fd") is not None:
                     os.rename(output, displaced)
                     output.write_bytes(b"concurrent basename replacement\n")
-                    os.rename(output, competing)
+                    competing.write_bytes(b"concurrent basename replacement\\n")
                     state["raced"] = True
                 return real_replace(src, dst, *args, **kwargs)
 
