@@ -1,6 +1,6 @@
 $$ WinDbg x64 user-mode capture for the RootDirectory FILE_RENAME_INFO probe
 $$ Run this only against the disposable native probe, not a production process.
-$$ Start the probe in WinDbg, stop at the initial process breakpoint, then run this file with $<.
+$$ Start the probe in WinDbg, stop at the initial process breakpoint, then run this file with $$<.
 
 .symfix C:\Symbols
 .reload /f
