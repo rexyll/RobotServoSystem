@@ -111,31 +111,29 @@ class OutputParentAncestorSymlinkTests(unittest.TestCase):
             self.assertTrue((displaced / "output").is_dir())
             self.assertTrue((redirected / "output").is_dir())
 
-    def test_existing_output_parent_fd_path_only_no_follow_is_redirectable_by_ancestor_swap(self):
-        """Document the current production boundary; this test intentionally expects the race."""
+    def test_production_output_parent_component_walk_rejects_ancestor_symlink_swap(self):
+        """The production writer must reject an ancestor replaced after path resolution."""
         with tempfile.TemporaryDirectory(prefix="servo-output-ancestor-race-") as root:
             workspace = Path(root)
             ancestor = workspace / "ancestor"
             original_parent = ancestor / "output"
             original_parent.mkdir(parents=True)
+            output_path = original_parent / "result.json"
+            previous = b"stable output in original directory\\n"
+            output_path.write_bytes(previous)
+
             redirected = workspace / "redirected"
             redirected_parent = redirected / "output"
             redirected_parent.mkdir(parents=True)
             displaced = workspace / "displaced-ancestor"
-            output_path = original_parent / "result.json"
-            resolved_parent = output_path.expanduser().resolve(strict=False).parent
             real_open = os.open
             state = {"swapped": False}
 
-            def swap_ancestor_before_parent_open(path, flags, *args, **kwargs):
-                try:
-                    candidate = os.fspath(path)
-                except TypeError:
-                    candidate = None
+            def swap_ancestor_before_component_open(path, flags, *args, **kwargs):
                 if (
                     not state["swapped"]
-                    and candidate == str(resolved_parent)
-                    and kwargs.get("dir_fd") is None
+                    and path == "ancestor"
+                    and kwargs.get("dir_fd") is not None
                 ):
                     os.rename(ancestor, displaced)
                     os.symlink(redirected, ancestor, target_is_directory=True)
@@ -144,20 +142,25 @@ class OutputParentAncestorSymlinkTests(unittest.TestCase):
 
             with patch(
                 "servo_motor_thermal_profile_bootstrap_precision.os.open",
-                side_effect=swap_ancestor_before_parent_open,
+                side_effect=swap_ancestor_before_component_open,
             ):
-                bootstrap_precision._write_output_atomic(
-                    output_path, '{"status":"redirected-by-ancestor-symlink"}\n'
-                )
+                with self.assertRaises(OSError) as caught:
+                    bootstrap_precision._write_output_atomic(
+                        output_path, '{"status":"must-not-publish"}\\n'
+                    )
 
             self.assertTrue(state["swapped"])
+            self.assertIn(caught.exception.errno, (errno.ELOOP, errno.ENOTDIR))
             self.assertEqual(
-                (redirected_parent / "result.json").read_text(encoding="utf-8"),
-                '{"status":"redirected-by-ancestor-symlink"}\n',
+                (displaced / "output" / "result.json").read_bytes(), previous
             )
-            self.assertFalse((displaced / "output" / "result.json").exists())
-            # original_parent now traverses the replacement symlink, so it aliases
-            # redirected_parent; the displaced directory object is checked above.
+            self.assertFalse((redirected_parent / "result.json").exists())
+            self.assertEqual(
+                list((displaced / "output").glob(".result.json.*.tmp")), []
+            )
+            self.assertEqual(
+                list(redirected_parent.glob(".result.json.*.tmp")), []
+            )
 
 
 if __name__ == "__main__":
