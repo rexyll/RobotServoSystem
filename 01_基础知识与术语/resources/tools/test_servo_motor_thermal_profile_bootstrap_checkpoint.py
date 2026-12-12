@@ -6574,10 +6574,6 @@ sys.platform = "linux"
             )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class BootstrapReplicateProgressSnapshotTests(unittest.TestCase):
     def test_progress_callback_receives_attempt_and_matching_rng_snapshot(self):
         case = _case(20)
@@ -6650,3 +6646,7 @@ class BootstrapReplicateProgressSnapshotTests(unittest.TestCase):
             restored["rng_state"],
             callback_snapshots[-1]["rng_state"],
         )
+
+
+if __name__ == "__main__":
+    unittest.main()
