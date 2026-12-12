@@ -106,6 +106,21 @@ static bool run_case(
         }
     }
 
+    wchar_t previous_directory[MAX_PATH] = {};
+    bool changed_directory = false;
+    if (same_directory && !use_root_handle && !use_absolute_name) {
+        const DWORD cwd_length = GetCurrentDirectoryW(MAX_PATH, previous_directory);
+        if (cwd_length == 0 || cwd_length >= MAX_PATH ||
+            !SetCurrentDirectoryW(target_dir.c_str())) {
+            print_error(L"SetCurrentDirectoryW(target)", GetLastError());
+            if (target != INVALID_HANDLE_VALUE) CloseHandle(target);
+            CloseHandle(source);
+            DeleteFileW(source_path.c_str());
+            return false;
+        }
+        changed_directory = true;
+    }
+
     const std::wstring file_name = use_absolute_name
         ? target_path.wstring()
         : target_path.filename().wstring();
@@ -113,6 +128,9 @@ static bool run_case(
         source, use_root_handle ? target : nullptr, file_name, case_name
     );
 
+    if (changed_directory && !SetCurrentDirectoryW(previous_directory)) {
+        print_error(L"SetCurrentDirectoryW(restore)", GetLastError());
+    }
     if (target != INVALID_HANDLE_VALUE) CloseHandle(target);
     CloseHandle(source);
     if (!renamed) DeleteFileW(source_path.c_str());
