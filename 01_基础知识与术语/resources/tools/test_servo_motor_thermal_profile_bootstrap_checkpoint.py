@@ -3893,6 +3893,133 @@ runpy.run_path(tool_path, run_name="__main__")
             )
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
 
+    def test_completed_checkpoint_before_output_publication_can_retry_without_simulation(self):
+        if bootstrap_precision.fcntl is None:
+            self.skipTest("requires POSIX checkpoint flock")
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.json"
+            checkpoint_path = root / "checkpoint.json"
+            output_path = root / "result.json"
+            first_count_path = root / "first-simulation-count.txt"
+            retry_count_path = root / "retry-simulation-count.txt"
+            input_path.write_text(json.dumps(case), encoding="utf-8")
+
+            # Fail only the final output replace. The checkpoint replace has
+            # already completed by the time the CLI reaches this operation.
+            launcher = """import errno
+import os
+import runpy
+import sys
+
+tool_path = sys.argv[1]
+cli_arguments = sys.argv[2:]
+sys.path.insert(0, os.path.dirname(tool_path))
+sys.argv = [tool_path] + cli_arguments
+
+import servo_motor_thermal_profile_bootstrap as bootstrap
+_real_simulate_runs = bootstrap._simulate_runs
+
+def _count_simulate_runs(prepared_runs, null_means, rng):
+    count_path = os.environ.get("SERVO_TEST_SIMULATION_COUNT_PATH")
+    if count_path:
+        with open(count_path, "a", encoding="utf-8") as count_file:
+            count_file.write("simulate\\\\n")
+    return _real_simulate_runs(prepared_runs, null_means, rng)
+
+bootstrap._simulate_runs = _count_simulate_runs
+
+_real_replace = os.replace
+
+def _replace_with_optional_output_failure(src, dst, *args, **kwargs):
+    output_path = os.environ.get("SERVO_TEST_OUTPUT_PATH")
+    output_name = os.path.basename(output_path) if output_path else None
+    try:
+        source_name = os.path.basename(os.fspath(src))
+        destination_name = os.path.basename(os.fspath(dst))
+        destination_is_output = (
+            os.fspath(dst) == output_path
+            or (
+                kwargs.get("dst_dir_fd") is not None
+                and destination_name == output_name
+                and source_name.startswith("." + output_name + ".")
+            )
+        )
+    except (TypeError, ValueError):
+        destination_is_output = False
+    if (
+        os.environ.get("SERVO_TEST_FAIL_OUTPUT_REPLACE") == "1"
+        and destination_is_output
+    ):
+        raise OSError(errno.EIO, "injected final output replace failure")
+    return _real_replace(src, dst, *args, **kwargs)
+
+os.replace = _replace_with_optional_output_failure
+runpy.run_path(tool_path, run_name="__main__")
+"""
+            environment = dict(os.environ)
+            environment["SERVO_TEST_OUTPUT_PATH"] = str(output_path)
+            environment["SERVO_TEST_SIMULATION_COUNT_PATH"] = str(first_count_path)
+            environment["SERVO_TEST_FAIL_OUTPUT_REPLACE"] = "1"
+            command = [
+                sys.executable, "-c", launcher, str(tool_path), str(input_path),
+                "--checkpoint", str(checkpoint_path),
+                "--checkpoint-every-replicates", "1",
+                "--output", str(output_path),
+            ]
+
+            failed = subprocess.run(
+                command, cwd=str(module_dir), env=environment,
+                capture_output=True, text=True, timeout=180,
+            )
+            self.assertNotEqual(failed.returncode, 0, failed.stdout + failed.stderr)
+            self.assertIn("injected final output replace failure", failed.stderr)
+            self.assertFalse(output_path.exists())
+            failed_checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            self.assertEqual(failed_checkpoint["status"], "COMPLETED")
+            self.assertEqual(failed_checkpoint["resume_count"], 0)
+            self.assertGreater(
+                len(first_count_path.read_text(encoding="utf-8").splitlines()),
+                0,
+            )
+            with _checkpoint_lock(checkpoint_path, case):
+                self.assertEqual(
+                    json.loads(checkpoint_path.read_text(encoding="utf-8"))["status"],
+                    "COMPLETED",
+                )
+
+            environment.pop("SERVO_TEST_FAIL_OUTPUT_REPLACE")
+            environment["SERVO_TEST_SIMULATION_COUNT_PATH"] = str(retry_count_path)
+            recovered = subprocess.run(
+                command, cwd=str(module_dir), env=environment,
+                capture_output=True, text=True, timeout=180,
+            )
+            self.assertEqual(recovered.returncode, 0, recovered.stderr)
+            self.assertTrue(output_path.is_file())
+            result = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertTrue(result["checkpointing"]["resumed_existing_checkpoint"])
+            self.assertEqual(result["checkpointing"]["resume_count"], 1)
+            self.assertEqual(result["checkpointing"]["status"], "COMPLETED")
+            self.assertFalse(
+                retry_count_path.exists(),
+                "retry must publish output from the completed cache without new simulations",
+            )
+            completed_checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            self.assertEqual(completed_checkpoint["status"], "COMPLETED")
+            self.assertEqual(completed_checkpoint["resume_count"], 1)
+
     def test_killed_cli_releases_lock_and_resumes_last_durable_checkpoint(self):
         if bootstrap_precision.fcntl is None or not sys.platform.startswith("linux"):
             self.skipTest("requires Linux POSIX flock and SIGKILL")
