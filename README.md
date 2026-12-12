@@ -464,3 +464,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - RootDirectory HANDLE DELETE access/share 2×2：Server2022仅在DesiredAccess包含DELETE时STATUS_SHARING_VIOLATION (0xC0000043)，`FILE_SHARE_DELETE`单独开关无影响；不含DELETE access的两格success。Server2025四格success。WDK最小access 0xA0两版success。
 - 这也修正先前目录HANDLE lifecycle解读：Server2022 old/reopen两格都带DELETE access，不能因此证明self-renamed handle生命周期是根因。第三方Win10 build19045报告仍需单独看待。
 - 归档见`resources/datasets/win32-rootdirectory-crossdir-wdk-minimum-buffer-56-279.csv`、`resources/datasets/win32-rootdirectory-delete-access-share-matrix-56-279.csv`及相应webpages；CI Runs 48984773964/48984773900、48984833709/48984833683全部success。生产writer和Native API策略不变。
+
+
+## 56.279 WinDbg本机采集步骤已准备
+- 已新增x64 WinDbg user-mode脚本模板`resources/tools/windbg_rootdirectory_capture_commands.txt`与说明`resources/webpages/windbg-rootdirectory-api-boundary-capture-56-279.md`，用于对比KERNELBASE SetFileInformationByHandle入口、ntdll NtSetInformationFile入口及Native NTSTATUS/IO_STATUS_BLOCK。
+- 该采集步骤尚未在用户本机Windows执行，当前没有本机trace；Native接口仍只作诊断，不进入生产路径。
