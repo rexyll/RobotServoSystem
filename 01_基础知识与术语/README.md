@@ -1995,10 +1995,11 @@
 - CI专项Run 48981370282与总体验证Run 48981370287全部success；仍需本机WinDbg/ProcMon进一步验证用户环境。
 
 
-## 56.279 重命名后目录 HANDLE 复用与DELETE权限跨版本差异
+## 56.279 重命名后目录 HANDLE 复用与DELETE权限/并发状态跨版本差异
 - 第三方Windows 10 build19045 / NTFS独立报告称，目录HANDLE自身rename后沿用到下一层会STATUS_SHARING_VIOLATION，重开后成功；该PR尚未合并。
-- 本仓库Server2025 build26100 / NTFS精确匹配对方profile后old/reopen两种方式均成功；Server2022 build20348 / NTFS两种方式均失败，但新增2×2显示失败只与RootDirectory DesiredAccess含DELETE相关（两格均失败），FILE_SHARE_DELETE开关不影响，不含DELETE两格均成功。
-- 因此Server2022的old/reopen失败不能作为HANDLE生命周期本身的证据；不同Windows build表现不同，不否定第三方Win10报告，也不直接采用统一reopen方案。归档见resources/datasets/win32-renamed-root-handle-lifecycle-56-279.csv和resources/datasets/win32-rootdirectory-delete-access-share-matrix-56-279.csv；来源SRC-01-1148至1150、1153。
+- 本仓库Server2025 build26100 / NTFS精确匹配对方profile后old/reopen两种方式均成功；Server2022 build20348 / NTFS出现sharing violation。后续已拆出两类条件：其一，在没有其它同目录DELETE staging HANDLE并发打开的fresh/reopened测试中，RootDirectory自身DesiredAccess含DELETE的两个2×2格失败；其二，同目录对象上另一个DELETE-capable staging HANDLE仍打开时，即使预先打开的RootDirectory HANDLE不含DELETE也失败。
+- Server2022关闭staging DELETE HANDLE后，同一个预先打开的restricted RootDirectory HANDLE无需重开即可成功；按路径reopen也成功。Server2025三个状态均成功。因此不能简单归因为“self-renamed handle不可复用”，也不能把2×2单因素矩阵套用到仍有并发staging handle的情况。
+- 数据见`resources/datasets/win32-renamed-root-handle-lifecycle-56-279.csv`、`resources/datasets/win32-rootdirectory-delete-access-share-matrix-56-279.csv`、`resources/datasets/win32-preopened-restricted-root-handle-concurrency-56-279.csv`；方法见对应webpages；来源SRC-01-1148至1150、1153、1157。
 
 
 ## 56.279 same-parent RootDirectory 0x81 实验
@@ -2008,7 +2009,7 @@
 
 ## 56.279 WDK缓冲区与RootDirectory DELETE权限跨版本矩阵
 - 跨目录case已使用WDK最小结构长度buffer114 bytes（sizeof FILE_RENAME_INFO 24 + FileName 88 + UTF16 NUL 2），Server2022 build20348和Server2025 build26100上Win32 FileRenameInfo(3)/FileRenameInfoEx(22)仍87；Native class10/65均STATUS_SUCCESS并完成rename。排除buffer少4 bytes作为跨目录87的充分解释。
-- RootDirectory HANDLE DesiredAccess中的DELETE × ShareMode中的FILE_SHARE_DELETE 2×2：Server2022含DELETE access的两格0xC0000043、不含DELETE的两格success；share-delete开关不改变结果。Server2025四格均success。WDK最小access 0xA0两版success。
+- RootDirectory HANDLE DesiredAccess中的DELETE × ShareMode中的FILE_SHARE_DELETE 2×2（同目录无其它DELETE-capable staging handle并发打开）：Server2022含DELETE access的两格0xC0000043、不含DELETE的两格success；share-delete开关不改变结果。Server2025四格均success。另有并发对照证明Server2022须先关闭另一个DELETE-capable staging HANDLE，受限旧RootDirectory handle才能继续使用。
 - 先前Server2022 self-renamed旧HANDLE和reopened HANDLE均失败，是因为两格共同含DELETE access，不能据此宣称句柄生命周期本身是原因。数据见`resources/datasets/win32-rootdirectory-delete-access-share-matrix-56-279.csv`与`resources/datasets/win32-rootdirectory-crossdir-wdk-minimum-buffer-56-279.csv`；方法与来源SRC-01-1152/1153。
 
 
