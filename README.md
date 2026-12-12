@@ -402,3 +402,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 报告、CSV、Mermaid、POSIX/Windows摘要归档于`01_基础知识与术语`；来源SRC-01-1131至1132已登记。专项CI Run [48962004152](https://github.com/rexyll/RobotServoSystem/actions/runs/48962004152)三个job全部success。
 - 保持V1.0 23/269冻结基线、checkpoint/lock Schema与协议、durability、算法及CLI参数不变；只在main提交，无新分支。
 - 当前研究游标56.278。下一步56.279：使用Windows SDK原生C/C++对照程序诊断RootDirectory相对rename的87；并评估POSIX resolve自身竞态与可信路径锚点策略。
+
+
+## 56.279 Win32原生FILE_RENAME_INFO对照（进行中）
+- 新增MSVC/Windows SDK原生C++ `FILE_RENAME_INFO`探针；跨目录相对basename + 非空目标目录HANDLE在Windows Server 2025 build26100 / NTFS仍返回ERROR_INVALID_PARAMETER(87)，追加UTF-16 NUL不改变结果，说明问题不只是ctypes封装，但根因未定位。
+- 绝对路径+NULL RootDirectory控制组成功；同目录NULL-root no-NUL结果不稳定，NUL variant返回TRUE。探针及日志保留在resources。
+- POSIX `Path.resolve(strict=False)`仍先于逐组件dirfd遍历；resolve阶段并发竞态和可信根目录策略尚待研究，本轮不扩大生产安全声明。
+- CI Run [48967921163](https://github.com/rexyll/RobotServoSystem/actions/runs/48967921163)三个job全部success：Linux/macOS正式checkpoint/CLI 107项（Linux全通过，macOS 3项Linux专属skip）、祖先路径4/4；Windows原生C++探针编译执行成功。
+- 详细报告、CSV、Mermaid、网页摘要和SRC-01-1133至1135已登记。V1.0 23/269冻结基线、checkpoint/lock协议与Schema、flock、durability、算法和CLI参数均不变；只使用main，不建分支，不迁移MotionControlAlgorithms。
+- 56.279继续进行：下一步稳定同目录NUL A/B、ProcMon/WinDbg诊断和POSIX可信root路径策略。
