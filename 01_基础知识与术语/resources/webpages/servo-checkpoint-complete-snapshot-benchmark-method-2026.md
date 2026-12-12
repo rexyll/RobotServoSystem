@@ -2,32 +2,32 @@
 
 ## 目的
 
-\`benchmark_servo_checkpoint_snapshots.py\` 使用生产 checkpoint 的保存和加载函数，测量不同缓存规模下的完整快照成本。它不执行 bootstrap 仿真，不修改 checkpoint schema，也不证明真实存储设备的断电持久性。
+benchmark_servo_checkpoint_snapshots.py 使用生产 checkpoint 的保存和加载函数，测量不同缓存规模下的完整快照成本。它不执行 bootstrap 仿真，不修改 checkpoint schema，也不证明真实存储设备的断电持久性。
 
 ## 运行方式
 
 在仓库根目录运行：
 
-\`\`\`bash
-python "01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_snapshots.py" \\
-  --entry-counts 0,1,8,32 \\
-  --attempt-counts 20,100,500 \\
-  --sample-count 5 \\
-  --warmup-count 1 \\
-  --durability-mode os-fsync \\
+~~~bash
+python "01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_snapshots.py" \
+  --entry-counts 0,1,8,32 \
+  --attempt-counts 20,100,500 \
+  --sample-count 5 \
+  --warmup-count 1 \
+  --durability-mode os-fsync \
   --output /tmp/servo-checkpoint-snapshot-benchmark.json
-\`\`\`
+~~~
 
-默认输入是仓库提供的 synthetic precision case。也可通过 \`--case\` 指定另一个有效 precision run 定义。缓存内容由基准工具确定性生成，并经生产 \`_checkpoint_replicate_cache()\` 校验，再通过生产 checkpoint 原子保存/加载函数执行测量。
+默认输入是仓库提供的 synthetic precision case。也可通过 --case 指定另一个有效 precision run 定义。缓存内容由基准工具确定性生成，并经生产 _checkpoint_replicate_cache() 校验，再通过生产 checkpoint 原子保存/加载函数执行测量。
 
 ## 测量口径
 
-- \`canonical_integrity_digest\`：仅完整 checkpoint 的 canonical SHA-256 计算时间。
-- \`pretty_json_render_and_utf8_encode\`：完整 pretty JSON 序列化与 UTF-8 编码时间。
-- \`complete_atomic_checkpoint_save\`：生产 \`_save_checkpoint_atomic()\` 全流程，包括摘要、序列化、临时文件写入、文件同步、原子替换和父目录同步。
-- \`checkpoint_load_parse_integrity_and_cache_validation\`：生产 \`_load_or_create_checkpoint()\` 全流程，包括文件读取、JSON parse、摘要/环境/源码/运行定义校验及全量 cache validator。
-- \`measured_full_snapshot_write_bytes\`：每次测量保存的 checkpoint 完整文件大小之和；不包含预热和基线初始化保存。
-- \`snapshot_rewrite_factor_vs_cache_json\`：累计快照写入字节数除以逻辑 cache JSON 字节数，仅为应用层快照重写因子，不代表 SSD/NAND 设备写入放大。
+- canonical_integrity_digest：仅完整 checkpoint 的 canonical SHA-256 计算时间。
+- pretty_json_render_and_utf8_encode：完整 pretty JSON 序列化与 UTF-8 编码时间。
+- complete_atomic_checkpoint_save：生产 _save_checkpoint_atomic() 全流程，包括摘要、序列化、临时文件写入、文件同步、原子替换和父目录同步。
+- checkpoint_load_parse_integrity_and_cache_validation：生产 _load_or_create_checkpoint() 全流程，包括文件读取、JSON parse、摘要/环境/源码/运行定义校验及全量 cache validator。
+- measured_full_snapshot_write_bytes：每次测量保存的 checkpoint 完整文件大小之和；不包含预热和基线初始化保存。
+- snapshot_rewrite_factor_vs_cache_json：累计快照写入字节数除以逻辑 cache JSON 字节数，仅为应用层快照重写因子，不代表 SSD/NAND 设备写入放大。
 
 摘要/序列化阶段时间是完整 save 中的子集，不能再加到完整 save 时间上。save 与 load 时间分别报告；不要合并为一个未定义的 checkpoint latency。
 
