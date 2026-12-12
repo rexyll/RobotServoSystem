@@ -17,7 +17,7 @@ g
 
 ; At KERNELBASE!SetFileInformationByHandle entry (x64):
 ; RCX=source HANDLE, RDX=FILE_INFO_BY_HANDLE_CLASS, R8=buffer, R9=buffer length.
-; Save the wrapper return address, then set a one-shot breakpoint there.
+; Save the wrapper return address, then set a temporary breakpoint there.
 ; Inspect the source HANDLE, RootDirectory HANDLE at buffer+8, FileNameLength at +0x10,
 ; FileName at +0x14, and the complete 114-byte test buffer.
 ; Commands to enter manually at this breakpoint:
@@ -28,7 +28,7 @@ g
 ; !handle @rcx f
 ; !handle poi(@r8+8) f
 ; dd @r8 L5
-; db @r8 L72
+; db @r8 L@r9
 ; du @r8+14
 ; kb
 ; g  ; if Native breakpoint fires first, inspect it before continuing
@@ -48,7 +48,7 @@ g
 ; !handle @rcx f
 ; !handle poi(@r8+8) f
 ; dd @r8 L5
-; db @r8 L72
+; db @r8 L@r9
 ; du @r8+14
 ; kb
 ; gu  ; execute until NtSetInformationFile returns to its caller
