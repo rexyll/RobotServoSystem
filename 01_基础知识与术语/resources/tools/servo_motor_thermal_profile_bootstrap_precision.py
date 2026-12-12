@@ -18,8 +18,6 @@ import sys
 import tempfile
 import time
 from contextlib import contextmanager, nullcontext
-
-_OS_OPEN_SUPPORTS_DIR_FD = os.open in getattr(os, "supports_dir_fd", set())
 from pathlib import Path
 
 try:
@@ -1843,10 +1841,6 @@ def _open_output_parent_directory_without_symlink_components(parent_path):
     if not nofollow_flag or not directory_flag:
         raise RuntimeError(
             "POSIX CLI output publication requires O_NOFOLLOW and O_DIRECTORY"
-        )
-    if not _OS_OPEN_SUPPORTS_DIR_FD:
-        raise RuntimeError(
-            "POSIX CLI output publication requires open() dir_fd support"
         )
 
     flags = os.O_RDONLY | nofollow_flag | directory_flag
