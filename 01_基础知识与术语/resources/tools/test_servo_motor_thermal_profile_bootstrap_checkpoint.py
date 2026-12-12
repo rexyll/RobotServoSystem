@@ -468,6 +468,74 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             self.assertEqual(len(leftovers), 1)
             self.assertFalse(list(parent.glob(".bootstrap-checkpoint.json.*.tmp")))
 
+    def test_atomic_checkpoint_dirfd_parent_rename_during_sync_aborts_and_cleans_original_temp(self):
+        base_case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-DIRFD-PARENT-RENAME",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent = root / "checkpoint-dir"
+            parent.mkdir()
+            displaced_parent = root / "displaced-checkpoint-dir"
+            path = parent / "bootstrap-checkpoint.json"
+
+            with _checkpoint_lock(path, base_case) as parent_fd:
+                checkpoint, resumed = _load_or_create_checkpoint(
+                    path, base_case, parent_dir_fd=parent_fd
+                )
+                self.assertFalse(resumed)
+                _save_checkpoint_atomic(
+                    path, checkpoint, parent_dir_fd=parent_fd
+                )
+                original_bytes = (parent / path.name).read_bytes()
+
+                changed = dict(checkpoint)
+                changed["resume_count"] = 31
+                real_sync = bootstrap_precision._sync_checkpoint_descriptor
+                renamed = {"value": False}
+
+                def rename_parent_after_temp_sync(fd, durability_mode):
+                    result = real_sync(fd, durability_mode)
+                    if stat.S_ISREG(os.fstat(fd).st_mode) and not renamed["value"]:
+                        os.rename(parent, displaced_parent)
+                        parent.mkdir()
+                        renamed["value"] = True
+                    return result
+
+                with patch.object(
+                    bootstrap_precision,
+                    "_sync_checkpoint_descriptor",
+                    side_effect=rename_parent_after_temp_sync,
+                ):
+                    with self.assertRaisesRegex(
+                        RuntimeError, "parent directory changed during checkpoint I/O"
+                    ):
+                        _save_checkpoint_atomic(
+                            path, changed, parent_dir_fd=parent_fd
+                        )
+
+                self.assertTrue(renamed["value"])
+                self.assertEqual(
+                    (displaced_parent / path.name).read_bytes(), original_bytes
+                )
+                self.assertFalse(
+                    list(displaced_parent.glob(f".{path.name}.*.tmp")),
+                    "temporary cleanup must use the pinned original directory FD",
+                )
+                self.assertEqual(
+                    list(parent.iterdir()), [],
+                    "replacement directory must not receive checkpoint temp or target entries",
+                )
+
+            # The lock sidecar remains with the original directory object and is
+            # not recreated in the replacement directory.
+            self.assertTrue((displaced_parent / f"{path.name}.lock").exists())
+            self.assertEqual(list(parent.iterdir()), [])
+
     def test_atomic_checkpoint_rejects_target_inode_replacement_during_temporary_sync(self):
         base_case = {
             "operation": "bootstrap_profile_precision_assessment",
