@@ -139,8 +139,13 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_motor_thermal_profile_bootstrap_checkpoint.py
 
+      - name: Create private directory for checkpoint CLI smoke tests
+        run: |
+          checkpoint_dir="$(mktemp -d "${RUNNER_TEMP}/servo-thermal-bootstrap-checkpoint.XXXXXX")"
+          echo "SERVO_CHECKPOINT_DIR=$checkpoint_dir" >> "$GITHUB_ENV"
+
       - name: Smoke-test bootstrap precision CLI with persistent checkpoint
-        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" --checkpoint /tmp/servo-thermal-bootstrap-checkpoint.json --output /tmp/servo-thermal-bootstrap-checkpoint-first.json
+        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" --checkpoint "$SERVO_CHECKPOINT_DIR/checkpoint.json" --output /tmp/servo-thermal-bootstrap-checkpoint-first.json
       
       - name: Validate versioned checkpoint schema
         run: python -m json.tool "01_基础知识与术语/resources/schemas/servo-motor-thermal-profile-bootstrap-checkpoint-v2.schema.json" > /tmp/servo-bootstrap-checkpoint-schema.json
@@ -167,7 +172,7 @@ jobs:
           PY
 
       - name: Smoke-test resuming completed bootstrap precision checkpoint
-        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" --checkpoint /tmp/servo-thermal-bootstrap-checkpoint.json --output /tmp/servo-thermal-bootstrap-checkpoint-resumed.json
+        run: python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" --checkpoint "$SERVO_CHECKPOINT_DIR/checkpoint.json" --output /tmp/servo-thermal-bootstrap-checkpoint-resumed.json
 
       - name: Assert checkpoint resume metadata
         run: |
