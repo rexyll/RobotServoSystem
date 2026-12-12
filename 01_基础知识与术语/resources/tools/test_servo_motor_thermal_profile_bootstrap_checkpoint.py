@@ -1104,6 +1104,7 @@ runpy.run_path(tool_path, run_name="__main__")
                 self.assertEqual(checkpoint_path.read_bytes(), checkpoint_bytes)
 
             environment.pop("SERVO_TEST_FAIL_PROGRESS_CHECKPOINT_FILE_FSYNC")
+            environment.pop("SERVO_TEST_FAIL_OUTPUT_PARENT_OPEN", None)
             recovered = subprocess.run(
                 command,
                 cwd=str(module_dir),
@@ -3065,7 +3066,7 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
                 if not state["raced"] and kwargs.get("src_dir_fd") is not None:
                     os.rename(output, displaced)
                     output.write_bytes(b"concurrent basename replacement\n")
-                    competing.write_bytes(b"concurrent basename replacement\\n")
+                    competing.write_bytes(b"concurrent basename replacement\n")
                     state["raced"] = True
                 return real_replace(src, dst, *args, **kwargs)
 
