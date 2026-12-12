@@ -289,11 +289,7 @@ def _rename_by_directory_handle(file_handle, directory_handle, basename: str,
         raise ValueError("prototype accepts a simple basename only")
     encoded_name = basename.encode("utf-16-le")
     filename_offset = FILE_RENAME_INFO.FileName.offset
-    buffer_size = (
-        ctypes.sizeof(FILE_RENAME_INFO)
-        + len(encoded_name)
-        - ctypes.sizeof(wintypes.WCHAR)
-    )
+    buffer_size = filename_offset + len(encoded_name)
     raw = ctypes.create_string_buffer(buffer_size)
     info = ctypes.cast(raw, ctypes.POINTER(FILE_RENAME_INFO)).contents
     info.RenameFlags.ReplaceIfExists = 1 if replace_if_exists else 0
