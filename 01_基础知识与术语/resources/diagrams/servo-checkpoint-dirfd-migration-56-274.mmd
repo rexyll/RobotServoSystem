@@ -1,0 +1,34 @@
+flowchart TD
+    A([CLI starts persistent checkpoint run]) --> B["Canonicalize checkpoint path"]
+    B --> C["Open parent directory FD and sidecar"]
+    C --> D["Validate parent owner/mode and sidecar identity; acquire flock"]
+    D --> E["Yield pinned parent directory FD to CLI"]
+    E --> F["Verify canonical parent path still names pinned directory"]
+    F --> G{"Path and FD identity match?"}
+    G -- No --> X["Fail closed; do not read or create checkpoint"]
+    G -- Yes --> H["Relative nofollow stat of checkpoint basename"]
+    H --> I{"Checkpoint exists?"}
+    I -- Yes --> J["Relative open with O_NOFOLLOW"]
+    J --> K["Compare FD/stat identity; require regular + st_nlink == 1"]
+    K --> L["Read from FD; recheck parent path and directory entry"]
+    I -- No --> M["Initialize new checkpoint state in memory"]
+    L --> N["Run bootstrap/profile computation"]
+    M --> N
+    N --> O["Render checkpoint JSON and integrity hash"]
+    O --> P["Generate random temp basename"]
+    P --> Q["O_CREAT | O_EXCL | O_WRONLY | O_NOFOLLOW relative to pinned dirfd"]
+    Q --> R["Write payload; sync temp file; close temp FD"]
+    R --> S["Revalidate parent path against pinned FD"]
+    S --> T{"Parent identity unchanged?"}
+    T -- No --> U["Abort; unlink temp via original dirfd; retain old checkpoint"]
+    T -- Yes --> V["Relative target stat: regular, single-link, initial inode unchanged"]
+    V --> W{"Target identity unchanged?"}
+    W -- No --> U
+    W -- Yes --> Y["os.replace temp -> target with src_dir_fd and dst_dir_fd"]
+    Y --> Z["Duplicate pinned parent FD; fsync/F_FULLFSYNC duplicate; close duplicate"]
+    Z --> AA["Revalidate canonical parent path"]
+    AA --> AB{"Still same directory object?"}
+    AB -- No --> AC["Report path changed; commit may be visible in renamed original directory"]
+    AB -- Yes --> AD["Continue CLI; next checkpoint uses same pinned dirfd"]
+    AD --> AE["Publish output; release flock and close sidecar + parent FDs"]
+    U --> AF["Fail without orphan temp; sidecar remains persistent"]
