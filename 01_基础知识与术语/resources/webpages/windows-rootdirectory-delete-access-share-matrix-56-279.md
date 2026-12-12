@@ -33,7 +33,7 @@ WDK minimum additional cell `DesiredAccess=FILE_TRAVERSE|FILE_READ_ATTRIBUTES=0x
 
 因此，Server 2022先前old-handle/reopen两个case都返回`STATUS_SHARING_VIOLATION`，不能归因于“自身重命名过的HANDLE不可复用”：两种句柄当时都带DELETE DesiredAccess，而本次freshly reopened root profile也只在含DELETE access的两格失败。更准确的结论是该Server2022 runner对含DELETE access的RootDirectory handle产生sharing violation；Server2025没有此观察。
 
-后续并发句柄实验（SRC-01-1157）发现：即使当前RootDirectory handle不含DELETE，同一目录对象另有一个DELETE-capable staging handle保持打开时，Server2022也会返回STATUS_SHARING_VIOLATION；关闭那个staging handle后，同一旧restricted RootDirectory handle立即成功。因此本2×2不能单独解释所有Server2022失败，必须和并发staging-handle状态合并解读。该现象可能与Windows版本/内核文件系统栈实现差异有关，但当前尚未采集对象管理器/NTFS/Filter Manager调用栈，不能确定由哪一层拒绝。不能外推到用户本地Server2022、Windows10、ReFS、SMB或安装不同minifilter的环境。
+后续并发句柄实验（SRC-01-1157）发现：即使当前RootDirectory handle不含DELETE，同一目录对象另有一个DELETE-capable staging handle保持打开时，Server2022也会返回STATUS_SHARING_VIOLATION；关闭那个staging handle后，同一旧restricted RootDirectory handle立即成功。因此本2×2不能单独解释所有Server2022失败，必须和并发staging-handle状态合并解读。详细三阶段对照见`resources/datasets/win32-preopened-restricted-root-handle-concurrency-56-279.csv`及`resources/webpages/windows-preopened-restricted-root-handle-concurrency-56-279.md`。该现象可能与Windows版本/内核文件系统栈实现差异有关，但当前尚未采集对象管理器/NTFS/Filter Manager调用栈，不能确定由哪一层拒绝。不能外推到用户本地Server2022、Windows10、ReFS、SMB或安装不同minifilter的环境。
 
 ## CI
 
