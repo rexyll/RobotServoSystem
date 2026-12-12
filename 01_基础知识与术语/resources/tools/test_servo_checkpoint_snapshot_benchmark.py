@@ -39,10 +39,10 @@ class CheckpointSnapshotBenchmarkTests(unittest.TestCase):
     def test_summary_reports_interpolated_percentiles_in_milliseconds(self):
         summary = benchmark._summarize([1_000_000, 2_000_000, 3_000_000])
         self.assertEqual(summary["sample_count"], 3)
-        self.assertEqual(summary["p50_ms"], 0.002)
-        self.assertEqual(summary["p95_ms"], 0.0029)
-        self.assertEqual(summary["p99_ms"], 0.00298)
-        self.assertEqual(summary["mean_ms"], 0.002)
+        self.assertEqual(summary["p50_ms"], 2.0)
+        self.assertEqual(summary["p95_ms"], 2.9)
+        self.assertEqual(summary["p99_ms"], 2.98)
+        self.assertEqual(summary["mean_ms"], 2.0)
 
 
 if __name__ == "__main__":
