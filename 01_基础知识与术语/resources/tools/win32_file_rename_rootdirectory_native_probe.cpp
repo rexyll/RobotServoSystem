@@ -15,23 +15,32 @@ static void print_error(const wchar_t* label, DWORD error) {
     std::wprintf(L"%ls: %lu (0x%08lX)\n", label, error, error);
 }
 
-static HANDLE open_directory(const fs::path& path, DWORD desired_access) {
+static HANDLE open_directory(
+    const fs::path& path,
+    DWORD desired_access,
+    DWORD share_mode = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+    DWORD creation_flags =
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT
+) {
     return CreateFileW(
         path.c_str(),
         desired_access,
-        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        share_mode,
         nullptr,
         OPEN_EXISTING,
-        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+        creation_flags,
         nullptr
     );
 }
 
-static HANDLE create_source(const fs::path& path) {
+static HANDLE create_source(
+    const fs::path& path,
+    DWORD share_mode = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
+) {
     return CreateFileW(
         path.c_str(),
         GENERIC_READ | GENERIC_WRITE | DELETE | READ_CONTROL,
-        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        share_mode,
         nullptr,
         CREATE_NEW,
         FILE_ATTRIBUTE_NORMAL,
@@ -483,14 +492,23 @@ static bool run_renamed_root_directory_handle_reuse_case(
         return false;
     }
 
-    // The directory handle is opened with DELETE before its own rename, matching
-    // the retained staged-directory lifecycle under investigation. The old and
-    // reopened handles use identical DesiredAccess and share/open flags.
-    const DWORD directory_access = DELETE | FILE_TRAVERSE | FILE_READ_ATTRIBUTES;
+    // Match the independent ParaDev retained-directory profile exactly:
+    // LIST_DIRECTORY | TRAVERSE | READ_ATTRIBUTES | SYNCHRONIZE, plus DELETE
+    // for the staged directory itself; share READ | WRITE (not DELETE); and
+    // BACKUP_SEMANTICS | OPEN_REPARSE_POINT. The reopened handle uses the same
+    // desired-access/share/open flags as the original handle.
+    const DWORD retained_directory_access =
+        FILE_LIST_DIRECTORY | FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE;
+    const DWORD staged_directory_access = retained_directory_access | DELETE;
+    const DWORD retained_directory_share = FILE_SHARE_READ | FILE_SHARE_WRITE;
+    const DWORD retained_directory_flags =
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT;
     HANDLE parent_directory = open_directory(
-        target_dir, FILE_TRAVERSE | FILE_READ_ATTRIBUTES);
+        target_dir, retained_directory_access,
+        retained_directory_share, retained_directory_flags);
     HANDLE staged_directory_handle = open_directory(
-        staged_directory, directory_access);
+        staged_directory, staged_directory_access,
+        retained_directory_share, retained_directory_flags);
     if (parent_directory == INVALID_HANDLE_VALUE ||
         staged_directory_handle == INVALID_HANDLE_VALUE) {
         print_error(L"Open parent/staged directory", GetLastError());
@@ -525,7 +543,8 @@ static bool run_renamed_root_directory_handle_reuse_case(
         return false;
     }
 
-    HANDLE old_handle_source = create_source(old_handle_source_path);
+    HANDLE old_handle_source = create_source(
+        old_handle_source_path, FILE_SHARE_READ | FILE_SHARE_WRITE);
     if (old_handle_source == INVALID_HANDLE_VALUE) {
         print_error(L"Create source for renamed-root-handle case", GetLastError());
         CloseHandle(staged_directory_handle);
@@ -561,7 +580,8 @@ static bool run_renamed_root_directory_handle_reuse_case(
         staged_close_ok ? 1 : 0, staged_close_error);
 
     HANDLE reopened_directory_handle = open_directory(
-        published_directory, directory_access);
+        published_directory, staged_directory_access,
+        retained_directory_share, retained_directory_flags);
     if (reopened_directory_handle == INVALID_HANDLE_VALUE) {
         print_error(L"Reopen published directory by path", GetLastError());
         CloseHandle(old_handle_source);
@@ -572,7 +592,8 @@ static bool run_renamed_root_directory_handle_reuse_case(
     HANDLE reopened_source = old_handle_source;
     fs::path reopened_source_path_actual = old_handle_source_path;
     if (rename_via_renamed_handle) {
-        reopened_source = create_source(reopened_source_path);
+        reopened_source = create_source(
+            reopened_source_path, FILE_SHARE_READ | FILE_SHARE_WRITE);
         if (reopened_source == INVALID_HANDLE_VALUE) {
             print_error(L"Create source for reopened-root-handle case", GetLastError());
             CloseHandle(reopened_directory_handle);
