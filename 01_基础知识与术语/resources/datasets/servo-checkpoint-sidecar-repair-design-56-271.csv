@@ -1,0 +1,11 @@
+case_id,platform_scope,policy_or_interleaving,expected_result,verified_result,limitation
+56.271-A,Linux/macOS POSIX,Directory owned by effective UID with mode 0755,Accept; no group or other write bit,Pass on Linux and macOS,Does not inspect all ACL models or network filesystems
+56.271-B,Linux/macOS POSIX,Directory mode 0777,Reject before creating sidecar,Pass on Linux and macOS,Mode-bit check only
+56.271-C,Linux/macOS POSIX,Same-UID actor adds hard link after last nlink check and before helper returns,Alias can be created and later writes via sidecar FD mutate alias,Pass as threat-boundary counterexample,Same-UID actor is outside the isolation guaranteed by ownership/mode policy
+56.271-D,Linux/macOS POSIX,Sidecar has st_nlink > 1 before metadata mutation,Reject before fchmod/ftruncate/write,Previously verified in 56.270 candidate prototype,Still requires trusted parent against post-check link creation
+56.271-E,Linux/macOS POSIX,Existing sidecar file permits read/write but directory has no write permission,Open/lock existing sidecar; create/rename directory entries denied,Pass in 56.270 two-platform tests,Existing directory FD and mode bits only
+56.271-F,Linux,Full path contains symlink component,openat2 with RESOLVE_NO_SYMLINKS rejects path resolution,Documented API semantics,No Python standard-library wrapper; helper/integration not built
+56.271-G,macOS 26.7,O_NOFOLLOW_ANY/O_UNIQUE runtime availability,O_NOFOLLOW_ANY rejects path symlink; O_UNIQUE would reject hardlinks if exposed,O_NOFOLLOW_ANY passed; O_UNIQUE skipped because Python did not expose constant,Runtime/build-specific
+56.271-H,Windows,Open sidecar with FILE_FLAG_OPEN_REPARSE_POINT and inspect handle info,Reject reparse point and nNumberOfLinks != 1,Documented design only,No Windows code/CI implementation
+56.271-I,Windows,Keep share mode without FILE_SHARE_DELETE while sidecar handle is held,Subsequent requests for delete access (including rename) should be rejected by sharing checks,Documented API semantics,Must verify on supported Windows filesystems and with pre-existing handles
+56.271-J,Windows,LockFileEx exclusive byte range on stable sidecar handle,Serialize cooperating checkpoint writers,Documented API semantics,Does not replace path/ACL/reparse hardening
