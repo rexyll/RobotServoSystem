@@ -1670,12 +1670,14 @@ def _save_checkpoint_atomic(path, checkpoint, durability_mode="os-fsync", parent
     checkpoint["durability_policy"] = _checkpoint_durability_policy(
         durability_mode
     )
-    path = _ensure_checkpoint_single_link(path)
-    try:
-        initial_info = os.stat(str(path), follow_symlinks=False)
-        initial_identity = (initial_info.st_dev, initial_info.st_ino)
-    except FileNotFoundError:
-        initial_identity = None
+    path = Path(path)
+    if parent_dir_fd is None:
+        path = _ensure_checkpoint_single_link(path)
+        try:
+            initial_info = os.stat(str(path), follow_symlinks=False)
+            initial_identity = (initial_info.st_dev, initial_info.st_ino)
+        except FileNotFoundError:
+            initial_identity = None
     integrity_payload = dict(checkpoint)
     integrity_payload.pop("integrity_sha256", None)
     checkpoint["integrity_sha256"] = _canonical_sha256(integrity_payload)
