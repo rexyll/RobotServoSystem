@@ -143,6 +143,9 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_prepare_servo_run_directory.py
 
+      - name: Check isolated run directory launcher shell syntax
+        run: bash -n "01_基础知识与术语/resources/examples/servo-run-directory-launch-example-v1.sh"
+
       - name: Validate servo run directory manifest schema
         run: python -m json.tool "01_基础知识与术语/resources/schemas/servo-run-directory-manifest-v1.schema.json" > /tmp/servo-run-directory-manifest-schema.json
 
