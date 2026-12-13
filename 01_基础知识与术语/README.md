@@ -2228,3 +2228,12 @@
 - 报告：`01.01_补充研究_56.318_跨Python版本与CPU架构数值复现边界扩展验证.md`；CSV、审计模板、流程图归档于 resources 对应目录。
 - FRACAS CI Run [#49112852450](https://github.com/rexyll/RobotServoSystem/actions/runs/49112852450) 全 workflow success。
 - 本地 checkpoint restore 不等于跨版本 checkpoint 文件交接；不外推为任意 Python/CPU/libm/输入的通用保证，不修改生产指纹/schema/锁协议/默认值。
+
+
+## 56.319 跨 Python 版本 checkpoint 文件交接与恢复兼容边界验证
+- 新增 resources/tools/probe_servo_checkpoint_cross_python_handoff.py，使用生产 checkpoint lock、_load_or_create_checkpoint 与 _save_checkpoint_atomic，由 CPython 3.12.16 生成实际 checkpoint 文件并上传为 CI artifact。
+- 五个独立消费者下载同一 artifact：CPython 3.12.16 接受并恢复（resume_count=1）；3.10.22、3.11.18、3.13.18、3.14.10 均由生产 loader 按 environment fingerprint 拒绝。
+- 所有消费者 checkpoint SHA-256 前后保持 52aad9d0c80afa8e04104af1fdb34a78e3636a03d8e00a710e1126ca3b195c63，拒绝路径无文件修改；CI 聚合器断言五种预期结果全部成立。
+- 报告：01.01_补充研究_56.319_跨Python版本checkpoint文件交接与恢复兼容边界验证.md；数据集、审计模板、流程图位于 resources 对应目录。
+- FRACAS CI [Run #49114003342](https://github.com/rexyll/RobotServoSystem/actions/runs/49114003342) 全 workflow success。
+- 结论仅覆盖 Linux x86_64 / CPython 3.10.22–3.14.10；不代表跨 Python 实现、CPU 架构、OS 或 checkpoint schema 版本迁移。未修改生产指纹、checkpoint v2、锁协议、恢复策略和默认参数。

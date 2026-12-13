@@ -1,0 +1,20 @@
+flowchart TD
+    A[CPython 3.12.16 producer] --> B[Production lock and loader create checkpoint]
+    B --> C[Atomic save checkpoint file]
+    C --> D[Upload one immutable CI artifact]
+    D --> E1[Consumer CPython 3.10.22]
+    D --> E2[Consumer CPython 3.11.18]
+    D --> E3[Consumer CPython 3.12.16]
+    D --> E4[Consumer CPython 3.13.18]
+    D --> E5[Consumer CPython 3.14.10]
+    E1 --> F[Production environment fingerprint check]
+    E2 --> F
+    E3 --> F
+    E4 --> F
+    E5 --> F
+    F --> G{Exact environment match?}
+    G -->|Yes| H[Accept and restore in memory]
+    G -->|No| I[Reject with environment mismatch]
+    H --> J[Compare SHA-256 before and after]
+    I --> J
+    J --> K[Aggregate expected outcomes and byte preservation]

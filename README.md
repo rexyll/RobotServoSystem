@@ -673,3 +673,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 11 组 POSIX 环境本地 checkpoint restore 成功，resume_count=1，RNG state SHA-256 一致；4 组 Windows 环境按当前 POSIX 锁实现标记 NOT_SUPPORTED。
 - 报告、CSV、审计模板、流程图和 TaskplanRecord 已归档。FRACAS CI Run [#49112852450](https://github.com/rexyll/RobotServoSystem/actions/runs/49112852450) 全 workflow success。
 - 本地 restore 不是跨 Python 版本 checkpoint 文件交接测试；结果不构成任意输入/任意硬件的通用复现保证。不修改生产 checkpoint 指纹、schema、锁协议或默认值。
+
+
+## 56.319 跨 Python 版本 checkpoint 文件交接与恢复兼容边界验证（CI 通过）
+- 新增真实交接探针 resources/tools/probe_servo_checkpoint_cross_python_handoff.py：CPython 3.12.16 通过生产锁、生产 loader、原子保存生成 checkpoint，并通过 GitHub Actions artifact 将同一文件交给五个 CPython 版本独立恢复。
+- 生产 loader 对 CPython 3.12.16 同版本文件交接接受，恢复对象的 resume_count=1；对 3.10.22、3.11.18、3.13.18、3.14.10 均以 bootstrap checkpoint Python environment mismatch 拒绝。
+- 五个消费者读取前后 checkpoint SHA-256 均为 52aad9d0c80afa8e04104af1fdb34a78e3636a03d8e00a710e1126ca3b195c63，字节未改变；拒绝路径没有发布恢复状态或改写 checkpoint。
+- 专题报告、CSV、审计模板、流程图和 TaskplanRecord 已归档。FRACAS CI Run [#49114003342](https://github.com/rexyll/RobotServoSystem/actions/runs/49114003342) 全 workflow success，包含五版本真实交接和聚合断言。
+- 本轮仅覆盖 Linux x86_64 上 CPython 3.10.22–3.14.10 的真实文件交接；不代表跨 Python 实现、CPU 架构、操作系统或 checkpoint schema 版本的迁移验证。未修改生产环境指纹、checkpoint v2 schema、锁协议、恢复策略或默认参数；不代表 HIL 或实机验证。
