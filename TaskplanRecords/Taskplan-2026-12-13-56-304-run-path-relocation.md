@@ -17,3 +17,8 @@
 - 不启动生产恢复加载器，不声称跨版本/跨环境续跑能力。
 - 不改动 checkpoint payload/schema、root Taskplan.md、V1.0 冻结基线。
 - 不删除源目录，不覆盖现有目标，不执行物理伺服/HIL 验证。
+
+## CI 修正记录
+- 初次 smoke 暴露归档恢复副本的 output 仍指向原始运行目录，不能错误地要求其先指向恢复目录。
+- 修正为从归档 output 读取原始绝对 checkpoint_path，校验路径结构与 run ID，再显式映射到新目录。
+- 修正后的 CI run #49094104968 全部 jobs 成功；归档、恢复、路径重映射 smoke 均通过。
