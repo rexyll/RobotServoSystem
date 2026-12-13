@@ -1,4 +1,4 @@
-import json, os, tempfile, unittest
+import hashlib, json, os, tempfile, unittest
 from pathlib import Path
 from archive_servo_run_directory import archive_run
 
@@ -9,11 +9,13 @@ class ArchiveRunTests(unittest.TestCase):
         for d in ("input","checkpoint","output","logs","metadata"): (self.run/d).mkdir(parents=True,exist_ok=True)
         cp=self.run/"checkpoint/bootstrap-checkpoint.json"
         cp.write_text(json.dumps({"status":"COMPLETED"}))
-        (self.run/"input/case.json").write_text('{"x":1}')
+        input_bytes=b'{"x":1}'
+        (self.run/"input/case.json").write_bytes(input_bytes)
         (self.run/"logs/stdout.log").write_text("ok")
         (self.run/"logs/stderr.log").write_text("")
         (self.run/"metadata/run.json").write_text(json.dumps({
-          "format":"servo-run-directory-manifest","version":1,"run_directory_id":"run-1"}))
+          "format":"servo-run-directory-manifest","version":1,"run_directory_id":"run-1",
+          "input_json_sha256":hashlib.sha256(input_bytes).hexdigest()}))
         (self.run/"output/result.json").write_text(json.dumps({
           "checkpointing":{"status":"COMPLETED","checkpoint_path":str(cp.resolve())}}))
         (self.run/"checkpoint/bootstrap-checkpoint.json.lock").write_text("")
