@@ -1,0 +1,9 @@
+check_id,condition,expected_status,mutates_checkpoint,executes_restore,notes
+PREFLIGHT-001,all compatibility checks pass,RESUME_ELIGIBLE,false,false,eligibility only
+PREFLIGHT-002,run definition fingerprint mismatch,RESUME_INCOMPATIBLE,false,false,do not restore
+PREFLIGHT-003,source fingerprint mismatch,RESUME_INCOMPATIBLE,false,false,do not restore
+PREFLIGHT-004,Python or PRNG environment mismatch,RESUME_INCOMPATIBLE,false,false,do not restore
+PREFLIGHT-005,checkpoint integrity mismatch,RESUME_INCOMPATIBLE,false,false,do not trust payload
+PREFLIGHT-006,invalid replicate cache or RNG state,RESUME_INCOMPATIBLE,false,false,cache validation fails
+PREFLIGHT-007,sidecar missing or lock busy,RESUME_UNCERTAIN,false,false,fail closed
+PREFLIGHT-008,checkpoint read or filesystem error,RESUME_UNCERTAIN,false,false,retry only after investigation
