@@ -2142,3 +2142,4 @@
 - 扩展 preflight schema，CI smoke 检查快照标识字段；新增研究报告、流程图、策略数据与审计模板。
 - 资源：resources/tools/preflight_servo_bootstrap_checkpoint.py、resources/tools/test_preflight_servo_bootstrap_checkpoint.py、resources/datasets/servo-checkpoint-toctou-policy-56-306.csv、resources/templates/servo-checkpoint-toctou-audit-template-56-306.csv、resources/diagrams/servo-checkpoint-toctou-56-306.mmd。
 - 限制：仅覆盖本机 POSIX flock 合作进程；不代表跨主机/NFS/SMB 租约、恶意同 UID/root 写入防护、HIL 或物理电机验证。
+- CI Run #49097528747 success：Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 全部通过；未覆盖跨主机锁、HIL 或物理电机。
