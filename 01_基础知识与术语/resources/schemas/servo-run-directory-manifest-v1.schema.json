@@ -7,7 +7,7 @@
   "required": [
     "format",
     "version",
-    "run_id",
+    "run_directory_id",
     "created_at_utc",
     "case_id",
     "input_json_sha256",
@@ -20,7 +20,7 @@
     "version": {
       "const": 1
     },
-    "run_id": {
+    "run_directory_id": {
       "type": "string",
       "minLength": 1,
       "pattern": "^[0-9]{8}T[0-9]{6}\\.[0-9]{6}Z_[a-z0-9-]+_[0-9a-f]{12}$"
