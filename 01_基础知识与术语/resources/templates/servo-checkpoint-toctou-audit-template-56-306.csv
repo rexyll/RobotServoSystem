@@ -1,0 +1,2 @@
+audit_id,run_id,preflight_time_utc,preflight_status,checkpoint_sha256,checkpoint_device,checkpoint_inode,checkpoint_size_bytes,production_lock_acquired,production_checkpoint_sha256,production_resume_decision,resume_count_before,resume_count_after,source_mutated,notes
+,,,,,,,,,,,,,false,
