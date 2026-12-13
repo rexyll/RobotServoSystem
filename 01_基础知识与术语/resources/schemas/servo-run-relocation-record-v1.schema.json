@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-run-relocation-record-v1.schema.json",
+  "title": "Servo Run Relocation Record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format","version","source_restore_directory","relocated_run_directory","run_directory_id","original_checkpoint_path","relocated_checkpoint_path","input_json_sha256","checkpoint_integrity_sha256","source_inventory_sha256","relocated_inventory_sha256","output_checkpoint_path_rewritten","checkpoint_payload_modified","source_mutated","validation_status","production_resume_validated"],
+  "properties": {
+    "format": {"const":"servo-run-relocation-record"},
+    "version": {"const":1},
+    "source_restore_directory": {"type":"string","minLength":1},
+    "relocated_run_directory": {"type":"string","minLength":1},
+    "run_directory_id": {"type":"string","minLength":1},
+    "original_checkpoint_path": {"type":"string","minLength":1},
+    "relocated_checkpoint_path": {"type":"string","minLength":1},
+    "input_json_sha256": {"$ref":"#/$defs/sha256"},
+    "checkpoint_integrity_sha256": {"$ref":"#/$defs/sha256"},
+    "source_inventory_sha256": {"$ref":"#/$defs/sha256"},
+    "relocated_inventory_sha256": {"$ref":"#/$defs/sha256"},
+    "output_checkpoint_path_rewritten": {"const":true},
+    "checkpoint_payload_modified": {"const":false},
+    "source_mutated": {"const":false},
+    "validation_status": {"const":"PATH_REMAP_AND_EVIDENCE_VALIDATED"},
+    "production_resume_validated": {"const":false}
+  },
+  "$defs":{"sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"}}
+}
