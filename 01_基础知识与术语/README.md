@@ -2172,9 +2172,10 @@
 - 专题报告：`01.01_补充研究_56.310_checkpoint恢复期间SIGINT中断与状态一致性验证.md`；验收 CSV、审计模板和时序图分别位于 resources/datasets、resources/templates、resources/diagrams。
 - 不修改生产信号处理、checkpoint v2、lock metadata v1、默认间隔或恢复协议；测试仅覆盖 POSIX 信号/flock 与受控计算替身，不代表掉电、HIL 或实机验证。
 
-## 56.311 checkpoint 中断后的已提交 replicate 进度、重算边界与恢复结果一致性验证（CI 验证中）
+## 56.311 checkpoint 中断后的已提交 replicate 进度、重算边界与恢复结果一致性验证（CI 通过）
 - 生产 CLI 的默认 checkpoint interval 为 5；每条 replicate attempt 更新缓存与 RNG state，但只有累计达到 interval 时才持久化。测试显式指定 5，不更改默认值。
 - 新增 `resources/tools/test_servo_checkpoint_replicate_commit_recovery.py`：第一个 CLI 子进程在第 7 条 attempt 后通过 `os._exit` 异常退出，验证磁盘只保留前 5 条；第二个 CLI 子进程经生产 loader 恢复，真实增量校准器重算第 6–20 条。
 - 验证恢复后共 20 条 attempt、checkpoint `COMPLETED`、`resume_count=1` 且结果文件已发布；增量校准器本身的恢复/基线一致性由既有单元测试覆盖。
 - 专题报告：`01.01_补充研究_56.311_checkpoint中断后的已提交replicate进度、重算边界与恢复结果一致性验证.md`；验收 CSV、审计模板、时序图位于 resources 对应目录。
+- CI Run #49104947747 success：Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 全部通过。
 - 不修改 checkpoint v2 schema、锁协议、默认间隔或生产算法；不代表掉电持久性、NFS/SMB、HIL 或物理电机验证。
