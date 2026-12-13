@@ -146,7 +146,7 @@ jobs:
       - name: Check isolated run directory launcher shell syntax
         run: bash -n "01_基础知识与术语/resources/examples/servo-run-directory-launch-example-v1.sh"
 
-      - name: Validate servo run directory manifest schema
+      - name: Check servo run directory manifest schema JSON syntax
         run: python -m json.tool "01_基础知识与术语/resources/schemas/servo-run-directory-manifest-v1.schema.json" > /tmp/servo-run-directory-manifest-schema.json
 
       - name: Smoke-test unique servo run directory allocator
