@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    participant A as CLI A / checkpoint A
+    participant B as CLI B / checkpoint B
+    participant O as Shared output basename
+    Note over A,B: Independent checkpoint locks; same output path
+    A->>A: Stage complete JSON A
+    A->>A: Final target stat = absent
+    B->>B: Stage complete JSON B
+    B->>B: Final target stat = absent
+    Note over A,B: Both are paused immediately before os.replace
+    A->>O: replace JSON A
+    O-->>A: A is fully visible
+    Note over A: CLI A returns 0
+    B->>O: replace JSON B
+    O-->>B: B atomically replaces A
+    Note over O: Final basename contains complete JSON B
+    Note over A,B: Both checkpoints COMPLETED; output history A is no longer at shared path
