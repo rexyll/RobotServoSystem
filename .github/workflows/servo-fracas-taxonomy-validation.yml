@@ -157,6 +157,10 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_preflight_servo_bootstrap_checkpoint.py
 
+      - name: Test checkpoint lock lifecycle, crash release and descriptor inheritance
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_lock_lifecycle.py
+
       - name: Check isolated run directory launcher shell syntax
         run: bash -n "01_基础知识与术语/resources/examples/servo-run-directory-launch-example-v1.sh"
 
