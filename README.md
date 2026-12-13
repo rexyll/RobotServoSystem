@@ -645,8 +645,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - CI 结果待确认。
 
 
-## 56.315 checkpoint 跨 Python 哈希随机化种子的恢复确定性验证（CI 待验收）
+## 56.315 checkpoint 跨 Python 哈希随机化种子的恢复确定性验证（CI 通过）
 - 新增独立进程测试：在 `PYTHONHASHSEED=11`、`98765`、`314159` 下执行两次中断与两次恢复，检查提交前缀 5/10/20、最终 `resume_count=2`。
 - 将恢复结果与两个不同哈希种子的不中断基线比较 `attempt_records`、RNG state、observed fit 与 bootstrap statistic 数量。
-- 报告、验收 CSV、审计模板、时序图及 TaskplanRecord 已归档；测试已加入 FRACAS CI。
+- 报告、验收 CSV、审计模板、时序图及 TaskplanRecord 已归档；FRACAS CI Run [#49109819828](https://github.com/rexyll/RobotServoSystem/actions/runs/49109819828) 三个 jobs 全部 success。
 - 仅验证受测 Python 版本、本机 POSIX 进程故障注入与合成输入；不证明跨版本/实现/架构复现，也不代表掉电、NFS/SMB、HIL 或实机验证。未修改生产 checkpoint v2、环境指纹、锁协议、PRNG 算法或默认 interval。
