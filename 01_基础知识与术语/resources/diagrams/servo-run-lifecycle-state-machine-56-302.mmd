@@ -1,0 +1,20 @@
+flowchart TD
+    A[Run directory discovered] --> B{Manifest valid?}
+    B -- No --> U[UNKNOWN / preserve]
+    B -- Yes --> C{Kernel lock held?}
+    C -- Yes --> L[ACTIVE_LOCKED / never clean]
+    C -- Probe uncertain --> X[LOCK_STATE_UNCERTAIN / preserve]
+    C -- No --> D{Checkpoint exists?}
+    D -- No --> N[ALLOCATED_OR_NOT_STARTED]
+    D -- Yes --> E{Checkpoint status}
+    E -- IN_PROGRESS --> I[INTERRUPTED_OR_IDLE]
+    E -- COMPLETED --> F{Output completed and checkpoint path matches?}
+    E -- Other --> U
+    F -- No --> M[COMPLETION_INCONSISTENT / reconcile]
+    F -- Yes --> G[COMPLETED / archive review]
+    N --> H[90-day review threshold]
+    I --> H
+    G --> J[30-day archive review threshold]
+    H --> K[Manual archive and verify]
+    J --> K
+    K --> Z[Separate operator-approved retention decision]
