@@ -542,3 +542,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 明确 run_directory_id 与 bootstrap replicate run_id 不同；同一次执行的恢复必须复用原目录、输入快照、checkpoint 和输出路径。重新分配目录代表新执行实例。
 - 新增 manifest v1 schema、8 项分配器单测、CLI 集成 smoke 和 shell syntax CI 步骤；首次执行示例使用 `umask 077` 限制日志权限。
 - 未改变原 CLI 覆盖策略、checkpoint v2、lock metadata v1、durability policy 或默认 interval=5。manifest 不构成 checkpoint/output 跨文件事务；POSIX mode 与 Windows ACL 语义区分记录。
+
+
+## 56.302 运行目录生命周期、保留期限与清理保护
+- 新增只读生命周期盘点器，识别 ACTIVE_LOCKED、LOCK_STATE_UNCERTAIN、ALLOCATED_OR_NOT_STARTED、INTERRUPTED_OR_IDLE、COMPLETED、COMPLETION_INCONSISTENT、UNKNOWN。
+- 只有 checkpoint 和 output 都报告 COMPLETED 且输出引用本运行目录 checkpoint 时才分类为 COMPLETED；完成态默认 30 天、未启动/中断态 90 天后进入人工审查，不代表自动删除。
+- 锁探测使用现有 sidecar 的非阻塞 flock，不创建/删除锁文件；锁状态不确定时 fail closed。
+- 不实现自动 prune。归档前停止运行、复制完整目录、逐文件 SHA-256 验证并记录审计；归档验证和源目录清理是独立步骤。
+- 新增 10 项状态测试、输出 schema、策略 CSV、审计模板、方法说明、状态图及 CI 只读 smoke。
