@@ -87,7 +87,14 @@ def relocate_run(restored_dir,target_root):
         try: fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError: raise RuntimeError("restored run is locked; relocation refused")
         source_inventory=safe_inventory(source)
-        manifest,checkpoint,output=validate_run(source,source/CHECKPOINT)
+        archived_output=json.loads((source/OUTPUT).read_text(encoding="utf-8"))
+        archived_cp=archived_output.get("checkpointing",{}).get("checkpoint_path")
+        if not isinstance(archived_cp,str) or not Path(archived_cp).is_absolute():
+            raise ValueError("archived output must contain an absolute checkpoint_path")
+        archived_cp_path=Path(archived_cp)
+        if archived_cp_path.parts[-3:]!=(source.name,"checkpoint","bootstrap-checkpoint.json"):
+            raise ValueError("archived checkpoint_path does not identify this run's canonical checkpoint location")
+        manifest,checkpoint,output=validate_run(source,archived_cp_path)
         target_root.mkdir(parents=True,exist_ok=True)
         target=target_root/source.name
         record_path=target_root/(source.name+".relocation.json")
@@ -131,7 +138,7 @@ def relocate_run(restored_dir,target_root):
           "format":"servo-run-relocation-record","version":1,
           "source_restore_directory":str(source),"relocated_run_directory":str(target),
           "run_directory_id":manifest["run_directory_id"],
-          "original_checkpoint_path":str((source/CHECKPOINT).resolve()),
+          "original_checkpoint_path":str(archived_cp_path),
           "relocated_checkpoint_path":str((target/CHECKPOINT).resolve()),
           "input_json_sha256":manifest["input_json_sha256"],
           "checkpoint_integrity_sha256":checkpoint["integrity_sha256"],
