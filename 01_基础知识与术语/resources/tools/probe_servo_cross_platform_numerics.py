@@ -31,7 +31,7 @@ def collect():
         "byteorder":sys.byteorder,"float_mant_dig":sys.float_info.mant_dig,"float_rounds":sys.float_info.rounds,
         "libc":list(platform.libc_ver())},
       "thermal":{"selected_outputs":{k:thermal.get(k) for k in
-        ("steady_state_winding_temperature_c","peak_winding_temperature_c","cycle_energy_j","segment_end_temperatures")}},
+        ("cycle_start_temperature_c","cycle_end_temperature_c","peak_winding_temperature_in_final_cycle_c","nominal_cycle_copper_energy_at_reference_temperature_j","nominal_cycle_other_loss_energy_j","nominal_cycle_copper_loss_average_w")}},
       "bootstrap":{"selected_outputs":{k:bootstrap.get(k) for k in
         ("bootstrap_replicates","random_seed","boundary_brackets","profile_evaluations")}},
       "checkpoint_restore":{"supported":False,"reason":"production checkpoint lock requires POSIX fcntl/O_DIRECTORY/O_NOFOLLOW"}}
