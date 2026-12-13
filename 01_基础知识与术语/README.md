@@ -2091,5 +2091,5 @@
 - 固定目录布局：checkpoint/bootstrap-checkpoint.json、output/result.json、logs/stdout.log、logs/stderr.log、metadata/run.json；运行目录使用 UTC timestamp、case slug 和随机后缀。
 - manifest 使用 run_directory_id，避免与 bootstrap replicate run_id 混淆；记录输入原始字节 SHA-256 和固定相对路径，不记录本机源路径。
 - 同一计算恢复时必须复用同一 run directory，不得重新分配；不同计算使用不同目录。manifest 只描述目录与输入，不承担多文件事务或最终结果完整性证明。
-- 新增 manifest v1 schema、8 项单测、CI allocator smoke、首次执行 shell 示例、目录布局 CSV/模板、方法说明和 Mermaid 图。
+- 新增 manifest v1 schema、8 项单测、CI allocator smoke、实际 CLI 端到端 smoke、首次执行 shell 示例、目录布局 CSV/模板、方法说明和 Mermaid 图；日志创建前设置 `umask 077`。
 - 资源：resources/tools/prepare_servo_run_directory.py、resources/tools/test_prepare_servo_run_directory.py、resources/schemas/servo-run-directory-manifest-v1.schema.json、resources/examples/servo-run-directory-launch-example-v1.sh、resources/datasets/servo-run-directory-layout-contract-56-301.csv、resources/templates/servo-run-directory-inventory-template-56-301.csv、resources/webpages/servo-run-directory-allocation-method-2026.md、resources/diagrams/servo-run-directory-layout-56-301.mmd。
