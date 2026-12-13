@@ -1013,7 +1013,7 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: |
           python probe_servo_checkpoint_cross_arch_continuation.py \
-            --mode continue \
+            --mode multi-resume \
             --checkpoint "${{ runner.temp }}/checkpoint-cross-arch/checkpoint.json" \
             --output "${{ runner.temp }}/checkpoint-cross-arch/result-${{ matrix.id }}.json"
       - uses: actions/upload-artifact@v4
