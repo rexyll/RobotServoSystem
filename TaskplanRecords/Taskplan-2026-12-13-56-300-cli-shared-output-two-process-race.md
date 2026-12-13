@@ -22,7 +22,9 @@
 
 ## 验证状态
 
-- 回归测试已提交，最终 CI 待本轮归档文件提交后验证。
+- 修复子进程统一回收逻辑后，回归测试通过 Linux 与 macOS 正式 checkpoint/CLI suite：两平台均 111 tests 全部通过（Linux 91.381s；macOS 45.277s，3 项平台条件 skip）。
+- [Checkpoint POSIX dir_fd prototype Run 49084711364](https://github.com/rexyll/RobotServoSystem/actions/runs/49084711364)：completed / success，Linux、macOS POSIX 与 Windows 2022/latest 四个 jobs 全部成功。
+- 测试实现提交：8553fc02b9d33208f4c32c6a276db6d153e92fa0。
 - 未修改生产逻辑、CLI 契约、checkpoint schema v2、lock metadata v1 或 durability policy。
 
 ## 不变项
