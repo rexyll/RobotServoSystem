@@ -7160,5 +7160,16 @@ runpy.run_path(tool_path, run_name="__main__")
                 )
 
 
+            finally:
+                for process in processes.values():
+                    if process.poll() is None:
+                        process.terminate()
+                        try:
+                            process.communicate(timeout=10)
+                        except subprocess.TimeoutExpired:
+                            process.kill()
+                            process.communicate(timeout=5)
+
+
 if __name__ == "__main__":
     unittest.main()
