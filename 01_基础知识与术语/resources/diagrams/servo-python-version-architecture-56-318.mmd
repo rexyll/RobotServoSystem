@@ -1,0 +1,22 @@
+flowchart TD
+    A[固定提交与两组合成输入] --> B[CPython 3.10-3.14]
+    B --> C[Linux x86_64]
+    B --> D[Linux aarch64]
+    B --> E[macOS Intel x86_64]
+    B --> F[macOS Apple Silicon arm64]
+    B --> G[Windows AMD64 / ARM64]
+    C --> H[生产热模型与 Bootstrap]
+    D --> H
+    E --> H
+    F --> H
+    G --> H
+    H --> I[float.hex 位级比较]
+    I --> J[relative / absolute 容差比较]
+    C --> K[POSIX checkpoint restore]
+    D --> K
+    E --> K
+    F --> K
+    G --> L[当前 POSIX 锁不支持]
+    J --> M[记录数值复现边界]
+    K --> M
+    L --> M
