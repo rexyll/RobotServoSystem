@@ -2150,3 +2150,10 @@
 - 预检快照增加 lock/parent device/inode；生产恢复仍独立获取排他锁并重读，不接受预检结果作为授权。
 - 报告：`01.01_补充研究_56.307_checkpoint锁文件身份替换、父目录路径变化与符号链接竞态专项验证.md`；策略与审计资源位于 `resources/datasets/servo-checkpoint-lock-path-race-policy-56-307.csv`、`resources/templates/servo-checkpoint-lock-path-race-audit-template-56-307.csv`、`resources/diagrams/servo-checkpoint-lock-path-race-56-307.mmd`。
 - 边界：仅本机 POSIX 合作进程；flock 为 advisory，不防恶意同 UID/root，也不代表 NFS/SMB、HIL 或物理电机验证。
+
+## 56.308 checkpoint 锁释放、进程异常退出与锁状态恢复
+- 审计生产 `_checkpoint_lock` 正常退出时的显式 LOCK_UN 与 FD close；新增子进程 `os._exit`、SIGKILL 后由内核回收 FD 并释放 flock 的验证。
+- 检查生产 sidecar FD 默认 non-inheritable / FD_CLOEXEC；额外验证调用方显式 `pass_fds` 可让子进程继承同一 open file description，导致 holder 退出后锁仍保持，直至最后继承 FD 关闭。
+- 锁状态以内核 flock 为准，不以 sidecar 文件存在、PID 或 metadata 时间判断；崩溃释放锁不代表 checkpoint 内容完整，恢复仍需生产 loader 完整校验。
+- 报告：`01.01_补充研究_56.308_checkpoint锁释放、进程异常退出与锁状态恢复边界验证.md`；测试：`resources/tools/test_servo_checkpoint_lock_lifecycle.py`；策略、审计模板、时序图分别位于 resources/datasets、resources/templates、resources/diagrams 的 56-308 文件。
+- 边界：本轮 Linux 本机 POSIX flock；不代表 NFS/SMB、系统掉电持久性、HIL 或物理电机验证。checkpoint v2、lock metadata v1 与生产锁协议未修改。
