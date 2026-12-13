@@ -1,9 +1,9 @@
-import json, unittest
+import json, os, tempfile, unittest
 from pathlib import Path
 import servo_motor_thermal_profile_bootstrap_precision as production
 import servo_motor_thermal_profile_bootstrap as bootstrap
 from test_servo_motor_thermal_profile_bootstrap_checkpoint import _case as replicate_case
-from preflight_servo_bootstrap_checkpoint import preflight
+from preflight_servo_bootstrap_checkpoint import preflight, _locked_checkpoint_snapshot
 
 def _case():
     return {"operation":"bootstrap_profile_precision_assessment","case_id":"PREFLIGHT-READONLY-TEST",
@@ -32,6 +32,37 @@ class ReadOnlyCheckpointPreflightTests(unittest.TestCase):
         result=preflight(_case(),checkpoint)
         self.assertEqual(result["validation_status"],"RESUME_INCOMPATIBLE")
         self.assertIn("integrity digest mismatch",result["reasons"][0])
+    def test_writer_exclusive_lock_blocks_read_only_preflight(self):
+        case=_case()
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"checkpoint.json"
+            path.with_name(path.name+".lock").touch()
+            checkpoint=_checkpoint(case)
+            production._save_checkpoint_atomic(path,checkpoint)
+            with production._checkpoint_lock(path,case):
+                with self.assertRaisesRegex(RuntimeError,"locked by a writer"):
+                    with _locked_checkpoint_snapshot(path):
+                        self.fail("preflight must not enter while writer owns exclusive lock")
+
+    def test_checkpoint_replaced_after_preflight_is_detected_and_loader_rejects(self):
+        case=_case()
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"checkpoint.json"
+            path.with_name(path.name+".lock").touch()
+            checkpoint=_checkpoint(case)
+            production._save_checkpoint_atomic(path,checkpoint)
+            with _locked_checkpoint_snapshot(path) as (snapshot_checkpoint,snapshot):
+                result=preflight(case,snapshot_checkpoint)
+                self.assertEqual(result["validation_status"],"RESUME_ELIGIBLE")
+                original_inode=snapshot["checkpoint_inode"]
+            changed=json.loads(path.read_text(encoding="utf-8"))
+            changed["run_definition_sha256"]="f"*64
+            production._save_checkpoint_atomic(path,changed)
+            self.assertNotEqual(os.stat(path).st_ino,original_inode)
+            with production._checkpoint_lock(path,case) as parent_fd:
+                with self.assertRaisesRegex(ValueError,"does not match the current run definition"):
+                    production._load_or_create_checkpoint(path,case,parent_dir_fd=parent_fd)
+
     def test_invalid_rng_state_is_incompatible(self):
         checkpoint=_checkpoint(_case())
         cache_state={}
