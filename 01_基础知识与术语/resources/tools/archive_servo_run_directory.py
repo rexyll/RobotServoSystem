@@ -48,6 +48,10 @@ def completed_evidence(root):
     if manifest.get("format")!="servo-run-directory-manifest" or manifest.get("version")!=1:
         raise ValueError("unsupported run manifest")
     if manifest.get("run_directory_id")!=root.name: raise ValueError("manifest run id mismatch")
+    input_path=root/"input/case.json"
+    if input_path.is_symlink() or not input_path.is_file(): raise ValueError("input case file missing or unsafe")
+    if manifest.get("input_json_sha256") != sha256(input_path):
+        raise ValueError("manifest input_json_sha256 mismatch")
     if checkpoint.get("status")!="COMPLETED": raise ValueError("checkpoint is not COMPLETED")
     cp=output.get("checkpointing")
     if not isinstance(cp,dict) or cp.get("status")!="COMPLETED":
@@ -74,8 +78,10 @@ def verify_tar(archive, expected):
 
 def archive_run(run_dir, archive_root, restore_root):
     if fcntl is None: raise RuntimeError("flock unsupported; fail closed")
-    root=run_dir.expanduser().resolve(strict=True)
-    if not root.is_dir() or root.is_symlink(): raise ValueError("run_dir must be a real directory")
+    raw_root=run_dir.expanduser()
+    if raw_root.is_symlink(): raise ValueError("run_dir symlink is not accepted")
+    root=raw_root.resolve(strict=True)
+    if not root.is_dir(): raise ValueError("run_dir must be a real directory")
     archive_root=archive_root.expanduser().resolve()
     restore_root=restore_root.expanduser().resolve()
     if archive_root==root or root in archive_root.parents or archive_root in root.parents:
