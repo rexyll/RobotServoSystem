@@ -540,5 +540,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增标准库分配器，为每次独立执行创建 UTC 时间 + case slug + 随机后缀目录，并以 exclusive mkdir 作为最终名称冲突检查。
 - 固定隔离 input/case.json、checkpoint/bootstrap-checkpoint.json、output/result.json、logs 和 metadata；输入快照保存原始字节，run.json 记录 input SHA-256 与版本化相对路径布局。
 - 明确 run_directory_id 与 bootstrap replicate run_id 不同；同一次执行的恢复必须复用原目录、输入快照、checkpoint 和输出路径。重新分配目录代表新执行实例。
-- 新增 manifest v1 schema、8 项分配器单测、CLI smoke 和 shell syntax CI 步骤；新增首次执行示例。
+- 新增 manifest v1 schema、8 项分配器单测、CLI 集成 smoke 和 shell syntax CI 步骤；首次执行示例使用 `umask 077` 限制日志权限。
 - 未改变原 CLI 覆盖策略、checkpoint v2、lock metadata v1、durability policy 或默认 interval=5。manifest 不构成 checkpoint/output 跨文件事务；POSIX mode 与 Windows ACL 语义区分记录。
