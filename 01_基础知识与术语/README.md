@@ -2196,7 +2196,7 @@
 - manifest 是测试/审计侧车，不修改生产 schema/协议，不参与生产恢复决策；inode 不是跨文件系统永久身份，未签名 manifest 不构成不可抵赖证据。无掉电、NFS/SMB、HIL 或实机结论。
 - CI：Run #49106666173 success（Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 全部通过）。
 
-## 56.314 checkpoint 多次中断恢复与随机状态确定性一致性验证（CI 验证中）
+## 56.314 checkpoint 多次中断恢复与随机状态确定性一致性验证（CI 通过）
 - 新增 `resources/tools/test_servo_checkpoint_multi_resume_determinism.py`：两次独立 CLI 进程异常退出，检查提交前缀分别为 5/10 条；第三次恢复完成 20 条，resume_count=2。
 - 以相同输入运行不中断基线，逐项比较 attempt_records、RNG state、observed fit 和 bootstrap 统计量数量。
 - 专题报告：`01.01_补充研究_56.314_checkpoint多次中断恢复与随机状态确定性一致性验证.md`；验收 CSV、审计模板、时序图位于 resources 对应目录。
