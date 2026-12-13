@@ -1,6 +1,6 @@
 # 56.297 — checkpoint replace 后异常状态识别与 CLI 恢复语义
 
-**状态：CI 验收中**
+**状态：COMPLETED**
 
 ## 完成内容
 
@@ -24,3 +24,16 @@
 ## 限制与不变项
 
 未修改生产逻辑、checkpoint v2、lock metadata v1、flock、durability policy、默认 interval=5、算法或 CLI 参数。EIO 注入不是 SIGKILL、kernel panic 或 power-loss 测试。V1.0 冻结基线 23/269 不变，仅 main 分支。
+
+## CI 验收
+
+- Run [49079802078](https://github.com/rexyll/RobotServoSystem/actions/runs/49079802078)：Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 三个 jobs 全部 success。
+- checkpoint regression suite **110/110**；新增 `test_checkpoint_directory_fsync_failure_leaves_visible_commit_and_cli_can_resume` 明确通过；snapshot helper 7/7、interval helper 7/7。
+- Run [49079802063](https://github.com/rexyll/RobotServoSystem/actions/runs/49079802063)：Linux/macOS POSIX checkpoint suites 与 Windows 2022/latest HANDLE prototype jobs 全部 success。
+
+## 主要提交
+
+- 测试补丁：`68552af1bea0299fe4ddb70a985a5466fa3f1df7`
+- 报告、数据、方法、模板、流程图和 README：`cca24b2b8cfc91c46657c7a17fb31e8475191077`
+
+研究游标：56.297 完成；下一步可进入 checkpoint 恢复语义与输出发布之间的跨进程幂等/故障窗口核验。

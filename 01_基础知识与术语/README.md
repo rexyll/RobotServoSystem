@@ -2058,3 +2058,5 @@
 - 首个 CLI 非零退出后，COMPLETED checkpoint 仍可见、结果文件未发布；第二个独立进程经生产 loader 验证后恢复，最终 resume_count=1、状态 COMPLETED 并发布结果。
 - 结论：replace 后 fsync 异常不等于未提交；必须重新加载并校验可见 checkpoint。测试只证明受控 EIO 场景的进程恢复/缓存幂等性，不证明真实断电持久性。
 - 资源：`resources/datasets/servo-checkpoint-post-replace-cli-recovery-56-297.csv`、`resources/templates/servo-checkpoint-post-replace-cli-recovery-template.csv`、`resources/webpages/servo-checkpoint-post-replace-cli-recovery-method-2026.md`、`resources/diagrams/servo-checkpoint-post-replace-cli-recovery-56-297.mmd`。
+
+- 56.297 最终验收：Run 49079802078 三个 jobs 全部 success；Linux checkpoint regression 110/110，post-replace EIO 后 fresh-process recovery 断言通过，cache 完整相等、attempt record 数量不变、cache reuse 为正。Run 49079802063 的 Linux/macOS POSIX 与 Windows HANDLE prototype jobs 全部 success。

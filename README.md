@@ -510,3 +510,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 第二个独立 Python 进程在锁保护下重新加载 checkpoint；新增完整 replicate_cache 相等、attempt record 数量不变、bootstrap cache reuse 指标为正的断言，验证已完成工作不被重复追加。
 - 恢复后的最终 checkpoint 为 COMPLETED、resume_count=1，结果 JSON 成功发布。该验证区分进程退出状态、可见提交与目录项崩溃持久性；不把 userspace EIO 当作真实掉电证据。
 - 报告：`01_基础知识与术语/01.01_补充研究_56.297_checkpoint提交后异常状态识别与CLI恢复语义.md`；数据：`01_基础知识与术语/resources/datasets/servo-checkpoint-post-replace-cli-recovery-56-297.csv`。
+
+- 56.297 CI 已通过：Run 49079802078，Linux checkpoint suite 110/110，新增 post-replace EIO fresh-process recovery test 为 `ok`；macOS directory-fsync portability 与 Windows dir_fd capability probe 均 success。跨平台 dir_fd prototype Run 49079802063 的四个 jobs 全部 success。
