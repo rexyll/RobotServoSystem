@@ -550,3 +550,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 锁探测使用现有 sidecar 的非阻塞 flock，不创建/删除锁文件；锁状态不确定时 fail closed。
 - 不实现自动 prune。归档前停止运行、复制完整目录、逐文件 SHA-256 验证并记录审计；归档验证和源目录清理是独立步骤。
 - 新增 10 项状态测试、输出 schema、策略 CSV、审计模板、方法说明、状态图及 CI 只读 smoke。
+
+
+## 56.303 运行目录归档包、逐文件 SHA-256 与恢复副本演练
+- 新增完成态运行目录归档工具：要求真实目录、已存在且可获取的 lock sidecar，并在归档快照期间持有非阻塞独占 flock；锁状态不确定或被占用时拒绝。
+- 校验 manifest 输入 SHA-256、checkpoint/output 的 COMPLETED 状态及 output checkpoint_path 对源 checkpoint 的精确引用。
+- 生成源目录之外的 TAR 归档、逐文件字节数/SHA-256 清单及归档文件 SHA-256；验证成员路径、类型、成员清单和逐文件摘要。
+- 在隔离目录执行恢复副本演练，逐文件核对路径、大小和 SHA-256；因 output 内含源 checkpoint 绝对路径，恢复状态明确为 BYTE_IDENTICAL_PATH_RELOCATION_REQUIRED，不宣称可直接续跑。
+- 源目录保持不变，不删除、不重命名、不自动清理；不替代 checkpoint 内部 integrity_sha256 语义验证。
+- 新增归档工具、单测、清单 schema、策略 CSV、审计模板、方法报告和 Mermaid 流程图；CI 增加归档单测与完成态运行目录 smoke。
