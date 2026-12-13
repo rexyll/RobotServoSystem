@@ -1,0 +1,12 @@
+flowchart TD
+  A["进程 1<br/>PYTHONHASHSEED=11"] --> B["第 7 条 attempt 后退出"]
+  B --> C["checkpoint：5 条已提交"]
+  C --> D["进程 2<br/>PYTHONHASHSEED=98765"]
+  D --> E["第 12 条 attempt 后退出"]
+  E --> F["checkpoint：10 条已提交"]
+  F --> G["进程 3<br/>PYTHONHASHSEED=314159"]
+  G --> H["恢复并完成 20 条"]
+  H --> I["对比两个不同 hash seed 的不中断基线"]
+  I --> J{"attempt / RNG / observed 一致？"}
+  J -->|是| K["通过：本测试路径的 hash seed 独立性"]
+  J -->|否| L["失败：保留证据并定位差异"]
