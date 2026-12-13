@@ -127,7 +127,7 @@ def archive_run(run_dir, archive_root, restore_root):
                   "file_count":len(entries),"source_mutated":False,
                   "restore_rehearsal":"not_started"}
         side_tmp=sidecar.with_name(sidecar.name+".tmp")
-        side_tmp.write_text(json.dumps(metadata,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+        side_tmp.write_text(json.dumps(metadata,indent=2,sort_keys=True)+"\n",encoding="utf-8")
         os.replace(side_tmp,sidecar)
         verify_tar(target,entries)
         restore=restore_root/root.name
@@ -152,7 +152,7 @@ def archive_run(run_dir, archive_root, restore_root):
             os.replace(staging,restore)
         except Exception:
             import shutil; shutil.rmtree(staging,ignore_errors=True); raise
-        side_tmp.write_text(json.dumps(metadata,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+        side_tmp.write_text(json.dumps(metadata,indent=2,sort_keys=True)+"\n",encoding="utf-8")
         os.replace(side_tmp,sidecar)
         return {"archive":str(target),"archive_manifest":str(sidecar),
                 "restore_destination":str(restore),"file_count":len(entries),
