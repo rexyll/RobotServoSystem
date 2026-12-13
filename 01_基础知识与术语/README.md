@@ -2082,4 +2082,5 @@
 - 新增两个独立 CLI 子进程的确定性交错测试。不同 checkpoint 的两个进程在共同目标 basename 尚不存在时均通过最后一次目标 stat，再由测试屏障按 A、B 顺序放行最终 replace。
 - 两个 CLI 均应成功，两个 checkpoint 分别保持 COMPLETED；最终输出逐字节等于后发布 writer-b 的完整 staged JSON，而不是混合内容。
 - 证明 checkpoint 级 flock 不提供跨 checkpoint 的输出路径互斥；共享 basename 是 last-writer-wins。保留历史结果必须使用每次运行独立输出路径。
+- CI Run 49084711364：Linux 与 macOS checkpoint/CLI suite 各 111 tests 全通过，Windows 2022/latest HANDLE 专项 success，四个 jobs 全部通过。
 - 资源：resources/datasets/servo-cli-shared-output-two-process-race-56-300.csv、resources/templates/servo-cli-shared-output-two-process-race-template-56-300.csv、resources/webpages/servo-cli-shared-output-two-process-race-method-2026.md、resources/diagrams/servo-cli-shared-output-two-process-race-56-300.mmd。
