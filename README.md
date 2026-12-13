@@ -652,8 +652,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 仅验证受测 Python 版本、本机 POSIX 进程故障注入与合成输入；不证明跨版本/实现/架构复现，也不代表掉电、NFS/SMB、HIL 或实机验证。未修改生产 checkpoint v2、环境指纹、锁协议、PRNG 算法或默认 interval。
 
 
-## 56.316 checkpoint 数值计算环境差异与恢复兼容边界审计（CI 待验收）
+## 56.316 checkpoint 数值计算环境差异与恢复兼容边界审计（CI 通过）
 - 审计当前环境指纹仅含 Python implementation/version 与 random state version；源码依赖链使用 Python 标准库，未发现 NumPy、SciPy、BLAS、LAPACK 直接导入。
 - 新增 mock 边界测试：模拟 machine、float_info、byteorder 元数据变化，确认当前生产恢复策略仍接受 checkpoint；该测试不模拟真实异构硬件或 libm，也不证明跨平台数值等价。
-- 专题报告、审计 CSV、模板、流程图和 TaskplanRecord 已归档；测试已加入 FRACAS CI。
+- 专题报告、审计 CSV、模板、流程图和 TaskplanRecord 已归档；FRACAS CI Run [#49110628734](https://github.com/rexyll/RobotServoSystem/actions/runs/49110628734) 的 Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 三个 jobs 全部成功。
 - 不修改生产环境指纹、checkpoint v2 schema、恢复策略或默认值；若未来要求跨平台续算，应先定义逐 bit/数值容差兼容等级。
