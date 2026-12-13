@@ -16,8 +16,8 @@ import servo_motor_thermal_profile_bootstrap_precision as p
 from servo_motor_thermal_profile_bootstrap import calibrate_profile_likelihood_thresholds_incremental
 from test_servo_motor_thermal_profile_bootstrap_checkpoint import _case as bootstrap_case
 
-crash_at = int(sys.argv[4])
-exit_code = int(sys.argv[5])
+crash_at = int(sys.argv[3])
+exit_code = int(sys.argv[4])
 def controlled_assessment(case, cache, callback):
     state = cache.setdefault("a".ljust(64, "a"), {})
     def progress(updated):
@@ -39,10 +39,10 @@ def controlled_assessment(case, cache, callback):
     }
 
 p.assess_bootstrap_profile_precision = controlled_assessment
-args = ["servo-bootstrap", sys.argv[1]]
-if sys.argv[2] != "-":
-    args += ["--checkpoint", sys.argv[2], "--checkpoint-every-replicates", "5"]
-args += ["--output", sys.argv[3]]
+args = ["servo-bootstrap", sys.argv[0]]
+if sys.argv[1] != "-":
+    args += ["--checkpoint", sys.argv[1], "--checkpoint-every-replicates", "5"]
+args += ["--output", sys.argv[2]]
 sys.argv = args
 p.main()
 """
