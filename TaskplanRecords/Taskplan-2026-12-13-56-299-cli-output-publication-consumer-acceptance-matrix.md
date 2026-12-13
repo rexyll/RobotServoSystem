@@ -29,3 +29,8 @@
 ## 不变项
 
 未修改生产实现、测试、checkpoint v2、lock metadata v1、flock、durability policy、默认 interval=5、CLI 参数或 `Taskplan.md` 原始整体计划。V1.0 冻结基线 23/269 不变，只使用 main。
+
+## 数据集校验修正
+
+- 回读 CSV 后发现 S3–S5 三行字段映射/列数错误；已在提交 `6a8dfd53851565af8ec05ee972f11c839327f16e` 修复。
+- 最新回读确认表头 12 列，8 条状态数据均为 12 列；字段顺序与报告中的状态矩阵一致。
