@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-checkpoint-resume-preflight-v1.schema.json",
+  "title": "Servo checkpoint read-only resume preflight v1",
+  "type": "object",
+  "required": [
+    "validation_status",
+    "reasons",
+    "read_only",
+    "restore_executed"
+  ],
+  "properties": {
+    "validation_status": {
+      "enum": [
+        "RESUME_ELIGIBLE",
+        "RESUME_INCOMPATIBLE",
+        "RESUME_UNCERTAIN"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checkpoint_status": {
+      "enum": [
+        "IN_PROGRESS",
+        "COMPLETED"
+      ]
+    },
+    "checkpoint_format_version": {
+      "type": "integer",
+      "const": 2
+    },
+    "resume_count_before": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "replicate_cache_entries": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "replicate_attempt_records": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "read_only": {
+      "const": true
+    },
+    "restore_executed": {
+      "const": false
+    }
+  },
+  "additionalProperties": false
+}
