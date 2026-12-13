@@ -39,15 +39,16 @@ class CheckpointLockContentionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = self._prepare(directory)
             script = (
-                "import sys,time; "
-                "import servo_motor_thermal_profile_bootstrap_precision as p; "
-                "case=" + repr(_case()) + "; "
-                "start=time.monotonic(); "
+                "import sys, time\n"
+                "import servo_motor_thermal_profile_bootstrap_precision as p\n"
+                "case = " + repr(_case()) + "\n"
+                "start = time.monotonic()\n"
                 "try:\n"
-                " with p._checkpoint_lock(sys.argv[1],case): pass\n"
+                "    with p._checkpoint_lock(sys.argv[1], case):\n"
+                "        pass\n"
                 "except RuntimeError as exc:\n"
-                " print(('LOCKED' if 'already locked' in str(exc) else 'OTHER') "
-                "+ ' ' + str(time.monotonic()-start),flush=True)\n"
+                "    state = 'LOCKED' if 'already locked' in str(exc) else 'OTHER'\n"
+                "    print(state + ' ' + str(time.monotonic() - start), flush=True)\n"
             )
             env = dict(os.environ)
             env["PYTHONPATH"] = str(Path(__file__).resolve().parent)
