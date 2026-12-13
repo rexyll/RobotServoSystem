@@ -2157,3 +2157,10 @@
 - 锁状态以内核 flock 为准，不以 sidecar 文件存在、PID 或 metadata 时间判断；崩溃释放锁不代表 checkpoint 内容完整，恢复仍需生产 loader 完整校验。
 - 报告：`01.01_补充研究_56.308_checkpoint锁释放、进程异常退出与锁状态恢复边界验证.md`；测试：`resources/tools/test_servo_checkpoint_lock_lifecycle.py`；策略、审计模板、时序图分别位于 resources/datasets、resources/templates、resources/diagrams 的 56-308 文件。
 - 边界：本轮 Linux 本机 POSIX flock；不代表 NFS/SMB、系统掉电持久性、HIL 或物理电机验证。checkpoint v2、lock metadata v1 与生产锁协议未修改。
+
+
+## 56.309 checkpoint 锁竞争、等待策略与恢复操作超时边界
+- 生产 `_checkpoint_lock` 采用 `LOCK_EX | LOCK_NB`，竞争时立即返回 `already locked`；无隐式等待、重试、退避或等待 deadline。
+- 新增独立子进程竞争、释放后重新获取、失败 FD 关闭及 fail-fast 验证，并加入 CI。
+- 等待/退避/超时/取消如有需求，应由调用方显式实现；当前生产 CLI 保持立即失败，不虚构等待功能。
+- 未修改 checkpoint v2、lock metadata v1、恢复协议或默认 interval；测试边界仍为本机 POSIX flock 合作进程。
