@@ -607,3 +607,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增独立子进程竞争、释放后重新获取、失败 FD 关闭及 fail-fast 验证，并加入 CI。
 - 等待/退避/超时/取消如有需求，应由调用方显式实现；当前生产 CLI 保持立即失败，不虚构等待功能。
 - 未修改 checkpoint v2、lock metadata v1、恢复协议或默认 interval；测试边界仍为本机 POSIX flock 合作进程。
+
+
+## 56.310 checkpoint 恢复期间 SIGINT 中断与状态一致性验证（CI 验证中）
+- 新增正式 CLI 子进程测试：在初始 checkpoint 成功持久化并进入受控计算阶段后发送 SIGINT。
+- 验收进程非零退出、结果文件未发布、磁盘 checkpoint 保持最近一次提交的 IN_PROGRESS 状态且 resume_count 不变；进程退出后父进程可重新获取同一 sidecar flock。
+- 新增专题报告、策略验收 CSV、审计模板、时序图与 TaskplanRecord；FRACAS CI 增加专项测试步骤。
+- 本轮仅验证 POSIX 信号与 flock 的控制流，不代表真实计算任意指令点可中断或掉电持久性；不修改生产信号处理、checkpoint v2、lock metadata v1、默认 interval 或恢复协议。
