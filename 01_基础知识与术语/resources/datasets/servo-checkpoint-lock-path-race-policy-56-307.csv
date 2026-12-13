@@ -1,0 +1,5 @@
+case_id,object,mutation_point,mechanism,expected_result,scope
+56.307-01,lock-sidecar,pre-open,symlink,REJECT_NOFOLLOW,POSIX_local
+56.307-02,lock-sidecar,pre-open,hardlink_alias,REJECT_LINK_COUNT,POSIX_local
+56.307-03,lock-sidecar,after-open-before-flock,atomic_replace,REJECT_IDENTITY_MISMATCH_AFTER_LOCK,POSIX_local
+56.307-04,parent-directory,after-flock,bound_directory_rename_and_recreate,REJECT_PARENT_PATH_IDENTITY_MISMATCH,POSIX_local
