@@ -2103,3 +2103,13 @@
 - 新增 10 项单测、inventory v1 schema、保留策略 CSV、审计模板、方法说明、状态机图和 CI 只读 smoke。
 - 归档要求先停止运行，复制整个目录，生成逐文件 SHA-256 清单并验证归档副本；本轮不提供自动归档或 prune。
 - 资源：resources/tools/inspect_servo_run_lifecycle.py、resources/tools/test_inspect_servo_run_lifecycle.py、resources/schemas/servo-run-lifecycle-inventory-v1.schema.json、resources/datasets/servo-run-lifecycle-retention-policy-56-302.csv、resources/templates/servo-run-lifecycle-inventory-template-56-302.csv、resources/webpages/servo-run-lifecycle-retention-method-2026.md、resources/diagrams/servo-run-lifecycle-state-machine-56-302.mmd。
+
+
+## 56.303 运行目录归档包、逐文件 SHA-256 与恢复副本演练
+- 新增 resources/tools/archive_servo_run_directory.py：仅接受完成证据完整且 lock sidecar 可独占加锁的运行目录；拒绝符号链接、特殊文件和多硬链接。
+- manifest 输入 SHA-256 必须匹配输入快照；checkpoint 与 output 均为 COMPLETED，且 output checkpoint_path 指向源目录 checkpoint。
+- TAR 包和逐文件 SHA-256 清单存放在源目录之外；归档成员、相对路径、文件大小和摘要均复核。
+- 在全新隔离目录执行字节级恢复演练。因 output 保存源 checkpoint 绝对路径，恢复结果标记 BYTE_IDENTICAL_PATH_RELOCATION_REQUIRED，不代表可以直接恢复执行。
+- 不删除或改写源目录；不验证 checkpoint 内部 integrity_sha256 规范化语义，不宣称跨主机锁或掉电验证。
+- 新增 8 项安全/完整性测试、schema、策略 CSV、审计模板和流程图；CI 增加单测与合成完成态归档 smoke。
+- 资源：resources/tools/archive_servo_run_directory.py、resources/tools/test_archive_servo_run_directory.py、resources/schemas/servo-run-archive-manifest-v1.schema.json、resources/datasets/servo-run-archive-policy-56-303.csv、resources/templates/servo-run-archive-inventory-template-56-303.csv、resources/diagrams/servo-run-archive-restore-flow-56-303.mmd。
