@@ -13,7 +13,8 @@ class RelocateRunTests(unittest.TestCase):
   cp["integrity_sha256"]=canonical_sha256(cp)
   (self.source/"checkpoint/bootstrap-checkpoint.json").write_text(json.dumps(cp))
   (self.source/"checkpoint/bootstrap-checkpoint.json.lock").write_text("")
-  (self.source/"output/result.json").write_text(json.dumps({"checkpointing":{"status":"COMPLETED","checkpoint_path":str((self.source/"checkpoint/bootstrap-checkpoint.json").resolve())}}))
+  original_cp=self.base/"original"/"run-1"/"checkpoint"/"bootstrap-checkpoint.json"
+  (self.source/"output/result.json").write_text(json.dumps({"checkpointing":{"status":"COMPLETED","checkpoint_path":str(original_cp.resolve())}}))
   (self.source/"logs/stdout.log").write_text("ok"); (self.source/"logs/stderr.log").write_text("")
   self.target_root=self.base/"relocated"
  def test_relocation_rewrites_only_output_and_keeps_source_unchanged(self):
