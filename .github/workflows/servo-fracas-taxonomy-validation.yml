@@ -852,13 +852,13 @@ jobs:
           PY
 
   checkpoint-platform-handoff-producer:
-    name: Produce checkpoint for cross-platform handoff (CPython 3.12.16)
+    name: Produce checkpoint for cross-platform handoff (CPython 3.12.10)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12.16'
+          python-version: '3.12.10'
       - name: Create checkpoint using production lock, loader and atomic save
         working-directory: 01_基础知识与术语/resources/tools
         run: |
@@ -868,7 +868,7 @@ jobs:
             --output "${{ runner.temp }}/checkpoint-platform-handoff/producer.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: servo-checkpoint-platform-handoff-3.12.16
+          name: servo-checkpoint-platform-handoff-3.12.10
           path: ${{ runner.temp }}/checkpoint-platform-handoff/checkpoint.json
           if-no-files-found: error
           retention-days: 30
@@ -889,11 +889,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12.16'
+          python-version: '3.12.10'
           architecture: ${{ (matrix.id == 'macos-arm64' || matrix.id == 'linux-aarch64') && 'arm64' || 'x64' }}
       - uses: actions/download-artifact@v4
         with:
-          name: servo-checkpoint-platform-handoff-3.12.16
+          name: servo-checkpoint-platform-handoff-3.12.10
           path: ${{ runner.temp }}/checkpoint-platform-handoff
       - name: Execute production loader on the identical checkpoint artifact
         working-directory: 01_基础知识与术语/resources/tools
@@ -949,7 +949,7 @@ jobs:
               hashes.add(item["checkpoint_sha256_before"])
           assert len(hashes) == 1, hashes
           print(json.dumps({
-              "producer": "Linux x86_64 / CPython 3.12.16",
+              "producer": "Linux x86_64 / CPython 3.12.10",
               "consumers": {
                   machine: {
                       "system": item["consumer_system"],
