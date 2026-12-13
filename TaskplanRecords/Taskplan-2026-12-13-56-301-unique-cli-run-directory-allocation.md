@@ -20,7 +20,7 @@
 3. 碰撞时可安全换名重试，不覆盖既有 run directory。
 4. 输入快照逐字节一致，SHA-256 与原始输入字节匹配。
 5. checkpoint/output 父目录预先存在，原 CLI 可直接使用分配结果。
-6. POSIX 权限测试验证目录 0700、文件 0600。
+6. POSIX 权限测试验证目录 0700、输入快照与 manifest 文件 0600；日志由启动器创建，需设置 `umask 077` 才保证 0600。
 7. 同一次运行恢复时重用相同 run directory；不得重新分配。
 8. manifest 不被描述为 checkpoint/output 跨文件事务。
 
