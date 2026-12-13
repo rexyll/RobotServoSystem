@@ -1,0 +1,8 @@
+state,meaning,default_review_after_days,cleanup_allowed,archive_requirement,operator_action
+ACTIVE_LOCKED,Kernel flock currently held,never,no,no,Keep untouched
+LOCK_STATE_UNCERTAIN,Lock probe unavailable or unsafe,never,no,no,Manual review only
+UNKNOWN,Manifest or state evidence invalid,never,no,no,Manual review and preserve
+ALLOCATED_OR_NOT_STARTED,No checkpoint exists,90,no,no,Confirm abandoned allocation before archive
+INTERRUPTED_OR_IDLE,Checkpoint IN_PROGRESS and no held lock,90,no,no,Preserve for possible resume
+COMPLETION_INCONSISTENT,Checkpoint/output completion evidence disagrees,never,no,no,Reconcile before archive
+COMPLETED,Checkpoint and output both report completion with matching path,30,no,yes,Verify hashes and create separate archive before retention decision
