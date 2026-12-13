@@ -2219,3 +2219,12 @@
 - 专题报告：`01.01_补充研究_56.317_跨平台数值结果一致性实测.md`；数据集、审计模板和流程图位于 resources 对应目录。
 - CI Run [#49111731019](https://github.com/rexyll/RobotServoSystem/actions/runs/49111731019) 完整 workflow 全部通过：validate、三平台数值观测与聚合比较、macOS directory-fsync portability、Windows dir_fd capability probe 均 success。
 - 不将本次合成 CI 结果外推为跨所有 Python 版本/CPU/libm 的保证；不代表掉电、NFS/SMB、HIL 或实机验证；不修改生产 checkpoint 指纹、schema、锁协议或默认值。
+
+
+## 56.318 跨 Python 版本与 CPU 架构数值复现边界扩展验证
+- FRACAS 增加 15 组 CPython 3.10–3.14 实测矩阵，覆盖 Linux x86_64/aarch64、macOS Intel x86_64/Apple Silicon arm64、Windows AMD64/ARM64。
+- 以 Linux x86_64 / CPython 3.12.16 为基准，15 组环境的热模型 6/6、Bootstrap 59/59 数值字段均位级一致；975 个字段比较最大绝对差 0，relative=1e-9、absolute=1e-10 容差全部通过。
+- 11 组 POSIX 环境本地 checkpoint restore 成功，resume_count=1，RNG state SHA-256 一致；Windows 4 组因生产锁依赖 POSIX API 标记 NOT_SUPPORTED。
+- 报告：`01.01_补充研究_56.318_跨Python版本与CPU架构数值复现边界扩展验证.md`；CSV、审计模板、流程图归档于 resources 对应目录。
+- FRACAS CI Run [#49112852450](https://github.com/rexyll/RobotServoSystem/actions/runs/49112852450) 全 workflow success。
+- 本地 checkpoint restore 不等于跨版本 checkpoint 文件交接；不外推为任意 Python/CPU/libm/输入的通用保证，不修改生产指纹/schema/锁协议/默认值。
