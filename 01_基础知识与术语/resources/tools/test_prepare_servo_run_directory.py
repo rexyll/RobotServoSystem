@@ -33,7 +33,7 @@ class ServoRunDirectoryTests(unittest.TestCase):
         )
         run_dir = Path(result["run_directory"])
         self.assertTrue(run_dir.is_dir())
-        self.assertEqual(run_dir.name, result["run_id"])
+        self.assertEqual(run_dir.name, result["run_directory_id"])
         self.assertEqual(Path(result["input_json"]).read_bytes(), self.source_bytes)
         self.assertEqual(
             result["input_json_sha256"],
@@ -59,7 +59,7 @@ class ServoRunDirectoryTests(unittest.TestCase):
         manifest = json.loads(Path(result["manifest"]).read_text(encoding="utf-8"))
         self.assertEqual(manifest["format"], "servo-run-directory-manifest")
         self.assertEqual(manifest["version"], 1)
-        self.assertEqual(manifest["run_id"], result["run_id"])
+        self.assertEqual(manifest["run_directory_id"], result["run_directory_id"])
         self.assertEqual(manifest["case_id"], "SYN/thermal:case A")
         self.assertEqual(manifest["created_at_utc"], "2026-12-13T08:30:15.123456Z")
         self.assertEqual(manifest["input_json_sha256"], result["input_json_sha256"])
@@ -96,7 +96,7 @@ class ServoRunDirectoryTests(unittest.TestCase):
             self.root / "runs", self.source, now=fixed_now,
             token_factory=lambda: next(tokens),
         )
-        self.assertNotEqual(first["run_id"], second["run_id"])
+        self.assertNotEqual(first["run_directory_id"], second["run_directory_id"])
         self.assertNotEqual(first["checkpoint"], second["checkpoint"])
         self.assertNotEqual(first["output"], second["output"])
 
