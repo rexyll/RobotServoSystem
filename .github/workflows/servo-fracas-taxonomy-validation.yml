@@ -179,6 +179,19 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Benchmark checkpoint atomic-save failure stages
+        run: |
+          python "01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_atomic_save_fault_matrix.py" \
+            --output /tmp/servo-checkpoint-atomic-save-fault-matrix.json
+
+      - name: Upload checkpoint atomic-save fault matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: servo-checkpoint-atomic-save-fault-matrix
+          path: /tmp/servo-checkpoint-atomic-save-fault-matrix.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Create private directory for checkpoint CLI smoke tests
         run: |
           checkpoint_dir="$(mktemp -d "${RUNNER_TEMP}/servo-thermal-bootstrap-checkpoint.XXXXXX")"
