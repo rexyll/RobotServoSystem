@@ -568,3 +568,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 生成 relocation record，记录旧/新路径、输入/检查点摘要、源/目标文件清单摘要及验证状态。
 - 成功状态 PATH_REMAP_AND_EVIDENCE_VALIDATED 不代表生产 CLI 续跑通过；production_resume_validated 固定 false。
 - 新增工具、6 项单元测试、schema、策略 CSV、审计模板、流程图、研究报告和 TaskplanRecord；CI 增加单测、schema 检查和真实归档恢复副本路径重映射 smoke。
+
+
+
+## 56.305 恢复副本的生产加载器只读预检与恢复资格判定
+- 新增独立只读预检，避免调用会将 checkpoint 状态改为 IN_PROGRESS 并递增 resume_count 的生产加载器入口。
+- 检查 checkpoint v2 integrity、run/source/environment fingerprints、schedule prefix、random seeds、resume_count、replicate cache 与 RNG state。
+- 输出 RESUME_ELIGIBLE / RESUME_INCOMPATIBLE / RESUME_UNCERTAIN；I/O 或锁状态不确定时 fail closed。
+- 预检使用已有 sidecar 的只读共享非阻塞 flock，不创建/修改 sidecar；结果明确 read_only=true、restore_executed=false。
+- 新增 4 项单测、输出 schema、策略 CSV、审计模板、流程图、研究报告和 CI synthetic restore-copy smoke。预检通过不等于实际恢复成功。
