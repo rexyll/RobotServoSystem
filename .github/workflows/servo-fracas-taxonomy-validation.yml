@@ -147,6 +147,10 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_inspect_servo_run_lifecycle.py
 
+      - name: Test completed servo run archive and restore verifier
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_archive_servo_run_directory.py
+
       - name: Check isolated run directory launcher shell syntax
         run: bash -n "01_基础知识与术语/resources/examples/servo-run-directory-launch-example-v1.sh"
 
@@ -215,6 +219,28 @@ jobs:
           assert row["state"] == "COMPLETED"
           assert row["mutated"] is False
           print(json.dumps({"run_count": inventory["run_count"], "state": row["state"], "recommendation": row["recommendation"]}, sort_keys=True))
+          PY
+
+      - name: Smoke-test archive integrity and isolated restore rehearsal
+        run: |
+          RUN_DIR="$(python -c 'import json; print(json.load(open("/tmp/servo-run-directory-smoke.json", encoding="utf-8"))["run_directory"])')"
+          : > "$RUN_DIR/checkpoint/bootstrap-checkpoint.json.lock"
+          python "01_基础知识与术语/resources/tools/archive_servo_run_directory.py" \
+            --run-dir "$RUN_DIR" \
+            --archive-root /tmp/servo-run-archives \
+            --restore-root /tmp/servo-run-restores \
+            > /tmp/servo-run-archive-result.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("/tmp/servo-run-archive-result.json").read_text(encoding="utf-8"))
+          assert result["source_mutated"] is False
+          assert result["file_count"] >= 5
+          assert result["restore_rehearsal"] == "BYTE_IDENTICAL_PATH_RELOCATION_REQUIRED"
+          assert Path(result["archive"]).is_file()
+          assert Path(result["archive_manifest"]).is_file()
+          assert Path(result["restore_destination"]).is_dir()
+          print(json.dumps(result, sort_keys=True))
           PY
 
       - name: Test complete checkpoint snapshot benchmark helpers
