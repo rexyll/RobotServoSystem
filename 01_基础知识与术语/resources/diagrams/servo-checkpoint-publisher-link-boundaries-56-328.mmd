@@ -1,0 +1,10 @@
+flowchart TD
+ A[接收 staging 路径] --> B[lstat 不跟随链接]
+ B --> C{普通文件且 nlink=1?}
+ C -->|否| D[拒绝 不触碰旧目标]
+ C -->|是| E[取得发布锁]
+ E --> F[同目录原子 replace]
+ F --> G[新目标为完整普通文件]
+ H[destination 原为 symlink] --> F
+ H --> I[替换链接目录项]
+ I --> J[外部 referent 保持不变]

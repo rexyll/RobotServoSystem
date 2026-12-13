@@ -2283,3 +2283,7 @@
 - 新增 publisher crash recovery 测试，覆盖 replace 前/后进程退出、flock 自动释放、活跃 staging 清理保护、陈旧 staging 清理和幂等重试。
 - replace 前崩溃保留完整旧目标，replace 后崩溃保留完整新目标；重试后目标为完整新版本。
 - 清理策略仅为测试侧演练，要求先取得独占发布锁；不代表生产自动清理器。POSIX 本地文件系统进程退出测试，不代表掉电、内核崩溃或网络文件系统。
+
+## 56.328 checkpoint 接收端发布链接边界
+- 新增 `resources/tools/test_servo_checkpoint_publisher_link_boundaries.py`，验证拒绝 staging 符号链接/硬链接、destination 符号链接被替换而非跟随，以及普通单链接 staging 发布。
+- 独立测试侧发布器，不代表生产服务已有相同防护；lstat 与 replace 间仍有 TOCTOU 窗口。仅 POSIX 本地文件系统验证。

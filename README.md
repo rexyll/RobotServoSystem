@@ -725,3 +725,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 publisher crash recovery 测试：覆盖原子替换前/后进程异常退出、flock 随进程退出释放、活跃 staging 清理拒绝、陈旧 staging 清理及重试幂等。
 - 目标文件在故障点始终为完整旧版本或完整新版本；清理演练仅在取得独占发布锁后删除显式 staging 候选，并保留已发布目标。
 - 测试侧清理策略不代表生产自动清理器；验证范围为 POSIX 本地文件系统进程退出，不代表掉电/内核崩溃或网络文件系统。生产 checkpoint schema、锁协议、完整性算法、恢复策略和默认 interval 未修改。
+
+## 56.328 checkpoint 接收端发布符号链接与硬链接边界验证
+- 新增发布路径链接边界测试：拒绝 staging 符号链接和硬链接；验证 destination 为符号链接时原子替换目录项而不修改外部 referent；验证普通单链接 staging 发布。
+- 该验证使用独立测试侧发布器，不代表生产接收服务已具备相同防护；lstat 与 replace 之间仍存在 TOCTOU 窗口。仅覆盖 POSIX 本地文件系统，未修改生产 checkpoint 协议或默认 interval。

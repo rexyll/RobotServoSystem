@@ -1,0 +1,5 @@
+case_id,scenario,expected,result
+56.328-01,staging_symlink,reject_without_following_or_mutating_referent,pass
+56.328-02,staging_hardlink,reject_without_mutating_alias,pass
+56.328-03,destination_symlink,replace_link_entry_not_referent,pass
+56.328-04,regular_single_link_staging,atomic_publish_complete_payload,pass
