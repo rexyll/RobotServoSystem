@@ -292,6 +292,26 @@ jobs:
           assert result["resume_count_before"] >= 0
           print(json.dumps({"validation_status": result["validation_status"], "resume_count_before": result["resume_count_before"], "read_only": result["read_only"]}, sort_keys=True))
           PY
+          cp -a "$RELOCATED_DIR" /tmp/servo-run-actual-resume-copy
+          ACTUAL_RESUME_DIR="/tmp/servo-run-actual-resume-copy"
+          RESUME_COUNT_BEFORE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["resume_count"])' "$ACTUAL_RESUME_DIR/checkpoint/bootstrap-checkpoint.json")"
+          python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" \
+            "$ACTUAL_RESUME_DIR/input/case.json" \
+            --checkpoint "$ACTUAL_RESUME_DIR/checkpoint/bootstrap-checkpoint.json" \
+            --output /tmp/servo-checkpoint-actual-resume-result.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          result = json.loads(Path("/tmp/servo-checkpoint-actual-resume-result.json").read_text(encoding="utf-8"))
+          checkpoint_path = Path(os.environ["ACTUAL_RESUME_DIR"]) / "checkpoint/bootstrap-checkpoint.json"
+          checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+          before = int(os.environ["RESUME_COUNT_BEFORE"])
+          assert result["checkpointing"]["resumed_existing_checkpoint"] is True
+          assert result["checkpointing"]["resume_count"] == before + 1
+          assert checkpoint["resume_count"] == before + 1
+          assert checkpoint["status"] == "COMPLETED"
+          print(json.dumps({"actual_production_resume_executed": True, "resume_count_before": before, "resume_count_after": checkpoint["resume_count"], "checkpoint_status": checkpoint["status"]}, sort_keys=True))
+          PY
 
       - name: Test complete checkpoint snapshot benchmark helpers
         working-directory: 01_基础知识与术语/resources/tools
