@@ -1,0 +1,5 @@
+case_id,checkpoint_sha256,device,inode,size_bytes,format_version,run_definition_sha256,source_fingerprint_sha256,status,resume_count,replicate_attempt_count,payload_integrity_sha256,expected_evidence_result,expected_loader_result
+valid_snapshot,recorded,recorded,recorded,recorded,2,recorded,recorded,IN_PROGRESS,0,0,recorded,MATCH,RESUME_ACCEPTED
+byte_identical_replacement,same_as_original,recorded,new_inode,unchanged,2,unchanged,unchanged,IN_PROGRESS,0,0,unchanged,REJECT_STALE_IDENTITY,CONTENT_VALID_BUT_NEW_FILE_OBJECT
+payload_tampering,changed,recorded,recorded,changed,2,unchanged,unchanged,IN_PROGRESS,1,0,invalid,REJECT_DIGEST_MISMATCH,REJECT_INTEGRITY
+run_definition_change,unchanged,recorded,recorded,unchanged,2,checkpoint_value,unchanged,IN_PROGRESS,0,0,valid,MANIFEST_STILL_BINDS_OLD_SNAPSHOT,REJECT_RUN_DEFINITION
