@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Servo Run Lifecycle Inventory v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "read_only", "runs_root", "run_count", "runs"],
+  "properties": {
+    "format": {"const": "servo-run-lifecycle-inventory"},
+    "version": {"const": 1},
+    "read_only": {"const": true},
+    "runs_root": {"type": "string"},
+    "run_count": {"type": "integer", "minimum": 0},
+    "runs": {"type": "array", "items": {
+      "type": "object",
+      "required": ["run_directory", "run_directory_id", "state", "lock_state", "recommendation", "mutated"],
+      "properties": {
+        "run_directory": {"type": "string"},
+        "run_directory_id": {"type": "string"},
+        "state": {"enum": ["UNKNOWN", "ACTIVE_LOCKED", "LOCK_STATE_UNCERTAIN", "ALLOCATED_OR_NOT_STARTED", "INTERRUPTED_OR_IDLE", "COMPLETED", "COMPLETION_INCONSISTENT"]},
+        "lock_state": {"type": "string"},
+        "created_at_utc": {"type": ["string", "null"]},
+        "age_seconds": {"type": ["integer", "null"], "minimum": 0},
+        "review_after_seconds": {"type": ["integer", "null"], "minimum": 0},
+        "recommendation": {"type": "string"},
+        "checkpoint_error": {"type": ["string", "null"]},
+        "output_error": {"type": ["string", "null"]},
+        "manifest_error": {"type": ["string", "null"]},
+        "mutated": {"const": false}
+      },
+      "additionalProperties": false
+    }}
+  }
+}
