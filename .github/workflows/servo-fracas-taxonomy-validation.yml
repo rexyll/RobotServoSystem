@@ -153,7 +153,7 @@ jobs:
       - name: Smoke-test read-only servo run lifecycle inventory
         run: |
           python "01_基础知识与术语/resources/tools/inspect_servo_run_lifecycle.py" \
-            --runs-root "$RUNNER_TEMP/servo-run-directory-smoke" \
+            --runs-root "/tmp/servo-run-directory-smoke" \
             > /tmp/servo-run-lifecycle-inventory.json
           python - <<'PY'
           import json
@@ -175,7 +175,7 @@ jobs:
         run: |
           umask 077
           python "01_基础知识与术语/resources/tools/prepare_servo_run_directory.py" \
-            --runs-root "$RUNNER_TEMP/servo-run-directory-smoke" \
+            --runs-root "/tmp/servo-run-directory-smoke" \
             --input-json "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" \
             > /tmp/servo-run-directory-smoke.json
           python - <<'PY'
