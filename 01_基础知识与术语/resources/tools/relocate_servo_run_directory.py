@@ -43,7 +43,7 @@ def safe_inventory(root):
             entries[rel]={"size_bytes":st.st_size,"sha256":sha256_bytes(p.read_bytes())}
     return dict(sorted(entries.items()))
 
-def validate_run(root, expected_checkpoint_path):
+def validate_run(root, expected_checkpoint_path, expected_run_id=None):
     def read(rel):
         p=root/rel
         if p.is_symlink() or not p.is_file(): raise ValueError(f"required file missing or unsafe: {rel}")
@@ -51,7 +51,7 @@ def validate_run(root, expected_checkpoint_path):
     manifest=read(MANIFEST); case_path=root/INPUT
     if manifest.get("format")!="servo-run-directory-manifest" or manifest.get("version")!=1:
         raise ValueError("unsupported run manifest")
-    if manifest.get("run_directory_id")!=root.name: raise ValueError("run id does not match directory name")
+    if manifest.get("run_directory_id")!=(expected_run_id or root.name): raise ValueError("run id does not match expected directory identity")
     if sha256_bytes(case_path.read_bytes())!=manifest.get("input_json_sha256"):
         raise ValueError("input digest does not match run manifest")
     checkpoint=read(CHECKPOINT)
@@ -116,7 +116,7 @@ def relocate_run(restored_dir,target_root):
             rendered=(json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False)+"\n").encode("utf-8")
             relocated_output.write_bytes(rendered)
             # Validate the new output reference and the unchanged checkpoint integrity.
-            _,new_checkpoint,new_output=validate_run(staging, (target/CHECKPOINT).resolve())
+            _,new_checkpoint,new_output=validate_run(staging, (target/CHECKPOINT).resolve(), expected_run_id=manifest["run_directory_id"])
             if new_checkpoint!=checkpoint: raise ValueError("checkpoint bytes/semantics changed during relocation")
             if new_output["checkpointing"]["checkpoint_path"]!=str((target/CHECKPOINT).resolve()):
                 raise ValueError("relocated output path validation failed")
