@@ -2060,3 +2060,12 @@
 - 资源：`resources/datasets/servo-checkpoint-post-replace-cli-recovery-56-297.csv`、`resources/templates/servo-checkpoint-post-replace-cli-recovery-template.csv`、`resources/webpages/servo-checkpoint-post-replace-cli-recovery-method-2026.md`、`resources/diagrams/servo-checkpoint-post-replace-cli-recovery-56-297.mmd`。
 
 - 56.297 最终验收：Run 49079802078 三个 jobs 全部 success；Linux checkpoint regression 110/110，post-replace EIO 后 fresh-process recovery 断言通过，cache 完整相等、attempt record 数量不变、cache reuse 为正。Run 49079802063 的 Linux/macOS POSIX 与 Windows HANDLE prototype jobs 全部 success。
+
+
+## 56.298 checkpoint 完成后结果文件发布故障与跨进程重试
+- 输出 `os.replace()` 后父目录 fsync EIO：首次 CLI 返回非零，但结果 JSON 已可见，checkpoint 保持 COMPLETED / resume_count=0。
+- 第二个独立 CLI 进程在锁保护下加载 completed checkpoint，复用缓存并重新发布结果，最终 resume_count=1。
+- 新增断言：完整 replicate_cache 相等、attempt records 数量不变、retry 不再执行 bootstrap simulations、业务结果稳定投影完全一致；耗时与缓存命中诊断字段不参与语义比较。
+- 首轮 macOS 测试发现 `/var` / `/private/var` canonical path 期望差异，测试改为比较 `Path.resolve()`；无生产逻辑改动。
+- CI 最终全部通过：Run 49080713732 三 jobs success，Linux checkpoint 110/110；Run 49080713737 Linux/macOS/Windows 2022/Windows latest 四 jobs success。
+- 资源：`resources/datasets/servo-checkpoint-post-output-fsync-retry-56-298.csv`、`resources/templates/servo-checkpoint-post-output-fsync-retry-template.csv`、`resources/webpages/servo-checkpoint-post-output-fsync-retry-method-2026.md`、`resources/diagrams/servo-checkpoint-post-output-fsync-retry-56-298.mmd`。

@@ -512,3 +512,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 报告：`01_基础知识与术语/01.01_补充研究_56.297_checkpoint提交后异常状态识别与CLI恢复语义.md`；数据：`01_基础知识与术语/resources/datasets/servo-checkpoint-post-replace-cli-recovery-56-297.csv`。
 
 - 56.297 CI 已通过：Run 49079802078，Linux checkpoint suite 110/110，新增 post-replace EIO fresh-process recovery test 为 `ok`；macOS directory-fsync portability 与 Windows dir_fd capability probe 均 success。跨平台 dir_fd prototype Run 49079802063 的四个 jobs 全部 success。
+
+
+## 56.298 checkpoint 完成后结果文件发布故障与跨进程重试
+- 强化 POSIX CLI 输出父目录 fsync EIO 注入：首次 CLI 非零退出时，结果 JSON 已通过 replace 可见，checkpoint 为 COMPLETED / resume_count=0。
+- 第二个独立 CLI 进程通过 completed checkpoint 恢复并重新发布结果；最终 resume_count=1，业务结果稳定投影一致。
+- 新增断言确认完整 replicate_cache 相等、attempt record 数量保持、retry 不执行 bootstrap simulations；原始 JSON bytes 因恢复进程元数据变化而不同是预期行为。
+- CI：Run 49080713732 三个 jobs 全部 success，Linux checkpoint 110/110；Run 49080713737 Linux/macOS POSIX 与 Windows 2022/latest 四个 jobs 全部 success。
+- 报告：`01_基础知识与术语/01.01_补充研究_56.298_checkpoint恢复完成与结果文件发布之间的跨进程故障窗口.md`；数据：`01_基础知识与术语/resources/datasets/servo-checkpoint-post-output-fsync-retry-56-298.csv`。
