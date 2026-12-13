@@ -527,3 +527,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 消费者规则：CLI 非零时不能按返回码或 basename 存在性推断结果状态；检查输出路径与 checkpoint，必要时基于已验证 COMPLETED checkpoint 重试。
 - checkpoint 与结果 JSON 是两个独立原子发布对象，不构成跨文件事务；需要保留历史输出时采用每次运行唯一目标路径。
 - 报告：`01_基础知识与术语/01.01_补充研究_56.299_CLIcheckpoint与结果文件跨阶段故障状态矩阵及消费者验收规则.md`；数据：`01_基础知识与术语/resources/datasets/servo-cli-checkpoint-output-publication-state-matrix-56-299.csv`。
+
+
+## 56.300 CLI 共享输出路径双进程竞争与 last-writer-wins 验证
+- 新增两个独立 CLI 子进程的确定性交错测试：两个不同运行定义、不同 checkpoint / lock，在同一目标 basename 不存在时均通过最终 target stat；先后 replace 均成功，第二个结果完整覆盖第一个。
+- 测试逐字节比较 staged JSON 与发布后的 basename，确认文件内容原子完整；两个 checkpoint 均为 COMPLETED，但 writer-a 的输出已被 writer-b 覆盖。
+- 消费者结论：checkpoint lock 不提供输出路径互斥；需要保留每次运行结果时，必须采用每次运行独立输出路径或 run 目录。
+- 新增 56.300 研究报告、TaskplanRecord、CSV 数据/模板、方法说明与 Mermaid 时序图。生产 CLI、checkpoint schema v2、lock metadata v1 和 durability policy 未变更；CI 待最终归档提交验证。
