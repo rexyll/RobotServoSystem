@@ -2205,3 +2205,6 @@
 
 
 - 2026-12-13 内部研究游标推进至56.315：新增 checkpoint 跨 `PYTHONHASHSEED` 变化的多进程恢复确定性测试；首进程 seed=11、恢复进程 seed=98765/314159，并与不同 seed 的不中断基线比较 attempt、RNG state、observed fit 和统计量数量。FRACAS CI Run [#49109819828](https://github.com/rexyll/RobotServoSystem/actions/runs/49109819828) success（Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 三个 jobs 全部通过）；不改变生产 checkpoint v2、环境指纹、锁协议、PRNG 算法及默认 interval。
+
+
+- 2026-12-13 内部研究游标推进至56.316：审计 checkpoint 数值环境兼容边界。当前指纹仅含 Python 实现/版本及 RNG 状态版本；相关源码依赖链为标准库路径，未发现 NumPy/SciPy/BLAS/LAPACK 直接依赖。新增 mock 元数据差异恢复边界测试并接入 FRACAS CI；此测试不模拟真实异构硬件，也不证明跨平台数值等价。生产指纹、checkpoint v2 与恢复策略未修改。
