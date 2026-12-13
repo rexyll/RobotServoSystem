@@ -1,0 +1,9 @@
+flowchart TD
+ A["checkpoint 保存"] --> B["环境指纹：Python实现/版本/RNG版本"]
+ B --> C["checkpoint v2"]
+ C --> D["恢复进程"]
+ D --> E["比较当前指纹"]
+ E --> F["架构/float ABI/byteorder/libm 未纳入"]
+ F --> G["当前策略仍允许恢复"]
+ G --> H["仅证明兼容检查边界，不证明数值等价"]
+ H --> I["未来如需跨平台续算：先定义兼容等级与数值容差"]
