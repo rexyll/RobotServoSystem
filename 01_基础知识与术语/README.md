@@ -2204,4 +2204,4 @@
 - FRACAS CI 新增测试步骤，等待验收。
 
 
-- 2026-12-13 内部研究游标推进至56.315：新增 checkpoint 跨 `PYTHONHASHSEED` 变化的多进程恢复确定性测试；首进程 seed=11、恢复进程 seed=98765/314159，并与不同 seed 的不中断基线比较 attempt、RNG state、observed fit 和统计量数量。FRACAS CI 待验收；不改变生产 checkpoint v2、环境指纹、锁协议、PRNG 算法及默认 interval。
+- 2026-12-13 内部研究游标推进至56.315：新增 checkpoint 跨 `PYTHONHASHSEED` 变化的多进程恢复确定性测试；首进程 seed=11、恢复进程 seed=98765/314159，并与不同 seed 的不中断基线比较 attempt、RNG state、observed fit 和统计量数量。FRACAS CI Run [#49109819828](https://github.com/rexyll/RobotServoSystem/actions/runs/49109819828) success（Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 三个 jobs 全部通过）；不改变生产 checkpoint v2、环境指纹、锁协议、PRNG 算法及默认 interval。
