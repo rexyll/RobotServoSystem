@@ -150,6 +150,9 @@ jobs:
       - name: Test completed servo run archive and restore verifier
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_archive_servo_run_directory.py
+      - name: Test relocated servo run path and evidence validator
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_relocate_servo_run_directory.py
 
       - name: Check isolated run directory launcher shell syntax
         run: bash -n "01_基础知识与术语/resources/examples/servo-run-directory-launch-example-v1.sh"
@@ -243,6 +246,30 @@ jobs:
           assert Path(result["archive_manifest"]).is_file()
           assert Path(result["restore_destination"]).is_dir()
           print(json.dumps(result, sort_keys=True))
+          PY
+
+      - name: Smoke-test relocated run path mapping and checkpoint integrity
+        run: |
+          RESTORED_DIR="$(python -c 'import json; print(json.load(open("/tmp/servo-run-archive-result.json", encoding="utf-8"))["restore_destination"])')"
+          python "01_基础知识与术语/resources/tools/relocate_servo_run_directory.py" \
+            --restored-dir "$RESTORED_DIR" \
+            --target-root /tmp/servo-run-relocated \
+            > /tmp/servo-run-relocation-result.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("/tmp/servo-run-relocation-result.json").read_text(encoding="utf-8"))
+          relocated = Path(result["relocated_run_directory"])
+          manifest = json.loads((relocated / "metadata/run.json").read_text(encoding="utf-8"))
+          checkpoint_path = relocated / "checkpoint/bootstrap-checkpoint.json"
+          checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+          output = json.loads((relocated / "output/result.json").read_text(encoding="utf-8"))
+          assert result["validation_status"] == "PATH_REMAP_AND_EVIDENCE_VALIDATED"
+          assert result["source_mutated"] is False
+          assert result["checkpoint_payload_modified"] is False
+          assert output["checkpointing"]["checkpoint_path"] == str(checkpoint_path.resolve())
+          assert checkpoint["status"] == "COMPLETED"
+          print(json.dumps({"run_id": manifest["run_directory_id"], "validation_status": result["validation_status"], "production_resume_validated": False}, sort_keys=True))
           PY
 
       - name: Test complete checkpoint snapshot benchmark helpers
