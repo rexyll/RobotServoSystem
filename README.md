@@ -576,4 +576,4 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 检查 checkpoint v2 integrity、run/source/environment fingerprints、schedule prefix、random seeds、resume_count、replicate cache 与 RNG state。
 - 输出 RESUME_ELIGIBLE / RESUME_INCOMPATIBLE / RESUME_UNCERTAIN；I/O 或锁状态不确定时 fail closed。
 - 预检使用已有 sidecar 的只读共享非阻塞 flock，不创建/修改 sidecar；结果明确 read_only=true、restore_executed=false。
-- 新增 4 项单测、输出 schema、策略 CSV、审计模板、流程图、研究报告和 CI synthetic restore-copy smoke。预检通过不等于实际恢复成功。
+- 新增 4 项单测、输出 schema、策略 CSV、审计模板、流程图、研究报告和 CI smoke；预检与实际恢复分阶段执行，生产 CLI 仅在二次隔离副本上执行，断言 resume_count +1、最终 COMPLETED。CI Run 49096535313 三个 jobs 全部 success。
