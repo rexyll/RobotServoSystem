@@ -181,6 +181,10 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_corruption_rejection.py
 
+      - name: Test concurrent checkpoint receiver publication and duplicate idempotency
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_backup_concurrent_publish.py
+
       - name: Test interrupted checkpoint backup transfer and verified receiver recovery
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_backup_transfer.py
