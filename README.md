@@ -681,3 +681,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 五个消费者读取前后 checkpoint SHA-256 均为 52aad9d0c80afa8e04104af1fdb34a78e3636a03d8e00a710e1126ca3b195c63，字节未改变；拒绝路径没有发布恢复状态或改写 checkpoint。
 - 专题报告、CSV、审计模板、流程图和 TaskplanRecord 已归档。FRACAS CI Run [#49114003342](https://github.com/rexyll/RobotServoSystem/actions/runs/49114003342) 全 workflow success，包含五版本真实交接和聚合断言。
 - 本轮仅覆盖 Linux x86_64 上 CPython 3.10.22–3.14.10 的真实文件交接；不代表跨 Python 实现、CPU 架构、操作系统或 checkpoint schema 版本的迁移验证。未修改生产环境指纹、checkpoint v2 schema、锁协议、恢复策略或默认参数；不代表 HIL 或实机验证。
+
+
+## 56.320 跨 CPU 架构与操作系统 checkpoint 文件交接验证（CI 通过）
+- Linux x86_64 / CPython 3.12.10 通过生产锁、生产 loader 和原子保存生成唯一 checkpoint artifact；同一文件被四种消费者实际下载并调用生产 loader。
+- 消费平台：Linux x86_64、Linux aarch64、macOS Intel x86_64、macOS Apple Silicon arm64；均为 CPython 3.12.10，loader 均 ACCEPTED，内存恢复状态 resume_count=1。
+- 四个消费者对同一 checkpoint 的 SHA-256 均为 1734413f2986802689dfd9e724a661e469d3fb07025c1e948b1a607c9b6e4372；各自读取前后字节不变。
+- 专题报告、CSV、审计模板、流程图和 TaskplanRecord 已归档。FRACAS CI [Run #49115638095](https://github.com/rexyll/RobotServoSystem/actions/runs/49115638095) 全部 36 个 jobs success，跨平台 artifact 聚合断言通过。
+- 结论仅说明当前 loader 在这些相同 Python 环境指纹下接受 checkpoint；不证明跨架构/OS 的完整续算、随机状态未来序列或数值结果等价。Windows 不在本轮文件交接范围内，因为当前生产锁依赖 POSIX flock。未修改生产 environment fingerprint、checkpoint schema、锁协议、恢复策略或默认参数；无 HIL/实机验证。

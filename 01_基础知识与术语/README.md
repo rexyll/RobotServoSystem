@@ -2237,3 +2237,11 @@
 - 报告：01.01_补充研究_56.319_跨Python版本checkpoint文件交接与恢复兼容边界验证.md；数据集、审计模板、流程图位于 resources 对应目录。
 - FRACAS CI [Run #49114003342](https://github.com/rexyll/RobotServoSystem/actions/runs/49114003342) 全 workflow success。
 - 结论仅覆盖 Linux x86_64 / CPython 3.10.22–3.14.10；不代表跨 Python 实现、CPU 架构、OS 或 checkpoint schema 版本迁移。未修改生产指纹、checkpoint v2、锁协议、恢复策略和默认参数。
+
+
+## 56.320 跨 CPU 架构与操作系统 checkpoint 文件交接验证
+- Linux x86_64 / CPython 3.12.10 通过生产 checkpoint lock、loader 和原子保存生成唯一 artifact；Linux x86_64、Linux aarch64、macOS Intel x86_64、macOS Apple Silicon arm64 四个平台下载同一文件并调用生产 loader。
+- 四个平台均为 CPython 3.12.10，均 ACCEPTED，内存恢复对象 resume_count=1；checkpoint SHA-256 前后保持 1734413f2986802689dfd9e724a661e469d3fb07025c1e948b1a607c9b6e4372。
+- 报告：01.01_补充研究_56.320_跨CPU架构与操作系统checkpoint文件交接及恢复兼容边界验证.md；数据集、审计模板、流程图位于 resources 对应目录。
+- FRACAS CI [Run #49115638095](https://github.com/rexyll/RobotServoSystem/actions/runs/49115638095) 全 36 jobs success。
+- 该结果只证明生产 loader 对相同 CPython 3.12.10 环境指纹接受文件；不证明跨 OS/架构的完整恢复续算、随机状态后续序列或数值结果等价。Windows 不在本轮文件交接范围内；未修改生产指纹、schema、锁协议、恢复策略和默认参数。

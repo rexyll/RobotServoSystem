@@ -1,0 +1,17 @@
+flowchart TD
+    A[Linux x86_64 / CPython 3.12.10 producer] --> B[Production checkpoint lock and loader]
+    B --> C[Atomic save one checkpoint file]
+    C --> D[Upload immutable GitHub Actions artifact]
+    D --> E1[Linux x86_64 consumer]
+    D --> E2[Linux aarch64 consumer]
+    D --> E3[macOS Intel x86_64 consumer]
+    D --> E4[macOS Apple Silicon arm64 consumer]
+    E1 --> F[Production loader restore]
+    E2 --> F
+    E3 --> F
+    E4 --> F
+    F --> G[Assert same Python environment fingerprint]
+    G --> H[ACCEPTED and resume_count = 1]
+    H --> I[Compare SHA-256 before and after]
+    I --> J[Aggregate four OS/CPU results]
+    J --> K[Loader acceptance only; not full continuation equivalence]
