@@ -747,3 +747,106 @@ jobs:
               summary['checkpoint_restore'].append({'label':label,'supported':cp['supported'],'resume_count':cp.get('resume_count'),'rng_state_sha256':cp.get('rng_state_sha256')})
           print(json.dumps(summary,ensure_ascii=False,sort_keys=True,indent=2))
           PY
+
+  checkpoint-python-handoff-producer:
+    name: Produce checkpoint handoff with CPython 3.12.16
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - name: Create checkpoint using production lock, serializer and atomic save
+        working-directory: 01_基础知识与术语/resources/tools
+        run: |
+          python probe_servo_checkpoint_cross_python_handoff.py \
+            --mode produce \
+            --checkpoint "${{ runner.temp }}/checkpoint-handoff/checkpoint.json" \
+            --output "${{ runner.temp }}/checkpoint-handoff/producer.json"
+      - name: Upload checkpoint produced by CPython 3.12.16
+        uses: actions/upload-artifact@v4
+        with:
+          name: servo-checkpoint-handoff-python-3.12.16
+          path: ${{ runner.temp }}/checkpoint-handoff/checkpoint.json
+          if-no-files-found: error
+          retention-days: 30
+
+  checkpoint-python-handoff-consumer:
+    name: Restore handed-off checkpoint with CPython ${{ matrix.python }}
+    needs: checkpoint-python-handoff-producer
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10.22', '3.11.18', '3.12.16', '3.13.18', '3.14.10']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Download the exact producer checkpoint artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: servo-checkpoint-handoff-python-3.12.16
+          path: ${{ runner.temp }}/checkpoint-handoff
+      - name: Execute production loader and classify environment compatibility
+        working-directory: 01_基础知识与术语/resources/tools
+        run: |
+          python probe_servo_checkpoint_cross_python_handoff.py \
+            --mode restore \
+            --checkpoint "${{ runner.temp }}/checkpoint-handoff/checkpoint.json" \
+            --output "${{ runner.temp }}/checkpoint-handoff/consumer-${{ matrix.python }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: servo-checkpoint-handoff-consumer-${{ matrix.python }}
+          path: ${{ runner.temp }}/checkpoint-handoff/consumer-${{ matrix.python }}.json
+          if-no-files-found: error
+          retention-days: 30
+
+  compare-checkpoint-python-handoff:
+    name: Compare real checkpoint handoff outcomes across CPython versions
+    needs: checkpoint-python-handoff-consumer
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: servo-checkpoint-handoff-consumer-*
+          path: ${{ runner.temp }}/checkpoint-handoff-results
+          merge-multiple: true
+      - name: Assert same-version acceptance and cross-version fail-closed behavior
+        env:
+          RESULT_DIR: ${{ runner.temp }}/checkpoint-handoff-results
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          root = Path(os.environ["RESULT_DIR"])
+          results = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(root.glob("*.json"))]
+          assert len(results) == 5, len(results)
+          by_version = {item["consumer_environment"]["python_version"]: item for item in results}
+          expected_versions = {
+              (3, 10, 22): "REJECTED_ENVIRONMENT_MISMATCH",
+              (3, 11, 18): "REJECTED_ENVIRONMENT_MISMATCH",
+              (3, 12, 16): "ACCEPTED",
+              (3, 13, 18): "REJECTED_ENVIRONMENT_MISMATCH",
+              (3, 14, 10): "REJECTED_ENVIRONMENT_MISMATCH",
+          }
+          assert set(by_version) == set(expected_versions), sorted(by_version)
+          for version, expected in expected_versions.items():
+              item = by_version[version]
+              assert item["outcome"] == expected, (version, item)
+              assert item["checkpoint_bytes_unchanged"] is True, (version, item)
+              assert item["checkpoint_sha256_before"] == item["checkpoint_sha256_after"]
+              assert item["environment_match"] is (expected == "ACCEPTED")
+          print(json.dumps({
+              "producer_python": "3.12.16",
+              "consumer_count": len(results),
+              "outcomes": {
+                  ".".join(map(str, version)): expected
+                  for version, expected in expected_versions.items()
+              },
+              "all_checkpoint_bytes_unchanged": True,
+              "policy": "exact Python environment match required by production loader",
+          }, sort_keys=True, indent=2))
+          PY
