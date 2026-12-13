@@ -90,7 +90,9 @@ def relocate_run(restored_dir,target_root):
         manifest,checkpoint,output=validate_run(source,source/CHECKPOINT)
         target_root.mkdir(parents=True,exist_ok=True)
         target=target_root/source.name
+        record_path=target_root/(source.name+".relocation.json")
         if target.exists() or target.is_symlink(): raise FileExistsError(f"target exists: {target}")
+        if record_path.exists() or record_path.is_symlink(): raise FileExistsError(f"relocation record exists: {record_path}")
         staging=Path(tempfile.mkdtemp(prefix=".servo-relocate-",dir=target_root))
         try:
             for rel in source_inventory:
@@ -141,8 +143,6 @@ def relocate_run(restored_dir,target_root):
           "validation_status":"PATH_REMAP_AND_EVIDENCE_VALIDATED",
           "production_resume_validated":False
         }
-        record_path=target_root/(source.name+".relocation.json")
-        if record_path.exists(): raise FileExistsError(f"relocation record exists: {record_path}")
         tmp=record_path.with_name(record_path.name+".tmp")
         tmp.write_text(json.dumps(record,ensure_ascii=False,indent=2,sort_keys=True)+"\n",encoding="utf-8")
         os.replace(tmp,record_path)
