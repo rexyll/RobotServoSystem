@@ -1,6 +1,8 @@
 import json, unittest
 from pathlib import Path
 import servo_motor_thermal_profile_bootstrap_precision as production
+import servo_motor_thermal_profile_bootstrap as bootstrap
+from test_servo_motor_thermal_profile_bootstrap_checkpoint import _case as replicate_case
 from preflight_servo_bootstrap_checkpoint import preflight
 
 def _case():
@@ -32,10 +34,14 @@ class ReadOnlyCheckpointPreflightTests(unittest.TestCase):
         self.assertIn("integrity digest mismatch",result["reasons"][0])
     def test_invalid_rng_state_is_incompatible(self):
         checkpoint=_checkpoint(_case())
-        checkpoint["replicate_cache"]={"a"*64:{"state_version":2,"case_fingerprint":"b"*64,
-            "seed":1,"null_value":0.5,"attempt_records":[],"rng_state":[3,["bad"],None],"observed":{}}}
+        cache_state={}
+        bootstrap.calibrate_profile_likelihood_thresholds_incremental(replicate_case(20),cache_state)
+        cache_state["rng_state"]=[3,["bad"],None]
+        checkpoint["replicate_cache"]={"a"*64:cache_state}
         checkpoint["integrity_sha256"]=production._canonical_sha256(
             {k:v for k,v in checkpoint.items() if k!="integrity_sha256"})
-        self.assertEqual(preflight(_case(),checkpoint)["validation_status"],"RESUME_INCOMPATIBLE")
+        result=preflight(_case(),checkpoint)
+        self.assertEqual(result["validation_status"],"RESUME_INCOMPATIBLE")
+        self.assertIn("PRNG state",result["reasons"][0])
 
 if __name__=="__main__": unittest.main()
