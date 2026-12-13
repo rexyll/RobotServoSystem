@@ -1,0 +1,3 @@
+case_id,scenario,expected,result
+56.330-01,staging_basename_replaced_after_open_without_identity_recheck,replacement_inode_is_published,pass
+56.330-02,staging_basename_replaced_before_identity_recheck,identity_mismatch_rejected_old_target_preserved,pass

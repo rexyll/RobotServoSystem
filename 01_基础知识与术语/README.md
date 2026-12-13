@@ -2292,3 +2292,8 @@
 - 新增 resources/tools/test_servo_checkpoint_publisher_parent_directory_race.py：确定性复现父目录在校验后被替换时，路径字符串发布被重定向；使用固定目录 fd 与 dir_fd 相对 replace 后，发布仍落在最初打开的目录对象。
 - 报告、CSV、审计模板、流程图和每日任务记录已归档，测试接入 FRACAS workflow。
 - 仅为独立测试侧模型，不证明生产发布器具备 dirfd 防护；仅验证支持 dir_fd 相对 replace 的 POSIX 环境。未修改生产 checkpoint schema、锁协议、完整性算法、恢复策略或默认 interval。
+
+## 56.330 checkpoint 接收端 staging basename 替换竞态
+- 新增 resources/tools/test_servo_checkpoint_publisher_staging_name_race.py：证明固定目录 fd 不固定 staging basename 对应 inode；仅 dir_fd 相对 replace 可发布被替换的 staging 文件。
+- 增加已打开 fd 与目录项 st_dev/st_ino 身份复核，确定性检测复核前发生的替换并拒绝；复核后至 rename 前仍存在 TOCTOU 窗口。
+- 报告、CSV、审计模板、流程图和每日记录已归档并接入 FRACAS workflow。独立测试侧模型，不证明生产服务已实现防护。

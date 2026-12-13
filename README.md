@@ -734,3 +734,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增确定性竞态测试：staging 校验后替换接收父目录，复现路径字符串发布被重定向到新目录；对照验证使用目录 fd 和 src_dir_fd/dst_dir_fd 后仍发布到最初打开的目录对象。
 - 新增专题报告、CSV、审计模板、流程图和每日记录，并接入 FRACAS CI。
 - 结论是路径字符串操作存在父目录替换窗口；dirfd 锚定可在本测试模型中固定目录对象。测试侧模型不代表生产服务已有该防护；仅覆盖支持 dir_fd 相对 replace 的 POSIX runner，不代表 NFS/SMB、掉电或实机验证。未修改生产 checkpoint schema、锁协议、完整性算法、恢复策略或默认 interval。
+
+## 56.330 checkpoint 接收端 dirfd 下 staging 目录项替换竞态验证
+- 补充确认目录 fd 只固定父目录对象，不固定 staging basename 对应的 inode：在 staging fd 校验后替换 basename，仅按 dir_fd 相对 replace 仍会发布替代 inode。
+- 增加已打开 fd 与目录项 st_dev/st_ino 身份复核，检测复核前的替换并拒绝发布；明确复核后至 rename 前仍有 TOCTOU 窗口。
+- 专题报告、CSV、审计模板、流程图和每日记录已归档并接入 FRACAS CI。仅为独立测试侧模型，不代表生产防护；未修改生产 checkpoint schema、锁协议、完整性算法、恢复策略或默认 interval。

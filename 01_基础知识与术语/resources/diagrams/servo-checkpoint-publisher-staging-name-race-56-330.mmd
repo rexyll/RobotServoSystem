@@ -1,0 +1,9 @@
+flowchart TD
+ A[打开目录 fd] --> B[打开 staging fd 并 fstat]
+ B --> C{是否按 basename 直接 replace}
+ C -->|是| D[basename 被替换]
+ D --> E[替代 inode 被发布]
+ C -->|否| F[比较 fd 与目录项 inode]
+ F --> G{身份一致?}
+ G -->|否| H[拒绝发布 保留旧目标]
+ G -->|是| I[继续发布 仍需考虑后续 TOCTOU]
