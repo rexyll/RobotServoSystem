@@ -2131,5 +2131,5 @@
 - 复用生产 checkpoint v2 的 integrity、run/source/environment fingerprint、schedule、seed、replicate cache 和 RNG state 校验。
 - 三态结果：RESUME_ELIGIBLE、RESUME_INCOMPATIBLE、RESUME_UNCERTAIN；固定 read_only=true、restore_executed=false。
 - 新增 4 项单测、结果 schema、策略 CSV、审计模板、方法报告、Mermaid 流程图；CI 在归档恢复副本路径重映射后执行只读预检 smoke。
-- 本任务不执行生产恢复、不改变 checkpoint v2 schema/protocol/default interval，不代表 HIL 或物理电机验证。
+- CI 在预检通过后，仅对二次隔离副本执行生产 CLI 恢复路径，并检查 resume_count +1 与最终 COMPLETED；CI Run 49096535313 三个 jobs 全部 success。源归档与只读预检对象保持不变。未改变 checkpoint v2 schema/protocol/default interval，不代表 HIL 或物理电机验证。
 - 资源：resources/tools/preflight_servo_bootstrap_checkpoint.py、resources/tools/test_preflight_servo_bootstrap_checkpoint.py、resources/schemas/servo-checkpoint-resume-preflight-v1.schema.json、resources/datasets/servo-checkpoint-resume-preflight-policy-56-305.csv、resources/templates/servo-checkpoint-resume-preflight-audit-template-56-305.csv、resources/diagrams/servo-checkpoint-resume-preflight-56-305.mmd。
