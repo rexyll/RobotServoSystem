@@ -3945,7 +3945,7 @@ runpy.run_path(tool_path, run_name="__main__")
             self.assertEqual(failed_result["checkpointing"]["resume_count"], 0)
             self.assertEqual(
                 failed_result["checkpointing"]["checkpoint_path"],
-                str(checkpoint_path),
+                str(checkpoint_path.resolve()),
             )
             checkpoint_bytes = checkpoint_path.read_bytes()
             failed_checkpoint = json.loads(checkpoint_bytes.decode("utf-8"))
