@@ -77,12 +77,16 @@ class PublisherCrashTests(unittest.TestCase):
             self.assertEqual(target.read_bytes(), new if after_replace else old)
             if not after_replace:
                 self.assertTrue(staging.exists())
+            else:
+                self.assertFalse(staging.exists())
             with lock.open("a+b") as stream:
                 fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
                 fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
             result = retry(target, root/"retry.part", lock, new)
             self.assertEqual(result, "IDEMPOTENT" if after_replace else "PUBLISHED")
             self.assertEqual(target.read_bytes(), new)
+            if staging.exists():
+                self.assertEqual(cleanup(lock, target, [str(staging)]), "CLEANED")
             self.assertFalse(staging.exists())
 
     def test_cleanup_waits_for_lock_and_preserves_target(self):
