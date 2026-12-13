@@ -1,0 +1,10 @@
+relative_path,object_type,creation_phase,default_mode_posix,mutability,purpose,cli_argument,required_consumer_check
+input/case.json,file,allocation,0600,immutable-after-allocation,exact UTF-8 JSON input snapshot,input_json,verify SHA-256 against metadata/run.json
+checkpoint/,directory,allocation,0700,mutable,checkpoint state and sidecar lock parent,--checkpoint parent,keep same path for retries
+checkpoint/bootstrap-checkpoint.json,file,CLI execution,0600,mutable-via-atomic-replace,versioned persistent execution state,--checkpoint,validate status and integrity before recovery
+checkpoint/bootstrap-checkpoint.json.lock,file,CLI first lock acquisition,0600,persistent-sidecar,exclusive lock and diagnostic owner metadata,--checkpoint sidecar,do not delete while processes may use it
+output/,directory,allocation,0700,mutable,final result publication parent,--output parent,keep inside unique run directory
+output/result.json,file,CLI publication,0600 for new output,replaceable,final result JSON,--output,parse JSON and verify checkpoint association
+logs/stdout.log,file,launcher execution,0600,reappend or rotate,CLI standard output,-- stdout redirection,retain alongside run
+logs/stderr.log,file,launcher execution,0600,reappend or rotate,CLI diagnostics,-- stderr redirection,inspect on nonzero exit
+metadata/run.json,file,allocation,0600,immutable allocation manifest,run directory identity and input snapshot digest,allocator output,does not prove checkpoint/output transaction
