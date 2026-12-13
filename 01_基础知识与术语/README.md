@@ -2051,3 +2051,10 @@
 - 所有六个场景的 integrity 验证和 loader reload 均通过，temp 残留为 0。CI Run 49078835977 三个 jobs 全部 success：Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe；checkpoint suite 110/110，interval helper 7/7，fault matrix 6/6。
 - 归档：01.01_补充研究_56.296_checkpoint原子保存提交阶段故障矩阵.md；CSV resources/datasets/servo-checkpoint-atomic-save-fault-matrix-56-296.csv；template resources/templates/servo-checkpoint-atomic-save-fault-matrix-template.csv；方法 resources/webpages/servo-checkpoint-atomic-save-fault-matrix-method-2026.md；流程 resources/diagrams/servo-checkpoint-atomic-save-fault-matrix-56-296.mmd。
 - 不变项：生产 checkpoint save/load、v2 schema、lock metadata v1、flock、durability policy、默认 interval=5、V1.0 冻结基线 23/269 均未修改。
+
+
+## 56.297 checkpoint replace 后异常状态识别与 CLI 恢复语义
+- 在既有“完成 checkpoint replace 后 parent-directory fsync EIO”跨进程测试中，新增完整 `replicate_cache` 相等、attempt record 数量保持、cache reuse 指标为正的断言。
+- 首个 CLI 非零退出后，COMPLETED checkpoint 仍可见、结果文件未发布；第二个独立进程经生产 loader 验证后恢复，最终 resume_count=1、状态 COMPLETED 并发布结果。
+- 结论：replace 后 fsync 异常不等于未提交；必须重新加载并校验可见 checkpoint。测试只证明受控 EIO 场景的进程恢复/缓存幂等性，不证明真实断电持久性。
+- 资源：`resources/datasets/servo-checkpoint-post-replace-cli-recovery-56-297.csv`、`resources/templates/servo-checkpoint-post-replace-cli-recovery-template.csv`、`resources/webpages/servo-checkpoint-post-replace-cli-recovery-method-2026.md`、`resources/diagrams/servo-checkpoint-post-replace-cli-recovery-56-297.mmd`。

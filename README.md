@@ -503,3 +503,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 6/6 场景 integrity 和 resume 检查通过，临时文件残留均为 0。CI Run 49078835977：Linux checkpoint regression 110/110、interval helper 7/7、fault matrix success；macOS directory-fsync portability 和 Windows dir_fd capability probe 均 success。
 - 报告 01_基础知识与术语/01.01_补充研究_56.296_checkpoint原子保存提交阶段故障矩阵.md；CSV 01_基础知识与术语/resources/datasets/servo-checkpoint-atomic-save-fault-matrix-56-296.csv；方法 resources/webpages/servo-checkpoint-atomic-save-fault-matrix-method-2026.md；流程 resources/diagrams/servo-checkpoint-atomic-save-fault-matrix-56-296.mmd。
 - 实验只覆盖 GitHub-hosted runner POSIX dir_fd 本地文件系统上的 userspace EIO，不是 SIGKILL、真实断电或 NFS/SMB/Windows 原生 HANDLE 验证；生产协议、schema、默认 interval 和 V1.0 23/269 冻结基线均未改变。
+
+
+## 56.297 checkpoint replace 后异常状态识别与 CLI 恢复语义
+- 强化完成 checkpoint 的目录 fsync EIO 回归：首个 CLI 在 replace 后返回非零，但目标 basename 已可见为 COMPLETED，输出文件尚未发布。
+- 第二个独立 Python 进程在锁保护下重新加载 checkpoint；新增完整 replicate_cache 相等、attempt record 数量不变、bootstrap cache reuse 指标为正的断言，验证已完成工作不被重复追加。
+- 恢复后的最终 checkpoint 为 COMPLETED、resume_count=1，结果 JSON 成功发布。该验证区分进程退出状态、可见提交与目录项崩溃持久性；不把 userspace EIO 当作真实掉电证据。
+- 报告：`01_基础知识与术语/01.01_补充研究_56.297_checkpoint提交后异常状态识别与CLI恢复语义.md`；数据：`01_基础知识与术语/resources/datasets/servo-checkpoint-post-replace-cli-recovery-56-297.csv`。
