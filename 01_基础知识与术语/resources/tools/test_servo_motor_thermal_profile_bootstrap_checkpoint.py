@@ -255,6 +255,69 @@ class BootstrapReplicateCheckpointTests(unittest.TestCase):
             ],
         )
 
+    def test_atomic_checkpoint_partial_temporary_write_failure_preserves_previous_checkpoint(self):
+        base_case = {
+            "operation": "bootstrap_profile_precision_assessment",
+            "case_id": "SYN-CHECKPOINT-PARTIAL-WRITE-FAILURE",
+            "bootstrap_replicate_schedule": [20, 40],
+            "random_seeds": [101, 202],
+            "endpoint_stability_tolerance": 0.01,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bootstrap-checkpoint.json"
+            with _checkpoint_lock(path, base_case) as parent_fd:
+                checkpoint, resumed = _load_or_create_checkpoint(
+                    path, base_case, parent_dir_fd=parent_fd
+                )
+                self.assertFalse(resumed)
+                _save_checkpoint_atomic(
+                    path, checkpoint, parent_dir_fd=parent_fd
+                )
+                original_bytes = path.read_bytes()
+
+                changed = dict(checkpoint)
+                changed["resume_count"] = 73
+                real_write = os.write
+                state = {"temporary_write_calls": 0}
+
+                def fail_after_partial_temporary_write(fd, payload):
+                    info = os.fstat(fd)
+                    if stat.S_ISREG(info.st_mode):
+                        state["temporary_write_calls"] += 1
+                        if state["temporary_write_calls"] == 1:
+                            return real_write(fd, memoryview(payload)[:17])
+                        if state["temporary_write_calls"] == 2:
+                            raise OSError(
+                                errno.EIO,
+                                "injected checkpoint partial temporary write failure",
+                            )
+                    return real_write(fd, payload)
+
+                with patch.object(
+                    bootstrap_precision.os,
+                    "write",
+                    side_effect=fail_after_partial_temporary_write,
+                ):
+                    with self.assertRaisesRegex(
+                        OSError, "injected checkpoint partial temporary write failure"
+                    ):
+                        _save_checkpoint_atomic(
+                            path, changed, parent_dir_fd=parent_fd
+                        )
+
+                self.assertEqual(state["temporary_write_calls"], 2)
+                self.assertEqual(path.read_bytes(), original_bytes)
+                self.assertEqual(
+                    list(Path(directory).glob(".bootstrap-checkpoint.json.*.tmp")),
+                    [],
+                )
+                recovered, was_resumed = _load_or_create_checkpoint(
+                    path, base_case, parent_dir_fd=parent_fd
+                )
+                self.assertTrue(was_resumed)
+                self.assertEqual(recovered["resume_count"], 1)
+                self.assertEqual(path.read_bytes(), original_bytes)
+
     def test_atomic_replace_failure_preserves_previous_checkpoint(self):
         base_case = {
             "operation": "bootstrap_profile_precision_assessment",
