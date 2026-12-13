@@ -824,7 +824,7 @@ jobs:
           root = Path(os.environ["RESULT_DIR"])
           results = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(root.glob("*.json"))]
           assert len(results) == 5, len(results)
-          by_version = {item["consumer_environment"]["python_version"]: item for item in results}
+          by_version = {tuple(item["consumer_environment"]["python_version"]): item for item in results}
           expected_versions = {
               (3, 10, 22): "REJECTED_ENVIRONMENT_MISMATCH",
               (3, 11, 18): "REJECTED_ENVIRONMENT_MISMATCH",
