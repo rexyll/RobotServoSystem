@@ -31,12 +31,17 @@ def _locked_checkpoint_snapshot(path):
                 fcntl.flock(lock_fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
             except BlockingIOError as exc:
                 raise RuntimeError("checkpoint is currently locked by a writer") from exc
+            initial_info = os.stat(path.name, dir_fd=parent_fd, follow_symlinks=False)
+            if not stat.S_ISREG(initial_info.st_mode) or initial_info.st_nlink != 1:
+                raise ValueError("checkpoint must be a regular single-link file")
             checkpoint = production._read_checkpoint_at(parent_fd, path)
             if checkpoint is None:
                 raise FileNotFoundError(path)
             info = os.stat(path.name, dir_fd=parent_fd, follow_symlinks=False)
-            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-                raise ValueError("checkpoint must remain a regular single-link file")
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or (initial_info.st_dev, initial_info.st_ino)
+                    != (info.st_dev, info.st_ino)):
+                raise RuntimeError("checkpoint identity changed during preflight snapshot")
             snapshot = {
                 "checkpoint_sha256": production._canonical_sha256(checkpoint),
                 "checkpoint_device": info.st_dev,
