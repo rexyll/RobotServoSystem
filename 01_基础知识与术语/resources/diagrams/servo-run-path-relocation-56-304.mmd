@@ -1,0 +1,14 @@
+flowchart TD
+ A[Read restored run directory] --> B{Safe regular files and lock?}
+ B -- No --> X[Refuse]
+ B -- Yes --> C[Validate manifest and input digest]
+ C --> D[Validate checkpoint v2 status and canonical integrity]
+ D --> E[Validate output source checkpoint path]
+ E --> F[Copy to isolated staging target]
+ F --> G[Rewrite output checkpoint_path only]
+ G --> H[Revalidate manifest input checkpoint and output]
+ H --> I{All evidence valid?}
+ I -- No --> X
+ I -- Yes --> J[Publish new relocated run copy]
+ J --> K[Write relocation audit record]
+ K --> L[Keep source restore and archive unchanged]
