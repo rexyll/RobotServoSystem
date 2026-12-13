@@ -3936,18 +3936,68 @@ runpy.run_path(tool_path, run_name="__main__")
             # os.replace() has already published the output, but the directory
             # sync is unconfirmed. The completed checkpoint remains resumable.
             self.assertTrue(output_path.is_file())
-            failed_result = json.loads(output_path.read_text(encoding="utf-8"))
+            failed_output_bytes = output_path.read_bytes()
+            failed_result = json.loads(failed_output_bytes.decode("utf-8"))
             self.assertEqual(failed_result["checkpointing"]["status"], "COMPLETED")
+            self.assertFalse(
+                failed_result["checkpointing"]["resumed_existing_checkpoint"]
+            )
+            self.assertEqual(failed_result["checkpointing"]["resume_count"], 0)
+            self.assertEqual(
+                failed_result["checkpointing"]["checkpoint_path"],
+                str(checkpoint_path),
+            )
             checkpoint_bytes = checkpoint_path.read_bytes()
             failed_checkpoint = json.loads(checkpoint_bytes.decode("utf-8"))
             self.assertEqual(failed_checkpoint["status"], "COMPLETED")
             self.assertEqual(failed_checkpoint["resume_count"], 0)
+            failed_cache = json.loads(json.dumps(failed_checkpoint["replicate_cache"]))
+            failed_attempt_record_count = sum(
+                len(state.get("attempt_records", []))
+                for state in failed_cache.values()
+                if isinstance(state, dict)
+            )
+            self.assertEqual(
+                failed_result["bootstrap_replicate_cache_summary"][
+                    "attempt_records_retained"
+                ],
+                failed_attempt_record_count,
+            )
             self.assertGreater(
                 len(first_simulation_count.read_text(encoding="utf-8").splitlines()),
                 0,
                 "initial execution must perform bootstrap simulations",
             )
             self.assertEqual(list(root.glob(".result.json.*.tmp")), [])
+
+            def stable_result_projection(result):
+                projection = {
+                    key: result[key]
+                    for key in (
+                        "case_id",
+                        "operation",
+                        "precision_targets",
+                        "experiment_design",
+                        "replicate_count_stages",
+                        "adaptive_stopping",
+                        "overall_status",
+                        "interpretation",
+                        "limitations",
+                        "verdict",
+                    )
+                }
+                projection["configuration_results"] = []
+                for record in result["configuration_results"]:
+                    stable_record = dict(record)
+                    stable_record.pop("elapsed_seconds", None)
+                    stable_record.pop("bootstrap_replicate_cache_metrics", None)
+                    projection["configuration_results"].append(stable_record)
+                cache_summary = dict(result["bootstrap_replicate_cache_summary"])
+                cache_summary.pop("work_and_reuse_metrics", None)
+                projection["bootstrap_replicate_cache_summary"] = cache_summary
+                return projection
+
+            failed_semantic_result = stable_result_projection(failed_result)
 
             # A new process can acquire the same lock: the failed CLI released it.
             with _checkpoint_lock(checkpoint_path, case):
@@ -3964,17 +4014,37 @@ runpy.run_path(tool_path, run_name="__main__")
                 timeout=180,
             )
             self.assertEqual(recovered.returncode, 0, recovered.stderr)
-            recovered_result = json.loads(output_path.read_text(encoding="utf-8"))
+            recovered_output_bytes = output_path.read_bytes()
+            recovered_result = json.loads(recovered_output_bytes.decode("utf-8"))
             self.assertTrue(
                 recovered_result["checkpointing"]["resumed_existing_checkpoint"]
             )
             self.assertEqual(recovered_result["checkpointing"]["resume_count"], 1)
             self.assertEqual(recovered_result["checkpointing"]["status"], "COMPLETED")
+            self.assertEqual(
+                stable_result_projection(recovered_result),
+                failed_semantic_result,
+                "retry must republish the same semantic result from the completed checkpoint",
+            )
+            self.assertNotEqual(
+                recovered_output_bytes,
+                failed_output_bytes,
+                "checkpoint resume metadata is expected to reflect the new process",
+            )
             completed_checkpoint = json.loads(
                 checkpoint_path.read_text(encoding="utf-8")
             )
             self.assertEqual(completed_checkpoint["status"], "COMPLETED")
             self.assertEqual(completed_checkpoint["resume_count"], 1)
+            self.assertEqual(completed_checkpoint["replicate_cache"], failed_cache)
+            self.assertEqual(
+                sum(
+                    len(state.get("attempt_records", []))
+                    for state in completed_checkpoint["replicate_cache"].values()
+                    if isinstance(state, dict)
+                ),
+                failed_attempt_record_count,
+            )
             self.assertFalse(
                 retry_simulation_count.exists(),
                 "retry from a COMPLETED checkpoint must not rerun bootstrap simulations",
