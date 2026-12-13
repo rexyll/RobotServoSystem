@@ -1,0 +1,14 @@
+flowchart TD
+  A[Canonicalize checkpoint path] --> B[Open parent with O_DIRECTORY and O_NOFOLLOW]
+  B --> C[Validate pinned parent ownership and mode]
+  C --> D[Open sidecar relative to parent FD with O_NOFOLLOW]
+  D --> E[Compare sidecar FD and pathname identity]
+  E --> F[Acquire shared nonblocking flock]
+  F --> G[Recheck sidecar identity and parent pathname identity]
+  G --> H[Read checkpoint through pinned parent FD]
+  H --> I[Record checkpoint, lock and parent identities]
+  I --> J[Return read-only preflight snapshot]
+  E -->|Mismatch| X[RESUME_UNCERTAIN]
+  F -->|Lock busy| X
+  G -->|Mismatch| X
+  H -->|I/O or identity error| X
