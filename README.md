@@ -577,3 +577,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 输出 RESUME_ELIGIBLE / RESUME_INCOMPATIBLE / RESUME_UNCERTAIN；I/O 或锁状态不确定时 fail closed。
 - 预检使用已有 sidecar 的只读共享非阻塞 flock，不创建/修改 sidecar；结果明确 read_only=true、restore_executed=false。
 - 新增 4 项单测、输出 schema、策略 CSV、审计模板、流程图、研究报告和 CI smoke；预检与实际恢复分阶段执行，生产 CLI 仅在二次隔离副本上执行，断言 resume_count +1、最终 COMPLETED。CI Run 49096535313 三个 jobs 全部 success。
+
+
+## 56.306 只读预检与生产恢复之间的 TOCTOU 竞态及锁交接验证
+- 只读预检在完整判定期间持有 sidecar 共享非阻塞 flock，并记录 checkpoint canonical SHA-256、device/inode 与文件大小。
+- 预检读取前后核对 checkpoint inode 身份；锁竞争或对象身份变化时 fail closed。
+- 生产 CLI 恢复时重新获取排他 flock、重新读取并校验当前 checkpoint；旧的 RESUME_ELIGIBLE 快照不作为恢复授权。
+- 新增 writer 排他锁竞争与预检后 checkpoint 原子替换/指纹不匹配测试，扩展 schema 和 CI smoke。
+- 测试仅覆盖本机 POSIX flock 合作进程；不宣称跨主机/NFS/SMB 锁或防御同 UID/root 恶意修改。
