@@ -657,3 +657,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 mock 边界测试：模拟 machine、float_info、byteorder 元数据变化，确认当前生产恢复策略仍接受 checkpoint；该测试不模拟真实异构硬件或 libm，也不证明跨平台数值等价。
 - 专题报告、审计 CSV、模板、流程图和 TaskplanRecord 已归档；FRACAS CI Run [#49110628734](https://github.com/rexyll/RobotServoSystem/actions/runs/49110628734) 的 Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 三个 jobs 全部成功。
 - 不修改生产环境指纹、checkpoint v2 schema、恢复策略或默认值；若未来要求跨平台续算，应先定义逐 bit/数值容差兼容等级。
+
+
+## 56.317 跨平台数值结果一致性实测（跨平台比较通过）
+- 新增 `probe_servo_cross_platform_numerics.py` 与 FRACAS 三平台矩阵，使用相同合成输入/随机种子调用生产热模型和 Bootstrap profile interval，聚合比较字段集合、`float.hex()` 位级结果及容差结果。
+- Linux/macOS/Windows：热模型 6/6、Bootstrap 59/59 数值字段均位级一致；最大绝对差为 0。比较容差 relative=1e-9、absolute=1e-10。
+- Linux/macOS 生产 checkpoint 创建/保存/恢复均通过，resume_count=1，RNG state SHA-256 一致；Windows 当前生产 checkpoint 锁依赖 POSIX API，明确标记不支持。
+- 专题报告、CSV、审计模板、流程图及 TaskplanRecord 已归档。CI Run [#49111731019](https://github.com/rexyll/RobotServoSystem/actions/runs/49111731019) 的跨平台矩阵和聚合比较 job 通过；完整 validate job 待最终确认。
+- 结果仅限当前提交、托管 runner、当前 Python 3.x 和合成输入，不构成所有架构/运行时的通用保证；不代表掉电、HIL 或物理电机验证。未修改生产 checkpoint 指纹、v2 schema、锁协议或默认值。
