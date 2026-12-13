@@ -49,6 +49,44 @@ class CheckpointIntervalBenchmarkTests(unittest.TestCase):
             },
         )
 
+    def test_cache_attempts_digest_is_stable_for_mapping_order_and_sensitive_to_content(self):
+        left = {
+            "axis-b": {"attempt_records": [{"seed": 2}, {"seed": 4}]},
+            "axis-a": {"attempt_records": [{"seed": 1}]},
+        }
+        right = {
+            "axis-a": {"attempt_records": [{"seed": 1}]},
+            "axis-b": {"attempt_records": [{"seed": 2}, {"seed": 4}]},
+        }
+        changed = {
+            "axis-a": {"attempt_records": [{"seed": 1}]},
+            "axis-b": {"attempt_records": [{"seed": 2}, {"seed": 5}]},
+        }
+        self.assertEqual(
+            benchmark._cache_attempts_sha256(left),
+            benchmark._cache_attempts_sha256(right),
+        )
+        self.assertNotEqual(
+            benchmark._cache_attempts_sha256(left),
+            benchmark._cache_attempts_sha256(changed),
+        )
+
+    def test_maximum_interval_loss_window_is_counted_from_durable_cache(self):
+        durable = {"axis-a": {"attempt_records": [{"seed": 1}]}}
+        memory = {
+            "axis-a": {
+                "attempt_records": [
+                    {"seed": 1},
+                    {"seed": 2},
+                    {"seed": 3},
+                    {"seed": 4},
+                    {"seed": 5},
+                    {"seed": 6},
+                ]
+            }
+        }
+        self.assertEqual(benchmark._new_cache_attempt_count(durable, memory), 5)
+
 
 if __name__ == "__main__":
     unittest.main()
