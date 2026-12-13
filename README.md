@@ -494,3 +494,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - Run 49059849031：Linux 110/110 checkpoint tests、interval helper 7/7、五档 benchmark 成功；macOS directory fsync portability 与 Windows dir_fd capability probe 均 success。
 - 报告与数据：01_基础知识与术语/01.01_补充研究_56.295_checkpoint最大未持久化工作窗口与原子保存故障边界.md；resources/datasets/servo-checkpoint-max-window-recovery-56-295.csv；resources/diagrams/servo-checkpoint-max-window-failure-boundary-flow-56-295.mmd。
 - 未修改生产 checkpoint protocol/schema/default interval；实验基于 synthetic input/hosted runner，不代表真实掉电或 HIL。
+
+
+## 56.296 checkpoint 原子保存提交阶段故障矩阵
+- 新增 production POSIX dir_fd 原子保存故障矩阵：正常控制组，以及临时文件创建、17-byte partial write、临时文件 fsync、os.replace、replace 后父目录 fsync 五种 EIO 注入。
+- replace 前四种故障均保留旧 checkpoint 880 bytes 原始内容；新版本未可见，临时文件残留为 0，生产 loader 均可恢复。
+- 父目录 fsync 注入发生在 replace 成功后：新 checkpoint 881 bytes 已经可见、integrity valid，loader 可重新加载；但目录项崩溃持久性尚未确认。不要将该异常解读成“没有提交”，也不要盲目从旧状态重试。
+- 6/6 场景 integrity 和 resume 检查通过，临时文件残留均为 0。CI Run 49078835977：Linux checkpoint regression 110/110、interval helper 7/7、fault matrix success；macOS directory-fsync portability 和 Windows dir_fd capability probe 均 success。
+- 报告 01_基础知识与术语/01.01_补充研究_56.296_checkpoint原子保存提交阶段故障矩阵.md；CSV 01_基础知识与术语/resources/datasets/servo-checkpoint-atomic-save-fault-matrix-56-296.csv；方法 resources/webpages/servo-checkpoint-atomic-save-fault-matrix-method-2026.md；流程 resources/diagrams/servo-checkpoint-atomic-save-fault-matrix-56-296.mmd。
+- 实验只覆盖 GitHub-hosted runner POSIX dir_fd 本地文件系统上的 userspace EIO，不是 SIGKILL、真实断电或 NFS/SMB/Windows 原生 HANDLE 验证；生产协议、schema、默认 interval 和 V1.0 23/269 冻结基线均未改变。
