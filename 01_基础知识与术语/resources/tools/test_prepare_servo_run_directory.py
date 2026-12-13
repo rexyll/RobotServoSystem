@@ -50,7 +50,7 @@ class ServoRunDirectoryTests(unittest.TestCase):
             run_dir / "checkpoint" / "bootstrap-checkpoint.json",
         )
         self.assertEqual(
-            Path(result["output"]),
+            Path(result["output_json"]),
             run_dir / "output" / "result.json",
         )
         self.assertFalse(Path(result["checkpoint"]).exists())
@@ -98,7 +98,7 @@ class ServoRunDirectoryTests(unittest.TestCase):
         )
         self.assertNotEqual(first["run_directory_id"], second["run_directory_id"])
         self.assertNotEqual(first["checkpoint"], second["checkpoint"])
-        self.assertNotEqual(first["output"], second["output"])
+        self.assertNotEqual(first["output_json"], second["output_json"])
 
     def test_rejects_invalid_json_before_creating_runs_root(self):
         self.source.write_text("{invalid", encoding="utf-8")
