@@ -36,12 +36,12 @@ class ReadOnlyCheckpointPreflightTests(unittest.TestCase):
         checkpoint=_checkpoint(_case())
         cache_state={}
         bootstrap.calibrate_profile_likelihood_thresholds_incremental(replicate_case(20),cache_state)
-        cache_state["rng_state"]=[3,["bad"],None]
+        cache_state["rng_state"][0]=999
         checkpoint["replicate_cache"]={"a"*64:cache_state}
         checkpoint["integrity_sha256"]=production._canonical_sha256(
             {k:v for k,v in checkpoint.items() if k!="integrity_sha256"})
         result=preflight(_case(),checkpoint)
         self.assertEqual(result["validation_status"],"RESUME_INCOMPATIBLE")
-        self.assertIn("PRNG state",result["reasons"][0])
+        self.assertIn("not a valid PRNG state",result["reasons"][0])
 
 if __name__=="__main__": unittest.main()
