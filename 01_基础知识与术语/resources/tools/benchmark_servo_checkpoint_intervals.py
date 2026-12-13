@@ -73,6 +73,14 @@ def _new_cache_attempt_count(before: dict, after: dict) -> int:
     return after_total - before_total
 
 
+def _cache_attempts_sha256(cache: dict) -> str:
+    rendered = json.dumps(
+        cache, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        allow_nan=False,
+    )
+    return hashlib.sha256(rendered.encode("utf-8")).hexdigest()
+
+
 class _Recorder:
     def __init__(self):
         self.phase = "normal"
@@ -194,6 +202,7 @@ def _run_complete_workload(case_path: Path, interval: int) -> dict:
                 "final_checkpoint_file_bytes": checkpoint_path.stat().st_size,
                 "cache_entries": _cache_entry_count(cache),
                 "attempt_records_retained": attempts,
+                "attempt_records_sha256": _cache_attempts_sha256(cache),
                 "resume_count": checkpoint["resume_count"],
                 "checkpoint_write_count_reported_by_cli": cli_writes,
             },
@@ -331,6 +340,161 @@ def _run_interruption_recovery(case_path: Path, interval: int) -> dict:
             precision_module.assess_bootstrap_profile_precision = original_assessment
 
 
+
+def _run_max_window_interruption_recovery(
+    case_path: Path,
+    interval: int,
+    uninterrupted_attempt_records_sha256: str,
+) -> dict:
+    """Interrupt at callback k before its interval-k persistence callback runs."""
+    recorder = _Recorder()
+    with tempfile.TemporaryDirectory(
+        prefix=f"servo-checkpoint-max-window-{interval}-"
+    ) as directory:
+        root = Path(directory)
+        checkpoint_path = root / "checkpoint.json"
+        interrupted_output = root / "interrupted-result.json"
+        original_assessment = precision_module.assess_bootstrap_profile_precision
+        interruption = {}
+        callback_count = 0
+
+        def interrupting_assessment(
+            case, bootstrap_replicate_cache=None, checkpoint_callback=None
+        ):
+            def progress(updated_cache):
+                nonlocal callback_count
+                callback_count += 1
+                if callback_count == interval:
+                    durable = json.loads(
+                        checkpoint_path.read_text(encoding="utf-8")
+                    )
+                    durable_cache = durable["replicate_cache"]
+                    durable_attempts = _total_attempts(durable_cache)
+                    memory_attempts = _total_attempts(updated_cache)
+                    interruption.update({
+                        "progress_callback_index": callback_count,
+                        "durable_attempt_records": durable_attempts,
+                        "in_memory_attempt_records": memory_attempts,
+                        "uncommitted_attempt_records": _new_cache_attempt_count(
+                            durable_cache, updated_cache
+                        ),
+                        "durable_checkpoint_file_bytes": checkpoint_path.stat().st_size,
+                        "durable_checkpoint_status": durable["status"],
+                    })
+                    raise _InjectedInterruption(
+                        "controlled interruption immediately before the interval persistence callback"
+                    )
+                if checkpoint_callback is not None:
+                    checkpoint_callback(updated_cache)
+
+            return original_assessment(case, bootstrap_replicate_cache, progress)
+
+        recorder.phase = "max_window_interrupted_first_run"
+        try:
+            with recorder.installed():
+                precision_module.assess_bootstrap_profile_precision = (
+                    interrupting_assessment
+                )
+                try:
+                    _invoke_cli(
+                        case_path, checkpoint_path, interrupted_output, interval
+                    )
+                except _InjectedInterruption:
+                    pass
+                else:
+                    raise RuntimeError(
+                        "maximum-window interruption point was not reached"
+                    )
+                finally:
+                    precision_module.assess_bootstrap_profile_precision = (
+                        original_assessment
+                    )
+
+                if not checkpoint_path.is_file():
+                    raise RuntimeError(
+                        "maximum-window interruption left no durable checkpoint"
+                    )
+                durable_checkpoint = json.loads(
+                    checkpoint_path.read_text(encoding="utf-8")
+                )
+                durable_cache = durable_checkpoint["replicate_cache"]
+                durable_attempts = _total_attempts(durable_cache)
+                if durable_attempts != interruption.get("durable_attempt_records"):
+                    raise RuntimeError(
+                        "durable attempt count changed after maximum-window interruption"
+                    )
+                if interruption.get("progress_callback_index") != interval:
+                    raise RuntimeError(
+                        "maximum-window interruption callback index is incorrect"
+                    )
+                if interruption.get("uncommitted_attempt_records") != interval:
+                    raise RuntimeError(
+                        "unsaved attempt count does not equal the configured interval"
+                    )
+                if durable_checkpoint.get("status") != "IN_PROGRESS":
+                    raise RuntimeError(
+                        "maximum-window interruption did not preserve IN_PROGRESS checkpoint"
+                    )
+
+                recorder.phase = "max_window_resume"
+                recovered_output = root / "recovered-result.json"
+                result, recovery_elapsed_ns = _invoke_cli(
+                    case_path, checkpoint_path, recovered_output, interval
+                )
+
+            final_checkpoint = json.loads(
+                checkpoint_path.read_text(encoding="utf-8")
+            )
+            final_cache = final_checkpoint["replicate_cache"]
+            final_attempts = _total_attempts(final_cache)
+            recovery_simulations = recorder.simulations_by_phase.get(
+                "max_window_resume", 0
+            )
+            new_attempts = _new_cache_attempt_count(durable_cache, final_cache)
+            if recovery_simulations != new_attempts:
+                raise RuntimeError(
+                    "maximum-window recovery simulations disagree with new attempt records"
+                )
+            final_digest = _cache_attempts_sha256(final_cache)
+            matches_baseline = (
+                final_digest == uninterrupted_attempt_records_sha256
+            )
+            if not matches_baseline:
+                raise RuntimeError(
+                    "maximum-window recovered attempt records differ from uninterrupted baseline"
+                )
+            if result["checkpointing"]["status"] != "COMPLETED":
+                raise RuntimeError(
+                    "maximum-window recovery did not complete the checkpoint"
+                )
+            return {
+                "checkpoint_every_replicates": interval,
+                "recovery_cli_wall_time_ms": round(
+                    recovery_elapsed_ns / 1_000_000.0, 6
+                ),
+                "interruption": {
+                    **interruption,
+                    "pre_interruption_checkpoint_io": recorder.phase_summary(
+                        "max_window_interrupted_first_run"
+                    ),
+                },
+                "recovery": {
+                    **recorder.phase_summary("max_window_resume"),
+                    "attempt_records_after_recovery": final_attempts,
+                    "new_attempt_records_during_recovery": new_attempts,
+                    "uncommitted_attempts_replayed": interruption[
+                        "uncommitted_attempt_records"
+                    ],
+                    "attempt_records_sha256": final_digest,
+                    "matches_uninterrupted_attempt_records": matches_baseline,
+                    "resume_count": final_checkpoint["resume_count"],
+                    "final_checkpoint_file_bytes": checkpoint_path.stat().st_size,
+                    "status": final_checkpoint["status"],
+                },
+            }
+        finally:
+            precision_module.assess_bootstrap_profile_precision = original_assessment
+
 def run_benchmark(
     case_path: Path = _DEFAULT_CASE,
     intervals: list[int] | None = None,
@@ -350,9 +514,18 @@ def run_benchmark(
 
     complete_runs = []
     recovery_runs = []
+    maximum_window_recovery_runs = []
     for interval in intervals:
-        complete_runs.append(_run_complete_workload(case_path, interval))
+        complete = _run_complete_workload(case_path, interval)
+        complete_runs.append(complete)
         recovery_runs.append(_run_interruption_recovery(case_path, interval))
+        maximum_window_recovery_runs.append(
+            _run_max_window_interruption_recovery(
+                case_path,
+                interval,
+                complete["checkpoint"]["attempt_records_sha256"],
+            )
+        )
 
     return {
         "benchmark_version": 1,
@@ -376,6 +549,7 @@ def run_benchmark(
             "intervals": intervals,
             "complete_workload": "one fresh, complete precision CLI run per interval",
             "recovery_workload": "one controlled interruption at progress callback interval+1 after the updated cache contains the attempt but before the CLI checkpoint callback is invoked, then resume to COMPLETED",
+            "maximum_window_recovery_workload": "one additional interruption for each interval at progress callback k before the interval-k persistence callback is invoked; expect k attempts to be absent from the durable checkpoint, then resume and compare the canonical attempt-cache digest with the uninterrupted run",
             "interruption_semantics": "BaseException is raised inside the progress wrapper after the current attempt has been added to the in-memory cache but before the CLI persistence callback is invoked; it bypasses CLI Exception persistence and exercises durable-checkpoint recovery. It is not an OS SIGKILL or power-loss test.",
             "snapshot_write_bytes": "sum of actual checkpoint file sizes after every successful call to production _save_checkpoint_atomic",
             "save_wall_time": "sum of production checkpoint save function wall times, excluding CLI computation",
@@ -391,6 +565,7 @@ def run_benchmark(
         },
         "complete_runs": complete_runs,
         "interruption_recovery_runs": recovery_runs,
+        "maximum_window_interruption_recovery_runs": maximum_window_recovery_runs,
     }
 
 
