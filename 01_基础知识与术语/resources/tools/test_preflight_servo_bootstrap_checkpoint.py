@@ -70,7 +70,7 @@ class ReadOnlyCheckpointPreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory); path=root/"checkpoint.json"
             lock=path.with_name(path.name+".lock")
-            production._save_checkpoint_atomic(path,_checkpoint(case))
+            production._save_checkpoint_atomic(path,_checkpoint(case)); lock.touch()
             lock.unlink(); target=root/"other"; target.write_text("x",encoding="utf-8")
             lock.symlink_to(target)
             with self.assertRaises((OSError,RuntimeError,ValueError)):
