@@ -156,6 +156,8 @@ jobs:
 
       - name: Check servo run directory manifest schema JSON syntax
         run: python -m json.tool "01_基础知识与术语/resources/schemas/servo-run-directory-manifest-v1.schema.json" > /tmp/servo-run-directory-manifest-schema.json
+      - name: Check servo run archive manifest schema JSON syntax
+        run: python -m json.tool "01_基础知识与术语/resources/schemas/servo-run-archive-manifest-v1.schema.json" > /tmp/servo-run-archive-manifest-schema.json
 
       - name: Smoke-test unique servo run directory allocator
         run: |
