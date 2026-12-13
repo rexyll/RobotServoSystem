@@ -1,0 +1,3 @@
+scenario_id,writer_id,checkpoint_identity,output_identity,release_order,checkpoint_status,cli_exit_code,staged_json_valid,final_basename_owner,final_bytes_equal_writer_staged,writer_result_superseded
+SHARED-OUTPUT-01,writer-a,独立checkpoint-A,与writer-b相同规范化输出路径,1,COMPLETED,0,true,writer-b,false,true
+SHARED-OUTPUT-01,writer-b,独立checkpoint-B,与writer-a相同规范化输出路径,2,COMPLETED,0,true,writer-b,true,false
