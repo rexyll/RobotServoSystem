@@ -50,6 +50,22 @@
     },
     "restore_executed": {
       "const": false
+    },
+    "checkpoint_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "checkpoint_device": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "checkpoint_inode": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "checkpoint_size_bytes": {
+      "type": "integer",
+      "minimum": 0
     }
   },
   "additionalProperties": false
