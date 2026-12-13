@@ -150,24 +150,6 @@ jobs:
       - name: Check isolated run directory launcher shell syntax
         run: bash -n "01_基础知识与术语/resources/examples/servo-run-directory-launch-example-v1.sh"
 
-      - name: Smoke-test read-only servo run lifecycle inventory
-        run: |
-          python "01_基础知识与术语/resources/tools/inspect_servo_run_lifecycle.py" \
-            --runs-root "/tmp/servo-run-directory-smoke" \
-            > /tmp/servo-run-lifecycle-inventory.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          inventory = json.loads(Path("/tmp/servo-run-lifecycle-inventory.json").read_text(encoding="utf-8"))
-          assert inventory["read_only"] is True
-          assert inventory["run_count"] == 1
-          row = inventory["runs"][0]
-          assert row["state"] == "COMPLETED"
-          assert row["mutated"] is False
-          print(json.dumps({"run_count": inventory["run_count"], "state": row["state"], "recommendation": row["recommendation"]}, sort_keys=True))
-          PY
-
       - name: Check servo run directory manifest schema JSON syntax
         run: python -m json.tool "01_基础知识与术语/resources/schemas/servo-run-directory-manifest-v1.schema.json" > /tmp/servo-run-directory-manifest-schema.json
 
@@ -215,6 +197,24 @@ jobs:
           assert result["checkpointing"]["checkpoint_path"] == str(checkpoint_path.resolve())
           assert checkpoint["status"] == "COMPLETED"
           print(json.dumps({"result": str(result_path), "checkpoint": str(checkpoint_path), "status": checkpoint["status"]}, sort_keys=True))
+          PY
+
+      - name: Smoke-test read-only servo run lifecycle inventory
+        run: |
+          python "01_基础知识与术语/resources/tools/inspect_servo_run_lifecycle.py" \
+            --runs-root "/tmp/servo-run-directory-smoke" \
+            > /tmp/servo-run-lifecycle-inventory.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          inventory = json.loads(Path("/tmp/servo-run-lifecycle-inventory.json").read_text(encoding="utf-8"))
+          assert inventory["read_only"] is True
+          assert inventory["run_count"] == 1
+          row = inventory["runs"][0]
+          assert row["state"] == "COMPLETED"
+          assert row["mutated"] is False
+          print(json.dumps({"run_count": inventory["run_count"], "state": row["state"], "recommendation": row["recommendation"]}, sort_keys=True))
           PY
 
       - name: Test complete checkpoint snapshot benchmark helpers
