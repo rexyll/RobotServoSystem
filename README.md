@@ -609,8 +609,15 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 未修改 checkpoint v2、lock metadata v1、恢复协议或默认 interval；测试边界仍为本机 POSIX flock 合作进程。
 
 
-## 56.310 checkpoint 恢复期间 SIGINT 中断与状态一致性验证（CI 验证中）
+## 56.310 checkpoint 恢复期间 SIGINT 中断与状态一致性验证（CI 通过）
 - 新增正式 CLI 子进程测试：在初始 checkpoint 成功持久化并进入受控计算阶段后发送 SIGINT。
 - 验收进程非零退出、结果文件未发布、磁盘 checkpoint 保持最近一次提交的 IN_PROGRESS 状态且 resume_count 不变；进程退出后父进程可重新获取同一 sidecar flock。
 - 新增专题报告、策略验收 CSV、审计模板、时序图与 TaskplanRecord；FRACAS CI 增加专项测试步骤。
 - 本轮仅验证 POSIX 信号与 flock 的控制流，不代表真实计算任意指令点可中断或掉电持久性；不修改生产信号处理、checkpoint v2、lock metadata v1、默认 interval 或恢复协议。
+
+## 56.311 checkpoint 中断后的已提交 replicate 进度、重算边界与恢复结果一致性验证（CI 验证中）
+- 审计生产 CLI 默认 checkpoint interval=5 的回调持久化边界；本任务显式以 5 次为测试值，不修改默认值。
+- 新增双 CLI 子进程故障注入：第 7 个 replicate 完成后强制退出，磁盘 checkpoint 应仅保留已提交的前 5 条 attempt；恢复进程从第 6 条继续，重算剩余 15 条。
+- replicate attempt、observed fit 与 RNG state 通过真实增量校准器验证；最终断言 20 条记录、checkpoint COMPLETED、resume_count=1 与结果文件发布。
+- 新增专题报告、验收 CSV、审计模板、时序图和 TaskplanRecord；FRACAS CI 增加专项步骤。
+- 边界：本机 POSIX 进程异常退出测试，不代表系统掉电、网络文件系统、HIL 或实机验证；未修改 checkpoint v2、锁协议、默认 interval 或生产算法。
