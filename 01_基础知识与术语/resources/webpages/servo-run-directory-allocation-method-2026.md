@@ -53,6 +53,8 @@ python 01_基础知识与术语/resources/tools/servo_motor_thermal_profile_boot
 
 保存打印得到的 RUN_DIR 路径，作为本次执行实例的操作入口。启动器每次调用分配器都会创建一个新的运行目录；不要为了恢复而再次分配。
 
+可直接查看并执行 `resources/examples/servo-run-directory-launch-example-v1.sh`，其参数依次为输入 JSON 和 runs root。脚本只演示首次分配与首次执行；发生失败后必须保留打印出的原 RUN_DIR，按下文方式直接重用原路径，不要重新运行分配器。
+
 ## 中断后的恢复
 
 恢复同一次计算时，直接重用该运行目录中的三个固定路径：
