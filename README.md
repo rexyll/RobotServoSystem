@@ -637,7 +637,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - evidence manifest 仅为测试/审计侧车，未进入生产 checkpoint 或恢复决策；未修改 checkpoint v2 schema、锁协议、默认 interval、生产算法。inode 仅在有限文件系统上下文内有意义，未签名 manifest 不提供不可抵赖性；不代表掉电、NFS/SMB、HIL 或实机验证。
 - CI：Run #49106666173 success（Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 全部通过）。
 
-## 56.314 checkpoint 多次中断恢复与随机状态确定性一致性验证（CI 验证中）
+## 56.314 checkpoint 多次中断恢复与随机状态确定性一致性验证（CI 通过）
 - 新增多进程测试：第 7 条 attempt 后第一次退出，验证磁盘仅提交 5 条；恢复后第 12 条再次退出，验证磁盘仅提交 10 条；第二次恢复后完成 20 条，resume_count=2。
 - 使用同一输入运行不中断基线，对比最终 attempt_records、RNG state、observed fit 与 bootstrap 统计量数量，验证多次恢复的确定性一致性。
 - 专题报告、验收 CSV、审计模板、时序图和每日任务记录已归档；FRACAS CI 新增自动测试步骤。
