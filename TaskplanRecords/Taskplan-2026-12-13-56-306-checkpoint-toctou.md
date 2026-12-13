@@ -11,3 +11,7 @@
 - 预检快照不是生产恢复授权令牌；生产 loader 再次读取与校验是最终门槛。
 - 测试覆盖本机 POSIX flock 合作进程模型，不代表跨主机/NFS/SMB 租约或防御同 UID/root 恶意写入。
 - 不修改 checkpoint v2 schema、生产恢复协议或 V1.0 章节/任务基线。
+
+## CI 验证结果
+- GitHub Actions Run #49097528747：success；Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 全部通过。
+- 只读预检单测、结果 schema JSON 检查、恢复副本预检 smoke 全部通过。
