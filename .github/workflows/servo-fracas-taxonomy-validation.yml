@@ -930,11 +930,13 @@ jobs:
           root = Path(os.environ["RESULT_DIR"])
           results = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(root.glob("*.json"))]
           expected = {"linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64"}
-          observed = {item["consumer_machine"]: item for item in results}
+          observed = {(item["consumer_system"], item["consumer_machine"]): item for item in results}
           assert len(results) == 4, len(results)
-          assert set(observed) == expected, {k: v.get("consumer_system") for k, v in observed.items()}
+          expected_platforms = {("Linux", "x86_64"), ("Linux", "aarch64"), ("Darwin", "x86_64"), ("Darwin", "arm64")}
+          assert set(observed) == expected_platforms, observed.keys()
           hashes = set()
-          for machine, item in observed.items():
+          for platform_key, item in observed.items():
+              machine = "/".join(platform_key)
               assert item["consumer_environment"] == {
                   "python_implementation": "CPython",
                   "python_version": [3, 12, 16],
@@ -954,7 +956,7 @@ jobs:
                       "machine": item["consumer_machine"],
                       "outcome": item["outcome"],
                       "resume_count_in_memory": item["resume_count_in_memory"],
-                  } for machine, item in sorted(observed.items())
+                  } for machine, item in sorted((("/".join(k), v) for k, v in observed.items()))
               },
               "same_checkpoint_sha256": next(iter(hashes)),
               "all_consumers_accepted": True,
