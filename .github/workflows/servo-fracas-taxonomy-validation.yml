@@ -663,3 +663,87 @@ jobs:
             "windows":"not_supported_by_current_POSIX_lock_implementation"}
           print(json.dumps(summary,ensure_ascii=False,sort_keys=True,indent=2))
           PY
+
+  python-version-architecture-numerics:
+    name: Python and CPU architecture observations (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, python: '3.10' }
+          - { os: ubuntu-24.04, python: '3.11' }
+          - { os: ubuntu-24.04, python: '3.12' }
+          - { os: ubuntu-24.04, python: '3.13' }
+          - { os: ubuntu-24.04, python: '3.14' }
+          - { os: ubuntu-24.04-arm, python: '3.12' }
+          - { os: ubuntu-24.04-arm, python: '3.14' }
+          - { os: macos-15-intel, python: '3.12' }
+          - { os: macos-15-intel, python: '3.14' }
+          - { os: macos-15, python: '3.12' }
+          - { os: macos-15, python: '3.14' }
+          - { os: windows-2025, python: '3.12' }
+          - { os: windows-2025, python: '3.14' }
+          - { os: windows-11-arm, python: '3.12' }
+          - { os: windows-11-arm, python: '3.14' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ contains(matrix.os, '-arm') && 'arm64' || 'x64' }}
+      - name: Collect numerical and checkpoint environment observations
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python probe_servo_cross_platform_numerics.py --output "${{ runner.temp }}/servo-python-architecture-${{ matrix.os }}-py${{ matrix.python }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: servo-python-architecture-${{ matrix.os }}-py${{ matrix.python }}
+          path: ${{ runner.temp }}/servo-python-architecture-${{ matrix.os }}-py${{ matrix.python }}.json
+          if-no-files-found: error
+          retention-days: 30
+
+  compare-python-version-architecture-observations:
+    name: Compare Python version and CPU architecture observations
+    needs: python-version-architecture-numerics
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: servo-python-architecture-*
+          path: ${{ runner.temp }}/servo-python-architecture
+          merge-multiple: true
+      - name: Compare numeric fields and summarize environment coverage
+        env:
+          OBSERVATION_DIR: ${{ runner.temp }}/servo-python-architecture
+        run: |
+          python - <<'PY'
+          import json, math, os
+          from pathlib import Path
+          root=Path(os.environ['OBSERVATION_DIR'])
+          observations=[]
+          for path in sorted(root.glob('*.json')):
+              item=json.loads(path.read_text(encoding='utf-8'))
+              observations.append(item)
+          assert len(observations)==15, len(observations)
+          reference=next(x for x in observations if x['environment']['sys_platform']=='linux' and x['environment']['machine'].lower() in ('x86_64','amd64') and x['environment']['python_version'].startswith('3.12.'))
+          tolerance={'relative':1e-9,'absolute':1e-10}
+          summary={'observation_count':len(observations),'reference_environment':reference['environment'],'tolerance':tolerance,'comparisons':[],'checkpoint_restore':[]}
+          for item in observations:
+              env=item['environment']; label=f"{env['sys_platform']}/{env['machine']}/Python-{env['python_version']}"
+              entry={'label':label,'sections':{}}
+              for section in ('thermal','bootstrap'):
+                  ref=reference['numeric_observations'][section]
+                  values=item['numeric_observations'][section]
+                  assert set(values)==set(ref),(label,section,sorted(set(ref)^set(values)))
+                  exact=0; max_abs=0.0; max_scaled_rel=0.0
+                  for key,left in ref.items():
+                      right=values[key]; exact += left['hex']==right['hex']
+                      a,b=left['value'],right['value']; delta=abs(a-b)
+                      max_abs=max(max_abs,delta); max_scaled_rel=max(max_scaled_rel,delta/max(abs(a),abs(b),1.0))
+                      assert math.isclose(a,b,rel_tol=tolerance['relative'],abs_tol=tolerance['absolute']),(label,section,key,a,b)
+                  entry['sections'][section]={'numeric_fields':len(ref),'bitwise_equal_fields':exact,'tolerance_equal_fields':len(ref),'max_absolute_difference':max_abs,'max_scaled_relative_difference':max_scaled_rel}
+              summary['comparisons'].append(entry)
+              cp=item['checkpoint_restore']
+              summary['checkpoint_restore'].append({'label':label,'supported':cp['supported'],'resume_count':cp.get('resume_count'),'rng_state_sha256':cp.get('rng_state_sha256')})
+          print(json.dumps(summary,ensure_ascii=False,sort_keys=True,indent=2))
+          PY
