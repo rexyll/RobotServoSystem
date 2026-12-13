@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant P as 保存子进程
+    participant T as 临时checkpoint
+    participant D as 目标目录
+    participant R as 恢复进程
+    P->>T: 创建、写入完整payload
+    P->>T: fsync临时文件
+    P->>D: 验证父目录与目标inode
+    alt replace之前异常退出
+        P--xP: os._exit(86)
+        Note over D: 旧checkpoint字节保持不变
+        Note over T: 临时文件可能遗留
+        R->>D: 生产loader读取目标
+        D-->>R: 旧版本，完整性有效
+        R->>T: 忽略临时文件
+    else replace之后、目录同步之前异常退出
+        P->>D: os.replace(临时文件, checkpoint)
+        Note over D: 新版本当前可见，目录持久性未确认
+        P--xP: os._exit(87)，未执行目录fsync
+        R->>D: 生产loader读取目标
+        D-->>R: 新版本，完整性有效
+    end
