@@ -691,7 +691,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-          architecture: ${{ contains(matrix.os, '-arm') && 'arm64' || 'x64' }}
+          architecture: ${{ (matrix.os == 'macos-15' || contains(matrix.os, '-arm')) && 'arm64' || 'x64' }}
       - name: Collect numerical and checkpoint environment observations
         working-directory: 01_基础知识与术语/resources/tools
         run: python probe_servo_cross_platform_numerics.py --output "${{ runner.temp }}/servo-python-architecture-${{ matrix.os }}-py${{ matrix.python }}.json"
