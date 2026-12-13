@@ -201,7 +201,7 @@ def _run_one(stage: str) -> dict:
             )
             if not was_resumed:
                 raise RuntimeError(f"{stage} checkpoint could not be resumed")
-            expected_resume_count = 73 if new_visible else 1
+            expected_resume_count = 74 if new_visible else 1
             if recovered["resume_count"] != expected_resume_count:
                 raise RuntimeError(
                     f"{stage} recovered resume_count={recovered['resume_count']}, "
