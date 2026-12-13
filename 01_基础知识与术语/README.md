@@ -2093,3 +2093,13 @@
 - 同一计算恢复时必须复用同一 run directory，不得重新分配；不同计算使用不同目录。manifest 只描述目录与输入，不承担多文件事务或最终结果完整性证明。
 - 新增 manifest v1 schema、8 项单测、CI allocator smoke、实际 CLI 端到端 smoke、首次执行 shell 示例、目录布局 CSV/模板、方法说明和 Mermaid 图；日志创建前设置 `umask 077`。
 - 资源：resources/tools/prepare_servo_run_directory.py、resources/tools/test_prepare_servo_run_directory.py、resources/schemas/servo-run-directory-manifest-v1.schema.json、resources/examples/servo-run-directory-launch-example-v1.sh、resources/datasets/servo-run-directory-layout-contract-56-301.csv、resources/templates/servo-run-directory-inventory-template-56-301.csv、resources/webpages/servo-run-directory-allocation-method-2026.md、resources/diagrams/servo-run-directory-layout-56-301.mmd。
+
+
+## 56.302 运行目录生命周期、保留期限与清理保护
+- 新增 resources/tools/inspect_servo_run_lifecycle.py，只读盘点运行目录；不删除、不移动、不压缩、不改写。
+- 通过 checkpoint sidecar 的非阻塞 flock 识别当前锁状态。ACTIVE_LOCKED 不可清理；LOCK_STATE_UNCERTAIN、UNKNOWN 和完成证据不一致均保留并人工审查。
+- COMPLETED 要求 checkpoint.status 与 output.checkpointing.status 均为 COMPLETED，且 output.checkpoint_path 精确指向本目录 checkpoint。
+- 默认审查阈值：完成态 30 天；未启动或中断/空闲态 90 天。阈值只触发人工审查，不是自动删除期限。
+- 新增 10 项单测、inventory v1 schema、保留策略 CSV、审计模板、方法说明、状态机图和 CI 只读 smoke。
+- 归档要求先停止运行，复制整个目录，生成逐文件 SHA-256 清单并验证归档副本；本轮不提供自动归档或 prune。
+- 资源：resources/tools/inspect_servo_run_lifecycle.py、resources/tools/test_inspect_servo_run_lifecycle.py、resources/schemas/servo-run-lifecycle-inventory-v1.schema.json、resources/datasets/servo-run-lifecycle-retention-policy-56-302.csv、resources/templates/servo-run-lifecycle-inventory-template-56-302.csv、resources/webpages/servo-run-lifecycle-retention-method-2026.md、resources/diagrams/servo-run-lifecycle-state-machine-56-302.mmd。
