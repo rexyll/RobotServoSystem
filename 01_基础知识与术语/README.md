@@ -2042,3 +2042,12 @@
 - CI Run 49059849031：Linux checkpoint suite 110/110、interval helper 7/7，完整/恢复 benchmark success；macOS directory fsync portability、Windows dir_fd capability probe success。
 - 归档：报告 01.01_补充研究_56.295_checkpoint最大未持久化工作窗口与原子保存故障边界.md；数据 resources/datasets/servo-checkpoint-max-window-recovery-56-295.csv；方法 resources/webpages/servo-checkpoint-max-window-failure-boundary-method-2026.md；流程 resources/diagrams/servo-checkpoint-max-window-failure-boundary-flow-56-295.mmd。
 - 不变项：checkpoint v2、lock metadata v1、flock、durability policy、默认 interval=5、V1.0冻结基线23/269；无生产逻辑改动。
+
+
+## 56.296 checkpoint 原子保存提交阶段故障矩阵
+- 新增 resources/tools/benchmark_servo_checkpoint_atomic_save_fault_matrix.py，直接使用生产 checkpoint lock、load、atomic save 函数执行六个场景：成功控制组、临时文件创建、17-byte partial write、临时文件 fsync、replace、replace 后父目录 fsync。
+- temporary_create / temporary_partial_write / temporary_file_sync / replace 四类 replace 前 EIO 均保持旧 checkpoint 880 bytes 原样；新 marker 不可见；loader 可恢复；无 temp 残留。
+- parent_directory_sync 在 replace 后注入 EIO：新 checkpoint 881 bytes 已可见且 integrity valid；loader 可恢复；这代表 visible commit / durability unconfirmed，而不是 no-commit。
+- 所有六个场景的 integrity 验证和 loader reload 均通过，temp 残留为 0。CI Run 49078835977 三个 jobs 全部 success：Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe；checkpoint suite 110/110，interval helper 7/7，fault matrix 6/6。
+- 归档：01.01_补充研究_56.296_checkpoint原子保存提交阶段故障矩阵.md；CSV resources/datasets/servo-checkpoint-atomic-save-fault-matrix-56-296.csv；template resources/templates/servo-checkpoint-atomic-save-fault-matrix-template.csv；方法 resources/webpages/servo-checkpoint-atomic-save-fault-matrix-method-2026.md；流程 resources/diagrams/servo-checkpoint-atomic-save-fault-matrix-56-296.mmd。
+- 不变项：生产 checkpoint save/load、v2 schema、lock metadata v1、flock、durability policy、默认 interval=5、V1.0 冻结基线 23/269 均未修改。
