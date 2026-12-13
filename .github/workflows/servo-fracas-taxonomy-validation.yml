@@ -177,6 +177,10 @@ jobs:
       - name: Test checkpoint recovery evidence-chain binding and rejection paths
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_recovery_evidence_chain.py
+      - name: Test corrupted checkpoint rejection and immutable evidence preservation
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_corruption_rejection.py
+
       - name: Test deterministic replicate state across repeated checkpoint resumes
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_multi_resume_determinism.py
