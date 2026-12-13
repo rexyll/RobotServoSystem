@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant P as Parent test
+    participant C as CLI child
+    participant L as Checkpoint loader
+    participant K as Kernel flock
+    participant D as Checkpoint disk
+    P->>C: launch CLI
+    C->>K: acquire LOCK_EX|LOCK_NB
+    K-->>C: acquired
+    C->>L: load/create checkpoint
+    L->>D: atomic save IN_PROGRESS
+    D-->>C: durable save returned
+    C->>C: enter calculation (controlled block)
+    P->>C: SIGINT
+    Note over C: KeyboardInterrupt escapes Exception handler
+    C-->>P: process exits nonzero
+    K-->>K: kernel releases flock on FD close
+    P->>D: inspect checkpoint and output
+    D-->>P: IN_PROGRESS; no result publication
+    P->>K: reacquire same sidecar flock
+    K-->>P: acquired
