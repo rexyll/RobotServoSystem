@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only compatibility preflight for a thermal-bootstrap checkpoint."""
 from __future__ import annotations
-import argparse, fcntl, hashlib, json, os, stat
+import argparse, fcntl, json, os, stat
 from contextlib import contextmanager
 from pathlib import Path
 import servo_motor_thermal_profile_bootstrap_precision as production
@@ -38,9 +38,7 @@ def _locked_checkpoint_snapshot(path):
             if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
                 raise ValueError("checkpoint must remain a regular single-link file")
             snapshot = {
-                "checkpoint_sha256": hashlib.sha256(
-                    production._canonical_json_bytes(checkpoint)
-                ).hexdigest(),
+                "checkpoint_sha256": production._canonical_sha256(checkpoint),
                 "checkpoint_device": info.st_dev,
                 "checkpoint_inode": info.st_ino,
                 "checkpoint_size_bytes": info.st_size,
