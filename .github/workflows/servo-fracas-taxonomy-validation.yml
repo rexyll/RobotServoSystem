@@ -172,6 +172,27 @@ jobs:
           assert manifest["input_json_sha256"] == result["input_json_sha256"]
           print(json.dumps(result, ensure_ascii=False, sort_keys=True))
           PY
+          RUN_DIR="$(python -c 'import json; print(json.load(open("/tmp/servo-run-directory-smoke.json", encoding="utf-8"))["run_directory"])')"
+          python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" \
+            "$RUN_DIR/input/case.json" \
+            --checkpoint "$RUN_DIR/checkpoint/bootstrap-checkpoint.json" \
+            --output "$RUN_DIR/output/result.json" \
+            > "$RUN_DIR/logs/stdout.log" \
+            2> "$RUN_DIR/logs/stderr.log"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          run_dir = Path(json.load(open("/tmp/servo-run-directory-smoke.json", encoding="utf-8"))["run_directory"])
+          result_path = run_dir / "output" / "result.json"
+          checkpoint_path = run_dir / "checkpoint" / "bootstrap-checkpoint.json"
+          result = json.loads(result_path.read_text(encoding="utf-8"))
+          checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+          assert result["checkpointing"]["status"] == "COMPLETED"
+          assert result["checkpointing"]["checkpoint_path"] == str(checkpoint_path.resolve())
+          assert checkpoint["status"] == "COMPLETED"
+          print(json.dumps({"result": str(result_path), "checkpoint": str(checkpoint_path), "status": checkpoint["status"]}, sort_keys=True))
+          PY
 
       - name: Test complete checkpoint snapshot benchmark helpers
         working-directory: 01_基础知识与术语/resources/tools
