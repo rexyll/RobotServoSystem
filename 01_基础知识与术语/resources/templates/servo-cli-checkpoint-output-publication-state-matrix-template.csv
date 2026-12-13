@@ -1,0 +1,2 @@
+state_id,stage,failure_or_race,requested_output_after_event,previous_output_preserved,checkpoint_state,output_directory_sync,cli_or_process_outcome,consumer_interpretation,recovery_or_acceptance_rule,evidence_kind,evidence_test
+,,,,,,,,,,,

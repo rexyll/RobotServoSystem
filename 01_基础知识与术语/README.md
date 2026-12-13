@@ -2069,3 +2069,10 @@
 - 首轮 macOS 测试发现 `/var` / `/private/var` canonical path 期望差异，测试改为比较 `Path.resolve()`；无生产逻辑改动。
 - CI 最终全部通过：Run 49080713732 三 jobs success，Linux checkpoint 110/110；Run 49080713737 Linux/macOS/Windows 2022/Windows latest 四 jobs success。
 - 资源：`resources/datasets/servo-checkpoint-post-output-fsync-retry-56-298.csv`、`resources/templates/servo-checkpoint-post-output-fsync-retry-template.csv`、`resources/webpages/servo-checkpoint-post-output-fsync-retry-method-2026.md`、`resources/diagrams/servo-checkpoint-post-output-fsync-retry-56-298.mmd`。
+
+
+## 56.299 CLI checkpoint 与结果文件跨阶段故障状态矩阵
+- 归并 56.283–56.298 的 CLI/checkpoint/output 故障证据为 S0–S7，明确区分 replace 前旧文件保留、replace 后新文件可见但目录持久性未确认、fsync 成功但 close 报错、父目录移动和并发 last-writer-wins。
+- 消费者验收：CLI 非零时不凭文件存在性认定新结果；重新验证 checkpoint 与输出路径，必要时从已验证 COMPLETED checkpoint 重试。
+- checkpoint 与 output JSON 是两个独立原子发布对象；历史结果保留采用唯一输出路径，不依赖共享 basename。
+- 资源：`resources/datasets/servo-cli-checkpoint-output-publication-state-matrix-56-299.csv`、`resources/templates/servo-cli-checkpoint-output-publication-state-matrix-template.csv`、`resources/webpages/servo-cli-checkpoint-output-consumer-acceptance-method-2026.md`、`resources/diagrams/servo-cli-checkpoint-output-publication-state-matrix-56-299.mmd`。

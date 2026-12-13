@@ -1,0 +1,24 @@
+flowchart TD
+    A["COMPLETED checkpoint saved"] --> B["Output publication begins"]
+    B --> C["Create/write output temp"]
+    C --> D["fsync output temp"]
+    D --> E["Check parent and target identity"]
+    E --> F["os.replace output basename"]
+    F --> G["fsync parent directory"]
+    G --> H["Verify parent path"]
+    H --> I["CLI returns success"]
+    C -.->|S1 temp fsync EIO| J["Old output preserved"]
+    E -.->|S2 replace EIO| J
+    F -.->|S3 parent fsync EIO| K["New output visible; durability unconfirmed"]
+    G -.->|S4 close error after successful fsync| L["New output visible; sync recorded successful; CLI error"]
+    D -.->|S5 parent moved during temp sync| M["Abort before replace; old output in displaced directory"]
+    F -.->|S6 parent moved during replace| N["New output in displaced directory; requested path empty"]
+    E -.->|S7 concurrent target write after stat| O["Final replace wins; not compare-and-swap"]
+    J --> P["Inspect current output and checkpoint"]
+    K --> P
+    L --> P
+    M --> P
+    N --> P
+    O --> P
+    P --> Q["If checkpoint validates as COMPLETED, retry same run"]
+    Q --> R["Reuse cache and republish; do not assume cross-file transaction"]

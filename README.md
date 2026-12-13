@@ -520,3 +520,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增断言确认完整 replicate_cache 相等、attempt record 数量保持、retry 不执行 bootstrap simulations；原始 JSON bytes 因恢复进程元数据变化而不同是预期行为。
 - CI：Run 49080713732 三个 jobs 全部 success，Linux checkpoint 110/110；Run 49080713737 Linux/macOS POSIX 与 Windows 2022/latest 四个 jobs 全部 success。
 - 报告：`01_基础知识与术语/01.01_补充研究_56.298_checkpoint恢复完成与结果文件发布之间的跨进程故障窗口.md`；数据：`01_基础知识与术语/resources/datasets/servo-checkpoint-post-output-fsync-retry-56-298.csv`。
+
+
+## 56.299 CLI checkpoint 与结果文件跨阶段故障状态矩阵
+- 汇总 S0–S7：完成 checkpoint 后 SIGKILL；结果 temp fsync / replace 前失败保留旧文件；replace 后目录 fsync EIO 新文件可见但持久性未确认；fsync 成功后 close 错误；父目录移动造成 displaced-directory 提交；最后 stat 后竞争写入 last-writer-wins。
+- 消费者规则：CLI 非零时不能按返回码或 basename 存在性推断结果状态；检查输出路径与 checkpoint，必要时基于已验证 COMPLETED checkpoint 重试。
+- checkpoint 与结果 JSON 是两个独立原子发布对象，不构成跨文件事务；需要保留历史输出时采用每次运行唯一目标路径。
+- 报告：`01_基础知识与术语/01.01_补充研究_56.299_CLIcheckpoint与结果文件跨阶段故障状态矩阵及消费者验收规则.md`；数据：`01_基础知识与术语/resources/datasets/servo-cli-checkpoint-output-publication-state-matrix-56-299.csv`。
