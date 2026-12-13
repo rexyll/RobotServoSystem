@@ -2208,3 +2208,5 @@
 
 
 - 2026-12-13 内部研究游标推进至56.316：审计 checkpoint 数值环境兼容边界。当前指纹仅含 Python 实现/版本及 RNG 状态版本；相关源码依赖链为标准库路径，未发现 NumPy/SciPy/BLAS/LAPACK 直接依赖。新增 mock 元数据差异恢复边界测试并接入 FRACAS CI；此测试不模拟真实异构硬件，也不证明跨平台数值等价。生产指纹、checkpoint v2 与恢复策略未修改。
+
+- 56.316 验收：FRACAS CI Run [#49110628734](https://github.com/rexyll/RobotServoSystem/actions/runs/49110628734) 三个 jobs 全部 success；新增数值环境兼容边界测试通过。mock 元数据差异只证明当前指纹未覆盖这些字段，不作为真实异构平台数值一致性证据。
