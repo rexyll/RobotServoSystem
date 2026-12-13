@@ -1,0 +1,14 @@
+flowchart TD
+    A[启动 CLI：attempt 0] --> B[执行到 attempt 7]
+    B --> C[checkpoint 仅提交 5 条]
+    C --> D[进程异常退出 1]
+    D --> E[恢复：resume_count 1]
+    E --> F[执行到 attempt 12]
+    F --> G[checkpoint 仅提交 10 条]
+    G --> H[进程异常退出 2]
+    H --> I[再次恢复：resume_count 2]
+    I --> J[完成 20 条并发布结果]
+    J --> K[与不中断基线比较 attempts / RNG / observed]
+    K --> L{完全一致?}
+    L -- 是 --> M[通过]
+    L -- 否 --> N[定位状态恢复或确定性偏差]
