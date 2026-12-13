@@ -1,0 +1,19 @@
+flowchart TD
+  A[Select run directory] --> B{Real directory?}
+  B -- No --> X[Refuse]
+  B -- Yes --> C{Existing safe lock sidecar?}
+  C -- No --> X
+  C -- Yes --> D[Acquire nonblocking exclusive flock]
+  D --> E{Lock acquired?}
+  E -- No --> X
+  E -- Yes --> F[Validate manifest input digest and COMPLETED evidence]
+  F --> G{Evidence valid?}
+  G -- No --> X
+  G -- Yes --> H[Enumerate regular files and SHA-256]
+  H --> I[Create TAR outside source]
+  I --> J[Verify members and per-file hashes]
+  J --> K[Extract to isolated staging directory]
+  K --> L[Verify restored paths sizes and hashes]
+  L --> M[Publish restore rehearsal directory]
+  M --> N[Record relocation-required status]
+  N --> O[Keep source unchanged]
