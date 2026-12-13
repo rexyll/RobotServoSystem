@@ -9,6 +9,7 @@
 - CI 增加单测、schema JSON 检查及重映射恢复副本上的预检 smoke。
 
 ## 验证边界
-- 当前仅建立预检资格判定；尚未调用生产 loader 执行实际恢复。
+- CI 在预检通过后将重映射副本再次复制到临时隔离目录，调用生产 CLI 执行实际恢复路径；验证 resumed_existing_checkpoint=true、resume_count 增加 1、checkpoint 最终 COMPLETED。源归档与预检对象不变。
+- CI Run 49096535313：Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 三个 jobs 全部 success。
 - CI synthetic fixture 不代表物理电机、HIL、真实掉电或跨主机锁验证。
 - 未修改 checkpoint v2 schema、生产 loader、checkpoint protocol、默认 checkpoint interval 或 V1.0 23章/269任务冻结基线。
