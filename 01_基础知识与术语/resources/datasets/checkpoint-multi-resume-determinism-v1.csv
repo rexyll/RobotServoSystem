@@ -1,0 +1,4 @@
+scenario,crash_after_attempt,total_durable_attempts,resume_count,final_status,result_published,baseline_attempts_equal,baseline_rng_equal,baseline_observed_equal
+crash_1,7,5,0,IN_PROGRESS,false,not_applicable,not_applicable,not_applicable
+crash_2,12,10,1,IN_PROGRESS,false,not_applicable,not_applicable,not_applicable
+final_resume,none,20,2,COMPLETED,true,true,true,true
