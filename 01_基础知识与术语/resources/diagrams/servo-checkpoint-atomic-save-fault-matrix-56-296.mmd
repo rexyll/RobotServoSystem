@@ -1,0 +1,23 @@
+flowchart TD
+    A[Acquire checkpoint lock] --> B[Load fresh checkpoint]
+    B --> C[Persist baseline version]
+    C --> D[Prepare modified checkpoint]
+    D --> E{Inject failure stage}
+    E -->|Temp create| F[Create temp fails]
+    E -->|Partial write| G[Temp partially written then fails]
+    E -->|File fsync| H[Temp file sync fails]
+    E -->|Replace| I[Atomic replace fails]
+    E -->|Parent dir fsync| J[Replace succeeds then directory sync fails]
+    E -->|Control| K[Replace and directory sync succeed]
+    F --> L[Old target remains visible]
+    G --> L
+    H --> L
+    I --> L
+    J --> M[New target is visible]
+    K --> N[Successful commit]
+    L --> O[Check exact bytes, temp cleanup, digest, reload]
+    M --> P[Check new marker, digest, temp cleanup, reload]
+    N --> Q[Check new marker, digest, temp cleanup, reload]
+    O --> R[Classify: no commit]
+    P --> S[Classify: visible commit, durability unconfirmed]
+    Q --> T[Classify: successful save]
