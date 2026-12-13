@@ -1,0 +1,2 @@
+audit_id,run_directory_id,input_json_sha256,checkpoint_path,checkpoint_sha256,preflight_timestamp_utc,validation_status,reasons,checkpoint_status,resume_count_before,replicate_cache_entries,replicate_attempt_records,read_only,restore_executed,operator,notes
+,,,,,,,,,,,,true,false,,
