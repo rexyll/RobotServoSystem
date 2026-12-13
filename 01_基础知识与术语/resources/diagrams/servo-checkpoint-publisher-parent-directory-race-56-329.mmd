@@ -1,0 +1,8 @@
+flowchart TD
+ A[打开并校验 staging] --> B{发布方式}
+ B -->|路径字符串| C[父目录路径被替换]
+ C --> D[同一路径指向新目录]
+ D --> E[replace 被重定向]
+ B -->|固定 dirfd| F[父目录路径被替换]
+ F --> G[dirfd 仍引用原目录对象]
+ G --> H[相对 replace 发布到原目录]

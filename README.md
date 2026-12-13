@@ -729,3 +729,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.328 checkpoint 接收端发布符号链接与硬链接边界验证
 - 新增发布路径链接边界测试：拒绝 staging 符号链接和硬链接；验证 destination 为符号链接时原子替换目录项而不修改外部 referent；验证普通单链接 staging 发布。
 - 该验证使用独立测试侧发布器，不代表生产接收服务已具备相同防护；lstat 与 replace 之间仍存在 TOCTOU 窗口。仅覆盖 POSIX 本地文件系统，未修改生产 checkpoint 协议或默认 interval。
+
+## 56.329 checkpoint 接收端发布父目录替换竞态与 dirfd 锚定验证
+- 新增确定性竞态测试：staging 校验后替换接收父目录，复现路径字符串发布被重定向到新目录；对照验证使用目录 fd 和 src_dir_fd/dst_dir_fd 后仍发布到最初打开的目录对象。
+- 新增专题报告、CSV、审计模板、流程图和每日记录，并接入 FRACAS CI。
+- 结论是路径字符串操作存在父目录替换窗口；dirfd 锚定可在本测试模型中固定目录对象。测试侧模型不代表生产服务已有该防护；仅覆盖支持 dir_fd 相对 replace 的 POSIX runner，不代表 NFS/SMB、掉电或实机验证。未修改生产 checkpoint schema、锁协议、完整性算法、恢复策略或默认 interval。

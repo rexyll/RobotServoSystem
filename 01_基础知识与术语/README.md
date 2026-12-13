@@ -2287,3 +2287,8 @@
 ## 56.328 checkpoint 接收端发布链接边界
 - 新增 `resources/tools/test_servo_checkpoint_publisher_link_boundaries.py`，验证拒绝 staging 符号链接/硬链接、destination 符号链接被替换而非跟随，以及普通单链接 staging 发布。
 - 独立测试侧发布器，不代表生产服务已有相同防护；lstat 与 replace 间仍有 TOCTOU 窗口。仅 POSIX 本地文件系统验证。
+
+## 56.329 checkpoint 接收端发布父目录替换竞态与 dirfd 锚定
+- 新增 resources/tools/test_servo_checkpoint_publisher_parent_directory_race.py：确定性复现父目录在校验后被替换时，路径字符串发布被重定向；使用固定目录 fd 与 dir_fd 相对 replace 后，发布仍落在最初打开的目录对象。
+- 报告、CSV、审计模板、流程图和每日任务记录已归档，测试接入 FRACAS workflow。
+- 仅为独立测试侧模型，不证明生产发布器具备 dirfd 防护；仅验证支持 dir_fd 相对 replace 的 POSIX 环境。未修改生产 checkpoint schema、锁协议、完整性算法、恢复策略或默认 interval。

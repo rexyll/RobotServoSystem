@@ -1,0 +1,3 @@
+case_id,scenario,expected,result
+56.329-01,parent_directory_replaced_after_path_validation,path_based_replace_redirected_to_replacement_directory,pass
+56.329-02,parent_directory_replaced_after_dirfd_open,dirfd_relative_replace_stays_on_original_directory_object,pass
