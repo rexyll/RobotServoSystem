@@ -1,4 +1,6 @@
 import json, os, tempfile, unittest
+from unittest import mock
+import fcntl
 from pathlib import Path
 import servo_motor_thermal_profile_bootstrap_precision as production
 import servo_motor_thermal_profile_bootstrap as bootstrap
@@ -62,6 +64,54 @@ class ReadOnlyCheckpointPreflightTests(unittest.TestCase):
             with production._checkpoint_lock(path,case) as parent_fd:
                 with self.assertRaisesRegex(ValueError,"does not match the current run definition"):
                     production._load_or_create_checkpoint(path,case,parent_dir_fd=parent_fd)
+
+    def test_lock_symlink_and_hardlink_are_rejected(self):
+        case=_case()
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); path=root/"checkpoint.json"
+            lock=path.with_name(path.name+".lock")
+            production._save_checkpoint_atomic(path,_checkpoint(case))
+            lock.unlink(); target=root/"other"; target.write_text("x",encoding="utf-8")
+            lock.symlink_to(target)
+            with self.assertRaises((OSError,RuntimeError,ValueError)):
+                with _locked_checkpoint_snapshot(path): pass
+            lock.unlink(); lock.write_text("",encoding="utf-8")
+            alias=root/"lock-alias"; os.link(lock,alias)
+            with self.assertRaisesRegex(RuntimeError,"hard link"):
+                with _locked_checkpoint_snapshot(path): pass
+
+    def test_lock_replacement_after_open_is_detected(self):
+        case=_case()
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"checkpoint.json"; lock=path.with_name(path.name+".lock")
+            production._save_checkpoint_atomic(path,_checkpoint(case)); lock.touch()
+            real_flock=fcntl.flock
+            def replace_then_lock(fd, operation):
+                if operation == (fcntl.LOCK_SH | fcntl.LOCK_NB):
+                    replacement=lock.with_suffix(".replacement")
+                    replacement.write_text("",encoding="utf-8")
+                    os.replace(replacement,lock)
+                return real_flock(fd,operation)
+            with mock.patch("preflight_servo_bootstrap_checkpoint.fcntl.flock",side_effect=replace_then_lock):
+                with self.assertRaisesRegex(RuntimeError,"sidecar path changed"):
+                    with _locked_checkpoint_snapshot(path): pass
+
+    def test_parent_directory_replacement_after_open_is_detected(self):
+        case=_case()
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); parent=root/"run"; parent.mkdir()
+            path=parent/"checkpoint.json"; lock=path.with_name(path.name+".lock")
+            production._save_checkpoint_atomic(path,_checkpoint(case)); lock.touch()
+            real_flock=fcntl.flock
+            moved=root/"run-original"
+            def move_parent_then_lock(fd, operation):
+                result=real_flock(fd,operation)
+                if operation == (fcntl.LOCK_SH | fcntl.LOCK_NB):
+                    parent.rename(moved); parent.mkdir()
+                return result
+            with mock.patch("preflight_servo_bootstrap_checkpoint.fcntl.flock",side_effect=move_parent_then_lock):
+                with self.assertRaisesRegex(RuntimeError,"parent directory changed"):
+                    with _locked_checkpoint_snapshot(path): pass
 
     def test_invalid_rng_state_is_incompatible(self):
         checkpoint=_checkpoint(_case())
