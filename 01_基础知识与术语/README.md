@@ -2252,3 +2252,10 @@
 - 专题报告：`01.01_补充研究_56.321_checkpoint跨架构恢复后的随机数状态延续与增量计算一致性验证.md`；CSV、审计模板、流程图位于 resources 对应目录。
 - CI Run [#49117654272](https://github.com/rexyll/RobotServoSystem/actions/runs/49117654272) 四个平台续算与聚合成功；完整 workflow最终结果以run页面为准。
 - 仅覆盖当前合成输入、CPython 3.12.10及托管runner；不代表任意输入/运行时/架构的普遍保证，不涉及掉电、Windows文件交接、NFS/SMB、HIL或实机。生产 checkpoint schema、指纹、锁协议、恢复策略、PRNG算法和默认interval未修改。
+
+## 56.322 checkpoint 跨架构恢复后再次中断与二次恢复闭环验证
+- 扩展 `resources/tools/probe_servo_checkpoint_cross_arch_continuation.py`，支持 `multi-resume`：四个平台首次恢复后在第12条计算时退出，磁盘提交10条、`IN_PROGRESS`、`resume_count=1)，且不发布结果；第二次恢复完成20条，`COMPLETED`、`resume_count=2)，才发布最终结果。
+- Linux x86_64、Linux aarch64、macOS Intel x86_64、macOS Apple Silicon arm64 均通过；RNG state、attempt records、observed fit、Bootstrap统计量数量与各自不中断基线和跨平台结果精确一致。
+- 专题报告：`01.01_补充研究_56.322_checkpoint跨架构恢复后再次中断与二次恢复闭环验证.md`；CSV、审计模板、流程图位于 resources 对应目录。
+- FRACAS CI [Run #49118809622](https://github.com/rexyll/RobotServoSystem/actions/runs/49118809622)：42/42 jobs success。
+- 仅覆盖当前合成输入、CPython 3.12.10、四种托管 runner 和进程退出注入；不代表掉电/内核崩溃或任意平台/输入，不涉及Windows文件交接、NFS/SMB/HIL/实物机器人。生产 schema、指纹、锁协议、恢复策略、PRNG算法、默认interval及生产算法未修改。

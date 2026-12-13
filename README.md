@@ -696,3 +696,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 交接前 checkpoint SHA-256：`fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753`。恢复时生产 CLI 正常更新 checkpoint 为 COMPLETED，故恢复前后摘要变化是预期状态提交。
 - 专题报告、CSV、审计模板、流程图和 TaskplanRecord 已归档。FRACAS CI [Run #49117654272](https://github.com/rexyll/RobotServoSystem/actions/runs/49117654272)：四个平台续算及聚合比较成功。
 - 结果仅覆盖当前合成输入、CPython 3.12.10 和托管 runner，不外推任意 Python/CPU/libm/输入；Windows文件交接、掉电/NFS/SMB/HIL/实物机器人不在范围内。未修改生产 checkpoint schema、环境指纹、锁协议、恢复策略、PRNG 算法、默认 interval 或生产算法。
+
+## 56.322 checkpoint 跨架构恢复后再次中断与二次恢复闭环验证
+- 同一 Linux x86_64 / CPython 3.12.10 生产 checkpoint 交接给 Linux x86_64、Linux aarch64、macOS Intel x86_64、macOS Apple Silicon arm64 四个平台。各平台首次恢复后推进到第12条并注入进程退出；磁盘只提交10条，`IN_PROGRESS`、`resume_count=1`，没有发布结果。
+- 第二次恢复从10条前缀继续至20条，最终 `COMPLETED`、`resume_count=2)，才发布结果。四个平台 RNG state、attempt records、observed fit、Bootstrap统计量数量与不中断基线及彼此精确一致。
+- 生产 checkpoint SHA-256：`fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753`。专题报告、CSV、审计模板、流程图和 TaskplanRecord 已归档。
+- FRACAS CI [Run #49118809622](https://github.com/rexyll/RobotServoSystem/actions/runs/49118809622)：42/42 jobs success。
+- 仅覆盖当前合成输入、CPython 3.12.10、四种托管 runner 和进程退出注入；不代表掉电/内核崩溃、任意运行时/平台、Windows文件交接、NFS/SMB/HIL或实物机器人。生产 checkpoint schema、指纹、锁协议、恢复策略、PRNG算法、默认interval和生产算法未修改。

@@ -1,0 +1,5 @@
+platform,python_version,producer_checkpoint_sha256,first_resume_exit_code,first_resume_status,first_resume_committed_attempts,first_resume_count,result_published_after_first_resume,second_resume_exit_code,final_status,final_committed_attempts,final_resume_count,result_published_after_second_resume,rng_exact,attempts_exact,observed_fit_exact,bootstrap_statistics_count,cross_platform_exact
+Linux x86_64,3.12.10,fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753,86,IN_PROGRESS,10,1,false,0,COMPLETED,20,2,true,true,true,true,20,true
+Linux aarch64,3.12.10,fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753,86,IN_PROGRESS,10,1,false,0,COMPLETED,20,2,true,true,true,true,20,true
+macOS Intel x86_64,3.12.10,fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753,86,IN_PROGRESS,10,1,false,0,COMPLETED,20,2,true,true,true,true,20,true
+macOS Apple Silicon arm64,3.12.10,fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753,86,IN_PROGRESS,10,1,false,0,COMPLETED,20,2,true,true,true,true,20,true
