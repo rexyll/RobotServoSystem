@@ -290,7 +290,10 @@ jobs:
           assert result["validation_status"] == "RESUME_ELIGIBLE"
           assert result["read_only"] is True and result["restore_executed"] is False
           assert result["resume_count_before"] >= 0
-          print(json.dumps({"validation_status": result["validation_status"], "resume_count_before": result["resume_count_before"], "read_only": result["read_only"]}, sort_keys=True))
+          assert len(result["checkpoint_sha256"]) == 64
+          assert result["checkpoint_device"] >= 0 and result["checkpoint_inode"] > 0
+          assert result["checkpoint_size_bytes"] > 0
+          print(json.dumps({"validation_status": result["validation_status"], "resume_count_before": result["resume_count_before"], "checkpoint_inode": result["checkpoint_inode"], "checkpoint_sha256": result["checkpoint_sha256"], "read_only": result["read_only"]}, sort_keys=True))
           PY
           cp -a "$RELOCATED_DIR" /tmp/servo-run-actual-resume-copy
           ACTUAL_RESUME_DIR="/tmp/servo-run-actual-resume-copy"
