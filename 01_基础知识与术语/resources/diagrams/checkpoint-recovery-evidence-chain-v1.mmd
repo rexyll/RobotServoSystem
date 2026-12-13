@@ -1,0 +1,11 @@
+flowchart TD
+    A[读取 checkpoint 精确字节与 stat] --> B[生成独立 evidence manifest]
+    B --> C{文件摘要、身份与元数据一致?}
+    C -- 否 --> D[拒绝旧 evidence]
+    C -- 是 --> E[调用生产 checkpoint loader]
+    E --> F{payload integrity 通过?}
+    F -- 否 --> G[内容损坏 / 完整性拒绝]
+    F -- 是 --> H{run/source/environment 兼容?}
+    H -- 否 --> I[兼容性拒绝]
+    H -- 是 --> J[恢复并验证状态转换]
+    J --> K[记录恢复后的状态与重算边界]
