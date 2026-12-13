@@ -1050,9 +1050,10 @@ jobs:
           for key, result in observed.items():
               assert result["consumer_python"] == "3.12.10", (key, result["consumer_python"])
               assert result["resume_count"] == 1 and result["attempt_count"] == 20, (key, result)
-              assert result["checkpoint_bytes_unchanged_during_resume"] is True, (key, result)
+              assert result["checkpoint_bytes_updated_by_resume"] is True, (key, result)
               assert all(result["exact_comparison"].values()), (key, result["exact_comparison"])
               hashes.add(result["checkpoint_sha256_before"])
+              assert result["checkpoint_sha256_after"] != result["checkpoint_sha256_before"], (key, result)
           assert len(hashes) == 1, hashes
           reference = next(iter(observed.values()))
           for key, result in observed.items():

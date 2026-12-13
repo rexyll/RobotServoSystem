@@ -121,7 +121,7 @@ def continue_and_compare(checkpoint: Path, output: Path) -> dict:
     return {
         "consumer_system": platform.system(), "consumer_machine": platform.machine(),
         "consumer_python": platform.python_version(), "checkpoint_sha256_before": before,
-        "checkpoint_sha256_after": after, "checkpoint_bytes_unchanged_during_resume": before == after,
+        "checkpoint_sha256_after": after, "checkpoint_bytes_updated_by_resume": before != after,
         "resume_count": stored["resume_count"], "attempt_count": len(recovered["attempt_records"]),
         "exact_comparison": exact, "rng_state_sha256": hashlib.sha256(
             json.dumps(recovered["rng_state"], separators=(",", ":")).encode()
