@@ -1,0 +1,19 @@
+flowchart TD
+    A[只读预检请求] --> B[打开 sidecar 并尝试共享非阻塞 flock]
+    B --> C{锁获取成功?}
+    C -- 否 --> U[RESUME_UNCERTAIN]
+    C -- 是 --> D[记录 checkpoint 初始 device/inode]
+    D --> E[通过 pinned parent FD 只读读取]
+    E --> F[验证完整性与兼容性]
+    F --> G[再次读取 device/inode]
+    G --> H{对象身份保持不变?}
+    H -- 否 --> U
+    H -- 是 --> I[输出摘要与快照身份]
+    I --> J[释放共享锁]
+    J --> K[预检结果仅用于审计]
+    K --> L[生产 CLI 重新申请排他 flock]
+    L --> M[重新读取当前 checkpoint]
+    M --> N[重新校验 integrity / fingerprints / cache]
+    N --> O{当前状态仍兼容?}
+    O -- 否 --> P[拒绝恢复]
+    O -- 是 --> Q[递增 resume_count 并执行恢复]
