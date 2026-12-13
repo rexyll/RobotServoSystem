@@ -621,3 +621,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - replicate attempt、observed fit 与 RNG state 通过真实增量校准器验证；最终断言 20 条记录、checkpoint COMPLETED、resume_count=1 与结果文件发布。
 - 新增专题报告、验收 CSV、审计模板、时序图和 TaskplanRecord；FRACAS CI 增加专项步骤。
 - CI：Run #49104947747 success（Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 全部通过）。边界：本机 POSIX 进程异常退出测试，不代表系统掉电、网络文件系统、HIL 或实机验证；未修改 checkpoint v2、锁协议、默认 interval 或生产算法。
+
+
+## 56.312 checkpoint 原子替换前后异常退出与可恢复状态判定验证（CI 验证中）
+- 新增生产保存路径原子替换边界的双子进程故障注入：在真实 `os.replace` 前退出，验证旧 checkpoint 字节保留且临时文件可能残留；在真实 replace 后、父目录同步前退出，验证新 checkpoint 在当前系统可见且完整性有效。
+- 恢复 loader 分别读取旧版本和新版本；确认遗留临时文件不被当作 checkpoint。
+- 重要边界：replace 后可见不等于目录项掉电持久性已确认；`os._exit` 不是内核崩溃或断电测试。
+- 新增报告、验收 CSV、审计模板、时序图、TaskplanRecord，并加入 FRACAS CI。
+- 不修改 checkpoint v2 schema、锁协议、默认 interval、durability mode 或生产保存顺序。
