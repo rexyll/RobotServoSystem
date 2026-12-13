@@ -151,6 +151,7 @@ jobs:
 
       - name: Smoke-test unique servo run directory allocator
         run: |
+          umask 077
           python "01_基础知识与术语/resources/tools/prepare_servo_run_directory.py" \
             --runs-root "$RUNNER_TEMP/servo-run-directory-smoke" \
             --input-json "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" \
