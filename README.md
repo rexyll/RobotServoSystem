@@ -712,3 +712,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.324 checkpoint 可信备份与人工恢复演练
 - 新增 `test_servo_checkpoint_trusted_backup_rehearsal.py`：真实增量计算生成 checkpoint，主文件和损坏备份副本均由生产 loader 拒绝；经独立 SHA-256/运行定义/源码/环境证据校验的备份由人工恢复后，生产 CLI 续算并与不中断基线比较。
 - 本任务验证人工恢复流程，不增加自动回退；测试侧证据清单不是数字签名，需独立保护。生产 schema、摘要算法、锁、恢复策略和默认 interval 未修改。
+
+## 56.325 checkpoint 备份传输中断、重复传输与接收端完整性验证
+- 新增 `test_servo_checkpoint_backup_transfer.py`：模拟分块传输中断、完整重传、重复投递和损坏数据拒绝；接收端校验 SHA-256/manifest 后才原子提升文件，并使用生产 loader/CLI 续算与基线比较。
+- 这是本地文件传输故障模拟，不代表真实网络/TLS/异机传输服务。Manifest 非数字签名；生产 checkpoint schema、锁和默认 interval 未修改。

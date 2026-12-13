@@ -1,0 +1,5 @@
+scenario,receiver_final_exists,manifest_sha256_match,promotion_allowed,valid_copy_preserved,production_loader_accepts,final_attempts,baseline_equal
+interrupted_prefix,false,false,false,true,not_run,not_run,not_run
+complete_transfer,true,true,true,true,true,20,true
+duplicate_delivery,true,true,false,true,true,20,true
+corrupt_transfer,true,false,false,true,not_run,not_run,not_run

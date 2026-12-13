@@ -2270,3 +2270,7 @@
 - 新增 `resources/tools/test_servo_checkpoint_trusted_backup_rehearsal.py`，覆盖主文件损坏拒绝、损坏备份拒绝、可信备份独立证据校验、人工恢复、生产 CLI 续算和不中断基线比较。
 - 证据清单核验 SHA-256、文件大小、格式版本、run/source fingerprint、Python 环境、状态、resume_count、attempt 数。清单为测试侧旁路文件，不是数字签名。
 - 新增专题报告、CSV、审计模板、流程图及每日任务记录。无生产自动回退；未修改 checkpoint schema、摘要算法、锁、恢复策略、PRNG 或默认 interval。
+
+## 56.325 checkpoint 备份传输与接收端完整性验证
+- 新增 `resources/tools/test_servo_checkpoint_backup_transfer.py`，覆盖中断 staging、完整重传、重复投递幂等、损坏传输拒绝、接收端生产 loader 校验及续算一致性。
+- 新增专题报告、CSV、审计模板、流程图及每日任务记录。当前为本地文件传输模拟，不代表生产传输服务；manifest 非数字签名。
