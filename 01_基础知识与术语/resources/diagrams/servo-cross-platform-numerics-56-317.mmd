@@ -1,0 +1,19 @@
+flowchart TD
+    A[固定 Git 提交与合成输入] --> B[Linux runner]
+    A --> C[macOS runner]
+    A --> D[Windows runner]
+    B --> E[热模型与 Bootstrap 数值观测]
+    C --> E
+    D --> E
+    B --> F[生产 checkpoint 创建保存恢复]
+    C --> F
+    D --> G[POSIX 锁能力不支持]
+    E --> H[上传平台独立 JSON artifacts]
+    H --> I[字段集合校验]
+    I --> J[float.hex 位级比较]
+    J --> K[相对/绝对容差比较]
+    F --> L[RNG 状态摘要比较]
+    G --> M[明确标记 not supported]
+    K --> N[形成兼容边界结论]
+    L --> N
+    M --> N
