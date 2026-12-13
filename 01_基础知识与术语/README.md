@@ -2181,9 +2181,10 @@
 - 不修改 checkpoint v2 schema、锁协议、默认间隔或生产算法；不代表掉电持久性、NFS/SMB、HIL 或物理电机验证。
 
 
-## 56.312 checkpoint 原子替换前后异常退出与可恢复状态判定验证（CI 验证中）
+## 56.312 checkpoint 原子替换前后异常退出与可恢复状态判定验证（CI 通过）
 - 新增生产保存路径原子替换边界的双子进程故障注入：在真实 `os.replace` 前退出，验证旧 checkpoint 字节保留且临时文件可能残留；在真实 replace 后、父目录同步前退出，验证新 checkpoint 在当前系统可见且完整性有效。
 - 恢复 loader 分别读取旧版本和新版本；确认遗留临时文件不被当作 checkpoint。
 - 重要边界：replace 后可见不等于目录项掉电持久性已确认；`os._exit` 不是内核崩溃或断电测试。
 - 新增报告、验收 CSV、审计模板、时序图、TaskplanRecord，并加入 FRACAS CI。
+- CI Run #49105518122 success：Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 全部通过。
 - 不修改 checkpoint v2 schema、锁协议、默认 interval、durability mode 或生产保存顺序。
