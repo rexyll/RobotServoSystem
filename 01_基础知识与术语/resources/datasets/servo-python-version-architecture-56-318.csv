@@ -1,0 +1,16 @@
+sys_platform,runner_label,cpu_architecture,cpython_version,thermal_numeric_fields,thermal_bitwise_equal_fields,bootstrap_numeric_fields,bootstrap_bitwise_equal_fields,max_absolute_difference,checkpoint_restore,rng_state_sha256
+linux,ubuntu-24.04,x86_64,3.10.22,6,6,59,59,0,PASS,74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+linux,ubuntu-24.04,x86_64,3.11.18,6,6,59,59,0,PASS,74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+linux,ubuntu-24.04,x86_64,3.12.16,6,6,59,59,0,PASS,74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+linux,ubuntu-24.04,x86_64,3.13.18,6,6,59,59,0,PASS,74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+linux,ubuntu-24.04,x86_64,3.14.10,6,6,59,59,0,PASS,74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+linux,ubuntu-24.04-arm,aarch64,3.12.16,6,6,59,59,0,PASS,74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+linux,ubuntu-24.04-arm,aarch64,3.14.10,6,6,59,59,0,PASS,74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+darwin,macos-15-intel,x86_64,3.12.10,6,6,59,59,0,PASS,74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+darwin,macos-15-intel,x86_64,3.14.10,6,6,59,59,0,PASS,74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+darwin,macos-15,arm64,3.12.10,6,6,59,59,0,PASS,74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+darwin,macos-15,arm64,3.14.10,6,6,59,59,0,PASS,74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b
+win32,windows-2025,AMD64,3.12.10,6,6,59,59,0,NOT_SUPPORTED,
+win32,windows-2025,AMD64,3.14.10,6,6,59,59,0,NOT_SUPPORTED,
+win32,windows-11-arm,ARM64,3.12.10,6,6,59,59,0,NOT_SUPPORTED,
+win32,windows-11-arm,ARM64,3.14.10,6,6,59,59,0,NOT_SUPPORTED,
