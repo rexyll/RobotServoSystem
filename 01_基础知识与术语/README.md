@@ -2189,9 +2189,9 @@
 - CI Run #49105518122 success：Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 全部通过。
 - 不修改 checkpoint v2 schema、锁协议、默认 interval、durability mode 或生产保存顺序。
 
-## 56.313 checkpoint 恢复完整性与证据链一致性验证（CI 验证中）
+## 56.313 checkpoint 恢复完整性与证据链一致性验证（CI 通过）
 - 新增 `resources/tools/test_servo_checkpoint_recovery_evidence_chain.py`：以真实生产 checkpoint v2 保存/恢复 API 为基础，生成独立 evidence manifest，并将证据绑定到精确字节摘要和文件对象身份。
 - 覆盖正常恢复、字节相同但 inode 改变的原子替换、payload 篡改导致 integrity 拒绝，以及 run definition mismatch；核对 loader 的 resume_count/status 状态转换。
 - 专题报告：`01.01_补充研究_56.313_checkpoint恢复完整性与证据链一致性验证.md`；验收 CSV、审计模板、时序图位于 resources 对应目录。
 - manifest 是测试/审计侧车，不修改生产 schema/协议，不参与生产恢复决策；inode 不是跨文件系统永久身份，未签名 manifest 不构成不可抵赖证据。无掉电、NFS/SMB、HIL 或实机结论。
-- FRACAS CI 新增测试步骤，等待运行结果。
+- CI：Run #49106666173 success（Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 全部通过）。
