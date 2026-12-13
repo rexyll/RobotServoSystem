@@ -1,0 +1,11 @@
+field,description,example
+checkpoint_path,absolute or controlled relative checkpoint path,/var/lib/robot/run/checkpoint.json
+holder_pid,process holding exclusive lock,1234
+contender_pid,process attempting acquisition,1235
+lock_result,acquisition outcome,ALREADY_LOCKED
+elapsed_seconds,monotonic elapsed time,0.002
+retry_policy,explicit caller policy if any,NONE
+deadline_monotonic,absolute monotonic deadline if applicable,NOT_CONFIGURED
+cancel_observed,whether caller cancellation was observed,NOT_TESTED
+descriptor_closed,whether failed attempt closed its FD,YES
+platform,OS and filesystem scope,linux-local-ext4
