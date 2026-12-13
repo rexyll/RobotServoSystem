@@ -1,0 +1,26 @@
+flowchart TD
+    ROOT["servo-runs/"]
+    RUN["UTC_timestamp_case-slug_random-suffix/"]
+    INPUT["input/case.json"]
+    CHECKDIR["checkpoint/"]
+    CHECK["bootstrap-checkpoint.json"]
+    LOCK["bootstrap-checkpoint.json.lock"]
+    OUTDIR["output/"]
+    OUT["result.json"]
+    LOGS["logs/"]
+    STDOUT["stdout.log / retry logs"]
+    STDERR["stderr.log / retry logs"]
+    META["metadata/run.json"]
+    ROOT --> RUN
+    RUN --> INPUT
+    RUN --> CHECKDIR
+    CHECKDIR --> CHECK
+    CHECKDIR --> LOCK
+    RUN --> OUTDIR
+    OUTDIR --> OUT
+    RUN --> LOGS
+    LOGS --> STDOUT
+    LOGS --> STDERR
+    RUN --> META
+    INPUT -. "raw input SHA-256" .-> META
+    CHECK -. "checkpointing.checkpoint_path" .-> OUT
