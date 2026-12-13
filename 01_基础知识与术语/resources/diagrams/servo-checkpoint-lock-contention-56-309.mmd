@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant A as Holder process
+    participant K as Kernel flock
+    participant B as Contender process
+    A->>K: LOCK_EX | LOCK_NB
+    K-->>A: acquired
+    B->>K: LOCK_EX | LOCK_NB
+    K-->>B: EAGAIN/EWOULDBLOCK
+    B->>B: close sidecar FD; return already-locked
+    Note over B: No implicit wait, retry or deadline
+    A->>K: LOCK_UN / close FD
+    K-->>K: release ownership
+    B->>K: later explicit retry
+    K-->>B: acquired
