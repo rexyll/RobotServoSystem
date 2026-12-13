@@ -850,3 +850,115 @@ jobs:
               "policy": "exact Python environment match required by production loader",
           }, sort_keys=True, indent=2))
           PY
+
+  checkpoint-platform-handoff-producer:
+    name: Produce checkpoint for cross-platform handoff (CPython 3.12.16)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - name: Create checkpoint using production lock, loader and atomic save
+        working-directory: 01_基础知识与术语/resources/tools
+        run: |
+          python probe_servo_checkpoint_cross_python_handoff.py \
+            --mode produce \
+            --checkpoint "${{ runner.temp }}/checkpoint-platform-handoff/checkpoint.json" \
+            --output "${{ runner.temp }}/checkpoint-platform-handoff/producer.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: servo-checkpoint-platform-handoff-3.12.16
+          path: ${{ runner.temp }}/checkpoint-platform-handoff/checkpoint.json
+          if-no-files-found: error
+          retention-days: 30
+
+  checkpoint-platform-handoff-consumer:
+    name: Restore cross-platform checkpoint on ${{ matrix.runner }}
+    needs: checkpoint-platform-handoff-producer
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, id: linux-x86_64 }
+          - { runner: ubuntu-24.04-arm, id: linux-aarch64 }
+          - { runner: macos-15-intel, id: macos-x86_64 }
+          - { runner: macos-15, id: macos-arm64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+          architecture: ${{ (matrix.id == 'macos-arm64' || matrix.id == 'linux-aarch64') && 'arm64' || 'x64' }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: servo-checkpoint-platform-handoff-3.12.16
+          path: ${{ runner.temp }}/checkpoint-platform-handoff
+      - name: Execute production loader on the identical checkpoint artifact
+        working-directory: 01_基础知识与术语/resources/tools
+        run: |
+          python probe_servo_checkpoint_cross_python_handoff.py \
+            --mode restore \
+            --checkpoint "${{ runner.temp }}/checkpoint-platform-handoff/checkpoint.json" \
+            --output "${{ runner.temp }}/checkpoint-platform-handoff/consumer-${{ matrix.id }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: servo-checkpoint-platform-consumer-${{ matrix.id }}
+          path: ${{ runner.temp }}/checkpoint-platform-handoff/consumer-${{ matrix.id }}.json
+          if-no-files-found: error
+          retention-days: 30
+
+  compare-checkpoint-platform-handoff:
+    name: Compare cross-platform checkpoint handoff results
+    needs: checkpoint-platform-handoff-consumer
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: servo-checkpoint-platform-consumer-*
+          path: ${{ runner.temp }}/checkpoint-platform-results
+          merge-multiple: true
+      - name: Assert loader behavior and immutable artifact across OS and CPU architectures
+        env:
+          RESULT_DIR: ${{ runner.temp }}/checkpoint-platform-results
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          root = Path(os.environ["RESULT_DIR"])
+          results = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(root.glob("*.json"))]
+          expected = {"linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64"}
+          observed = {item["consumer_machine"]: item for item in results}
+          assert len(results) == 4, len(results)
+          assert set(observed) == expected, {k: v.get("consumer_system") for k, v in observed.items()}
+          hashes = set()
+          for machine, item in observed.items():
+              assert item["consumer_environment"] == {
+                  "python_implementation": "CPython",
+                  "python_version": [3, 12, 16],
+                  "random_state_version": 3,
+              }, (machine, item)
+              assert item["outcome"] == "ACCEPTED", (machine, item)
+              assert item["resume_count_in_memory"] == 1, (machine, item)
+              assert item["checkpoint_bytes_unchanged"] is True, (machine, item)
+              assert item["checkpoint_sha256_before"] == item["checkpoint_sha256_after"]
+              hashes.add(item["checkpoint_sha256_before"])
+          assert len(hashes) == 1, hashes
+          print(json.dumps({
+              "producer": "Linux x86_64 / CPython 3.12.16",
+              "consumers": {
+                  machine: {
+                      "system": item["consumer_system"],
+                      "machine": item["consumer_machine"],
+                      "outcome": item["outcome"],
+                      "resume_count_in_memory": item["resume_count_in_memory"],
+                  } for machine, item in sorted(observed.items())
+              },
+              "same_checkpoint_sha256": next(iter(hashes)),
+              "all_consumers_accepted": True,
+              "all_checkpoint_bytes_unchanged": True,
+              "scope": "loader acceptance only; not cross-platform continuation equivalence",
+          }, sort_keys=True, indent=2))
+          PY
