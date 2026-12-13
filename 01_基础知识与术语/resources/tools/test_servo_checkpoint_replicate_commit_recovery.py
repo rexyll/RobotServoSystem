@@ -30,7 +30,7 @@ from servo_motor_thermal_profile_bootstrap import calibrate_profile_likelihood_t
 from test_servo_motor_thermal_profile_bootstrap_checkpoint import _case as bootstrap_case
 
 def controlled_assessment(case, cache, callback):
-    state = cache.setdefault("controlled-null-value", {})
+    state = cache.setdefault("a".ljust(64, "a"), {})
     def progress(updated):
         if callback is not None:
             callback(cache)
@@ -56,7 +56,7 @@ p.main()
             durable = json.loads(checkpoint_path.read_text(encoding="utf-8"))
             self.assertEqual(durable["status"], "IN_PROGRESS")
             self.assertEqual(durable["resume_count"], 0)
-            state = durable["replicate_cache"]["controlled-null-value"]
+            state = durable["replicate_cache"]["a".ljust(64, "a")]
             self.assertEqual(len(state["attempt_records"]), 5)
             self.assertIsNotNone(state["rng_state"])
             self.assertIsNotNone(state["observed"])
@@ -68,7 +68,7 @@ from servo_motor_thermal_profile_bootstrap import calibrate_profile_likelihood_t
 from test_servo_motor_thermal_profile_bootstrap_checkpoint import _case as bootstrap_case
 
 def controlled_assessment(case, cache, callback):
-    state = cache.setdefault("controlled-null-value", {})
+    state = cache.setdefault("a".ljust(64, "a"), {})
     assert len(state.get("attempt_records", [])) == 5, len(state.get("attempt_records", []))
     calls = {"count": 0}
     def progress(updated):
@@ -103,7 +103,7 @@ p.main()
             final_checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
             self.assertEqual(final_checkpoint["status"], "COMPLETED")
             self.assertEqual(final_checkpoint["resume_count"], 1)
-            final_state = final_checkpoint["replicate_cache"]["controlled-null-value"]
+            final_state = final_checkpoint["replicate_cache"]["a".ljust(64, "a")]
             self.assertEqual(len(final_state["attempt_records"]), 20)
             self.assertEqual(
                 final_state["attempt_records"],
