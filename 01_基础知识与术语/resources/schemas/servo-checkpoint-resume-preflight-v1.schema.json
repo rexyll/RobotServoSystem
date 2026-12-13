@@ -66,6 +66,22 @@
     "checkpoint_size_bytes": {
       "type": "integer",
       "minimum": 0
+    },
+    "lock_device": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lock_inode": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "parent_device": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "parent_inode": {
+      "type": "integer",
+      "minimum": 0
     }
   },
   "additionalProperties": false
