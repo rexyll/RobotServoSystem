@@ -166,7 +166,7 @@ jobs:
           assert manifest["run_directory_id"] == result["run_directory_id"]
           assert Path(result["input_json"]).is_file()
           assert Path(result["checkpoint"]).parent.is_dir()
-          assert Path(result["output"]).parent.is_dir()
+          assert Path(result["output_json"]).parent.is_dir()
           assert Path(result["stdout_log"]).parent.is_dir()
           assert Path(result["stderr_log"]).parent.is_dir()
           assert manifest["input_json_sha256"] == result["input_json_sha256"]
