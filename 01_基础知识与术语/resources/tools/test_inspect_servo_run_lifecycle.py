@@ -105,7 +105,7 @@ class RunLifecycleInventoryTests(unittest.TestCase):
 
     def test_inventory_skips_symlinked_children(self):
         self.make_run(status="COMPLETED")
-        target = self.root / "target"
+        target = Path(self.tmp.name) / "outside-target"
         target.mkdir()
         try:
             (self.root / "linked-run").symlink_to(target, target_is_directory=True)
