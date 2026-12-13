@@ -2202,3 +2202,6 @@
 - 专题报告：`01.01_补充研究_56.314_checkpoint多次中断恢复与随机状态确定性一致性验证.md`；验收 CSV、审计模板、时序图位于 resources 对应目录。
 - 显式 interval=5 仅用于测试，不修改生产默认值、checkpoint v2 schema、锁协议或算法；不代表掉电、跨平台 RNG、NFS/SMB、HIL 或实机验证。
 - FRACAS CI 新增测试步骤，等待验收。
+
+
+- 2026-12-13 内部研究游标推进至56.315：新增 checkpoint 跨 `PYTHONHASHSEED` 变化的多进程恢复确定性测试；首进程 seed=11、恢复进程 seed=98765/314159，并与不同 seed 的不中断基线比较 attempt、RNG state、observed fit 和统计量数量。FRACAS CI 待验收；不改变生产 checkpoint v2、环境指纹、锁协议、PRNG 算法及默认 interval。
