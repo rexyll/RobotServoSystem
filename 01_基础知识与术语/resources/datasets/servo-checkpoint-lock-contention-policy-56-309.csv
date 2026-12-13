@@ -1,0 +1,6 @@
+case_id,scenario,expected_result,observed_result,scope
+56.309-01,separate process contends while exclusive flock held,fail immediately with already-locked error,automated unit test,local POSIX flock
+56.309-02,owner releases lock after contention,subsequent acquisition succeeds,automated unit test,local POSIX flock
+56.309-03,failed acquisition descriptor cleanup,sidecar FD is closed,automated unit test,local POSIX flock
+56.309-04,implicit wait/retry/deadline,not provided by production lock primitive,source audit plus bounded test,caller policy required
+56.309-05,cancellation while waiting,no internal wait exists,not applicable to fail-fast primitive,no claim about CLI execution cancellation
