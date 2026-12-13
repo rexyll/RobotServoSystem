@@ -1,0 +1,5 @@
+case_id,stored_environment_fields,simulated_difference,restore_expected,interpretation
+NE-01,python_implementation|python_version|random_state_version,platform.machine changed,accepted,current fingerprint omits architecture
+NE-02,python_implementation|python_version|random_state_version,sys.float_info changed,accepted,current fingerprint omits float ABI metadata
+NE-03,python_implementation|python_version|random_state_version,sys.byteorder changed,accepted,current fingerprint omits byte order
+NE-04,stdlib-only numerical dependency path,NumPy/SciPy/BLAS/LAPACK absent from audited imports,not_applicable,no basis to add third-party library versions now
