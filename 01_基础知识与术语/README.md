@@ -2133,3 +2133,12 @@
 - 新增 4 项单测、结果 schema、策略 CSV、审计模板、方法报告、Mermaid 流程图；CI 在归档恢复副本路径重映射后执行只读预检 smoke。
 - CI 在预检通过后，仅对二次隔离副本执行生产 CLI 恢复路径，并检查 resume_count +1 与最终 COMPLETED；CI Run 49096535313 三个 jobs 全部 success。源归档与只读预检对象保持不变。未改变 checkpoint v2 schema/protocol/default interval，不代表 HIL 或物理电机验证。
 - 资源：resources/tools/preflight_servo_bootstrap_checkpoint.py、resources/tools/test_preflight_servo_bootstrap_checkpoint.py、resources/schemas/servo-checkpoint-resume-preflight-v1.schema.json、resources/datasets/servo-checkpoint-resume-preflight-policy-56-305.csv、resources/templates/servo-checkpoint-resume-preflight-audit-template-56-305.csv、resources/diagrams/servo-checkpoint-resume-preflight-56-305.mmd。
+
+
+## 56.306 只读预检与生产恢复之间的 TOCTOU 竞态及锁交接验证
+- 预检共享 flock 覆盖读取和完整判定过程，输出 checkpoint canonical SHA-256、device、inode、size；读取前后检查文件身份。
+- 生产恢复不消费预检对象，始终重新获取排他 flock，通过 pinned parent FD 重新读取和校验当前 checkpoint。
+- 新增测试：排他 writer 锁阻止预检；预检后 checkpoint 被原子替换且 run fingerprint 不匹配时，生产 loader 拒绝恢复。
+- 扩展 preflight schema，CI smoke 检查快照标识字段；新增研究报告、流程图、策略数据与审计模板。
+- 资源：resources/tools/preflight_servo_bootstrap_checkpoint.py、resources/tools/test_preflight_servo_bootstrap_checkpoint.py、resources/datasets/servo-checkpoint-toctou-policy-56-306.csv、resources/templates/servo-checkpoint-toctou-audit-template-56-306.csv、resources/diagrams/servo-checkpoint-toctou-56-306.mmd。
+- 限制：仅覆盖本机 POSIX flock 合作进程；不代表跨主机/NFS/SMB 租约、恶意同 UID/root 写入防护、HIL 或物理电机验证。
