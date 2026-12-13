@@ -8,6 +8,7 @@ No production checkpoint format or runtime code is changed.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import contextlib
 import io
 import json
