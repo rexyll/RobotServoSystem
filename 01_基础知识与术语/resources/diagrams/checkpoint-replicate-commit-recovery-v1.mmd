@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant CLI1 as CLI进程1
+    participant MEM as 内存replicate state
+    participant DISK as checkpoint文件
+    participant CLI2 as CLI进程2
+    CLI1->>DISK: 初始checkpoint / IN_PROGRESS
+    loop replicate 1..5
+        CLI1->>MEM: append attempt + update RNG
+        CLI1->>DISK: 每5次回调原子持久化
+    end
+    Note over DISK: durable prefix = 5
+    loop replicate 6..7
+        CLI1->>MEM: append attempt + update RNG
+    end
+    CLI1--xMEM: os._exit(86)，未执行清理
+    Note over MEM: attempts 6..7 随进程丢失
+    CLI2->>DISK: 生产 loader 读取 checkpoint
+    DISK-->>CLI2: 5条attempt + 对应RNG state
+    loop replicate 6..20
+        CLI2->>MEM: 从第6条开始真实增量计算
+        CLI2->>DISK: 每5次回调原子持久化
+    end
+    CLI2->>DISK: 标记 COMPLETED / resume_count=1
+    CLI2-->>CLI2: 原子发布结果文件
