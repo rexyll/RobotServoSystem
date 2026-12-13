@@ -665,3 +665,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - Linux/macOS 生产 checkpoint 创建/保存/恢复均通过，resume_count=1，RNG state SHA-256 一致；Windows 当前生产 checkpoint 锁依赖 POSIX API，明确标记不支持。
 - 专题报告、CSV、审计模板、流程图及 TaskplanRecord 已归档。CI Run [#49111731019](https://github.com/rexyll/RobotServoSystem/actions/runs/49111731019) 完整 workflow 全部通过：validate、三平台数值观测与聚合比较、macOS directory-fsync portability、Windows dir_fd capability probe 均 success。
 - 结果仅限当前提交、托管 runner、当前 Python 3.x 和合成输入，不构成所有架构/运行时的通用保证；不代表掉电、HIL 或物理电机验证。未修改生产 checkpoint 指纹、v2 schema、锁协议或默认值。
+
+
+## 56.318 跨 Python 版本与 CPU 架构数值复现边界扩展验证（CI 通过）
+- FRACAS workflow 新增 15 组 CPython 3.10–3.14 与 CPU 架构矩阵：Linux x86_64/aarch64、macOS Intel/Apple Silicon、Windows AMD64/ARM64。
+- 以 Linux x86_64 / CPython 3.12.16 为基准，15 组环境的热模型 6 个数值字段和 Bootstrap 59 个数值字段全部位级一致；975 个数值字段比较最大绝对差 0，容差 relative=1e-9、absolute=1e-10 全部通过。
+- 11 组 POSIX 环境本地 checkpoint restore 成功，resume_count=1，RNG state SHA-256 一致；4 组 Windows 环境按当前 POSIX 锁实现标记 NOT_SUPPORTED。
+- 报告、CSV、审计模板、流程图和 TaskplanRecord 已归档。FRACAS CI Run [#49112852450](https://github.com/rexyll/RobotServoSystem/actions/runs/49112852450) 全 workflow success。
+- 本地 restore 不是跨 Python 版本 checkpoint 文件交接测试；结果不构成任意输入/任意硬件的通用复现保证。不修改生产 checkpoint 指纹、schema、锁协议或默认值。
