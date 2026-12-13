@@ -139,6 +139,37 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_motor_thermal_profile_bootstrap_checkpoint.py
 
+      - name: Test unique servo run directory allocator
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_prepare_servo_run_directory.py
+
+      - name: Validate servo run directory manifest schema
+        run: python -m json.tool "01_基础知识与术语/resources/schemas/servo-run-directory-manifest-v1.schema.json" > /tmp/servo-run-directory-manifest-schema.json
+
+      - name: Smoke-test unique servo run directory allocator
+        run: |
+          python "01_基础知识与术语/resources/tools/prepare_servo_run_directory.py" \
+            --runs-root "$RUNNER_TEMP/servo-run-directory-smoke" \
+            --input-json "01_基础知识与术语/resources/examples/servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json" \
+            > /tmp/servo-run-directory-smoke.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          result = json.loads(Path("/tmp/servo-run-directory-smoke.json").read_text(encoding="utf-8"))
+          run_dir = Path(result["run_directory"])
+          manifest = json.loads(Path(result["manifest"]).read_text(encoding="utf-8"))
+          assert result["run_directory_id"] == run_dir.name
+          assert manifest["run_directory_id"] == result["run_directory_id"]
+          assert Path(result["input_json"]).is_file()
+          assert Path(result["checkpoint"]).parent.is_dir()
+          assert Path(result["output"]).parent.is_dir()
+          assert Path(result["stdout_log"]).parent.is_dir()
+          assert Path(result["stderr_log"]).parent.is_dir()
+          assert manifest["input_json_sha256"] == result["input_json_sha256"]
+          print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+          PY
+
       - name: Test complete checkpoint snapshot benchmark helpers
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_snapshot_benchmark.py
