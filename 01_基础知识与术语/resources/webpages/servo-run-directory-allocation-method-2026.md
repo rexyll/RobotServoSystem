@@ -33,6 +33,7 @@
 在仓库根目录运行：
 
 ```bash
+umask 077
 RUN_INFO="$(python 01_基础知识与术语/resources/tools/prepare_servo_run_directory.py \
   --runs-root ./servo-runs \
   --input-json ./path/to/case.json)"
@@ -60,6 +61,7 @@ python 01_基础知识与术语/resources/tools/servo_motor_thermal_profile_boot
 恢复同一次计算时，直接重用该运行目录中的三个固定路径：
 
 ```bash
+umask 077
 RUN_DIR="./servo-runs/<原有运行目录名>"
 python 01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py \
   "$RUN_DIR/input/case.json" \
