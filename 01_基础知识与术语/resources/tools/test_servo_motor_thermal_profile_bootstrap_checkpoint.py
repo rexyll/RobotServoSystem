@@ -6963,5 +6963,202 @@ class BootstrapReplicateProgressSnapshotTests(unittest.TestCase):
         )
 
 
+    def test_distinct_checkpoint_processes_racing_on_shared_output_are_last_writer_wins(self):
+        if os.name != "posix" or bootstrap_precision.fcntl is None:
+            self.skipTest("requires POSIX dir_fd output publication and checkpoint flock")
+
+        module_dir = Path(__file__).resolve().parent
+        tool_path = module_dir / "servo_motor_thermal_profile_bootstrap_precision.py"
+        example_path = (
+            module_dir.parent / "examples"
+            / "servo-motor-thermal-profile-bootstrap-precision-synthetic-input-v1.json"
+        )
+        base_case = json.loads(example_path.read_text(encoding="utf-8"))
+
+        cases = {}
+        for writer, seed_base in (("writer-a", 31001), ("writer-b", 42001)):
+            case = dict(base_case)
+            case["case_id"] = f"{base_case['case_id']}-{writer}"
+            case["random_seeds"] = [seed_base, seed_base + 1]
+            cases[writer] = case
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            control = root / "barrier"
+            control.mkdir()
+            output_path = root / "shared-result.json"
+            input_paths = {}
+            checkpoint_paths = {}
+            for writer, case in cases.items():
+                input_path = root / f"{writer}-input.json"
+                checkpoint_path = root / f"{writer}-checkpoint.json"
+                input_path.write_text(json.dumps(case), encoding="utf-8")
+                input_paths[writer] = input_path
+                checkpoint_paths[writer] = checkpoint_path
+
+            launcher = r'''import os
+import runpy
+import sys
+import time
+from pathlib import Path
+
+tool_path = sys.argv[1]
+cli_arguments = sys.argv[2:]
+sys.path.insert(0, os.path.dirname(tool_path))
+sys.argv = [tool_path] + cli_arguments
+
+writer = os.environ["SERVO_TEST_OUTPUT_WRITER"]
+control = Path(os.environ["SERVO_TEST_OUTPUT_CONTROL_DIR"])
+output_name = Path(os.environ["SERVO_TEST_OUTPUT_PATH"]).name
+_real_replace = os.replace
+
+def _replace_with_shared_output_barrier(src, dst, *args, **kwargs):
+    try:
+        source_name = os.path.basename(os.fspath(src))
+        destination_name = os.path.basename(os.fspath(dst))
+    except (TypeError, ValueError):
+        source_name = ""
+        destination_name = ""
+    is_shared_output = (
+        kwargs.get("src_dir_fd") is not None
+        and kwargs.get("dst_dir_fd") is not None
+        and destination_name == output_name
+        and source_name.startswith("." + output_name + ".")
+    )
+    if not is_shared_output:
+        return _real_replace(src, dst, *args, **kwargs)
+
+    source_fd = os.open(src, os.O_RDONLY, dir_fd=kwargs["src_dir_fd"])
+    with os.fdopen(source_fd, "rb") as source_file:
+        staged_payload = source_file.read()
+    (control / (writer + ".staged.json")).write_bytes(staged_payload)
+    (control / (writer + ".ready")).write_text("ready\n", encoding="utf-8")
+
+    deadline = time.monotonic() + 180
+    release_path = control / (writer + ".release")
+    while not release_path.exists():
+        if time.monotonic() >= deadline:
+            raise TimeoutError("timed out waiting for deterministic output release")
+        time.sleep(0.01)
+
+    result = _real_replace(src, dst, *args, **kwargs)
+    (control / (writer + ".replaced")).write_text("replaced\n", encoding="utf-8")
+    return result
+
+os.replace = _replace_with_shared_output_barrier
+runpy.run_path(tool_path, run_name="__main__")
+'''
+
+            environment_base = dict(os.environ)
+            existing_pythonpath = environment_base.get("PYTHONPATH", "")
+            environment_base["PYTHONPATH"] = str(module_dir) + (
+                os.pathsep + existing_pythonpath if existing_pythonpath else ""
+            )
+            processes = {}
+            try:
+                for writer in ("writer-a", "writer-b"):
+                    environment = dict(environment_base)
+                    environment["SERVO_TEST_OUTPUT_WRITER"] = writer
+                    environment["SERVO_TEST_OUTPUT_CONTROL_DIR"] = str(control)
+                    environment["SERVO_TEST_OUTPUT_PATH"] = str(output_path)
+                    command = [
+                        sys.executable, "-c", launcher, str(tool_path),
+                        str(input_paths[writer]),
+                        "--checkpoint", str(checkpoint_paths[writer]),
+                        "--checkpoint-every-replicates", "100",
+                        "--output", str(output_path),
+                    ]
+                    processes[writer] = subprocess.Popen(
+                        command,
+                        cwd=str(module_dir),
+                        env=environment,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                    )
+
+                deadline = time.monotonic() + 180
+                ready_paths = [
+                    control / "writer-a.ready",
+                    control / "writer-b.ready",
+                ]
+                while not all(path.is_file() for path in ready_paths):
+                    for writer, process in processes.items():
+                        if process.poll() is not None:
+                            stdout, stderr = process.communicate(timeout=5)
+                            self.fail(
+                                f"{writer} exited before the shared-output barrier: "
+                                f"returncode={process.returncode}, stderr={stderr}, stdout={stdout}"
+                            )
+                    if time.monotonic() >= deadline:
+                        self.fail("both CLI processes did not reach the shared-output barrier")
+                    time.sleep(0.01)
+
+                # Both writers have already staged a complete JSON document and
+                # passed the final target stat while the basename is still absent.
+                self.assertFalse(output_path.exists())
+                staged_a = (control / "writer-a.staged.json").read_bytes()
+                staged_b = (control / "writer-b.staged.json").read_bytes()
+                self.assertNotEqual(staged_a, staged_b)
+                result_a = json.loads(staged_a.decode("utf-8"))
+                result_b = json.loads(staged_b.decode("utf-8"))
+                self.assertEqual(
+                    result_a["checkpointing"]["checkpoint_path"],
+                    str(checkpoint_paths["writer-a"].resolve()),
+                )
+                self.assertEqual(
+                    result_b["checkpointing"]["checkpoint_path"],
+                    str(checkpoint_paths["writer-b"].resolve()),
+                )
+
+                # Force A to publish and exit before B is allowed to replace it.
+                (control / "writer-a.release").touch()
+                stdout_a, stderr_a = processes["writer-a"].communicate(timeout=180)
+                self.assertEqual(
+                    processes["writer-a"].returncode, 0,
+                    f"writer-a failed: {stderr_a}; {stdout_a}",
+                )
+                self.assertEqual(output_path.read_bytes(), staged_a)
+                self.assertTrue((control / "writer-a.replaced").is_file())
+                self.assertFalse((control / "writer-b.replaced").exists())
+
+                # B passed its target check before A's replace. It still commits
+                # successfully and atomically replaces A's complete result.
+                (control / "writer-b.release").touch()
+                stdout_b, stderr_b = processes["writer-b"].communicate(timeout=180)
+                self.assertEqual(
+                    processes["writer-b"].returncode, 0,
+                    f"writer-b failed: {stderr_b}; {stdout_b}",
+                )
+                self.assertTrue((control / "writer-b.replaced").is_file())
+                final_bytes = output_path.read_bytes()
+                self.assertEqual(final_bytes, staged_b)
+                self.assertNotEqual(final_bytes, staged_a)
+                final_result = json.loads(final_bytes.decode("utf-8"))
+                self.assertEqual(
+                    final_result["checkpointing"]["checkpoint_path"],
+                    str(checkpoint_paths["writer-b"].resolve()),
+                )
+
+                checkpoint_a = json.loads(
+                    checkpoint_paths["writer-a"].read_text(encoding="utf-8")
+                )
+                checkpoint_b = json.loads(
+                    checkpoint_paths["writer-b"].read_text(encoding="utf-8")
+                )
+                self.assertEqual(checkpoint_a["status"], "COMPLETED")
+                self.assertEqual(checkpoint_b["status"], "COMPLETED")
+                self.assertNotEqual(
+                    checkpoint_a["run_definition_sha256"],
+                    checkpoint_b["run_definition_sha256"],
+                )
+                self.assertEqual(
+                    result_a["checkpointing"]["status"], "COMPLETED"
+                )
+                self.assertEqual(
+                    result_b["checkpointing"]["status"], "COMPLETED"
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
