@@ -1,0 +1,18 @@
+flowchart TD
+    A[指定输入 JSON 与 checkpoint] --> B{checkpoint sidecar 已存在?}
+    B -- 否 --> U[RESUME_UNCERTAIN]
+    B -- 是 --> C[只读打开 sidecar]
+    C --> D{共享非阻塞 flock 成功?}
+    D -- 否 --> U
+    D -- 是 --> E[只读读取 checkpoint]
+    E --> F[校验 format/version 与 integrity SHA-256]
+    F --> G[校验 run/source/environment fingerprints]
+    G --> H[校验 status、schedule、seeds、resume_count]
+    H --> I[校验 replicate cache 与 PRNG state]
+    I --> J{所有检查通过?}
+    J -- 否 --> K[RESUME_INCOMPATIBLE]
+    J -- 是 --> L[RESUME_ELIGIBLE]
+    U --> M[不执行恢复，保留证据]
+    K --> M
+    L --> N[后续另行授权隔离副本实际恢复测试]
+    N --> O[预检本身不修改 checkpoint / resume_count]
