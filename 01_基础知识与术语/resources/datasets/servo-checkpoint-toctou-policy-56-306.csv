@@ -1,0 +1,7 @@
+case_id,mutation_timing,mutation_or_lock,expected_preflight,expected_production_behavior,notes
+TOCTOU-001,during preflight,writer holds exclusive flock,RESUME_UNCERTAIN,not invoked,shared lock is nonblocking
+TOCTOU-002,during preflight,checkpoint inode replacement,RESUME_UNCERTAIN,not invoked,identity checked around read
+TOCTOU-003,after preflight,atomic replacement with mismatched run fingerprint,prior snapshot remains historical,loader rejects after re-read,integrity digest is recomputed by fixture
+TOCTOU-004,after preflight,no mutation,RESUME_ELIGIBLE,loader re-reads and revalidates,preflight is not an authorization token
+TOCTOU-005,after preflight,old result reused after writer update,stale result not authoritative,loader validates current checkpoint,cooperating writer uses exclusive flock
+TOCTOU-006,cross-host,network filesystem lock semantics,RESUME_UNCERTAIN,not claimed,not covered by local POSIX test
