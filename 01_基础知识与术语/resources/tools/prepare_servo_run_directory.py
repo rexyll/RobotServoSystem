@@ -130,7 +130,7 @@ def create_run_directory(
         manifest = {
             "format": _MANIFEST_FORMAT,
             "version": _MANIFEST_VERSION,
-            "run_id": run_id,
+            "run_directory_id": run_id,
             "created_at_utc": created_at,
             "case_id": case_id if isinstance(case_id, str) else None,
             "input_json_sha256": input_digest,
