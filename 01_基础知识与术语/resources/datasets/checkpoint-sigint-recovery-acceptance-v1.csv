@@ -1,0 +1,3 @@
+case_id,scenario,expected_process_result,expected_checkpoint_state,expected_output,expected_lock_after_exit,scope
+SIGINT-01,SIGINT during active calculation,nonzero interrupted exit,IN_PROGRESS; resume_count=0; no completed_overall_status,no result publication,reacquirable POSIX flock,controlled subprocess calculation stub
+SIGINT-02,restart after interruption,not executed in this task,production loader must validate before resume,not applicable,exclusive lock reacquired by production loader,restore protocol unchanged
