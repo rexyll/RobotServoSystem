@@ -586,3 +586,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 writer 排他锁竞争与预检后 checkpoint 原子替换/指纹不匹配测试，扩展 schema 和 CI smoke。
 - 测试仅覆盖本机 POSIX flock 合作进程；不宣称跨主机/NFS/SMB 锁或防御同 UID/root 恶意修改。
 - 本轮 CI：Run #49097528747 success（Linux、macOS、Windows 三个 jobs 全部通过）；未覆盖跨主机锁或硬件/HIL。
+
+## 56.307 checkpoint 锁文件身份与父目录路径竞态
+- 只读预检复用生产路径规范和 sidecar 身份检查；父目录通过 `O_DIRECTORY | O_NOFOLLOW` 固定 FD，锁文件相对该 FD 打开。
+- flock 获取后再次核验 sidecar fd/path inode 与父目录 pathname identity；锁文件符号链接、硬链接、打开后替换及父目录 rename/recreate 均加入确定性测试。
+- 预检快照增加 lock/parent device/inode；生产恢复仍独立获取排他锁并重读，不接受预检结果作为授权。
+- 报告：`01.01_补充研究_56.307_checkpoint锁文件身份替换、父目录路径变化与符号链接竞态专项验证.md`；策略与审计资源位于 `resources/datasets/servo-checkpoint-lock-path-race-policy-56-307.csv`、`resources/templates/servo-checkpoint-lock-path-race-audit-template-56-307.csv`、`resources/diagrams/servo-checkpoint-lock-path-race-56-307.mmd`。
+- 边界：仅本机 POSIX 合作进程；flock 为 advisory，不防恶意同 UID/root，也不代表 NFS/SMB、HIL 或物理电机验证。
