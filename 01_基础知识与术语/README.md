@@ -2113,3 +2113,12 @@
 - 不删除或改写源目录；不验证 checkpoint 内部 integrity_sha256 规范化语义，不宣称跨主机锁或掉电验证。
 - 新增 7 项安全/完整性测试、schema、策略 CSV、审计模板和流程图；CI 增加单测与合成完成态归档 smoke。
 - 资源：resources/tools/archive_servo_run_directory.py、resources/tools/test_archive_servo_run_directory.py、resources/schemas/servo-run-archive-manifest-v1.schema.json、resources/datasets/servo-run-archive-policy-56-303.csv、resources/templates/servo-run-archive-inventory-template-56-303.csv、resources/diagrams/servo-run-archive-restore-flow-56-303.mmd。
+
+
+## 56.304 运行目录恢复路径重映射与证据一致性验证
+- 新增 resources/tools/relocate_servo_run_directory.py：从恢复副本创建新的独立目录，仅重写 output 中 checkpoint_path。
+- 重新验证 manifest、input_json_sha256、checkpoint v2 COMPLETED 状态与 checkpoint integrity_sha256（canonical JSON SHA-256）。
+- checkpoint payload 不变，源恢复副本和原始归档不变；拒绝活动锁、符号链接、特殊文件、多硬链接和目标冲突。
+- relocation record 记录源/目标路径、摘要和证据状态；production_resume_validated 明确为 false。
+- 新增 6 项单元测试、schema、策略 CSV、审计模板和流程图；CI 增加单测、schema 检查和归档恢复后的路径重映射 smoke。
+- 资源：resources/tools/relocate_servo_run_directory.py、resources/tools/test_relocate_servo_run_directory.py、resources/schemas/servo-run-relocation-record-v1.schema.json、resources/datasets/servo-run-relocation-policy-56-304.csv、resources/templates/servo-run-relocation-audit-template-56-304.csv、resources/diagrams/servo-run-path-relocation-56-304.mmd。
