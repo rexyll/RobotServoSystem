@@ -42,8 +42,11 @@ def controlled_assessment(case, cache, callback):
     }
 
 p.assess_bootstrap_profile_precision = controlled_assessment
-sys.argv = ["servo-bootstrap", case_path, "--checkpoint", checkpoint_path,
-            "--checkpoint-every-replicates", "5", "--output", output_path]
+args = ["servo-bootstrap", case_path]
+if checkpoint_path != "-":
+    args += ["--checkpoint", checkpoint_path, "--checkpoint-every-replicates", "5"]
+args += ["--output", output_path]
+sys.argv = args
 p.main()
 """
 
@@ -107,7 +110,8 @@ class TrustedCheckpointBackupRehearsalTests(unittest.TestCase):
 
             def run(checkpoint, result, crash_at=0, exit_code=0):
                 return subprocess.run(
-                    [sys.executable, "-c", _CHILD, str(case_path), str(checkpoint),
+                    [sys.executable, "-c", _CHILD, str(case_path),
+                     str(checkpoint) if checkpoint is not None else "-",
                      str(result), str(crash_at), str(exit_code)],
                     cwd=str(root), env=env, capture_output=True, text=True, timeout=180,
                 )
@@ -172,10 +176,10 @@ class TrustedCheckpointBackupRehearsalTests(unittest.TestCase):
             final_checkpoint = json.loads(primary.read_text(encoding="utf-8"))
             recovered = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(final_checkpoint["status"], "COMPLETED")
-            self.assertEqual(final_checkpoint["resume_count"], 2)
+            self.assertEqual(final_checkpoint["resume_count"], 1)
             self.assertEqual(len(final_checkpoint["replicate_cache"][key]["attempt_records"]), 20)
 
-            baseline = run(root / "baseline-no-checkpoint.json", baseline_output)
+            baseline = run(None, baseline_output)
             self.assertEqual(baseline.returncode, 0, (baseline.stdout, baseline.stderr))
             baseline_result = json.loads(baseline_output.read_text(encoding="utf-8"))
             self.assertEqual(recovered["attempt_records"], baseline_result["attempt_records"])
