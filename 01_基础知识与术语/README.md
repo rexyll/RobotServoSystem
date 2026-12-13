@@ -2259,3 +2259,9 @@
 - 专题报告：`01.01_补充研究_56.322_checkpoint跨架构恢复后再次中断与二次恢复闭环验证.md`；CSV、审计模板、流程图位于 resources 对应目录。
 - FRACAS CI [Run #49118809622](https://github.com/rexyll/RobotServoSystem/actions/runs/49118809622)：42/42 jobs success。
 - 仅覆盖当前合成输入、CPython 3.12.10、四种托管 runner 和进程退出注入；不代表掉电/内核崩溃或任意平台/输入，不涉及Windows文件交接、NFS/SMB/HIL/实物机器人。生产 schema、指纹、锁协议、恢复策略、PRNG算法、默认interval及生产算法未修改。
+
+## 56.323 checkpoint 恢复数据损坏检测与拒绝边界验证
+- 新增 `resources/tools/test_servo_checkpoint_corruption_rejection.py`：使用生产 CLI/lock/loader/增量计算/原子保存路径生成 checkpoint，覆盖原始字节摘要不匹配、attempt_records 为空但重算摘要、无效 PRNG state 但重算摘要。
+- 生产 loader 对三类场景均明确拒绝；checkpoint 字节、SHA-256、device/inode 不变，不生成结果，不静默创建空 checkpoint，也不自动回退。
+- 专题报告、CSV、审计模板、流程图和每日任务记录已归档；FRACAS [Run #49120047150](https://github.com/rexyll/RobotServoSystem/actions/runs/49120047150)：42/42 jobs success。
+- 摘要不是密钥签名；不能排除结构合法但伪造的记录。当前无自动回退机制，须人工调查或从可信备份恢复。生产 schema、完整性算法、锁、恢复策略、PRNG和默认 interval 未修改。

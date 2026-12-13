@@ -1,0 +1,12 @@
+flowchart TD
+  A[已提交 checkpoint 快照] --> B{损坏注入类型}
+  B --> C[字节篡改 / 摘要不匹配]
+  B --> D[attempt 记录不完整 / 重算摘要]
+  B --> E[PRNG 状态无效 / 重算摘要]
+  C --> F[生产 loader 拒绝]
+  D --> F
+  E --> F
+  F --> G[不返回恢复状态 / 不发布结果]
+  G --> H[核对原始字节 SHA-256 与 inode]
+  H --> I[原始文件保留，fail-closed]
+  I --> J[人工调查或从可信备份恢复]

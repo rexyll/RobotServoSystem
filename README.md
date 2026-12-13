@@ -703,3 +703,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 生产 checkpoint SHA-256：`fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753`。专题报告、CSV、审计模板、流程图和 TaskplanRecord 已归档。
 - FRACAS CI [Run #49118809622](https://github.com/rexyll/RobotServoSystem/actions/runs/49118809622)：42/42 jobs success。
 - 仅覆盖当前合成输入、CPython 3.12.10、四种托管 runner 和进程退出注入；不代表掉电/内核崩溃、任意运行时/平台、Windows文件交接、NFS/SMB/HIL或实物机器人。生产 checkpoint schema、指纹、锁协议、恢复策略、PRNG算法、默认interval和生产算法未修改。
+
+## 56.323 checkpoint 恢复数据损坏检测与拒绝边界验证
+- 新增 `test_servo_checkpoint_corruption_rejection.py`，覆盖字节摘要不匹配、attempt_records 结构不完整（重算外层摘要）、无效 PRNG state（重算外层摘要）三种损坏。生产 loader 全部 fail-closed。
+- 拒绝后 checkpoint 字节、SHA-256、device/inode 均保持不变；不发布结果、不静默创建空 checkpoint、不自动回退。FRACAS [Run #49120047150](https://github.com/rexyll/RobotServoSystem/actions/runs/49120047150)：42/42 jobs success。
+- 完整性摘要不是密钥签名，不能排除结构合法但恶意伪造的内容。当前无自动回退策略；唯一 checkpoint 不可信时应拒绝并人工调查/从可信备份恢复。生产 schema、摘要算法、锁、恢复策略、PRNG、默认 interval 未修改。

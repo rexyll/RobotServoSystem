@@ -1,0 +1,4 @@
+case,mutation,outer_integrity_recomputed,expected_rejection_layer,rejected,checkpoint_bytes_unchanged,sha256_unchanged,device_inode_unchanged,result_published,automatic_fallback
+raw_digest_mismatch,resume_count changed, false,integrity check,true,true,true,true,false,false
+incomplete_attempt_records,attempt_records set empty,true,replicate cache schema,true,true,true,true,false,false
+invalid_rng_state,random state replaced with invalid tuple,true,PRNG state validation,true,true,true,true,false,false
