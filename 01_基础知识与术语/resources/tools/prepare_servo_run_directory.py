@@ -146,7 +146,7 @@ def create_run_directory(
         raise
 
     result = {
-        "run_id": run_id,
+        "run_directory_id": run_id,
         "run_directory": str(run_directory),
         "case_id": manifest["case_id"],
         "input_json_sha256": input_digest,
