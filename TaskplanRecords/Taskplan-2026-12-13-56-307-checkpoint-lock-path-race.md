@@ -17,4 +17,4 @@ checkpoint 锁文件身份替换、父目录路径变化与符号链接竞态专
 - 不宣称跨主机/NFS/SMB、恶意同 UID/root 防护、HIL 或物理电机验证。
 
 ## 验证
-CI workflow：Robot Servo FRACAS and Taxonomy Validation；最终结果待新增测试运行完成后记录。
+CI Run #49099066142 success：Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 三个 jobs 全部通过；新增锁身份竞态测试与 schema 检查通过。
