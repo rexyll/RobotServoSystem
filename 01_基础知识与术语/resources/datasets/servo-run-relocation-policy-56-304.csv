@@ -1,0 +1,11 @@
+check,rule,pass_condition,fail_behavior
+source,restored run directory,real directory and exclusive flock,refuse
+manifest,format version run id,valid and basename identity matches,refuse
+input,input_json_sha256,exact SHA-256 match,refuse
+checkpoint,format v2 and COMPLETED,valid checkpoint payload,refuse
+checkpoint_integrity,integrity_sha256,canonical JSON SHA-256 match,refuse
+output,checkpointing path,status COMPLETED and exact source checkpoint path,refuse
+relocation,output path update,only output checkpoint_path points to target checkpoint,refuse
+checkpoint_payload,checkpoint bytes,unchanged byte-for-byte,refuse
+source,source restore directory,unchanged byte-for-byte,never modify
+resume_claim,production resume,not tested and must remain false,no resume claim
