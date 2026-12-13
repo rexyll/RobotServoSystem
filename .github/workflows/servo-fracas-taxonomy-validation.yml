@@ -591,3 +591,75 @@ jobs:
           python-version: '3.x'
       - name: Probe checkpoint dir_fd capabilities
         run: python "01_基础知识与术语/resources/tools/probe_checkpoint_dir_fd_capabilities.py"
+
+
+  cross-platform-numerical-observations:
+    name: Synthetic servo numerical observations (\${{ matrix.os }})
+    runs-on: \${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Collect identical-input numerical observations
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python probe_servo_cross_platform_numerics.py --output "\${{ runner.temp }}/servo-cross-platform-numerics.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: servo-cross-platform-numerics-\${{ matrix.os }}
+          path: \${{ runner.temp }}/servo-cross-platform-numerics.json
+          if-no-files-found: error
+          retention-days: 30
+
+  compare-cross-platform-numerical-observations:
+    name: Compare cross-platform numerical observations
+    needs: cross-platform-numerical-observations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: servo-cross-platform-numerics-*
+          path: \${{ runner.temp }}/servo-cross-platform-numerics
+          merge-multiple: true
+      - name: Compare bitwise and tolerance-level results
+        env:
+          OBSERVATION_DIR: \${{ runner.temp }}/servo-cross-platform-numerics
+        run: |
+          python - <<'PY'
+          import json, math, os
+          from pathlib import Path
+          root=Path(os.environ["OBSERVATION_DIR"]); observations={}
+          for path in root.glob("*.json"):
+              item=json.loads(path.read_text(encoding="utf-8"))
+              observations[item["environment"]["sys_platform"]]=item
+          assert set(observations)=={"linux","darwin","win32"}, sorted(observations)
+          reference=observations["linux"]; tolerance={"relative":1e-9,"absolute":1e-10}
+          summary={"platforms":sorted(observations),"tolerance":tolerance,"comparisons":{}}
+          for section in ("thermal","bootstrap"):
+              ref=reference["numeric_observations"][section]
+              for platform_name,candidate in observations.items():
+                  values=candidate["numeric_observations"][section]
+                  assert set(values)==set(ref),(section,platform_name,sorted(set(ref)^set(values)))
+                  exact=0; max_abs=0.0; max_scaled_rel=0.0
+                  for key,left in ref.items():
+                      right=values[key]; exact += left["hex"]==right["hex"]
+                      a,b=left["value"],right["value"]; delta=abs(a-b)
+                      max_abs=max(max_abs,delta); max_scaled_rel=max(max_scaled_rel,delta/max(abs(a),abs(b),1.0))
+                      assert math.isclose(a,b,rel_tol=tolerance["relative"],abs_tol=tolerance["absolute"]),(section,platform_name,key,a,b)
+                  summary["comparisons"][f"{section}:{platform_name}"]={"numeric_fields":len(ref),
+                    "bitwise_equal_fields":exact,"tolerance_equal_fields":len(ref),
+                    "max_absolute_difference":max_abs,"max_scaled_relative_difference":max_scaled_rel}
+          posix=[observations[n]["checkpoint_restore"] for n in ("linux","darwin")]
+          assert all(x["supported"] for x in posix)
+          assert [x["status"] for x in posix]==["IN_PROGRESS","IN_PROGRESS"]
+          assert [x["resume_count"] for x in posix]==[1,1]
+          assert posix[0]["rng_state_sha256"]==posix[1]["rng_state_sha256"]
+          assert observations["win32"]["checkpoint_restore"]["supported"] is False
+          summary["checkpoint_restore"]={"linux_macos_rng_state_equal":True,
+            "windows":"not_supported_by_current_POSIX_lock_implementation"}
+          print(json.dumps(summary,ensure_ascii=False,sort_keys=True,indent=2))
+          PY
