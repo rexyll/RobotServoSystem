@@ -40,14 +40,16 @@ def cleanup(lock_path, target, candidates):
         return "CLEANED"
 
 
-def retry(target, staging, lock_path, payload):
+def retry(target, staging, lock_path, payload, old_digest):
     with Path(lock_path).open("a+b") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
         digest = hashlib.sha256(payload).hexdigest()
         if Path(target).exists():
-            if hashlib.sha256(Path(target).read_bytes()).hexdigest() != digest:
+            current_digest = hashlib.sha256(Path(target).read_bytes()).hexdigest()
+            if current_digest == digest:
+                return "IDEMPOTENT"
+            if current_digest != old_digest:
                 return "CONFLICT"
-            return "IDEMPOTENT"
         Path(staging).write_bytes(payload)
         with Path(staging).open("rb") as stream:
             os.fsync(stream.fileno())
@@ -82,7 +84,7 @@ class PublisherCrashTests(unittest.TestCase):
             with lock.open("a+b") as stream:
                 fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
                 fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
-            result = retry(target, root/"retry.part", lock, new)
+            result = retry(target, root/"retry.part", lock, new, hashlib.sha256(old).hexdigest())
             self.assertEqual(result, "IDEMPOTENT" if after_replace else "PUBLISHED")
             self.assertEqual(target.read_bytes(), new)
             if staging.exists():
