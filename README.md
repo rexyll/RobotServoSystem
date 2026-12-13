@@ -559,3 +559,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 在隔离目录执行恢复副本演练，逐文件核对路径、大小和 SHA-256；因 output 内含源 checkpoint 绝对路径，恢复状态明确为 BYTE_IDENTICAL_PATH_RELOCATION_REQUIRED，不宣称可直接续跑。
 - 源目录保持不变，不删除、不重命名、不自动清理；不替代 checkpoint 内部 integrity_sha256 语义验证。
 - 新增归档工具、单测、清单 schema、策略 CSV、审计模板、方法报告和 Mermaid 流程图；CI 增加归档单测与完成态运行目录 smoke。
+
+
+## 56.304 运行目录恢复路径重映射与证据一致性验证
+- 新增独立路径重映射工具：从 56.303 的字节一致恢复副本生成新的 relocated run copy。
+- 校验 run manifest、输入 JSON SHA-256、checkpoint v2 COMPLETED 状态及生产实现相同的 canonical JSON integrity_sha256。
+- 仅更新新副本 output/result.json 的 checkpointing.checkpoint_path；checkpoint payload、manifest、源恢复副本和原归档保持不变。
+- 生成 relocation record，记录旧/新路径、输入/检查点摘要、源/目标文件清单摘要及验证状态。
+- 成功状态 PATH_REMAP_AND_EVIDENCE_VALIDATED 不代表生产 CLI 续跑通过；production_resume_validated 固定 false。
+- 新增工具、6 项单元测试、schema、策略 CSV、审计模板、流程图、研究报告和 TaskplanRecord；CI 增加单测、schema 检查和真实归档恢复副本路径重映射 smoke。
