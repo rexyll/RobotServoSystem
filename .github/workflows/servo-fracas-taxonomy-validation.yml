@@ -607,11 +607,11 @@ jobs:
           python-version: '3.x'
       - name: Collect identical-input numerical observations
         working-directory: 01_基础知识与术语/resources/tools
-        run: python probe_servo_cross_platform_numerics.py --output "${{ runner.temp }}/servo-cross-platform-numerics.json"
+        run: python probe_servo_cross_platform_numerics.py --output "${{ runner.temp }}/servo-cross-platform-numerics-${{ matrix.os }}.json"
       - uses: actions/upload-artifact@v4
         with:
           name: servo-cross-platform-numerics-${{ matrix.os }}
-          path: ${{ runner.temp }}/servo-cross-platform-numerics.json
+          path: ${{ runner.temp }}/servo-cross-platform-numerics-${{ matrix.os }}.json
           if-no-files-found: error
           retention-days: 30
 
