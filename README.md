@@ -708,3 +708,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 `test_servo_checkpoint_corruption_rejection.py`，覆盖字节摘要不匹配、attempt_records 结构不完整（重算外层摘要）、无效 PRNG state（重算外层摘要）三种损坏。生产 loader 全部 fail-closed。
 - 拒绝后 checkpoint 字节、SHA-256、device/inode 均保持不变；不发布结果、不静默创建空 checkpoint、不自动回退。FRACAS [Run #49120047150](https://github.com/rexyll/RobotServoSystem/actions/runs/49120047150)：42/42 jobs success。
 - 完整性摘要不是密钥签名，不能排除结构合法但恶意伪造的内容。当前无自动回退策略；唯一 checkpoint 不可信时应拒绝并人工调查/从可信备份恢复。生产 schema、摘要算法、锁、恢复策略、PRNG、默认 interval 未修改。
+
+## 56.324 checkpoint 可信备份与人工恢复演练
+- 新增 `test_servo_checkpoint_trusted_backup_rehearsal.py`：真实增量计算生成 checkpoint，主文件和损坏备份副本均由生产 loader 拒绝；经独立 SHA-256/运行定义/源码/环境证据校验的备份由人工恢复后，生产 CLI 续算并与不中断基线比较。
+- 本任务验证人工恢复流程，不增加自动回退；测试侧证据清单不是数字签名，需独立保护。生产 schema、摘要算法、锁、恢复策略和默认 interval 未修改。

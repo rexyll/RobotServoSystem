@@ -2265,3 +2265,8 @@
 - 生产 loader 对三类场景均明确拒绝；checkpoint 字节、SHA-256、device/inode 不变，不生成结果，不静默创建空 checkpoint，也不自动回退。
 - 专题报告、CSV、审计模板、流程图和每日任务记录已归档；FRACAS [Run #49120047150](https://github.com/rexyll/RobotServoSystem/actions/runs/49120047150)：42/42 jobs success。
 - 摘要不是密钥签名；不能排除结构合法但伪造的记录。当前无自动回退机制，须人工调查或从可信备份恢复。生产 schema、完整性算法、锁、恢复策略、PRNG和默认 interval 未修改。
+
+## 56.324 checkpoint 可信备份与人工恢复演练
+- 新增 `resources/tools/test_servo_checkpoint_trusted_backup_rehearsal.py`，覆盖主文件损坏拒绝、损坏备份拒绝、可信备份独立证据校验、人工恢复、生产 CLI 续算和不中断基线比较。
+- 证据清单核验 SHA-256、文件大小、格式版本、run/source fingerprint、Python 环境、状态、resume_count、attempt 数。清单为测试侧旁路文件，不是数字签名。
+- 新增专题报告、CSV、审计模板、流程图及每日任务记录。无生产自动回退；未修改 checkpoint schema、摘要算法、锁、恢复策略、PRNG 或默认 interval。
