@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-run-directory-manifest-v1.schema.json",
+  "title": "Servo Run Directory Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "run_id",
+    "created_at_utc",
+    "case_id",
+    "input_json_sha256",
+    "layout"
+  ],
+  "properties": {
+    "format": {
+      "const": "servo-run-directory-manifest"
+    },
+    "version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9]{8}T[0-9]{6}\\.[0-9]{6}Z_[a-z0-9-]+_[0-9a-f]{12}$"
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "case_id": {
+      "type": ["string", "null"]
+    },
+    "input_json_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_json",
+        "checkpoint",
+        "output_json",
+        "stdout_log",
+        "stderr_log",
+        "manifest"
+      ],
+      "properties": {
+        "input_json": {"const": "input/case.json"},
+        "checkpoint": {"const": "checkpoint/bootstrap-checkpoint.json"},
+        "output_json": {"const": "output/result.json"},
+        "stdout_log": {"const": "logs/stdout.log"},
+        "stderr_log": {"const": "logs/stderr.log"},
+        "manifest": {"const": "metadata/run.json"}
+      }
+    }
+  }
+}
