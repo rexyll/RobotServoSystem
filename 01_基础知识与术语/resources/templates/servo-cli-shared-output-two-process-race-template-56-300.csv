@@ -1,0 +1,1 @@
+scenario_id,writer_id,checkpoint_identity,output_identity,release_order,checkpoint_status,cli_exit_code,staged_json_valid,final_basename_owner,final_bytes_equal_writer_staged,writer_result_superseded,platform,runner_details
