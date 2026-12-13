@@ -585,3 +585,4 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 生产 CLI 恢复时重新获取排他 flock、重新读取并校验当前 checkpoint；旧的 RESUME_ELIGIBLE 快照不作为恢复授权。
 - 新增 writer 排他锁竞争与预检后 checkpoint 原子替换/指纹不匹配测试，扩展 schema 和 CI smoke。
 - 测试仅覆盖本机 POSIX flock 合作进程；不宣称跨主机/NFS/SMB 锁或防御同 UID/root 恶意修改。
+- 本轮 CI：Run #49097528747 success（Linux、macOS、Windows 三个 jobs 全部通过）；未覆盖跨主机锁或硬件/HIL。
