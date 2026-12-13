@@ -13,7 +13,7 @@
 - CI 增加 lifecycle 单测与完成态目录只读 smoke。
 - mutated=false 和顶层 read_only=true 为工具输出约束。
 - 归档策略要求停止运行、复制完整目录、生成逐文件 SHA-256 清单、验证归档副本并记录审计。
-- 本记录创建时 CI 尚待执行；以最新 main push workflow 结果为最终验收依据。
+- Lifecycle 10 项单测及真实完成态运行目录只读 smoke 已在 CI 通过；Windows 能力探测与 macOS 目录同步 job 通过。完整 Linux workflow 尚在执行 checkpoint benchmark 后续步骤，最终结论以 run 49091524381 为准。
 
 ## 边界
 不实现自动 prune，不删除 lock sidecar，不改变 checkpoint schema/CLI 行为；flock 只是瞬时协作锁观察，不覆盖跨主机、NFS/SMB、Windows ACL 或掉电验证。
