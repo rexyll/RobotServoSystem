@@ -137,7 +137,7 @@ def inspect_run_directory(run_dir: Path, *, now: datetime | None = None,
                     state = "COMPLETION_INCONSISTENT"
             else:
                 state = "UNKNOWN"
-        elif lock_state == "unheld" and not checkpoint_path.exists():
+        elif lock_state in ("absent", "unheld") and not checkpoint_path.exists():
             state = "ALLOCATED_OR_NOT_STARTED"
         else:
             state = "UNKNOWN"
