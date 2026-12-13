@@ -1,0 +1,10 @@
+platform,section,numeric_fields,bitwise_equal_fields,tolerance_equal_fields,max_absolute_difference,max_scaled_relative_difference,checkpoint_restore,notes
+linux,thermal,6,6,6,0,0,pass,synthetic input; production thermal model
+macos,thermal,6,6,6,0,0,pass,synthetic input; production thermal model
+windows,thermal,6,6,6,0,0,not_applicable,synthetic calculation only; POSIX checkpoint lock unsupported
+linux,bootstrap,59,59,59,0,0,pass,synthetic input; fixed seed; production adaptive bootstrap profile interval
+macos,bootstrap,59,59,59,0,0,pass,synthetic input; fixed seed; production adaptive bootstrap profile interval
+windows,bootstrap,59,59,59,0,0,not_applicable,synthetic input; fixed seed; POSIX checkpoint lock unsupported
+linux,checkpoint_restore,0,0,0,0,0,pass,production lock save and loader restore; resume_count=1
+macos,checkpoint_restore,0,0,0,0,0,pass,production lock save and loader restore; resume_count=1; RNG state SHA-256 matches Linux
+windows,checkpoint_restore,0,0,0,0,0,not_supported,production lock requires POSIX fcntl/O_DIRECTORY/O_NOFOLLOW
