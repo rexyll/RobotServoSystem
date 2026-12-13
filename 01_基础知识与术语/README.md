@@ -2122,3 +2122,14 @@
 - relocation record 记录源/目标路径、摘要和证据状态；production_resume_validated 明确为 false。
 - 新增 6 项单元测试、schema、策略 CSV、审计模板和流程图；CI 增加单测、schema 检查和归档恢复后的路径重映射 smoke。
 - 资源：resources/tools/relocate_servo_run_directory.py、resources/tools/test_relocate_servo_run_directory.py、resources/schemas/servo-run-relocation-record-v1.schema.json、resources/datasets/servo-run-relocation-policy-56-304.csv、resources/templates/servo-run-relocation-audit-template-56-304.csv、resources/diagrams/servo-run-path-relocation-56-304.mmd。
+
+
+
+## 56.305 恢复副本的生产加载器只读预检与恢复资格判定
+- 新增 resources/tools/preflight_servo_bootstrap_checkpoint.py，独立只读预检，不调用会递增 resume_count 的生产 _load_or_create_checkpoint。
+- 使用既有 checkpoint sidecar 的只读共享非阻塞 flock；锁竞争、缺失文件或 I/O 异常返回 RESUME_UNCERTAIN。
+- 复用生产 checkpoint v2 的 integrity、run/source/environment fingerprint、schedule、seed、replicate cache 和 RNG state 校验。
+- 三态结果：RESUME_ELIGIBLE、RESUME_INCOMPATIBLE、RESUME_UNCERTAIN；固定 read_only=true、restore_executed=false。
+- 新增 4 项单测、结果 schema、策略 CSV、审计模板、方法报告、Mermaid 流程图；CI 在归档恢复副本路径重映射后执行只读预检 smoke。
+- 本任务不执行生产恢复、不改变 checkpoint v2 schema/protocol/default interval，不代表 HIL 或物理电机验证。
+- 资源：resources/tools/preflight_servo_bootstrap_checkpoint.py、resources/tools/test_preflight_servo_bootstrap_checkpoint.py、resources/schemas/servo-checkpoint-resume-preflight-v1.schema.json、resources/datasets/servo-checkpoint-resume-preflight-policy-56-305.csv、resources/templates/servo-checkpoint-resume-preflight-audit-template-56-305.csv、resources/diagrams/servo-checkpoint-resume-preflight-56-305.mmd。
