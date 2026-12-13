@@ -1,0 +1,23 @@
+# Checkpoint replicate 提交边界审计模板（56.311）
+
+- 日期 / CI run：
+- OS / Python：
+- 输入 case fingerprint：
+- checkpoint interval（测试显式值）：
+- 崩溃注入点（attempt index）：
+- 崩溃退出码：
+- 崩溃前磁盘 checkpoint status：
+- 磁盘 attempt_records 数量：
+- 磁盘 RNG state 是否存在：
+- observed fit 是否存在：
+- 结果文件是否不存在：
+- 恢复入口 attempt_records 数量：
+- 恢复期间新增计算的 attempt 数：
+- 恢复后 attempt_records 总数：
+- 最终 checkpoint status：
+- resume_count：
+- 结果文件发布状态：
+- 与无缓存基线的统计量一致性（引用对应单元测试）：
+- 文件系统 / 掉电 / 网络文件系统限制：
+- 是否触及 checkpoint schema、默认 interval 或生产算法（预期：否）：
+- 结论 / 未覆盖项：
