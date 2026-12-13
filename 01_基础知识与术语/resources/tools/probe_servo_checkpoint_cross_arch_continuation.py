@@ -102,6 +102,7 @@ def multi_resume_and_compare(checkpoint: Path, output: Path) -> dict:
                               first.returncode, first.stdout, first.stderr))
     if output.exists():
         raise AssertionError("result was published before the second recovery completed")
+    first_result_published = output.exists()
     first_checkpoint = json.loads(checkpoint.read_text(encoding="utf-8"))
     first_state = first_checkpoint["replicate_cache"]["a".ljust(64, "a")]
     if first_checkpoint["status"] != "IN_PROGRESS" or first_checkpoint["resume_count"] != 1:
@@ -147,7 +148,7 @@ def multi_resume_and_compare(checkpoint: Path, output: Path) -> dict:
             "exit_code": first.returncode, "checkpoint_status": first_checkpoint["status"],
             "resume_count": first_checkpoint["resume_count"],
             "committed_attempts": len(first_state["attempt_records"]),
-            "result_published": output.exists(),
+            "result_published": first_result_published,
         },
         "second_resume": {
             "exit_code": second.returncode, "checkpoint_status": stored["status"],

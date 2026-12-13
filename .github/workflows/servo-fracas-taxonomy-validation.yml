@@ -1049,11 +1049,19 @@ jobs:
           hashes = set()
           for key, result in observed.items():
               assert result["consumer_python"] == "3.12.10", (key, result["consumer_python"])
-              assert result["resume_count"] == 1 and result["attempt_count"] == 20, (key, result)
-              assert result["checkpoint_bytes_updated_by_resume"] is True, (key, result)
+              first, second = result["first_resume"], result["second_resume"]
+              assert first == {
+                  "exit_code": 86, "checkpoint_status": "IN_PROGRESS",
+                  "resume_count": 1, "committed_attempts": 10, "result_published": False,
+              }, (key, first)
+              assert second == {
+                  "exit_code": 0, "checkpoint_status": "COMPLETED",
+                  "resume_count": 2, "committed_attempts": 20, "result_published": True,
+              }, (key, second)
+              assert result["after_first_resume_sha256"] != result["producer_checkpoint_sha256"], (key, result)
+              assert result["after_second_resume_sha256"] != result["after_first_resume_sha256"], (key, result)
               assert all(result["exact_comparison"].values()), (key, result["exact_comparison"])
-              hashes.add(result["checkpoint_sha256_before"])
-              assert result["checkpoint_sha256_after"] != result["checkpoint_sha256_before"], (key, result)
+              hashes.add(result["producer_checkpoint_sha256"])
           assert len(hashes) == 1, hashes
           reference = next(iter(observed.values()))
           for key, result in observed.items():
@@ -1065,7 +1073,10 @@ jobs:
               "platforms": ["/".join(key) for key in sorted(observed)],
               "same_producer_checkpoint_sha256": next(iter(hashes)),
               "exact_rng_and_incremental_result_match": True,
-              "attempt_count": reference["attempt_count"],
+              "two_recovery_cycles_verified": True,
+              "attempt_count": reference["second_resume"]["committed_attempts"],
+              "first_resume_committed_attempts": reference["first_resume"]["committed_attempts"],
+              "resume_count": reference["second_resume"]["resume_count"],
               "bootstrap_statistics_count": reference["bootstrap_statistics_count"],
               "comparison": "bitwise JSON-value equality; no tolerance relaxation",
               "scope": "current synthetic input, CPython 3.12.10, hosted runners only",
