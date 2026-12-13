@@ -71,7 +71,7 @@ class ServoRunDirectoryTests(unittest.TestCase):
         fixed_now = datetime(2026, 12, 13, tzinfo=timezone.utc)
         runs_root = self.root / "runs"
         runs_root.mkdir()
-        collision = runs_root / "20261213T000000.000000Z_thermal-case_aabbccddeeff"
+        collision = runs_root / "20261213T000000.000000Z_syn-thermal-case-a_aabbccddeeff"
         collision.mkdir()
         tokens = iter(("aabbccddeeff", "001122334455"))
         result = create_run_directory(
