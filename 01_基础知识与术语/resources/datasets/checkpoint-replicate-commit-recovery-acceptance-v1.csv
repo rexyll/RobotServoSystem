@@ -1,0 +1,4 @@
+case_id,scenario,durable_prefix,crash_after_attempts,expected_recomputed_attempts,expected_final_attempts,expected_checkpoint_status,expected_result_file,scope
+56.311-A,crash_after_checkpoint_interval,5,7,15,20,COMPLETED,present,"POSIX process crash injection; real incremental replicate routine"
+56.311-B,uncommitted_attempts_are_not_committed,5,7,15,20,COMPLETED,present,"Attempts 6 and 7 are replayed from durable RNG state"
+56.311-C,cli_resume_count,5,7,15,20,COMPLETED,present,"Production loader increments resume_count once"
