@@ -2128,6 +2128,14 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
                 ),
                 0,
             )
+            visible_replicate_cache = json.loads(
+                json.dumps(visible_checkpoint["replicate_cache"])
+            )
+            visible_attempt_record_count = sum(
+                len(state.get("attempt_records", []))
+                for state in visible_replicate_cache.values()
+                if isinstance(state, dict)
+            )
             self.assertEqual(list(root.glob(".checkpoint.json.*.tmp")), [])
 
             # The failed CLI must have exited its lock context despite the
@@ -2149,6 +2157,23 @@ os.fsync = _inject_checkpoint_directory_fsync_failure
             final_checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
             self.assertEqual(final_checkpoint["status"], "COMPLETED")
             self.assertEqual(final_checkpoint["resume_count"], 1)
+            self.assertEqual(
+                final_checkpoint["replicate_cache"], visible_replicate_cache
+            )
+            self.assertEqual(
+                sum(
+                    len(state.get("attempt_records", []))
+                    for state in final_checkpoint["replicate_cache"].values()
+                    if isinstance(state, dict)
+                ),
+                visible_attempt_record_count,
+            )
+            reuse_metrics = result["bootstrap_replicate_cache_summary"][
+                "work_and_reuse_metrics"
+            ]
+            self.assertGreater(
+                reuse_metrics["bootstrap_replicates_reused"], 0
+            )
 
     def test_optimizer_work_counters_match_actual_fit_function_invocations(self):
         state = {}
