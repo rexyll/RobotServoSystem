@@ -629,3 +629,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 重要边界：replace 后可见不等于目录项掉电持久性已确认；`os._exit` 不是内核崩溃或断电测试。
 - 新增报告、验收 CSV、审计模板、时序图、TaskplanRecord，并加入 FRACAS CI。
 - CI：Run #49105518122 success（Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 全部通过）。不修改 checkpoint v2 schema、锁协议、默认 interval、durability mode 或生产保存顺序。
+
+## 56.313 checkpoint 恢复完整性与证据链一致性验证（CI 验证中）
+- 新增 `resources/tools/test_servo_checkpoint_recovery_evidence_chain.py`，基于生产 checkpoint v2 API 验证恢复证据绑定：文件 SHA-256、设备号/inode/大小、格式版本、运行定义/源代码指纹、状态、resume_count、replicate 数与 payload integrity 摘要。
+- 验证正常恢复状态转换、字节相同但 inode 不同的原子替换导致旧 evidence 失效、payload 篡改导致完整性拒绝，以及运行定义不兼容的独立拒绝路径。
+- 报告、验收 CSV、审计模板、时序图及每日记录已归档。
+- evidence manifest 仅为测试/审计侧车，未进入生产 checkpoint 或恢复决策；未修改 checkpoint v2 schema、锁协议、默认 interval、生产算法。inode 仅在有限文件系统上下文内有意义，未签名 manifest 不提供不可抵赖性；不代表掉电、NFS/SMB、HIL 或实机验证。
+- FRACAS CI 新增证据链测试步骤，结果待确认。
