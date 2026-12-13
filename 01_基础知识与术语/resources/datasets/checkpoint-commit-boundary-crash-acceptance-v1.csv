@@ -1,0 +1,3 @@
+case_id,phase,injected_exit,expected_visible_checkpoint,expected_temp_files,expected_loader_result,durability_claim
+56.312-A,before_os_replace,86,old_exact_bytes,1_orphan_temp,old_checkpoint_resumed,"No power-loss claim"
+56.312-B,after_os_replace_before_directory_sync,87,new_valid_checkpoint,0,new_checkpoint_resumed,"Visible in current OS; directory-entry durability unconfirmed"
