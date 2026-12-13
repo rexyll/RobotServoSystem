@@ -255,6 +255,10 @@ jobs:
           print(json.dumps(result, sort_keys=True))
           PY
 
+      - name: Test checkpoint preflight lock identity and path-race defenses
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_preflight_servo_bootstrap_checkpoint.py
+
       - name: Smoke-test relocated run path mapping and checkpoint integrity
         run: |
           RESTORED_DIR="$(python -c 'import json; print(json.load(open("/tmp/servo-run-archive-result.json", encoding="utf-8"))["restore_destination"])')"
