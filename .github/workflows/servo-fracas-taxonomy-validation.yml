@@ -177,6 +177,9 @@ jobs:
       - name: Test checkpoint recovery evidence-chain binding and rejection paths
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_recovery_evidence_chain.py
+      - name: Test deterministic replicate state across repeated checkpoint resumes
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_multi_resume_determinism.py
 
       - name: Check isolated run directory launcher shell syntax
         run: bash -n "01_基础知识与术语/resources/examples/servo-run-directory-launch-example-v1.sh"
