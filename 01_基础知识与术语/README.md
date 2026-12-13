@@ -2164,3 +2164,10 @@
 - 新增独立子进程竞争、释放后重新获取、失败 FD 关闭及 fail-fast 验证，并加入 CI。
 - 等待/退避/超时/取消如有需求，应由调用方显式实现；当前生产 CLI 保持立即失败，不虚构等待功能。
 - 未修改 checkpoint v2、lock metadata v1、恢复协议或默认 interval；测试边界仍为本机 POSIX flock 合作进程。
+
+
+## 56.310 checkpoint 恢复期间 SIGINT 中断与状态一致性验证（CI 验证中）
+- 新增 `resources/tools/test_servo_checkpoint_sigint_recovery.py`：正式 CLI 子进程在 checkpoint 初始保存后进入受控计算阶段，收到 SIGINT 后必须非零退出。
+- 断言结果文件未发布、checkpoint 保持 IN_PROGRESS 且 resume_count 不变；父进程随后重新取得同一 sidecar flock。
+- 专题报告：`01.01_补充研究_56.310_checkpoint恢复期间SIGINT中断与状态一致性验证.md`；验收 CSV、审计模板和时序图分别位于 resources/datasets、resources/templates、resources/diagrams。
+- 不修改生产信号处理、checkpoint v2、lock metadata v1、默认间隔或恢复协议；测试仅覆盖 POSIX 信号/flock 与受控计算替身，不代表掉电、HIL 或实机验证。
