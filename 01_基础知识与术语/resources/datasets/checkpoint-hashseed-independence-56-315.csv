@@ -1,0 +1,7 @@
+case_id,phase,python_hash_seed,expected_committed_attempts,expected_resume_count,expected_status,comparison_target,acceptance
+HS-01,first_process,11,5,0,IN_PROGRESS,disk_checkpoint,pass_if_exact
+HS-02,second_process,98765,10,1,IN_PROGRESS,disk_checkpoint,pass_if_exact
+HS-03,third_process,314159,20,2,COMPLETED,recovered_result,pass_if_exact
+HS-04,uninterrupted_baseline,11,20,0,COMPLETED,baseline_a,pass_if_exact
+HS-05,uninterrupted_baseline,98765,20,0,COMPLETED,baseline_b,pass_if_exact
+HS-06,cross_seed_compare,mixed,20,2,COMPLETED,attempts_rng_observed_and_stat_count,pass_if_equal
