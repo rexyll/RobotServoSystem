@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rexyll.github.io/RobotServoSystem/schemas/servo-run-archive-manifest-v1.schema.json",
+  "title": "Servo Run Archive Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "source_run_directory_id", "archive_file", "archive_sha256", "files", "file_count", "source_mutated", "restore_rehearsal"],
+  "properties": {
+    "format": {"const": "servo-run-archive-manifest"},
+    "version": {"const": 1},
+    "source_run_directory_id": {"type": "string", "minLength": 1},
+    "archive_file": {"type": "string", "minLength": 1},
+    "archive_sha256": {"$ref": "#/$defs/sha256"},
+    "files": {"type": "object", "additionalProperties": {"type": "object", "required": ["size_bytes", "sha256"], "properties": {"size_bytes": {"type": "integer", "minimum": 0}, "sha256": {"$ref": "#/$defs/sha256"}}, "additionalProperties": false}},
+    "file_count": {"type": "integer", "minimum": 1},
+    "source_mutated": {"const": false},
+    "restore_rehearsal": {"enum": ["not_started", "BYTE_IDENTICAL_PATH_RELOCATION_REQUIRED"]},
+    "restore_destination": {"type": "string"},
+    "restore_files_verified": {"type": "integer", "minimum": 0}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}
