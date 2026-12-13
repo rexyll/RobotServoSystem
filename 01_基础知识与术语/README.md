@@ -2245,3 +2245,10 @@
 - 报告：01.01_补充研究_56.320_跨CPU架构与操作系统checkpoint文件交接及恢复兼容边界验证.md；数据集、审计模板、流程图位于 resources 对应目录。
 - FRACAS CI [Run #49115638095](https://github.com/rexyll/RobotServoSystem/actions/runs/49115638095) 全 36 jobs success。
 - 该结果只证明生产 loader 对相同 CPython 3.12.10 环境指纹接受文件；不证明跨 OS/架构的完整恢复续算、随机状态后续序列或数值结果等价。Windows 不在本轮文件交接范围内；未修改生产指纹、schema、锁协议、恢复策略和默认参数。
+
+## 56.321 checkpoint 跨架构恢复后的随机数状态延续与增量计算一致性验证
+- 新增 `resources/tools/probe_servo_checkpoint_cross_arch_continuation.py`：由 Linux x86_64 生成真实生产 checkpoint，在第7条 replicate 完成后退出，磁盘提交前缀为5条；四个平台使用同一 artifact 恢复并继续至20条。
+- Linux x86_64、Linux aarch64、macOS Intel x86_64、macOS Apple Silicon arm64 均恢复成功，`resume_count=1`；RNG state、attempt records、observed fit、Bootstrap统计量数量与各自不中断基线精确一致，跨平台聚合比较通过。
+- 专题报告：`01.01_补充研究_56.321_checkpoint跨架构恢复后的随机数状态延续与增量计算一致性验证.md`；CSV、审计模板、流程图位于 resources 对应目录。
+- CI Run [#49117654272](https://github.com/rexyll/RobotServoSystem/actions/runs/49117654272) 四个平台续算与聚合成功；完整 workflow最终结果以run页面为准。
+- 仅覆盖当前合成输入、CPython 3.12.10及托管runner；不代表任意输入/运行时/架构的普遍保证，不涉及掉电、Windows文件交接、NFS/SMB、HIL或实机。生产 checkpoint schema、指纹、锁协议、恢复策略、PRNG算法和默认interval未修改。

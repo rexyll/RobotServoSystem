@@ -689,3 +689,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 四个消费者对同一 checkpoint 的 SHA-256 均为 1734413f2986802689dfd9e724a661e469d3fb07025c1e948b1a607c9b6e4372；各自读取前后字节不变。
 - 专题报告、CSV、审计模板、流程图和 TaskplanRecord 已归档。FRACAS CI [Run #49115638095](https://github.com/rexyll/RobotServoSystem/actions/runs/49115638095) 全部 36 个 jobs success，跨平台 artifact 聚合断言通过。
 - 结论仅说明当前 loader 在这些相同 Python 环境指纹下接受 checkpoint；不证明跨架构/OS 的完整续算、随机状态未来序列或数值结果等价。Windows 不在本轮文件交接范围内，因为当前生产锁依赖 POSIX flock。未修改生产 environment fingerprint、checkpoint schema、锁协议、恢复策略或默认参数；无 HIL/实机验证。
+
+## 56.321 checkpoint 跨架构恢复后的随机数状态延续与增量计算一致性验证
+- Linux x86_64 / CPython 3.12.10 通过生产 CLI 生成提交5条 replicate 的真实 checkpoint；第7条完成时注入进程退出。相同 artifact 交给 Linux x86_64、Linux aarch64、macOS Intel x86_64、macOS Apple Silicon arm64 四个平台。
+- 四个平台均由生产 loader 恢复并继续完成20条 replicate，`resume_count=1`；各平台 RNG state、attempt records、observed fit 和 Bootstrap 统计量数量与本平台不中断基线精确一致，跨平台聚合也精确一致。
+- 交接前 checkpoint SHA-256：`fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753`。恢复时生产 CLI 正常更新 checkpoint 为 COMPLETED，故恢复前后摘要变化是预期状态提交。
+- 专题报告、CSV、审计模板、流程图和 TaskplanRecord 已归档。FRACAS CI [Run #49117654272](https://github.com/rexyll/RobotServoSystem/actions/runs/49117654272)：四个平台续算及聚合比较成功。
+- 结果仅覆盖当前合成输入、CPython 3.12.10 和托管 runner，不外推任意 Python/CPU/libm/输入；Windows文件交接、掉电/NFS/SMB/HIL/实物机器人不在范围内。未修改生产 checkpoint schema、环境指纹、锁协议、恢复策略、PRNG 算法、默认 interval 或生产算法。

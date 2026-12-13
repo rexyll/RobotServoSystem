@@ -1,0 +1,5 @@
+platform,python_version,producer_checkpoint_sha256,resume_count,replicate_count,rng_state_exact_vs_baseline,attempt_records_exact_vs_baseline,observed_fit_exact_vs_baseline,bootstrap_statistics_count,aggregate_cross_platform_exact
+Linux x86_64,3.12.10,fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753,1,20,true,true,true,20,true
+Linux aarch64,3.12.10,fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753,1,20,true,true,true,20,true
+macOS Intel x86_64,3.12.10,fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753,1,20,true,true,true,20,true
+macOS Apple Silicon arm64,3.12.10,fc9c0f27a1ba33f2b2a70b4ae53d5777b17bcdfd88949b8050d288eb76db6753,1,20,true,true,true,20,true

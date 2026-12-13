@@ -1,0 +1,10 @@
+flowchart TD
+  A[Linux x86_64 CPython 3.12.10] --> B[生产 CLI 创建 checkpoint]
+  B --> C[完成第7条时进程退出]
+  C --> D[磁盘提交前缀为5条]
+  D --> E[同一 artifact 分发到四个平台]
+  E --> F[生产 loader 恢复]
+  F --> G[真实增量计算至20条]
+  G --> H[各平台不中断基线]
+  H --> I[比较 RNG / attempts / observed / 统计量]
+  I --> J[跨平台聚合精确比较]
