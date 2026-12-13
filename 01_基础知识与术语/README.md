@@ -2217,5 +2217,5 @@
 - 三平台热模型 6/6、Bootstrap 59/59 数值字段全部位级一致，最大绝对差 0；容差 relative=1e-9、absolute=1e-10 全部通过。
 - Linux/macOS 生产 checkpoint restore 均通过，resume_count=1 且 RNG state SHA-256 相同。Windows 当前生产锁依赖 POSIX `fcntl/O_DIRECTORY/O_NOFOLLOW`，因此 checkpoint restore 明确标记不支持。
 - 专题报告：`01.01_补充研究_56.317_跨平台数值结果一致性实测.md`；数据集、审计模板和流程图位于 resources 对应目录。
-- CI Run [#49111731019](https://github.com/rexyll/RobotServoSystem/actions/runs/49111731019) 的跨平台矩阵及聚合比较 job 通过，完整 validate job 待最终确认。
+- CI Run [#49111731019](https://github.com/rexyll/RobotServoSystem/actions/runs/49111731019) 完整 workflow 全部通过：validate、三平台数值观测与聚合比较、macOS directory-fsync portability、Windows dir_fd capability probe 均 success。
 - 不将本次合成 CI 结果外推为跨所有 Python 版本/CPU/libm 的保证；不代表掉电、NFS/SMB、HIL 或实机验证；不修改生产 checkpoint 指纹、schema、锁协议或默认值。
