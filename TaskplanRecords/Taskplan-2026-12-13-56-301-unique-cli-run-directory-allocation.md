@@ -11,7 +11,7 @@
 - 保存输入 JSON 原始字节快照，计算 SHA-256，并写入 versioned run.json manifest。
 - 明确 run_directory_id 与 bootstrap replicate run_id 不同，避免字段语义混淆。
 - 新增 manifest v1 JSON Schema、8 项单元测试、CI 单测与分配器 smoke 验证。
-- 增加目录布局 CSV、清单模板、方法说明、Mermaid 图、研究报告。
+- 增加目录布局 CSV、清单模板、方法说明、Mermaid 图、首次运行 shell 示例和研究报告。
 
 ## 验收要求
 
