@@ -1,0 +1,7 @@
+case_id,owner_event,descriptor_state,expected_lock_state,reacquisition_expected,scope
+56.308-01,normal_context_exit,original_fd_closed,UNLOCKED,YES,POSIX_local
+56.308-02,os_exit_inside_context,process_fd_table_destroyed,UNLOCKED,YES,POSIX_local
+56.308-03,SIGKILL_holder,process_fd_table_destroyed,UNLOCKED,YES,POSIX_local
+56.308-04,parent_exit_with_explicit_pass_fds,child_duplicate_still_open,LOCKED,NO,POSIX_local
+56.308-05,final_inherited_fd_close,all_duplicates_closed,UNLOCKED,YES,POSIX_local
+56.308-06,ordinary_exec_without_pass_fds,FD_CLOEXEC_or_close_fds,NOT_INHERITED,NOT_APPLICABLE,POSIX_local
