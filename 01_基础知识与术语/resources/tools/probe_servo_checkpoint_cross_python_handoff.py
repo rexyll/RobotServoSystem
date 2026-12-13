@@ -39,6 +39,9 @@ def produce(checkpoint_path: Path) -> dict:
     return {
         "mode": "produce",
         "producer_environment": environment(),
+        "producer_system": platform.system(),
+        "producer_release": platform.release(),
+        "producer_machine": platform.machine(),
         "stored_environment": stored["environment"],
         "checkpoint_sha256": sha256(checkpoint_path),
         "format_version": stored["format_version"],
@@ -86,6 +89,9 @@ def restore(checkpoint_path: Path) -> dict:
     return {
         "mode": "restore",
         "consumer_environment": current_environment,
+        "consumer_system": platform.system(),
+        "consumer_release": platform.release(),
+        "consumer_machine": platform.machine(),
         "machine": platform.machine(),
         "stored_environment": stored_environment,
         "environment_match": expected,
