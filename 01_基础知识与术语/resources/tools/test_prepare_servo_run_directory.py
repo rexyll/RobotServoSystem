@@ -54,7 +54,7 @@ class ServoRunDirectoryTests(unittest.TestCase):
             run_dir / "output" / "result.json",
         )
         self.assertFalse(Path(result["checkpoint"]).exists())
-        self.assertFalse(Path(result["output"]).exists())
+        self.assertFalse(Path(result["output_json"]).exists())
 
         manifest = json.loads(Path(result["manifest"]).read_text(encoding="utf-8"))
         self.assertEqual(manifest["format"], "servo-run-directory-manifest")
