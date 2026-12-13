@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Read-only compatibility preflight for a thermal-bootstrap checkpoint."""
 from __future__ import annotations
-import argparse, fcntl, json, os, stat
+import argparse, fcntl, hashlib, json, os, stat
+from contextlib import contextmanager
 from pathlib import Path
 import servo_motor_thermal_profile_bootstrap_precision as production
 
@@ -12,7 +13,8 @@ def _read_input(path):
         raise ValueError("input case must be a JSON object")
     return value
 
-def _read_locked_checkpoint(path):
+@contextmanager
+def _locked_checkpoint_snapshot(path):
     path = Path(path).expanduser().resolve(strict=True)
     parent_fd = os.open(path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
     try:
@@ -32,7 +34,18 @@ def _read_locked_checkpoint(path):
             checkpoint = production._read_checkpoint_at(parent_fd, path)
             if checkpoint is None:
                 raise FileNotFoundError(path)
-            return checkpoint
+            info = os.stat(path.name, dir_fd=parent_fd, follow_symlinks=False)
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise ValueError("checkpoint must remain a regular single-link file")
+            snapshot = {
+                "checkpoint_sha256": hashlib.sha256(
+                    production._canonical_json_bytes(checkpoint)
+                ).hexdigest(),
+                "checkpoint_device": info.st_dev,
+                "checkpoint_inode": info.st_ino,
+                "checkpoint_size_bytes": info.st_size,
+            }
+            yield checkpoint, snapshot
         finally:
             os.close(lock_fd)
     finally:
@@ -92,7 +105,10 @@ def main(argv=None):
     parser.add_argument("--checkpoint",required=True,type=Path)
     args=parser.parse_args(argv)
     try:
-        result=preflight(_read_input(args.input_json),_read_locked_checkpoint(args.checkpoint))
+        case = _read_input(args.input_json)
+        with _locked_checkpoint_snapshot(args.checkpoint) as (checkpoint, snapshot):
+            result = preflight(case, checkpoint)
+            result.update(snapshot)
     except (OSError, ValueError, RuntimeError, json.JSONDecodeError) as exc:
         result={"validation_status":"RESUME_UNCERTAIN","reasons":[str(exc)],
             "read_only":True,"restore_executed":False}
