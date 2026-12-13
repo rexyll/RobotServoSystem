@@ -2210,3 +2210,12 @@
 - 2026-12-13 内部研究游标推进至56.316：审计 checkpoint 数值环境兼容边界。当前指纹仅含 Python 实现/版本及 RNG 状态版本；相关源码依赖链为标准库路径，未发现 NumPy/SciPy/BLAS/LAPACK 直接依赖。新增 mock 元数据差异恢复边界测试并接入 FRACAS CI；此测试不模拟真实异构硬件，也不证明跨平台数值等价。生产指纹、checkpoint v2 与恢复策略未修改。
 
 - 56.316 验收：FRACAS CI Run [#49110628734](https://github.com/rexyll/RobotServoSystem/actions/runs/49110628734) 三个 jobs 全部 success；新增数值环境兼容边界测试通过。mock 元数据差异只证明当前指纹未覆盖这些字段，不作为真实异构平台数值一致性证据。
+
+
+## 56.317 跨平台数值结果一致性实测
+- 新增 `resources/tools/probe_servo_cross_platform_numerics.py`，以相同合成输入调用生产热模型与 Bootstrap profile interval，输出 IEEE-754 `float.hex()` 位级观测及数值字段，FRACAS workflow 在 Linux/macOS/Windows 上传独立 artifact 并聚合比较。
+- 三平台热模型 6/6、Bootstrap 59/59 数值字段全部位级一致，最大绝对差 0；容差 relative=1e-9、absolute=1e-10 全部通过。
+- Linux/macOS 生产 checkpoint restore 均通过，resume_count=1 且 RNG state SHA-256 相同。Windows 当前生产锁依赖 POSIX `fcntl/O_DIRECTORY/O_NOFOLLOW`，因此 checkpoint restore 明确标记不支持。
+- 专题报告：`01.01_补充研究_56.317_跨平台数值结果一致性实测.md`；数据集、审计模板和流程图位于 resources 对应目录。
+- CI Run [#49111731019](https://github.com/rexyll/RobotServoSystem/actions/runs/49111731019) 的跨平台矩阵及聚合比较 job 通过，完整 validate job 待最终确认。
+- 不将本次合成 CI 结果外推为跨所有 Python 版本/CPU/libm 的保证；不代表掉电、NFS/SMB、HIL 或实机验证；不修改生产 checkpoint 指纹、schema、锁协议或默认值。
