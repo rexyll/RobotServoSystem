@@ -15,4 +15,4 @@ checkpoint 锁释放、进程异常退出与锁状态恢复边界验证。
 - 不宣称 NFS/SMB 跨主机锁、恶意同 UID/root 防护、系统掉电持久性、HIL 或真实电机验证。
 
 ## 验证
-CI Run 待本轮工作流完成后记录。
+CI Run #49099719662 success：Linux validate、macOS directory-fsync portability、Windows dir_fd capability probe 三个 jobs 全部通过；Linux lifecycle 与既有 preflight race tests 均 success。
