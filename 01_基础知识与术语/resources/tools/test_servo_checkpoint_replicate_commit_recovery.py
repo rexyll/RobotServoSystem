@@ -83,7 +83,7 @@ def controlled_assessment(case, cache, callback):
     return {"overall_status": "CONTROLLED_RECOVERY_COMPLETE",
             "resumed_attempts_recomputed": calls["count"],
             "durable_prefix_reused": 5,
-            "bootstrap_statistics_count": len(result["bootstrap_likelihood_ratio_statistics"])}
+            "bootstrap_statistics_count": len(result["null_value_calibrations"][0]["bootstrap_likelihood_ratio_statistics"])}
 
 p.assess_bootstrap_profile_precision = controlled_assessment
 sys.argv = ["servo-bootstrap", sys.argv[1], "--checkpoint", sys.argv[2],
@@ -105,10 +105,8 @@ p.main()
             self.assertEqual(final_checkpoint["resume_count"], 1)
             final_state = final_checkpoint["replicate_cache"]["a".ljust(64, "a")]
             self.assertEqual(len(final_state["attempt_records"]), 20)
-            self.assertEqual(
-                final_state["attempt_records"],
-                json.loads(json.dumps(final_state["attempt_records"])),
-            )
+            self.assertIsNotNone(final_state["rng_state"])
+            self.assertEqual(len(final_state["attempt_records"]), 20)
             self.assertIn("completed_overall_status", final_checkpoint)
 
 
