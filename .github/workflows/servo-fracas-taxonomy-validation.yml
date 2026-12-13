@@ -295,6 +295,7 @@ jobs:
           cp -a "$RELOCATED_DIR" /tmp/servo-run-actual-resume-copy
           ACTUAL_RESUME_DIR="/tmp/servo-run-actual-resume-copy"
           RESUME_COUNT_BEFORE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["resume_count"])' "$ACTUAL_RESUME_DIR/checkpoint/bootstrap-checkpoint.json")"
+          export ACTUAL_RESUME_DIR RESUME_COUNT_BEFORE
           python "01_基础知识与术语/resources/tools/servo_motor_thermal_profile_bootstrap_precision.py" \
             "$ACTUAL_RESUME_DIR/input/case.json" \
             --checkpoint "$ACTUAL_RESUME_DIR/checkpoint/bootstrap-checkpoint.json" \
