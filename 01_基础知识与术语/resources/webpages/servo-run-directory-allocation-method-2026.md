@@ -86,6 +86,6 @@ python 01_基础知识与术语/resources/tools/servo_motor_thermal_profile_boot
 ## 并发、权限和平台边界
 
 - 不同运行目录可并行执行；不要让不同运行共享 checkpoint、lock 或 output basename。
-- POSIX 新运行目录/子目录默认 0700，工具创建的输入快照和 manifest 文件为 0600。Windows 上 Python mode 参数不等同于已验证的 NTFS ACL；需依赖部署账户及父目录 ACL 控制读取权限。
+- POSIX 新运行目录/子目录默认 0700，工具创建的输入快照和 manifest 文件为 0600。日志由 shell 重定向创建；示例启动器先设置 `umask 077`，从而使日志文件保持 owner-only。Windows 上 Python mode 参数不等同于已验证的 NTFS ACL；需依赖部署账户及父目录 ACL 控制读取权限。
 - runs root 可预先存在；工具不会自动修改既有 root 的权限。建议由操作者将其放在仅运行账户可写的受控目录。
 - 不覆盖 NFS/SMB、分布式文件系统、真实掉电持久性或物理伺服/HIL。
