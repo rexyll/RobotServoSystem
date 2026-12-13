@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant P as Lock holder process
+  participant K as Kernel flock
+  participant C as Next contender
+  participant I as Inherited child (optional)
+  P->>K: open sidecar + LOCK_EX
+  C->>K: LOCK_EX|LOCK_NB
+  K-->>C: EWOULDBLOCK
+  alt normal context exit
+    P->>K: LOCK_UN + close fd
+    K-->>C: next LOCK_EX succeeds
+  else os._exit / SIGKILL
+    P--xK: process exits; kernel closes fd table
+    K-->>C: next LOCK_EX succeeds
+  else explicit pass_fds
+    P->>I: pass duplicate of same open file description
+    P--xK: holder exits, inherited descriptor remains
+    K-->>C: still EWOULDBLOCK
+    I->>K: close final inherited fd
+    K-->>C: next LOCK_EX succeeds
+  end
