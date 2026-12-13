@@ -1,0 +1,27 @@
+flowchart TD
+    A[Start CLI with checkpoint interval k] --> B[Load or create durable IN_PROGRESS checkpoint]
+    B --> C[Run attempt and append result to in-memory replicate cache]
+    C --> D{Progress callback index equals k?}
+    D -- No --> C
+    D -- Yes --> E[Measure durable file and memory cache]
+    E --> F[Inject BaseException before CLI persistence callback]
+    F --> G[Exit CLI and release lock]
+    G --> H[Restart CLI and load last durable checkpoint]
+    H --> I[Replay k unsaved attempts and run remaining 176-k attempts]
+    I --> J[Save COMPLETED checkpoint]
+    J --> K[Canonicalize full replicate cache and calculate SHA-256]
+    K --> L{Digest equals uninterrupted baseline?}
+    L -- Yes --> M[Recovery consistency verified]
+    L -- No --> N[Fail benchmark]
+
+    subgraph AtomicSaveFailureBoundaries
+      P[Create temporary file and write bytes] --> Q[Sync temporary file]
+      Q --> R[Close and verify parent/target identity]
+      R --> S[Atomic replace target]
+      S --> T[Sync parent directory]
+      P -. failure before replace .-> U[Old target remains; temp cleanup]
+      Q -. failure before replace .-> U
+      R -. failure before replace .-> U
+      S -. replace failure .-> U
+      T -. failure after replace .-> V[New target visible; crash durability of directory entry unconfirmed]
+    end

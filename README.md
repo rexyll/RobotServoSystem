@@ -486,3 +486,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.279 RootDirectory DELETE/share矩阵
 - Server 2022 build20348的reopened parent HANDLE 2×2显示：DesiredAccess含DELETE则失败，不含DELETE则成功；FILE_SHARE_DELETE单独加入不导致失败。Server 2025 build26100四种组合全部成功。
 - 这是独立的版本差异，不解释primary跨目录Win32 ERROR87；WDK minimum access下该case仍是Win32 87、Native class10/65 success。数据见`01_基础知识与术语/resources/datasets/win32-rootdirectory-delete-share-2x2-56-279.csv`。
+
+## 56.295 checkpoint 最大未持久化工作窗口与原子保存故障边界
+- 对 interval=1/5/20/50/100，在第 k 条 progress callback 写入内存后、CLI 周期持久化 callback 运行前注入 BaseException；每档分别观测到 k 条已计算但未持久化 attempt，durable checkpoint 仍为初始化的 880 bytes / 0 attempts。
+- 五档恢复均完成 176 条 attempt records，resume_count=1；最终 replicate-cache SHA-256 与不中断基线完全一致。176 次 recovery simulations 仅 k 条是未提交 attempt 重放，剩余 176-k 条属于此前未执行工作。
+- 新增 partial temporary-file write EIO 回归，确认旧 checkpoint 保留、临时文件清理、原 checkpoint 可再次读取。
+- Run 49059849031：Linux 110/110 checkpoint tests、interval helper 7/7、五档 benchmark 成功；macOS directory fsync portability 与 Windows dir_fd capability probe 均 success。
+- 报告与数据：01_基础知识与术语/01.01_补充研究_56.295_checkpoint最大未持久化工作窗口与原子保存故障边界.md；resources/datasets/servo-checkpoint-max-window-recovery-56-295.csv；resources/diagrams/servo-checkpoint-max-window-failure-boundary-flow-56-295.mmd。
+- 未修改生产 checkpoint protocol/schema/default interval；实验基于 synthetic input/hosted runner，不代表真实掉电或 HIL。

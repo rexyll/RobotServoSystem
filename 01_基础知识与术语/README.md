@@ -2033,3 +2033,12 @@
 ## 56.279 RootDirectory DELETE/share矩阵
 - Server 2022 build20348：reopened parent HANDLE的DesiredAccess含DELETE时失败，不含DELETE时成功；FILE_SHARE_DELETE单独加入不触发失败。Server 2025 build26100四种组合均成功。
 - 不要将该版本差异误当成primary跨目录Win32 ERROR87根因；WDK minimum access下基础Win32 case仍87、Native class10/65成功。归档CSV：`resources/datasets/win32-rootdirectory-delete-share-2x2-56-279.csv`。
+
+## 56.295 checkpoint 最大未持久化工作窗口与原子保存故障边界
+- interval=k 时在第 k 条 callback 已写入内存、但 CLI checkpoint save callback 尚未运行的瞬间中断，直接测量 durable=0、memory=k、unsaved=k；k=1/5/20/50/100 五档均吻合。
+- 从 durable checkpoint 恢复后，五档均为 COMPLETED / resume_count=1 / 176 attempt records；最终整个 replicate_cache SHA-256 全部匹配不中断完整 workload。
+- recovery simulations 176 次中只有 k 次为已算未存的重放，其余 176-k 次是中断前尚未执行的工作。
+- 新增临时文件 partial write 注入：写入 17 bytes 后 EIO，旧 checkpoint 保留、临时文件清理、旧 checkpoint 可恢复。
+- CI Run 49059849031：Linux checkpoint suite 110/110、interval helper 7/7，完整/恢复 benchmark success；macOS directory fsync portability、Windows dir_fd capability probe success。
+- 归档：报告 01.01_补充研究_56.295_checkpoint最大未持久化工作窗口与原子保存故障边界.md；数据 resources/datasets/servo-checkpoint-max-window-recovery-56-295.csv；方法 resources/webpages/servo-checkpoint-max-window-failure-boundary-method-2026.md；流程 resources/diagrams/servo-checkpoint-max-window-failure-boundary-flow-56-295.mmd。
+- 不变项：checkpoint v2、lock metadata v1、flock、durability policy、默认 interval=5、V1.0冻结基线23/269；无生产逻辑改动。
