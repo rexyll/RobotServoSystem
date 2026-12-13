@@ -2084,3 +2084,12 @@
 - 证明 checkpoint 级 flock 不提供跨 checkpoint 的输出路径互斥；共享 basename 是 last-writer-wins。保留历史结果必须使用每次运行独立输出路径。
 - CI Run 49084711364：Linux 与 macOS checkpoint/CLI suite 各 111 tests 全通过，Windows 2022/latest HANDLE 专项 success，四个 jobs 全部通过。
 - 资源：resources/datasets/servo-cli-shared-output-two-process-race-56-300.csv、resources/templates/servo-cli-shared-output-two-process-race-template-56-300.csv、resources/webpages/servo-cli-shared-output-two-process-race-method-2026.md、resources/diagrams/servo-cli-shared-output-two-process-race-56-300.mmd。
+
+
+## 56.301 CLI 独立运行目录唯一化与结果归档规范
+- 新增 resources/tools/prepare_servo_run_directory.py 运行目录分配器，以 exclusive mkdir 避免覆盖已有运行目录，并在 input/case.json 保存输入原始字节快照。
+- 固定目录布局：checkpoint/bootstrap-checkpoint.json、output/result.json、logs/stdout.log、logs/stderr.log、metadata/run.json；运行目录使用 UTC timestamp、case slug 和随机后缀。
+- manifest 使用 run_directory_id，避免与 bootstrap replicate run_id 混淆；记录输入原始字节 SHA-256 和固定相对路径，不记录本机源路径。
+- 同一计算恢复时必须复用同一 run directory，不得重新分配；不同计算使用不同目录。manifest 只描述目录与输入，不承担多文件事务或最终结果完整性证明。
+- 新增 manifest v1 schema、8 项单测、CI allocator smoke、首次执行 shell 示例、目录布局 CSV/模板、方法说明和 Mermaid 图。
+- 资源：resources/tools/prepare_servo_run_directory.py、resources/tools/test_prepare_servo_run_directory.py、resources/schemas/servo-run-directory-manifest-v1.schema.json、resources/examples/servo-run-directory-launch-example-v1.sh、resources/datasets/servo-run-directory-layout-contract-56-301.csv、resources/templates/servo-run-directory-inventory-template-56-301.csv、resources/webpages/servo-run-directory-allocation-method-2026.md、resources/diagrams/servo-run-directory-layout-56-301.mmd。
