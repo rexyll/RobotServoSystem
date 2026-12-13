@@ -145,10 +145,10 @@ class CheckpointRecoveryEvidenceChainTests(unittest.TestCase):
                     checkpoint_path, checkpoint, parent_dir_fd=parent_fd
                 )
             incompatible_case = dict(case)
-            incompatible_case["bootstrap_replicate_schedule"] = list(
-                case["bootstrap_replicate_schedule"]
-            )
-            incompatible_case["bootstrap_replicate_schedule"][0] += 1
+            # Alter the run definition without changing schedule constraints,
+            # so the loader's run-definition fingerprint check is the first
+            # applicable rejection path.
+            incompatible_case["evidence_chain_test_marker"] = "different-run"
             with production._checkpoint_lock(checkpoint_path, incompatible_case) as parent_fd:
                 with self.assertRaisesRegex(ValueError, "run definition"):
                     production._load_or_create_checkpoint(
