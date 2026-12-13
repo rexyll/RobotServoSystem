@@ -2076,3 +2076,10 @@
 - 消费者验收：CLI 非零时不凭文件存在性认定新结果；重新验证 checkpoint 与输出路径，必要时从已验证 COMPLETED checkpoint 重试。
 - checkpoint 与 output JSON 是两个独立原子发布对象；历史结果保留采用唯一输出路径，不依赖共享 basename。
 - 资源：`resources/datasets/servo-cli-checkpoint-output-publication-state-matrix-56-299.csv`、`resources/templates/servo-cli-checkpoint-output-publication-state-matrix-template.csv`、`resources/webpages/servo-cli-checkpoint-output-consumer-acceptance-method-2026.md`、`resources/diagrams/servo-cli-checkpoint-output-publication-state-matrix-56-299.mmd`。
+
+
+## 56.300 CLI 共享输出路径双进程竞争与 last-writer-wins 验证
+- 新增两个独立 CLI 子进程的确定性交错测试。不同 checkpoint 的两个进程在共同目标 basename 尚不存在时均通过最后一次目标 stat，再由测试屏障按 A、B 顺序放行最终 replace。
+- 两个 CLI 均应成功，两个 checkpoint 分别保持 COMPLETED；最终输出逐字节等于后发布 writer-b 的完整 staged JSON，而不是混合内容。
+- 证明 checkpoint 级 flock 不提供跨 checkpoint 的输出路径互斥；共享 basename 是 last-writer-wins。保留历史结果必须使用每次运行独立输出路径。
+- 资源：resources/datasets/servo-cli-shared-output-two-process-race-56-300.csv、resources/templates/servo-cli-shared-output-two-process-race-template-56-300.csv、resources/webpages/servo-cli-shared-output-two-process-race-method-2026.md、resources/diagrams/servo-cli-shared-output-two-process-race-56-300.mmd。
