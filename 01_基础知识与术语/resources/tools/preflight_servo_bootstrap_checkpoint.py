@@ -15,38 +15,45 @@ def _read_input(path):
 
 @contextmanager
 def _locked_checkpoint_snapshot(path):
-    path = Path(path).expanduser().resolve(strict=True)
-    parent_fd = os.open(path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    """Pin and verify the same directory and persistent lock inode as production."""
+    if fcntl is None or not hasattr(os, "O_DIRECTORY") or not hasattr(os, "O_NOFOLLOW"):
+        raise RuntimeError("checkpoint preflight requires POSIX flock, O_DIRECTORY and O_NOFOLLOW")
+    path = production._ensure_checkpoint_single_link(path)
+    parent_path = path.parent
+    lock_name = path.name + ".lock"
+    lock_path = parent_path / lock_name
+    parent_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    if hasattr(os, "O_CLOEXEC"):
+        parent_flags |= os.O_CLOEXEC
+    parent_fd = os.open(str(parent_path), parent_flags)
     try:
-        lock_path = path.with_name(path.name + ".lock")
-        lock_info = os.stat(lock_path, follow_symlinks=False)
-        if not stat.S_ISREG(lock_info.st_mode) or lock_info.st_nlink != 1:
-            raise ValueError("checkpoint lock sidecar must be a regular single-link file")
-        lock_fd = os.open(lock_path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        production._validate_checkpoint_lock_parent(parent_fd, parent_path)
+        production._verify_checkpoint_parent_path(parent_fd, parent_path)
+        lock_fd = os.open(lock_name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent_fd)
         try:
-            opened = os.fstat(lock_fd)
-            if (opened.st_dev, opened.st_ino) != (lock_info.st_dev, lock_info.st_ino):
-                raise RuntimeError("checkpoint lock sidecar changed while opening")
+            production._verify_checkpoint_lock_identity(lock_fd, lock_name, parent_fd, lock_path)
             try:
                 fcntl.flock(lock_fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
             except BlockingIOError as exc:
                 raise RuntimeError("checkpoint is currently locked by a writer") from exc
-            initial_info = os.stat(path.name, dir_fd=parent_fd, follow_symlinks=False)
-            if not stat.S_ISREG(initial_info.st_mode) or initial_info.st_nlink != 1:
-                raise ValueError("checkpoint must be a regular single-link file")
+            # Revalidate after flock: an opened descriptor is not proof that its
+            # pathname still names the inode whose lock we now hold.
+            production._validate_checkpoint_lock_parent(parent_fd, parent_path)
+            production._verify_checkpoint_lock_identity(lock_fd, lock_name, parent_fd, lock_path)
+            production._verify_checkpoint_parent_path(parent_fd, parent_path)
             checkpoint = production._read_checkpoint_at(parent_fd, path)
             if checkpoint is None:
                 raise FileNotFoundError(path)
             info = os.stat(path.name, dir_fd=parent_fd, follow_symlinks=False)
-            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
-                    or (initial_info.st_dev, initial_info.st_ino)
-                    != (info.st_dev, info.st_ino)):
-                raise RuntimeError("checkpoint identity changed during preflight snapshot")
             snapshot = {
                 "checkpoint_sha256": production._canonical_sha256(checkpoint),
                 "checkpoint_device": info.st_dev,
                 "checkpoint_inode": info.st_ino,
                 "checkpoint_size_bytes": info.st_size,
+                "lock_device": os.fstat(lock_fd).st_dev,
+                "lock_inode": os.fstat(lock_fd).st_ino,
+                "parent_device": os.fstat(parent_fd).st_dev,
+                "parent_inode": os.fstat(parent_fd).st_ino,
             }
             yield checkpoint, snapshot
         finally:
