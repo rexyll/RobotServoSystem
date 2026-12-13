@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+umask 077
 
 if [[ $# -ne 2 ]]; then
   echo "Usage: $0 INPUT_JSON RUNS_ROOT" >&2
