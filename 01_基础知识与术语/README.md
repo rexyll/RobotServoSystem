@@ -2111,5 +2111,5 @@
 - TAR 包和逐文件 SHA-256 清单存放在源目录之外；归档成员、相对路径、文件大小和摘要均复核。
 - 在全新隔离目录执行字节级恢复演练。因 output 保存源 checkpoint 绝对路径，恢复结果标记 BYTE_IDENTICAL_PATH_RELOCATION_REQUIRED，不代表可以直接恢复执行。
 - 不删除或改写源目录；不验证 checkpoint 内部 integrity_sha256 规范化语义，不宣称跨主机锁或掉电验证。
-- 新增 8 项安全/完整性测试、schema、策略 CSV、审计模板和流程图；CI 增加单测与合成完成态归档 smoke。
+- 新增 7 项安全/完整性测试、schema、策略 CSV、审计模板和流程图；CI 增加单测与合成完成态归档 smoke。
 - 资源：resources/tools/archive_servo_run_directory.py、resources/tools/test_archive_servo_run_directory.py、resources/schemas/servo-run-archive-manifest-v1.schema.json、resources/datasets/servo-run-archive-policy-56-303.csv、resources/templates/servo-run-archive-inventory-template-56-303.csv、resources/diagrams/servo-run-archive-restore-flow-56-303.mmd。
