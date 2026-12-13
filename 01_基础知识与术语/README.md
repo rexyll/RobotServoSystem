@@ -2274,3 +2274,7 @@
 ## 56.325 checkpoint 备份传输与接收端完整性验证
 - 新增 `resources/tools/test_servo_checkpoint_backup_transfer.py`，覆盖中断 staging、完整重传、重复投递幂等、损坏传输拒绝、接收端生产 loader 校验及续算一致性。
 - 新增专题报告、CSV、审计模板、流程图及每日任务记录。当前为本地文件传输模拟，不代表生产传输服务；manifest 非数字签名。
+
+## 56.326 checkpoint 接收端并发发布与重复任务幂等验证
+- 新增 `resources/tools/test_servo_checkpoint_backup_concurrent_publish.py`，覆盖并发有效副本、重复投递、损坏副本拒绝、staging 隔离、POSIX 文件锁和原子发布。
+- 新增专题报告、CSV、审计模板、流程图和每日记录。测试使用合成字节隔离发布竞争，不代表生产传输协议或分布式文件系统已验证。

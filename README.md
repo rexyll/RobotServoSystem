@@ -716,3 +716,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.325 checkpoint 备份传输中断、重复传输与接收端完整性验证
 - 新增 `test_servo_checkpoint_backup_transfer.py`：模拟分块传输中断、完整重传、重复投递和损坏数据拒绝；接收端校验 SHA-256/manifest 后才原子提升文件，并使用生产 loader/CLI 续算与基线比较。
 - 这是本地文件传输故障模拟，不代表真实网络/TLS/异机传输服务。Manifest 非数字签名；生产 checkpoint schema、锁和默认 interval 未修改。
+
+## 56.326 checkpoint 接收端并发发布与重复任务幂等验证
+- 新增 `test_servo_checkpoint_backup_concurrent_publish.py`，验证多个并发任务竞争同一目标时，独立 staging、摘要校验、POSIX 发布锁、原子发布、重复任务幂等跳过和损坏副本拒绝。
+- 测试使用合成 checkpoint 字节隔离并发发布策略，不代表生产接收端协议或跨主机/NFS/SMB/对象存储一致性已验证。

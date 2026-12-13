@@ -1,0 +1,5 @@
+publisher,payload_integrity,concurrent_result,final_target_valid,partial_published
+duplicate-a,valid,PUBLISHED_OR_IDEMPOTENT_DUPLICATE,true,false
+duplicate-b,valid,PUBLISHED_OR_IDEMPOTENT_DUPLICATE,true,false
+corrupt-c,invalid,REJECTED_DIGEST,true,false
+final_target,valid,one_valid_object,true,false
