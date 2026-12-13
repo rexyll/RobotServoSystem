@@ -1,0 +1,9 @@
+item,requirement,verification,fail_closed_behavior
+source_path,real directory and not symlink,lstat source path,refuse
+lock_sidecar,existing regular single-link file,nonblocking exclusive flock,refuse if absent held unsupported or unsafe
+completion,checkpoint and output both COMPLETED,parse JSON and compare checkpoint_path,refuse
+input_integrity,manifest input digest matches input snapshot,SHA-256,refuse
+members,regular files only,no symlinks special files or multiply-linked files,refuse
+archive,tar with relative member paths,member list and per-file SHA-256,refuse on mismatch
+restore,extract into new isolated destination,compare relative paths sizes and SHA-256,refuse on collision or mismatch
+source_cleanup,not part of this workflow,independent authorization and audit,never automatic
