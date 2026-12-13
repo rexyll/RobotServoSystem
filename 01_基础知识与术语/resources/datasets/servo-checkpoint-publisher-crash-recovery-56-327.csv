@@ -1,0 +1,5 @@
+case_id,scenario,expected,result
+56.327-01,crash_before_replace,old_target_then_retry_publish_new,pass
+56.327-02,crash_after_replace,new_target_then_idempotent_retry,pass
+56.327-03,active_staging_cleanup,lock_busy_and_no_deletion,pass
+56.327-04,stale_staging_cleanup,delete_explicit_candidates_preserve_target,pass

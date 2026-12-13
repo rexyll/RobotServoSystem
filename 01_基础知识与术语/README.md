@@ -2278,3 +2278,8 @@
 ## 56.326 checkpoint 接收端并发发布与重复任务幂等验证
 - 新增 `resources/tools/test_servo_checkpoint_backup_concurrent_publish.py`，覆盖并发有效副本、重复投递、损坏副本拒绝、staging 隔离、POSIX 文件锁和原子发布。
 - 新增专题报告、CSV、审计模板、流程图和每日记录。测试使用合成字节隔离发布竞争，不代表生产传输协议或分布式文件系统已验证。
+
+## 56.327 checkpoint 接收端发布崩溃与 staging 清理恢复
+- 新增 publisher crash recovery 测试，覆盖 replace 前/后进程退出、flock 自动释放、活跃 staging 清理保护、陈旧 staging 清理和幂等重试。
+- replace 前崩溃保留完整旧目标，replace 后崩溃保留完整新目标；重试后目标为完整新版本。
+- 清理策略仅为测试侧演练，要求先取得独占发布锁；不代表生产自动清理器。POSIX 本地文件系统进程退出测试，不代表掉电、内核崩溃或网络文件系统。

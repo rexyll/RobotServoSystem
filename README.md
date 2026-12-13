@@ -720,3 +720,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.326 checkpoint 接收端并发发布与重复任务幂等验证
 - 新增 `test_servo_checkpoint_backup_concurrent_publish.py`，验证多个并发任务竞争同一目标时，独立 staging、摘要校验、POSIX 发布锁、原子发布、重复任务幂等跳过和损坏副本拒绝。
 - 测试使用合成 checkpoint 字节隔离并发发布策略，不代表生产接收端协议或跨主机/NFS/SMB/对象存储一致性已验证。
+
+## 56.327 checkpoint 接收端发布崩溃、锁释放与 staging 清理恢复验证
+- 新增 publisher crash recovery 测试：覆盖原子替换前/后进程异常退出、flock 随进程退出释放、活跃 staging 清理拒绝、陈旧 staging 清理及重试幂等。
+- 目标文件在故障点始终为完整旧版本或完整新版本；清理演练仅在取得独占发布锁后删除显式 staging 候选，并保留已发布目标。
+- 测试侧清理策略不代表生产自动清理器；验证范围为 POSIX 本地文件系统进程退出，不代表掉电/内核崩溃或网络文件系统。生产 checkpoint schema、锁协议、完整性算法、恢复策略和默认 interval 未修改。
