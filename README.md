@@ -803,3 +803,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 专题报告、CSV、审计模板、流程图及每日记录已归档并接入 FRACAS。独立 Linux POSIX ACL/sticky 语义测试，不证明生产 publisher 已实施 ACL 检查；不覆盖 default ACL、NFS/SMB、MAC、容器 user namespace、idmapped mounts、跨设备 EXDEV 或 Windows DACL。
 - 未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略、默认 interval 或生产计算算法。
 - 前序 56.339 FRACAS [Run #49239902858](https://github.com/rexyll/RobotServoSystem/actions/runs/49239902858)：55/55 jobs success；Safety audit [Run #49239902845](https://github.com/rexyll/RobotServoSystem/actions/runs/49239902845)：success。
+
+## 56.341 checkpoint 接收端 default ACL、umask 与 staging 创建位置联合边界
+- 新增 `resources/tools/test_servo_checkpoint_publisher_default_acl_umask.py`，以不同非 root UID 创建 staging，并用独立 named ACL 用户验证实际权限。
+- 接收目录有 default ACL 时，mode 0666 + umask 0777 得到 mode 0660；创建 mode 0640/0600 分别将继承 ACL mask 限制为 r--/---。
+- receiver 内创建的 staging 经 rename 保留 inherited access ACL；外部无 default ACL 目录创建的 staging 不会在 rename 时合并 receiver default ACL，也不会继承被替换旧目标的 ACL。
+- 新增专题报告、CSV、审计模板、流程图和每日记录并接入 FRACAS。独立 Linux POSIX ACL 测试模型，不调用生产 publisher；未修改生产 checkpoint schema、锁、完整性算法、owner/group 策略、恢复策略或默认 interval。

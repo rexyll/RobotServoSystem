@@ -1,0 +1,13 @@
+flowchart TD
+    A["Choose staging creation directory"] --> B{"Directory has default ACL?"}
+    B -->|Yes| C["Inherit directory default ACL"]
+    B -->|No| D["No inherited access ACL"]
+    C --> E["Creation mode caps inherited ACL permissions"]
+    D --> F["Process umask filters requested mode"]
+    E --> G["Staging inode stores resulting access ACL/mode"]
+    F --> G
+    G --> H["os.replace staging into receiver"]
+    H --> I["Target name refers to staging inode"]
+    I --> J["Existing target ACL is replaced"]
+    J --> K["Receiver default ACL is not re-applied at rename"]
+    K --> L["Audit actual published inode ACL, mode and owner"]

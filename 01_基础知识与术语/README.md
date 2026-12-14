@@ -2343,3 +2343,9 @@
 - 验证 ACL 和 sticky 所有权条件同时满足时可以完成跨目录原子替换，目标承接 staging inode。新增测试本地 Linux root 环境 5/5 通过。
 - 专题报告、CSV、审计模板、流程图和每日任务记录已归档，FRACAS 新增 Ubuntu root job。
 - 独立 Linux ACL/sticky 测试模型，不代表生产服务已实施 ACL/sticky 权限预检；未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略和默认 interval。
+
+## 56.341 checkpoint 接收端 default ACL、umask 与 staging 创建位置联合边界
+- 新增 `resources/tools/test_servo_checkpoint_publisher_default_acl_umask.py`，以不同非 root UID 创建 staging，并用独立 named ACL 用户验证实际权限。
+- 接收目录有 default ACL 时，mode 0666 + umask 0777 得到 mode 0660；创建 mode 0640/0600 分别将继承 ACL mask 限制为 r--/---。
+- receiver 内创建的 staging 经 rename 保留 inherited access ACL；外部无 default ACL 目录创建的 staging 不会在 rename 时合并 receiver default ACL，也不会继承被替换旧目标的 ACL。
+- 新增专题报告、CSV、审计模板、流程图和每日记录并接入 FRACAS。独立 Linux POSIX ACL 测试模型，不调用生产 publisher；未修改生产 checkpoint schema、锁、完整性算法、owner/group 策略、恢复策略或默认 interval。
