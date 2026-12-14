@@ -6,4 +6,6 @@ flowchart TD
     D --> E
     E --> F[Published target keeps staging inode ACL]
     G[Receiver default ACL] -. not merged on moved-in inode .-> E
-    H[chmod 0600 to 0640] --> I[ACL mask may expand from --- to r--]
+    H[chmod 0640 to 0660] --> I[ACL mask expands r-- to rw-]
+    I --> J[chmod 0600]
+    J --> K[ACL mask contracts to ---]
