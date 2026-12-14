@@ -2406,3 +2406,5 @@
 - 验证不遵守协议的 publisher 可绕过 advisory flock 直接 ftruncate，隔离 reader 子进程触发 SIGBUS。
 - 验证 os.replace 后旧 inode 锁不迁移到新路径 inode，新旧 inode 存在不同 flock 锁域；新增专题报告、CSV、审计模板、流程图、每日记录并接入 FRACAS。
 - 仅 Linux 独立测试模型，不证明生产代码使用 flock；未修改生产 schema、文件格式、现有锁协议、完整性算法、恢复策略或默认 interval。
+
+- 56.350 专项 CI 于 2026-12-14 成功（3/3）：合作式锁生命周期协调、未遵守 advisory lock 的截断导致 SIGBUS、原子替换后新旧 inode 锁域分离；Safety audit 2/2。FRACAS 总矩阵尚未全部完成。

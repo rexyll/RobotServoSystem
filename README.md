@@ -867,3 +867,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 增加绕过锁协议的隔离子进程用例：publisher 不调用 flock 仍可 ftruncate，reader 对超出 EOF 的映射页访问由子进程 SIGBUS 终止。
 - 验证 os.replace 后 flock 仍附着旧 inode；新路径 inode 可独立取得 LOCK_EX，说明 pathname 替换不会把旧 inode 锁迁移到新 inode。
 - 新增报告、CSV、审计模板、锁生命周期图和每日记录并接入 FRACAS CI。独立 Linux 测试模型，不证明生产实现采用 flock；未修改现有生产锁协议及 checkpoint 行为。
+
+- 56.350 专项 CI 于 2026-12-14 成功（3/3）：合作式 LOCK_SH/LOCK_EX 协调、绕过 advisory lock 后 SIGBUS、os.replace 后 inode 锁域区分；Safety audit 2/2。FRACAS 总矩阵当时仍为 46/62 success、11 in progress、5 queued。
