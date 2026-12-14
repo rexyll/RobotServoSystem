@@ -1,0 +1,12 @@
+flowchart TD
+    A["Rename staging to target in sticky directory"] --> B{"Receiver directory owner or CAP_FOWNER?"}
+    B -->|Yes| G["Sticky ownership checks satisfied"]
+    B -->|No| C{"Publisher owns source staging entry?"}
+    C -->|No| X["Reject: EPERM; source remains"]
+    C -->|Yes| D{"Does destination name already exist?"}
+    D -->|No| G
+    D -->|Yes| E{"Publisher owns existing target entry?"}
+    E -->|No| X2["Reject: EPERM; source and target remain"]
+    E -->|Yes| G
+    G --> H["os.replace moves staging inode"]
+    H --> I["New target retains staging UID/GID/mode"]

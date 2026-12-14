@@ -2314,3 +2314,10 @@
 - 三项场景：发布者只拥有 staging、旧目标属于 daemon 时得到 `EPERM` 且文件对象不变；发布者拥有旧目标时允许替换；发布者拥有接收目录时允许替换其他用户的文件。
 - 专题报告、CSV、审计模板、流程图和每日任务记录已归档，FRACAS 新增 root 驱动专项 job。
 - 独立 Linux 本地文件系统测试模型，不代表生产 publisher 已实现 sticky bit 防护；不外推至 NFS/SMB、容器 user namespace、idmapped mounts、MAC 或 Windows ACL。未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略和默认 interval。
+
+
+## 56.337 checkpoint 接收端 sticky bit 源/目标目录项独立权限校验
+- 新增 `resources/tools/test_servo_checkpoint_publisher_sticky_entry_rules.py`：验证 source 与 destination 目录项的 sticky-bit owner 检查相互独立；目标名不存在时仍检查源目录项。
+- 新增三个测试：目标所有者不能移动第三方 staging；第三方 staging 不能移入新目标名；staging 所有者可以发布到新目标名。测试实际以 nobody/daemon 两个不同非 root 身份运行，排除 root `CAP_FOWNER`。
+- 报告、CSV、审计模板、流程图和每日记录已归档，FRACAS 新增独立 root 驱动 job。新增测试本地 Linux root 环境 3/3 通过。
+- 独立 Linux 本地文件系统测试模型，不代表生产 publisher 已实现 sticky bit 防护；未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略和默认 interval。

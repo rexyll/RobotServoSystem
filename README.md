@@ -770,3 +770,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 验证目标文件所有者例外，以及接收目录所有者例外；成功替换后目标承接 staging inode。
 - 专题报告、CSV、审计模板、流程图和每日记录已归档并接入 FRACAS CI。该测试显式降权，避免 root 的 `CAP_FOWNER` 绕过 sticky bit。
 - 独立 Linux 本地文件系统测试模型，不证明生产接收服务已有 sticky-bit 防护；不覆盖 NFS/SMB、容器 user namespace、idmapped mounts、MAC、Windows ACL、掉电或真实网络传输。未修改生产 checkpoint schema、锁协议、完整性算法、owner/group 策略、恢复策略或默认 interval。
+
+
+## 56.337 checkpoint 接收端 sticky bit 源/目标目录项独立权限校验
+- 新增 `test_servo_checkpoint_publisher_sticky_entry_rules.py`，补充验证 sticky 目录下源 staging 与已有目标目录项分别受所有者约束：发布者仅拥有目标、但 staging 属于第三方时仍返回 `EPERM`，源和目标均不变。
+- 验证目标名不存在时，非源文件所有者仍无法移除 staging；源由发布者所有时可发布到新目标名，目标承接 staging inode。
+- 与 56.336 合并形成源所有者、目标所有者、目录所有者三类权限矩阵；专题报告、CSV、审计模板、流程图和每日记录已归档并接入 FRACAS CI。
+- 独立 Linux 本地文件系统测试模型，不代表生产服务已实现 sticky bit 预检；不外推至 NFS/SMB、容器 user namespace、idmapped mounts、MAC 或 Windows ACL。未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略或默认 interval。
