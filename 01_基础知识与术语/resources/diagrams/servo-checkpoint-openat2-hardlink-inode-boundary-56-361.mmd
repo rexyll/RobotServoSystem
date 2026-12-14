@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph Outside["Outside trusted directory"]
+      A["checkpoint.lock name"]
+    end
+    subgraph Root["dirfd root / trusted directory"]
+      B["checkpoint.lock hardlink name"]
+      C["escape symlink -> ../outside/checkpoint.lock"]
+    end
+    A -->|same inode| I["inode X (st_nlink=2)"]
+    B -->|same inode| I
+    D["openat2(rootfd, checkpoint.lock, BENEATH|NO_XDEV)"] --> B
+    D -->|allowed path| I
+    E["openat2(rootfd, escape-link, BENEATH)"] -->|EXDEV| F["rejected"]
+    I --> G["flock lock domain shared by both names"]

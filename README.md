@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.360；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.361；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -927,3 +927,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 增加 procfs 最终 magic-link 的 O_PATH inspect handle 对照、研究报告和 FRACAS job；不修改生产 symlink 策略。
 
 - 56.360 专项 CI [Run #49325580590 / job 151780383224](https://github.com/rexyll/RobotServoSystem/actions/runs/49325580590/job/151780383224)：Ubuntu 26.04.1 / CPython 3.15.2，3/3 测试成功；验证 O_PATH|O_NOFOLLOW 获取最终 symlink/magic-link inode 句柄、空路径 readlinkat 与路径替换后 inode 稳定性。Safety Audit 2/2；FRACAS 矩阵记录时仍执行中。
+
+
+## 56.361 Linux openat2 路径约束与 hard link inode 来源边界
+- 新增实验：同一文件系统外部 regular file 的 hard link 别名放在 dirfd 根目录内；openat2(BENEATH|NO_XDEV|NO_MAGICLINKS) 允许打开该名字，fstat 显示与根外别名相同 dev/inode 且 nlink=2。
+- symlink 逃逸仍被 EXDEV 拒绝；对两个 hardlink 名称独立 open 后的 flock 争用确认在测试本地文件系统上共享同一锁域。该实验说明路径 containment 不等于 inode provenance/唯一命名约束。
+- 新增测试、专题报告、参考资料、CSV、审计模板、结构图及 FRACAS job，不制定生产 hardlink policy。

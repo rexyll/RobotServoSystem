@@ -1,0 +1,5 @@
+case_id,fixture,resolve_flags,expected_result,meaning
+56.361-A,inside directory hard link to outside regular file,BENEATH|NO_XDEV|NO_MAGICLINKS,open success; same dev/inode; nlink=2,Path stays under dirfd but inode has another name outside
+56.361-B,symlink from inside directory to outside file,BENEATH|NO_XDEV|NO_MAGICLINKS,EXDEV,Path traversal escape is rejected
+56.361-C,flock through in-tree hardlink alias plus independent outside open,same inode open descriptions,second LOCK_EX|LOCK_NB blocked while first holds,Hardlink names share tested local inode lock domain
+56.361-D,release first alias flock,outside alias can acquire exclusive lock,success,Lock is associated with same inode/open description semantics on tested local filesystem
