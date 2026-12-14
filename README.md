@@ -896,3 +896,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 Linux 专项实验：区分传递 directory fd 后由接收端相对打开 sidecar（新 open file description、独立 flock 竞争），与直接传递已加锁 sidecar fd（共享 open file description，接收端可执行 LOCK_UN 解除发送端锁）。
 - 验证 recvmsg(MSG_CMSG_CLOEXEC) 为接收 fd 设置 FD_CLOEXEC；专项测试与 CI 已接入，结果以该轮 job log 为准。
 - 仅为独立 Linux 测试模型，不修改生产 checkpoint 锁协议或恢复实现。
+
+- 56.356 专项 CI [Run #49321828999 / job 151766955381](https://github.com/rexyll/RobotServoSystem/actions/runs/49321828999/job/151766955381)：Ubuntu 26.04.1 / CPython 3.15.2，2/2 测试成功。directory fd SCM_RIGHTS 传递保留路径锚点，接收端相对打开 sidecar 形成独立 flock 参与者；直接传递已加锁 sidecar fd 则共享 open file description，接收端可解除发送端锁。Safety Audit 2/2；FRACAS 总矩阵记录时仍在运行。
