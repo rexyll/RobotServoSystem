@@ -2485,3 +2485,5 @@
 - 新增 resources/tools/test_servo_checkpoint_protected_symlinks.py：root harness 创建 sticky dir 和 symlink，并让 nobody/daemon 子进程经继承的 directory fd 执行 openat；验证跟随者 UID、symlink owner、parent dir owner 的 allow/deny 组合。
 - 对照 mode 0777 与 01755 目录，确认只有 sticky 与 world-writable 同时存在时触发该策略。只读 sysctl，值非 1 时 skip。
 - 新增专题报告、官方资料摘要、CSV、审计模板、策略流程图及 FRACAS job。不修改生产目录 owner/group 或 sysctl。
+
+- 56.363 专项 CI job [151790166062](https://github.com/rexyll/RobotServoSystem/actions/runs/49328311338/job/151790166062) 成功（Ubuntu 26.04.1 / CPython 3.15.2，4/4，protected_symlinks=1）；Safety Audit 2/2。FRACAS 总矩阵仍执行中。

@@ -948,3 +948,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 root harness + nobody/daemon 降权子进程测试，仅读取当前 fs.protected_symlinks；启用值为 1 时验证 follower UID 匹配 link owner、link owner 匹配 parent directory owner 的允许路径，以及三方不匹配时 EACCES。
 - 验证限制仅作用于 sticky + world-writable 目录；非 sticky 或非 world-writable 的对照目录允许跟随。通过继承 directory fd 执行 openat 访问，不绕过该内核策略。
 - 新增测试、专题报告、proc_sys_fs(5)/credentials(7)参考、CSV、审计模板、策略流程图和 FRACAS 专项 job；不修改 sysctl 或生产权限策略。
+
+- 56.363 专项 CI [Run #49328311338 / job 151790166062](https://github.com/rexyll/RobotServoSystem/actions/runs/49328311338/job/151790166062)：Ubuntu 26.04.1 / CPython 3.15.2，4/4 测试成功；确认 protected_symlinks=1 的 follower/link/parent UID 条件，以及 sticky+world-writable 目录约束。Safety Audit 2/2；FRACAS 矩阵记录时仍未完成。
