@@ -1,0 +1,17 @@
+flowchart TD
+    A[Open directory fd] --> B{Path policy}
+    B -->|BENEATH| C[Require every lookup stays below dirfd]
+    B -->|IN_ROOT| D[Treat dirfd as per-lookup root]
+    C --> E{Escape via dotdot, absolute path or symlink?}
+    E -->|Yes| F[EXDEV]
+    E -->|No| G[Open descendant]
+    D --> H[Rebase absolute path and clamp dotdot]
+    H --> I[Resolve inside supplied root]
+    B -->|NO_SYMLINKS| J[Reject all symlink components]
+    J --> K[ELOOP]
+    B -->|NO_MAGICLINKS| L[Reject procfs-style magic links]
+    L --> M[ELOOP]
+    B -->|NO_XDEV| N[Reject mount and bind-mount crossing]
+    N --> O[EXDEV]
+    B --> P[Concurrent resolution race]
+    P --> Q[EAGAIN when containment cannot be proven]

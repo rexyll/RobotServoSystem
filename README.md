@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.357；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.358；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -905,3 +905,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 增加 pathname listener / child connect 对照，明确只有新连接建立时 `SO_PEERCRED` 才对应该 connector；独立测试、报告、参考资料和 CI job 已归档，结果以 job log 为准。
 
 - 56.357 专项 CI [Run #49322586940 / job 151769667545](https://github.com/rexyll/RobotServoSystem/actions/runs/49322586940/job/151769667545)：Ubuntu 26.04.1 / CPython 3.15.2，2/2 测试成功；验证 SO_PEERCRED 的建立时快照、SCM_CREDENTIALS 的逐消息发送方身份及同消息 SCM_RIGHTS 接收。Safety Audit 2/2；FRACAS 总矩阵记录时仍运行。
+
+
+## 56.358 Linux openat2 RESOLVE_* 路径解析约束
+- 新增 Linux x86_64 openat2 专项实验，验证 RESOLVE_BENEATH 拒绝 .. / 绝对路径 / 逃逸 symlink，RESOLVE_IN_ROOT 重解释绝对路径并钳制 ..，RESOLVE_NO_SYMLINKS 与 O_NOFOLLOW 范围差异，以及 RESOLVE_NO_MAGICLINKS 和 RESOLVE_NO_XDEV 的错误语义。
+- 同步新增 syscall 测试、专题报告、参考摘要、CSV、审计模板、流程图和 FRACAS job；不表示生产 checkpoint publisher 已采用 openat2。

@@ -1,0 +1,13 @@
+case_id,resolve_policy,path_or_fixture,expected_result,expected_errno,scope
+56.358-A,RESOLVE_BENEATH,sub/inside.txt,open success,,relative path descendant
+56.358-B,RESOLVE_BENEATH,../outside/secret.txt,reject,EXDEV,parent escape
+56.358-C,RESOLVE_BENEATH,absolute pathname,reject,EXDEV,absolute path
+56.358-D,RESOLVE_BENEATH,relative symlink to outside,reject,EXDEV,symlink escape
+56.358-E,RESOLVE_BENEATH,absolute symlink to outside,reject,EXDEV,absolute symlink
+56.358-F,RESOLVE_IN_ROOT,/sub/inside.txt,open sandbox file,,absolute path rebased at dirfd
+56.358-G,RESOLVE_IN_ROOT,absolute symlink /sub/inside.txt,open sandbox file,,absolute symlink rebased
+56.358-H,RESOLVE_IN_ROOT,../../rooted.txt,open root-level sandbox file,,dotdot clamp
+56.358-I,RESOLVE_NO_SYMLINKS,dir-link/data.txt,reject,ELOOP,intermediate symlink
+56.358-J,O_NOFOLLOW,dir-link/data.txt,open success,,final component is not symlink
+56.358-K,RESOLVE_NO_MAGICLINKS,symlink to /proc/self/fd/N,reject,ELOOP,procfs magic link
+56.358-L,RESOLVE_NO_XDEV,symlink to /proc/self/status,reject,EXDEV,mount crossing if procfs is distinct
