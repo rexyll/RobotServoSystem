@@ -1,0 +1,14 @@
+flowchart TD
+    A[linkat request] --> B{protected_hardlinks = 1?}
+    B -->|No| C[No extra hardlink restriction]
+    B -->|Yes| D{CAP_FOWNER and UID mapped?}
+    D -->|Yes| E[Allow]
+    D -->|No| F{filesystem UID equals file owner?}
+    F -->|Yes| E
+    F -->|No| G{Regular file and no setuid?}
+    G -->|No| H[EPERM]
+    G -->|Yes| I{Not both setgid and group-executable?}
+    I -->|No| H
+    I -->|Yes| J{Caller has read AND write access?}
+    J -->|Yes| E
+    J -->|No| H

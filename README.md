@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.361；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.362；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -935,3 +935,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增测试、专题报告、参考资料、CSV、审计模板、结构图及 FRACAS job，不制定生产 hardlink policy。
 
 - 56.361 专项 CI [Run #49326374984 / job 151783229565](https://github.com/rexyll/RobotServoSystem/actions/runs/49326374984/job/151783229565)：Ubuntu 26.04.1 / CPython 3.15.2，2/2 测试成功；验证 BENEATH|NO_XDEV 下的 hardlink inode 别名边界及别名 flock 冲突。Safety Audit 2/2；FRACAS 矩阵记录时仍有 14 个 job 未完成。
+
+
+## 56.362 Linux fs.protected_hardlinks 权限规则
+- 新增 root harness + nobody 子进程的权限测试，仅读取当前 fs.protected_hardlinks；启用值为 1 时验证 owner match、非 owner 读写权限、setuid/setgid 特殊位及 CAP_FOWNER 例外。系统设置为 0 时 skip，不改变 sysctl。
+- 新增 linkat(dirfd) 测试、研究报告、内核手册参考、CSV、审计模板、策略流程图和 FRACAS 专项 job；不把内核 sysctl 当成生产文件 provenance 的完整保证。

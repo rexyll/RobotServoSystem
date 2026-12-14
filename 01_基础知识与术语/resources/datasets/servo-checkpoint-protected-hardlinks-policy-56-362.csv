@@ -1,0 +1,7 @@
+case_id,protected_hardlinks,caller,target_owner,target_mode,caller_target_access,expected_result,expected_errno
+56.362-A,1,nobody,root,0644,read-only,deny,EPERM
+56.362-B,1,nobody,root,0666,read-write,allow,
+56.362-C,1,nobody,nobody,0600,owner,allow,
+56.362-D,1,nobody,root,04777,read-write plus setuid,deny,EPERM
+56.362-E,1,nobody,root,02777,read-write plus setgid+group-execute,deny,EPERM
+56.362-F,1,root with CAP_FOWNER,root,04777,privileged capability bypass,allow,
