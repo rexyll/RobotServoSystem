@@ -879,3 +879,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 56.353 新增 Linux flock reader 到达压力与 writer-intent gate 实验：writer 已排队后 8 个 late readers 的实际获取、双锁门闩阻止新 reader admission、writer SIGKILL 后锁释放。公平性只记录本地观察；门闩仅在 writer 已拿到 gate 后生效，不保证 gate 获取公平，也不修改生产锁协议。
 
 - 56.354 新增 Linux flock sidecar 生命周期实验：unlink+重建、os.replace、同文件系统目录 rename、copy+unlink 迁移，比较旧 holder 与新路径的 inode/锁域。新增测试、专题报告、CSV、模板、时序图和 flock(2) 参考资料；仅独立 Linux 模型，不改生产锁协议。
+
+- 56.354 专项 CI 在 Ubuntu 26.04.1 / CPython 3.15.2 通过 4/4：sidecar unlink/recreate、os.replace、同文件系统目录 rename、copy+unlink 迁移；Safety audit 2/2。FRACAS 最近检查 65 jobs：18 success、16 in progress、31 queued，尚未完成。

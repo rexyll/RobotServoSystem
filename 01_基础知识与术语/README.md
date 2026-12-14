@@ -2418,3 +2418,5 @@
 - 56.353 验证持续 late-reader 到达与 writer-intent gate：本地 8/8 后到 reader 在初始 reader 释放前获 LOCK_SH；writer-intent 模型在持有 gate 后阻止 5 个 late reader admission，writer SIGKILL 后门闩释放。有限环境观察，不声称通用 starvation 或 FIFO 保证；未修改生产锁协议。
 
 - 56.354 补充 sidecar 锁文件生命周期：验证 unlink/recreate、原子替换与 copy/unlink 迁移会产生新的 inode 锁域；同文件系统目录 rename 保留原 inode，但旧路径重建会出现另一个锁域。新增测试与资源归档，未修改生产锁协议。
+
+- 56.354 专项 CI 4/4 成功，覆盖 sidecar 删除重建、原子替换、同文件系统目录重命名和复制迁移；Safety audit 2/2。FRACAS 总矩阵未完成（最近 65 jobs：18 success、16 in progress、31 queued）。
