@@ -1,0 +1,12 @@
+flowchart TD
+  A[open checkpoint and acquire LOCK_EX] --> B{descriptor relationship}
+  B -->|dup or fork inherited| C[shared open-file description]
+  C --> D[close one fd]
+  D --> E{any reference remains}
+  E -->|yes| F[flock remains held]
+  E -->|no| G[lock released]
+  B -->|independent open| H[new open-file description]
+  H --> I[separate lock identity; competing LOCK_EX conflicts]
+  B -->|exec with FD_CLOEXEC| J[descriptor closed during exec]
+  J --> K[that exec child no longer holds this fd]
+  B -->|fork with FD_CLOEXEC| L[fork child still inherits descriptor]

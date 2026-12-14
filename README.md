@@ -869,3 +869,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增报告、CSV、审计模板、锁生命周期图和每日记录并接入 FRACAS CI。独立 Linux 测试模型，不证明生产实现采用 flock；未修改现有生产锁协议及 checkpoint 行为。
 
 - 56.350 专项 CI 于 2026-12-14 成功（3/3）：合作式 LOCK_SH/LOCK_EX 协调、绕过 advisory lock 后 SIGBUS、os.replace 后 inode 锁域区分；Safety audit 2/2。FRACAS 总矩阵当时仍为 46/62 success、11 in progress、5 queued。
+
+- 56.351 新增 Linux flock fd 生命周期研究：区分 dup 最后引用关闭、同 PID 独立 open、fork 继承、exec 的 FD_CLOEXEC 与 os._exit 释放；新增独立测试 5 项、专题报告、审计模板、CSV、流程图并接入 FRACAS。仅为 Linux 测试模型，不修改生产锁协议。

@@ -1,0 +1,6 @@
+case_id,operation,expected_observation,local_result,scope,caveat
+dup_last_reference,dup+close-original+close-duplicate,lock remains while duplicate exists and releases after final close,passed,linux flock on regular local file,close of one duplicate is not equivalent to LOCK_UN
+independent_open_same_pid,two independent os.open calls,second LOCK_EX|LOCK_NB conflicts while first holds lock then succeeds after unlock,passed,linux flock on regular local file,PID identity does not merge independent open-file descriptions
+fork_inheritance,parent locks then forks child,parent close does not release while child retains inherited descriptor; child close releases,passed,linux fork and flock,FD_CLOEXEC does not prevent fork inheritance
+exec_cloexec,exec with close_fds false and non-inheritable fd,child sees EBADF for inherited numeric fd,passed,linux exec and FD_CLOEXEC,does not imply fork descriptor is closed
+process_exit,holder obtains lock then os._exit with no transferred descriptor,lock becomes available after process exit,passed,linux process fd cleanup,another process retaining same open-file description would keep lock alive
