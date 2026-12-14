@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.332；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 staging 权限快照过期、fd fchmod 修复及最终复核至 replace 的 mode 竞态；仅为独立 POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.333；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖多线程进程级 umask 竞争及私有 staging 文件显式最小 mode 创建策略；仅为独立 POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -745,3 +745,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 test_servo_checkpoint_publisher_permission_boundaries.py：验证 umask 0077/0027/0002 形成的 staging mode，以及 os.replace 后目标承接 staging inode 权限而非旧目标权限。
 - 验证父目录缺少 write 或 execute 权限时拒绝替换；只有 write+execute、没有 read 时，对已知 basename 仍可替换。
 - 报告、CSV、审计模板、流程图和每日任务记录已归档并接入 FRACAS CI。测试仅是 POSIX 本地权限模型，不覆盖 ACL、xattr、跨 UID、MAC、网络文件系统或掉电；未修改生产 checkpoint schema、锁、完整性算法、恢复策略与默认 interval。
+
+
+## 56.333 多线程服务中的进程级 umask 竞态与私有文件创建策略验证
+- 新增 test_servo_checkpoint_publisher_umask_concurrency.py：确定性复现一个线程临时放宽 umask 会改变其他线程创建文件的 mode；创建时显式请求 0600 的私有 staging 文件不会被 umask 放宽。
+- 验证事后 fchmod 可修正 mode，但不能消除创建到修正之间的初始暴露窗口；测试线程退出后恢复原始 umask。
+- 报告、CSV、审计模板、流程图和每日记录已归档并接入 FRACAS CI。仅为 POSIX 测试侧模型，不代表生产实现已统一加固；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。

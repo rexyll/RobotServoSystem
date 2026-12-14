@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant A as Thread A
+    participant K as Process umask
+    participant B as Thread B
+    A->>K: umask(0000)
+    Note over K: umask is process-wide
+    B->>K: open(file, 0666)
+    K-->>B: new file mode 0666 (unexpected)
+    B->>B: fchmod(fd, 0600)
+    Note over B: fchmod repairs mode but cannot erase initial exposure interval
+    A->>K: restore original umask
+    B->>K: open(private.part, 0600)
+    K-->>B: new file mode 0600
