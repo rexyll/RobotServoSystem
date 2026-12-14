@@ -1,0 +1,9 @@
+flowchart TD
+    A[Create staging inode] --> B{Creation directory}
+    B -->|External source dir| C[Staging has source access ACL]
+    B -->|Receiver dir| D[Inherit receiver default ACL]
+    C --> E[os.replace into receiver target]
+    D --> E
+    E --> F[Published target keeps staging inode ACL]
+    G[Receiver default ACL] -. not merged on moved-in inode .-> E
+    H[chmod 0600 to 0640] --> I[ACL mask may expand from --- to r--]

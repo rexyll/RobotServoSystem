@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.334；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 staging inode 所有权、setgid 目录组继承边界及发布后跨 UID 访问控制；仅为独立 POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.335；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -757,3 +757,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 test_servo_checkpoint_publisher_ownership_boundaries.py：验证 os.replace 后目标继承 staging inode UID/GID/mode；setgid 目标目录不会自动改写移入 staging 的 GID。
 - 增加需要 root 的跨 UID 场景：nobody 所有的 0600 staging 替换 daemon 所有旧目标后，目标转为 staging owner，daemon 身份无法继续读取。
 - FRACAS 分别以普通 runner 和 sudo root 运行测试，覆盖非特权与跨身份边界。独立 POSIX 测试模型，不代表生产服务已有 UID/GID 政策；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
+
+
+## 56.335 checkpoint 接收端 POSIX ACL、default ACL 与原子发布继承边界验证
+- 新增 test_servo_checkpoint_publisher_acl_boundaries.py：验证外部 staging rename 不会合并 receiver default ACL；receiver 内创建 staging 会继承 default ACL 并随 inode 保留。
+- 验证请求 mode 0600 时继承命名 ACL 项被 mask 限制；chmod 0640 会将 ACL mask 扩大为 r--，可能激活命名用户读取权限。
+- FRACAS job 显式安装 acl 包；不支持 POSIX ACL 的环境不作为成功 skip。独立 Linux/POSIX 测试侧模型，不代表生产服务已有 ACL 策略；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
