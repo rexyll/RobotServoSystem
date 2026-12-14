@@ -763,3 +763,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 test_servo_checkpoint_publisher_acl_boundaries.py：验证外部 staging rename 不会合并 receiver default ACL；receiver 内创建 staging 会继承 default ACL 并随 inode 保留。
 - 验证请求 mode 0600 时继承命名 ACL 项被 mask 限制；chmod 0640 会将 ACL mask 扩大为 r--，可能激活命名用户读取权限。
 - FRACAS job 显式安装 acl 包；不支持 POSIX ACL 的环境不作为成功 skip。独立 Linux/POSIX 测试侧模型，不代表生产服务已有 ACL 策略；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
+
+
+## 56.336 checkpoint 接收端 sticky bit 目录与原子发布所有权限制验证
+- 新增 `test_servo_checkpoint_publisher_sticky_directory.py`：在 Linux sticky bit 目录中，以真实 nobody 身份复现“拥有 staging 但不拥有旧目标或接收目录”时替换被拒绝（`EPERM`）；源与目标内容、device/inode、UID 保持不变。
+- 验证目标文件所有者例外，以及接收目录所有者例外；成功替换后目标承接 staging inode。
+- 专题报告、CSV、审计模板、流程图和每日记录已归档并接入 FRACAS CI。该测试显式降权，避免 root 的 `CAP_FOWNER` 绕过 sticky bit。
+- 独立 Linux 本地文件系统测试模型，不证明生产接收服务已有 sticky-bit 防护；不覆盖 NFS/SMB、容器 user namespace、idmapped mounts、MAC、Windows ACL、掉电或真实网络传输。未修改生产 checkpoint schema、锁协议、完整性算法、owner/group 策略、恢复策略或默认 interval。

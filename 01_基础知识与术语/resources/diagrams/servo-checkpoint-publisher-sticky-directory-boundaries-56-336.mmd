@@ -1,0 +1,12 @@
+flowchart TD
+    A["Start: replace staging with existing target"] --> B["Receiver directory has sticky bit"]
+    B --> C{"Publisher has CAP_FOWNER or owns receiver directory?"}
+    C -->|Yes| G["Sticky ownership restriction satisfied"]
+    C -->|No| D{"Publisher owns staging source?"}
+    D -->|No| X["Reject rename / EPERM"]
+    D -->|Yes| E{"Existing target absent or publisher owns target?"}
+    E -->|No| X
+    E -->|Yes| G
+    G --> H["os.replace moves staging inode to target name"]
+    H --> I["Published target keeps staging inode UID/GID/mode"]
+    X --> J["Staging and existing target remain unchanged"]

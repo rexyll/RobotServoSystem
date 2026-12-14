@@ -2307,3 +2307,10 @@
 - 新增 resources/tools/test_servo_checkpoint_publisher_permission_boundaries.py，覆盖三种 umask 对 staging 文件 mode 的影响、os.replace 对 staging inode mode 的保留，以及父目录 write/execute/read 权限边界。
 - 新增专题报告、CSV、审计模板、流程图和每日记录，并接入 FRACAS workflow。
 - 独立测试侧 POSIX mode-bit 模型；root 身份下权限拒绝测试按设计 skip。ACL、xattr、跨 UID、MAC、NFS/SMB、Windows ACL 和掉电不在范围内；不代表生产服务已增加权限加固。
+
+
+## 56.336 checkpoint 接收端 sticky bit 目录与原子发布所有权限制
+- 新增 `resources/tools/test_servo_checkpoint_publisher_sticky_directory.py`，通过 root 构造不同 UID/GID，再将发布子进程降权执行，验证 sticky directory 的拒绝与 owner 例外。
+- 三项场景：发布者只拥有 staging、旧目标属于 daemon 时得到 `EPERM` 且文件对象不变；发布者拥有旧目标时允许替换；发布者拥有接收目录时允许替换其他用户的文件。
+- 专题报告、CSV、审计模板、流程图和每日任务记录已归档，FRACAS 新增 root 驱动专项 job。
+- 独立 Linux 本地文件系统测试模型，不代表生产 publisher 已实现 sticky bit 防护；不外推至 NFS/SMB、容器 user namespace、idmapped mounts、MAC 或 Windows ACL。未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略和默认 interval。
