@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.362；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.363；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -942,3 +942,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 linkat(dirfd) 测试、研究报告、内核手册参考、CSV、审计模板、策略流程图和 FRACAS 专项 job；不把内核 sysctl 当成生产文件 provenance 的完整保证。
 
 - 56.362 专项 CI [Run #49327526954 / job 151787351894](https://github.com/rexyll/RobotServoSystem/actions/runs/49327526954/job/151787351894)：Ubuntu 26.04.1 / CPython 3.15.2，4/4 测试成功；确认 protected_hardlinks=1 条件下的 owner、读写权限、setid mode 与 CAP_FOWNER 判定。Safety Audit 2/2；FRACAS 矩阵记录时仍未结束。
+
+
+## 56.363 Linux fs.protected_symlinks 跟随权限规则
+- 新增 root harness + nobody/daemon 降权子进程测试，仅读取当前 fs.protected_symlinks；启用值为 1 时验证 follower UID 匹配 link owner、link owner 匹配 parent directory owner 的允许路径，以及三方不匹配时 EACCES。
+- 验证限制仅作用于 sticky + world-writable 目录；非 sticky 或非 world-writable 的对照目录允许跟随。通过继承 directory fd 执行 openat 访问，不绕过该内核策略。
+- 新增测试、专题报告、proc_sys_fs(5)/credentials(7)参考、CSV、审计模板、策略流程图和 FRACAS 专项 job；不修改 sysctl 或生产权限策略。

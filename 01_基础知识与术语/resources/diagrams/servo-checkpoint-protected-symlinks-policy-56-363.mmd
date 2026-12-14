@@ -1,0 +1,10 @@
+flowchart TD
+    A[Follow a symlink] --> B{protected_symlinks = 1?}
+    B -->|No| C[Follow normally]
+    B -->|Yes| D{Parent dir is sticky AND world-writable?}
+    D -->|No| C
+    D -->|Yes| E{Follower fsuid equals symlink owner?}
+    E -->|Yes| C
+    E -->|No| F{Symlink owner equals parent dir owner?}
+    F -->|Yes| C
+    F -->|No| G[EACCES]

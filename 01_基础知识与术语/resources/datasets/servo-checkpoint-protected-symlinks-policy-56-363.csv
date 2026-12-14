@@ -1,0 +1,6 @@
+case_id,protected_symlinks,dir_owner,dir_mode,symlink_owner,follower,expected,expected_errno
+56.363-A,1,root,01777,nobody,nobody,follow allowed,
+56.363-B,1,root,01777,root,nobody,follow allowed,
+56.363-C,1,root,01777,nobody,daemon,follow denied,EACCES
+56.363-D,1,root,00777,nobody,daemon,follow allowed,
+56.363-E,1,root,01755,nobody,daemon,follow allowed,
