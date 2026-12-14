@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.331；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 staging 文件 mode、umask 与父目录访问权限；仅为独立 POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.332；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 staging 权限快照过期、fd fchmod 修复及最终复核至 replace 的 mode 竞态；仅为独立 POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复

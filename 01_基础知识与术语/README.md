@@ -23,6 +23,7 @@
 - 所有本章节实际引用/使用的资料归档在本目录 resources/，并登记于 resources/sources.md。
 - 章节 README 的任务状态是导航镜像，根目录 Taskplan.md 是全局状态权威源。
 ## 当前研究进度
+- 2026-12-14 最新内部研究游标推进至56.332：新增 staging 权限快照过期与 mode 竞态测试，确认 fd fchmod 可修复此前已发生的 mode 放宽，但最后复核至 replace 之间仍存在 TOCTOU 窗口。仅独立 POSIX 测试侧模型，不代表生产接收端已加固；01.01仍进行中，01.02未启动。
 
 - 01.01 正文内部研究游标：56.331「checkpoint接收端发布文件权限、umask与目录访问边界验证」；新增 POSIX 专项测试并接入 FRACAS，验证 staging mode、umask 与父目录 write/execute 权限语义。该研究仅描述测试侧发布模型，不代表生产接收服务已增加权限加固；01.01整体仍进行中，01.02尚未启动。该编号为章节内部追加研究进度，不改变V1.0二级任务编号。
 - 全局术语索引：`resources/datasets/robot-servo-terminology.csv`，当前1,413条记录、14列，term_id唯一连续；历史映射状态63条、活动词条1,350条。仅RBS-TERM-1165、1181两个既有历史映射仍为空source_id，其他来源均可解析。

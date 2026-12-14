@@ -1,0 +1,12 @@
+flowchart TD
+    A[打开 staging fd] --> B[检查普通文件、nlink、mode 0600]
+    B --> C{初检后是否被 chmod}
+    C -->|是| D[通过已打开 fd 执行 fchmod 0600]
+    C -->|否| D
+    D --> E[fstat fd + stat basename 身份/mode复核]
+    E --> F{复核是否通过}
+    F -->|否| G[拒绝发布]
+    F -->|是| H[最后复核后至 os.replace]
+    H --> I{是否再次 chmod}
+    I -->|是| J[最终目标可能以放宽 mode 发布]
+    I -->|否| K[按当前 staging inode mode 发布]

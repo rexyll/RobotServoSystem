@@ -1,0 +1,4 @@
+scenario,initial_mode,mutation_timing,operation,published_mode,outcome,scope
+initial_mode_snapshot_stale,0600,after_initial_fstat_before_replace,os.replace_without_recheck,0644,EXPOSED,POSIX deterministic model
+fd_mode_repair,0600,after_initial_fstat_before_fchmod,fchmod_fd_0600_then_recheck,0600,CONTAINED,POSIX deterministic model
+last_check_race,0600,after_final_fstat_before_replace,chmod_path_0644_then_replace,0644,TOCTOU_REMAINS,POSIX deterministic model
