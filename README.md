@@ -846,3 +846,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 验证两个独立映射分阶段关闭：关闭一个 mapping 不影响另一个，最后一个 mapping 关闭后该映射对象不可再访问；新路径与旧映射分别看到新/旧代际。
 - 新增专题报告、CSV、审计模板、生命周期图和每日记录并接入 FRACAS CI。
 - 仅为 Linux 本地文件系统测试侧模型；不测定物理块即时回收，不覆盖共享可写映射、COW、截断、网络文件系统、Windows、掉电或生产 reader。未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
+
+## 56.348 checkpoint 原位截断对既有 mmap 映射的 SIGBUS 边界
+- 新增 `test_servo_checkpoint_publisher_mmap_truncate_sigbus.py`：验证 Linux 普通文件 mmap 在原位截断后，最后一个部分页 EOF 后区域的零填充读取，以及完全位于新 EOF 后的整页访问触发 SIGBUS。
+- SIGBUS 只在隔离子进程触发，父进程检查退出信号；另以 os.replace 对照证明路径替换不等于原位截断，旧 mapping 仍引用旧 inode。
+- 新增专题报告、CSV、审计模板、边界图和每日记录并接入 FRACAS CI。仅 Linux 测试侧模型，不代表生产 reader 使用 mmap 或具备防截断保护；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。

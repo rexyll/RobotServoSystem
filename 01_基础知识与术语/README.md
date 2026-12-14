@@ -2385,3 +2385,8 @@
 - 新增 resources/tools/test_servo_checkpoint_publisher_mmap_lifetime.py，证明路径原子替换及原始 fd close 后，已建立 mmap 映射仍能读取旧 inode 数据；procfs fd 项消失不等于映射已解除。
 - 验证两个独立映射分别持有生命周期：关闭 mapping A 后 mapping B 继续可读；最后一个 mapping 关闭后不能再访问其映射对象。
 - 报告、CSV、审计模板、生命周期图和每日记录归档并接入 FRACAS CI；不据此声称物理存储块即时回收，也不代表生产 reader 采用 mmap。
+
+## 56.348 checkpoint 原位截断对既有 mmap 映射的 SIGBUS 边界
+- 新增 `resources/tools/test_servo_checkpoint_publisher_mmap_truncate_sigbus.py`，验证原位截断后最后一个部分页的 EOF 后区域零填充，以及完全超出 EOF 的整页访问会在 Linux 触发 SIGBUS。
+- 将危险访问隔离到子进程，父进程验证 SIGBUS 退出；增加 os.replace 对照，说明路径替换不会截断旧 inode，旧 mapping 仍可读取旧代际。
+- 报告、CSV、审计模板、边界图和每日记录已归档并接入 FRACAS CI。独立 Linux 测试侧模型，不证明生产 reader 采用 mmap 或有防截断保护；生产 schema、锁、完整性算法、恢复策略和默认 interval 未修改。

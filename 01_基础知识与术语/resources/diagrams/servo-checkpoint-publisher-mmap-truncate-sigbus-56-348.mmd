@@ -1,0 +1,10 @@
+flowchart TD
+    A["两页文件 + 只读 mmap"] --> B["原位 ftruncate"]
+    B --> C["EOF 落在第二页内"]
+    C --> D["同一最后部分页的 EOF 后尾部：零填充读取"]
+    C --> E["完全位于 EOF 后的下一整页"]
+    E --> F["访问触发 SIGBUS"]
+    F --> G["仅在隔离子进程内验证信号"]
+    H["os.replace 路径替换"] --> I["旧 inode 长度不变"]
+    I --> J["旧 mapping 仍见旧数据"]
+    H --> K["新路径指向新 inode"]

@@ -1,0 +1,4 @@
+case_id,scenario,expected_observation,verification_boundary
+MTS-001,truncate file to page boundary plus 128 bytes,partial final page tail reads zero while st_size remains truncated length,Linux regular file read-only mmap
+MTS-002,truncate file to one page then touch second mapped page,child terminates with SIGBUS,Linux child-process signal isolation
+MTS-003,atomic replace path without truncating old inode,old mapping reads old generation and new path reads new generation,replace is not in-place truncate
