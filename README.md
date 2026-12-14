@@ -925,3 +925,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.360 Linux openat2 O_PATH|O_NOFOLLOW symlink inode 句柄
 - 新增专项测试：在 RESOLVE_NO_SYMLINKS 下，最终 symlink 组件配合 O_PATH|O_NOFOLLOW 可返回 symlink inode fd；通过 fstat 和 readlinkat(fd, "") 检查对象；路径被替换后旧 fd 仍引用旧 symlink。中间 symlink 仍被 ELOOP 拒绝。
 - 增加 procfs 最终 magic-link 的 O_PATH inspect handle 对照、研究报告和 FRACAS job；不修改生产 symlink 策略。
+
+- 56.360 专项 CI [Run #49325580590 / job 151780383224](https://github.com/rexyll/RobotServoSystem/actions/runs/49325580590/job/151780383224)：Ubuntu 26.04.1 / CPython 3.15.2，3/3 测试成功；验证 O_PATH|O_NOFOLLOW 获取最终 symlink/magic-link inode 句柄、空路径 readlinkat 与路径替换后 inode 稳定性。Safety Audit 2/2；FRACAS 矩阵记录时仍执行中。

@@ -2462,3 +2462,5 @@
 ## 56.360 Linux openat2 O_PATH|O_NOFOLLOW symlink inode 句柄
 - 新增 resources/tools/test_servo_checkpoint_openat2_symlink_handle.py，覆盖最终 symlink 的 O_PATH fd、空路径 readlinkat、路径替换后的 inode 稳定性、中间 symlink 拒绝和 procfs magic-link inspect handle。
 - 新增专题报告、参考摘要、CSV、审计模板、Mermaid 时序图和 FRACAS job。独立 Linux x86_64 测试，不修改生产 checkpoint 路径策略。
+
+- 56.360 专项 CI job [151780383224](https://github.com/rexyll/RobotServoSystem/actions/runs/49325580590/job/151780383224) 成功（Ubuntu 26.04.1 / CPython 3.15.2，3/3）；Safety Audit 2/2。FRACAS 总矩阵记录时尚未结束。
