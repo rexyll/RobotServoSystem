@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant R as Reader
+    participant P as Target Path
+    participant W as Publisher
+    R->>P: stat(target)
+    P-->>R: Metadata for old inode A
+    Note over R: Reader pauses
+    W->>P: os.replace(stage B, target)
+    Note over P: target now names inode B
+    R->>P: open(target)
+    P-->>R: FD for inode B
+    Note over R: stat result A + FD/content B = mixed observation
+
+    rect rgb(235,245,255)
+      R->>P: open(target) once
+      P-->>R: FD pins inode A
+      R->>R: fstat(fd), read(fd), fstat(fd)
+      W->>P: os.replace(stage B, target)
+      Note over R: All FD operations still refer to inode A
+    end

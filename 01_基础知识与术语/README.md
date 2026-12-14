@@ -2367,3 +2367,9 @@
 - 验证旧读者 fd 在 replace 后仍引用旧 inode；预先打开的 staging fd 在发布后仍引用新 target inode，通过该 fd 修改 mode 会反映到 target 路径而不改变旧 inode。
 - 使用 4 个读取线程并发观察 100 次 os.replace；每次以单 fd 执行 fstat/read/fstat，验证固定长度、generation、SHA-256 与 mode 一致，未观察到半成品或混合代际数据。
 - 新增专题报告、CSV、审计模板、时序图和每日记录并接入 FRACAS。独立 Linux 本地文件系统模型，不调用生产 publisher 或生产 reader；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
+
+## 56.345 checkpoint 并发替换期间独立 stat/open 的跨 inode 观察风险
+- 新增 resources/tools/test_servo_checkpoint_publisher_path_stat_open_race.py，利用线程事件确定性复现 stat(path) 与 open(path) 两次独立路径解析跨越 os.replace 的竞态。
+- 验证先 stat 后 open 可组合出旧 inode 元数据与新 inode 内容；先 open 后 stat 可组合出旧 fd 内容与新路径元数据。
+- 用单次 open 后同一 fd 执行 fstat/read/fstat 作对照，证明 fd 快照持续引用一个 inode；路径随后切换到新 inode不改变该 fd。
+- 新增专题报告、CSV、审计模板、时序图和每日记录并接入 FRACAS。独立 Linux 本地文件系统模型，不调用生产 reader/publisher；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
