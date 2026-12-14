@@ -964,3 +964,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 root harness + nobody/daemon 降权子进程测试，仅读取 protected_regular 与 protected_fifos 当前 0/1/2 值；验证 sticky world-writable 与 group-writable 目录范围、target owner/caller/dir owner 例外及 EACCES。
 - 对照不带 O_CREAT 的现存对象打开、O_CREAT|O_EXCL 的 EEXIST 与新路径创建；FIFO 用 parent reader fd 排除无 reader 导致的 ENXIO。所有操作经继承 directory fd 执行。
 - 新增测试、专题报告、kernel sysctl/open(2) references、CSV、审计模板、策略流程图和 FRACAS 专项 job；不修改 sysctl 或生产 sidecar 创建策略。
+
+- 56.365 专项 CI [Run #49330425084 / job 151797742859](https://github.com/rexyll/RobotServoSystem/actions/runs/49330425084/job/151797742859)：Ubuntu 26.04.1 / CPython 3.15.2，5/5 测试成功；覆盖 protected_regular/protected_fifos 对 O_CREAT 的 owner 与目录 mode 规则、O_EXCL/EEXIST 和 no-O_CREAT 对照。Safety Audit 2/2；FRACAS 矩阵记录时仍未完成。

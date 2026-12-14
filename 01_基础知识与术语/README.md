@@ -2501,3 +2501,5 @@
 - 新增 resources/tools/test_servo_checkpoint_protected_regular_fifos.py：覆盖现存 regular/FIFO 的 O_CREAT 限制、directory owner / caller owner 例外、group-writable sticky mode=2 扩展、O_EXCL / no-O_CREAT 对照。
 - 读取 sysctl 实际值 0/1/2 并据此断言，不修改主机配置；FIFO parent reader 防止 ENXIO 干扰；使用 root harness 与 nobody/daemon 子进程，经 dirfd 执行 openat。
 - 新增报告、内核文档参考、CSV、审计模板、策略流程图和 FRACAS job。不修改生产 lockfile 创建方式或目录权限策略。
+
+- 56.365 专项 CI job [151797742859](https://github.com/rexyll/RobotServoSystem/actions/runs/49330425084/job/151797742859) 成功（Ubuntu 26.04.1 / CPython 3.15.2，5/5）；protected_regular/fifos 测试按 runner 实际 sysctl 值执行，未修改系统设置。Safety Audit 2/2。
