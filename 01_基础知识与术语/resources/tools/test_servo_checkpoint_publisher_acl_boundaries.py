@@ -38,8 +38,8 @@ def acl_entries(path):
     access_mask = None
     default_mask = None
     for raw in result.stdout.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
             continue
         is_default = line.startswith("default:")
         entry = line[len("default:"):] if is_default else line
