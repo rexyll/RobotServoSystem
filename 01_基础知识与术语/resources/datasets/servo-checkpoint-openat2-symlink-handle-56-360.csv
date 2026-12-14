@@ -1,0 +1,7 @@
+case_id,resolve_flags,open_flags,path,expected_result,interpretation
+56.360-A,RESOLVE_NO_SYMLINKS,O_PATH|O_NOFOLLOW|O_CLOEXEC,final symlink,success fd is S_IFLNK,Returns symlink inode handle
+56.360-B,RESOLVE_NO_SYMLINKS,O_PATH|O_NOFOLLOW|O_CLOEXEC,intermediate symlink plus regular basename,ELOOP,Exception is final component only
+56.360-C,RESOLVE_NO_SYMLINKS,O_RDONLY|O_CLOEXEC,final symlink,ELOOP,No symlink target traversal
+56.360-D,RESOLVE_NO_MAGICLINKS,O_RDONLY|O_CLOEXEC,/proc/PID/fd/N,ELOOP,Magic link traversal denied
+56.360-E,RESOLVE_NO_MAGICLINKS,O_PATH|O_NOFOLLOW|O_CLOEXEC,/proc/PID/fd/N,success fd is S_IFLNK,Handle to magic link itself
+56.360-F,RESOLVE_NO_SYMLINKS,O_PATH|O_NOFOLLOW|O_CLOEXEC,pinned final symlink then path replaced,fd inode and empty-path readlinkat target remain old,Descriptor pins original symlink inode

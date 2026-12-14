@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant C as Caller
+    participant K as Kernel openat2
+    participant FS as Filesystem
+
+    C->>K: openat2(dirfd, "pivot", O_PATH|O_NOFOLLOW, NO_SYMLINKS)
+    K->>FS: resolve parent components; stop at final symlink
+    FS-->>K: final symlink inode
+    K-->>C: O_PATH fd to symlink inode
+    C->>K: fstat(fd)
+    K-->>C: S_IFLNK + inode identity
+    C->>K: readlinkat(fd, "")
+    K-->>C: original target text
+
+    C->>FS: replace pathname pivot with new symlink
+    C->>K: fstat(old fd) / readlinkat(old fd, "")
+    K-->>C: old inode and old target remain pinned

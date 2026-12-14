@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.359；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.360；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -920,3 +920,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增测试、专题报告、参考摘要、CSV、审计模板、时序图和 FRACAS job；不修改生产路径处理。
 
 - 56.359 专项 CI [Run #49324781379 / job 151777532790](https://github.com/rexyll/RobotServoSystem/actions/runs/49324781379/job/151777532790)：Ubuntu 26.04.1 / CPython 3.15.2，2/2 测试成功；realpath+open 的 TOCTOU 对照与 BENEATH 并发 symlink stress 均通过。FRACAS 矩阵仍执行中。
+
+
+## 56.360 Linux openat2 O_PATH|O_NOFOLLOW symlink inode 句柄
+- 新增专项测试：在 RESOLVE_NO_SYMLINKS 下，最终 symlink 组件配合 O_PATH|O_NOFOLLOW 可返回 symlink inode fd；通过 fstat 和 readlinkat(fd, "") 检查对象；路径被替换后旧 fd 仍引用旧 symlink。中间 symlink 仍被 ELOOP 拒绝。
+- 增加 procfs 最终 magic-link 的 O_PATH inspect handle 对照、研究报告和 FRACAS job；不修改生产 symlink 策略。
