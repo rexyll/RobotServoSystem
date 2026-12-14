@@ -903,3 +903,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.357 Linux AF_UNIX peer credentials 身份时点
 - 新增测试区分 `SO_PEERCRED` 的 connect/socketpair 时凭据快照与 `SO_PASSCRED` 产生的逐消息 `SCM_CREDENTIALS`，并与同一个消息携带的 `SCM_RIGHTS` descriptor 关联验证。
 - 增加 pathname listener / child connect 对照，明确只有新连接建立时 `SO_PEERCRED` 才对应该 connector；独立测试、报告、参考资料和 CI job 已归档，结果以 job log 为准。
+
+- 56.357 专项 CI [Run #49322586940 / job 151769667545](https://github.com/rexyll/RobotServoSystem/actions/runs/49322586940/job/151769667545)：Ubuntu 26.04.1 / CPython 3.15.2，2/2 测试成功；验证 SO_PEERCRED 的建立时快照、SCM_CREDENTIALS 的逐消息发送方身份及同消息 SCM_RIGHTS 接收。Safety Audit 2/2；FRACAS 总矩阵记录时仍运行。
