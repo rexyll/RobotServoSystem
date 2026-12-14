@@ -2380,3 +2380,8 @@
 - 验证多个延迟读取者持有旧 inode 时，关闭一个 fd 不影响其他 fd；最后一个 fd 关闭前旧 inode 仍可访问。
 - 新增专题报告、CSV、审计模板、时序图和每日记录并接入 FRACAS。未将 statvfs 可用空间变化作为可移植断言；实际块回收时机取决于文件系统和其他内核引用。
 - 独立 Linux 本地文件系统测试模型，不调用生产 publisher/reader；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
+
+## 56.347 checkpoint mmap 映射跨 unlink 与 fd 关闭的 inode 生命周期
+- 新增 resources/tools/test_servo_checkpoint_publisher_mmap_lifetime.py，证明路径原子替换及原始 fd close 后，已建立 mmap 映射仍能读取旧 inode 数据；procfs fd 项消失不等于映射已解除。
+- 验证两个独立映射分别持有生命周期：关闭 mapping A 后 mapping B 继续可读；最后一个 mapping 关闭后不能再访问其映射对象。
+- 报告、CSV、审计模板、生命周期图和每日记录归档并接入 FRACAS CI；不据此声称物理存储块即时回收，也不代表生产 reader 采用 mmap。

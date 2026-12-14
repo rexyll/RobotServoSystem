@@ -1,0 +1,13 @@
+flowchart TD
+    A["旧 checkpoint inode: link count 1"] --> B["open(fd) + mmap(mapping A/B)"]
+    B --> C["os.replace(staging, target)"]
+    C --> D["旧路径 unlink; nlink = 0"]
+    D --> E["新路径指向新 inode"]
+    D --> F["close 原始 fd"]
+    F --> G["procfs fd 项消失"]
+    F --> H["mapping A/B 仍可读取旧 inode"]
+    H --> I["close mapping A"]
+    I --> J["mapping B 仍可读取"]
+    J --> K["close 最后 mapping"]
+    K --> L["旧映射引用结束"]
+    L --> M["物理块回收时点未由本测试确定"]

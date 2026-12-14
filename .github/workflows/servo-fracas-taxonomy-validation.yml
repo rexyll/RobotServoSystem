@@ -1303,6 +1303,20 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_publisher_unlinked_inode_lifetime.py
 
+  checkpoint-publisher-mmap-lifetime:
+    name: Checkpoint publisher mmap mapping lifetime after unlink and fd close
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test mmap lifetime across atomic replace, fd close and final unmap
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_publisher_mmap_lifetime.py
+
   checkpoint-publisher-path-stat-open-race:
     name: Checkpoint publisher independent stat/open path lookup race
     runs-on: ubuntu-latest

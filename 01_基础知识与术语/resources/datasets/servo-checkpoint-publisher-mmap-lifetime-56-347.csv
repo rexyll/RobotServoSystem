@@ -1,0 +1,6 @@
+case_id,scenario,transition,observable_assertion,scope
+MML-001,replace while old fd and mapping are live,old target -> staging replace,old fd st_nlink becomes 0 while mapping still reads old bytes,Linux local filesystem test model
+MML-002,close original fd while mapping remains live,close fd -> keep mmap open,/proc/self/fd entry disappears but mapping still reads old generation,Linux with mounted procfs
+MML-003,new path and old mapping coexist,open target after replace,new pathname resolves new inode while old mapping resolves old bytes,Linux local filesystem test model
+MML-004,multiple independent mappings,close map A -> map B remains open,map B remains readable until its own close,Linux CPython mmap behavior
+MML-005,after final mapping close,close last mapping,closed mapping access raises ValueError; physical block reclamation time not measured,No disk-space timing claim

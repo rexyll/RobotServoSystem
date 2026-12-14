@@ -840,3 +840,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 验证多个延迟读取者持有旧 inode 时，关闭一个 fd 不影响其他 fd；最后一个 fd 关闭前旧 inode 仍可访问。
 - 新增专题报告、CSV、审计模板、时序图和每日记录并接入 FRACAS。未将 statvfs 可用空间变化作为可移植断言；实际块回收时机取决于文件系统和其他内核引用。
 - 独立 Linux 本地文件系统测试模型，不调用生产 publisher/reader；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
+
+## 56.347 checkpoint mmap 映射跨 unlink 与 fd 关闭的 inode 生命周期
+- 新增 `test_servo_checkpoint_publisher_mmap_lifetime.py`：验证原子替换后旧 inode 的 nlink 归零；关闭原始 fd 后，`/proc/self/fd` 项消失，但已建立 mmap 映射仍能读取旧数据。
+- 验证两个独立映射分阶段关闭：关闭一个 mapping 不影响另一个，最后一个 mapping 关闭后该映射对象不可再访问；新路径与旧映射分别看到新/旧代际。
+- 新增专题报告、CSV、审计模板、生命周期图和每日记录并接入 FRACAS CI。
+- 仅为 Linux 本地文件系统测试侧模型；不测定物理块即时回收，不覆盖共享可写映射、COW、截断、网络文件系统、Windows、掉电或生产 reader。未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
