@@ -2410,3 +2410,5 @@
 - 56.350 专项 CI 于 2026-12-14 成功（3/3）：合作式锁生命周期协调、未遵守 advisory lock 的截断导致 SIGBUS、原子替换后新旧 inode 锁域分离；Safety audit 2/2。FRACAS 总矩阵尚未全部完成。
 
 - 56.351 补充 Linux flock 生命周期：dup 与 fork 共享 open-file description；FD_CLOEXEC 只约束 exec、不阻止 fork；独立 open 创建独立锁描述对象；新增 5 项 Linux 测试与资料归档，保持生产 checkpoint 锁协议不变。
+
+- 56.351 专项 CI 在 Ubuntu 26.04.1 / CPython 3.15.2 成功，5/5；Safety audit 2/2 成功。FRACAS 全矩阵未完成，最近检查 58 jobs 中 25 success、14 in progress、19 queued。
