@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.335；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.355；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -883,3 +883,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 56.354 专项 CI 在 Ubuntu 26.04.1 / CPython 3.15.2 通过 4/4：sidecar unlink/recreate、os.replace、同文件系统目录 rename、copy+unlink 迁移；Safety audit 2/2。FRACAS 最近检查 65 jobs：18 success、16 in progress、31 queued，尚未完成。
 
 - 56.355 新增 Linux dir_fd/openat sidecar 路径锚定验证：目录 rename 与旧路径 symlink redirect 后，固定 directory fd + 相对 basename 仍定位原目录；绝对路径忽略 dir_fd；同目录内 sidecar unlink/recreate 仍形成新 inode 锁域。已归档测试、专题报告、CSV、模板、时序图和参考资料，未改生产锁协议。
+
+
+## 56.355 Linux dir_fd / openat 锚定 sidecar 目录解析边界
+- Linux 专项 job [151744766297](https://github.com/rexyll/RobotServoSystem/actions/runs/49315629588/job/151744766297) 在 Ubuntu 26.04.1 / CPython 3.15.2 成功：3/3 测试通过，覆盖目录 rename 后 dir_fd 仍锚定原目录、旧路径 symlink 重定向、absolute path 忽略 dir_fd，以及同目录 sidecar unlink/recreate 后产生新 inode。
+- Safety Audit [Run #49315629628](https://github.com/rexyll/RobotServoSystem/actions/runs/49315629628) 2/2 jobs success。
+- FRACAS 总矩阵 [Run #49315629588](https://github.com/rexyll/RobotServoSystem/actions/runs/49315629588) 最终 conclusion=failure，但 job 级结果为 64 success、4 cancelled、3 skipped、0 failure；属于矩阵未完整执行，不能写作全矩阵通过，也未观察到测试 job 失败。
+- 独立 Linux 测试模型，不表示生产 checkpoint publisher 已改用 dir_fd；未修改生产锁协议、checkpoint schema 或恢复策略。
