@@ -2349,3 +2349,9 @@
 - 接收目录有 default ACL 时，mode 0666 + umask 0777 得到 mode 0660；创建 mode 0640/0600 分别将继承 ACL mask 限制为 r--/---。
 - receiver 内创建的 staging 经 rename 保留 inherited access ACL；外部无 default ACL 目录创建的 staging 不会在 rename 时合并 receiver default ACL，也不会继承被替换旧目标的 ACL。
 - 新增专题报告、CSV、审计模板、流程图和每日记录并接入 FRACAS。独立 Linux POSIX ACL 测试模型，不调用生产 publisher；未修改生产 checkpoint schema、锁、完整性算法、owner/group 策略、恢复策略或默认 interval。
+
+## 56.342 checkpoint 接收端 setgid、default ACL 与 staging GID 联合边界
+- 新增 resources/tools/test_servo_checkpoint_publisher_setgid_acl.py，使用 root harness 与 nobody/daemon 两个不同非 root 身份验证 GID 继承、ACL 有效权限及 rename 后元数据。
+- receiver 内创建 staging 时继承 setgid 目录 GID 和 default ACL；mode 0666 + umask 0777 得到 mode 0660，daemon 组可读写；mode 0600 虽继承接收组 GID，但 ACL mask 为 ---、reader 得到 EACCES。
+- 外部 staging rename 到 setgid receiver 后保留源 inode 的 UID/GID/mode/access ACL，不会获得 receiver setgid GID 或 default ACL；staging 在其他 setgid 源目录创建时，rename 后仍保留源目录继承的 GID。
+- 新增专题报告、CSV、审计模板、流程图和每日记录并接入 FRACAS。独立 Linux POSIX ACL/setgid 测试模型，不调用生产 publisher；未修改生产 checkpoint schema、锁、完整性算法、owner/group 策略、恢复策略或默认 interval。

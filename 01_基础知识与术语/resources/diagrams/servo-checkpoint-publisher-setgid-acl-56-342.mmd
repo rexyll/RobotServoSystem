@@ -1,0 +1,15 @@
+flowchart TD
+    A["Choose staging creation directory"] --> B{"Parent directory has setgid?"}
+    B -->|Yes| C["New staging GID inherits parent directory GID"]
+    B -->|No| D["New staging GID follows creator group rules"]
+    C --> E{"Parent has default ACL?"}
+    D --> E
+    E -->|Yes| F["Inherit access ACL; creation mode caps effective ACL mask"]
+    E -->|No| G["Use ordinary mode and umask creation rules"]
+    F --> H["Staging inode records UID/GID/mode/access ACL"]
+    G --> H
+    H --> I["os.replace into receiver"]
+    I --> J["Destination name refers to staging inode"]
+    J --> K["Source UID/GID/mode/access ACL preserved"]
+    K --> L["Receiver setgid/default ACL do not rewrite existing inode"]
+    L --> M["Audit actual published metadata and reader access"]
