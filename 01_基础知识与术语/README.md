@@ -2390,3 +2390,10 @@
 - 新增 `resources/tools/test_servo_checkpoint_publisher_mmap_truncate_sigbus.py`，验证原位截断后最后一个部分页的 EOF 后区域零填充，以及完全超出 EOF 的整页访问会在 Linux 触发 SIGBUS。
 - 将危险访问隔离到子进程，父进程验证 SIGBUS 退出；增加 os.replace 对照，说明路径替换不会截断旧 inode，旧 mapping 仍可读取旧代际。
 - 报告、CSV、审计模板、边界图和每日记录已归档并接入 FRACAS CI。独立 Linux 测试侧模型，不证明生产 reader 采用 mmap 或有防截断保护；生产 schema、锁、完整性算法、恢复策略和默认 interval 未修改。
+
+
+## 56.349 checkpoint mmap 与并发原位截断竞态窗口压力验证
+- 新增 \`resources/tools/test_servo_checkpoint_publisher_mmap_truncate_race.py\`：三个独立子进程并发运行只读 mmap 页访问与最多 180 轮原位截断/恢复；SIGBUS 仅在子进程中观察，父进程区分 SIGBUS 与完整计数的正常结束。
+- 新增重复原子替换对照，128 次 \`os.replace\` 期间旧 mapping 保持原 inode 字节内容；新路径指向最终代际文件。
+- 新增专题报告、CSV、审计模板、竞态图和每日记录并接入 FRACAS CI。压力结果受调度影响；正常结束不证明并发截断安全。
+- 仅为独立 Linux 测试侧模型，不证明生产 reader 使用 mmap 或已有生命周期保护；未修改生产 checkpoint schema、文件格式、锁协议、完整性算法、恢复策略、owner/group 策略和默认 interval。

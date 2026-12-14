@@ -1,0 +1,4 @@
+case_id,scenario,accepted_observation,interpretation_limit
+MTR-001,reader mmap accesses race with repeated ftruncate-to-zero and restore,SIGBUS child termination OR clean child completion with 180 cycles and positive read count,clean completion is not proof of concurrent safety
+MTR-002,repeat concurrent truncate race in three isolated child processes,each outcome is classified as SIGBUS or fully accounted normal completion,trial outcomes depend on scheduling and runner load
+MTR-003,reader retains old mmap while path is replaced 128 times,old mapping remains byte-identical and target path contains final complete generation,atomic path replacement is not in-place truncate

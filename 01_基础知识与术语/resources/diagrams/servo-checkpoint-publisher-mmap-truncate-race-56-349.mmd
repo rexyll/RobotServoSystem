@@ -1,0 +1,10 @@
+flowchart TD
+    A["8-page regular file + read-only mmap"] --> B["Reader thread reads mapped pages"]
+    B <--> C["Truncator thread: ftruncate(0) / restore length"]
+    C --> D{"Does a read hit a page beyond current EOF?"}
+    D -->|Yes| E["SIGBUS terminates child"]
+    D -->|No in this schedule| F["Child completes with cycle/read counters"]
+    E --> G["Parent classifies signal; test process survives"]
+    F --> H["Parent classifies clean observation; no safety proof"]
+    I["Concurrent os.replace of new staging files"] --> J["Old inode length unchanged"]
+    J --> K["Existing mmap remains byte-identical"]

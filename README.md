@@ -851,3 +851,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 `test_servo_checkpoint_publisher_mmap_truncate_sigbus.py`：验证 Linux 普通文件 mmap 在原位截断后，最后一个部分页 EOF 后区域的零填充读取，以及完全位于新 EOF 后的整页访问触发 SIGBUS。
 - SIGBUS 只在隔离子进程触发，父进程检查退出信号；另以 os.replace 对照证明路径替换不等于原位截断，旧 mapping 仍引用旧 inode。
 - 新增专题报告、CSV、审计模板、边界图和每日记录并接入 FRACAS CI。仅 Linux 测试侧模型，不代表生产 reader 使用 mmap 或具备防截断保护；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
+
+
+## 56.349 checkpoint mmap 与并发原位截断竞态窗口压力验证
+- 新增 \`test_servo_checkpoint_publisher_mmap_truncate_race.py\`：在三个隔离子进程中并发执行 mmap 页读取与反复 \`ftruncate(0)\` / 恢复长度；父进程分类 SIGBUS 或带完整计数的正常结束。
+- 测试允许竞态因调度而未命中 SIGBUS；正常结束不构成并发安全证明。所有潜在 SIGBUS 均限制在子进程内。
+- 增加 128 次并发 \`os.replace\` 对照，验证旧 mapping 保持旧 inode 内容；新增专题报告、CSV、审计模板、竞态图和每日记录并接入 FRACAS CI。
+- 独立 Linux 测试侧模型，不代表生产 reader 使用 mmap 或已有防截断保护；未修改生产 checkpoint schema、文件格式、环境指纹、锁协议、完整性算法、恢复策略、权限策略或默认 interval。
