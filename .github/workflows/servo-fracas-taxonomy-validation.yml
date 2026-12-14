@@ -1512,3 +1512,17 @@ jobs:
       - name: Test renamed directory anchors, symlink redirects, absolute paths and child inode replacement
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_dir_fd_sidecar_anchor.py
+
+  checkpoint-publisher-scm-rights-fd-semantics:
+    name: Checkpoint publisher SCM_RIGHTS descriptor and flock semantics
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test directory-fd anchoring and transferred sidecar lock ownership
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_scm_rights_fd_semantics.py

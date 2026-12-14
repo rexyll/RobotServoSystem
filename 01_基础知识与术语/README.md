@@ -2425,3 +2425,9 @@
 
 
 - 56.355 专项 CI：Ubuntu 26.04.1 / CPython 3.15.2，dir_fd sidecar anchoring job 3/3 成功；Safety Audit 2/2 成功。FRACAS 总矩阵为 64 success、4 cancelled、3 skipped、0 failure，workflow conclusion=failure（矩阵未完整执行）。独立测试模型，未改生产锁协议。
+
+
+## 56.356 Linux AF_UNIX SCM_RIGHTS 文件描述符传递与 flock 共享语义
+- 新增 `resources/tools/test_servo_checkpoint_scm_rights_fd_semantics.py`：以 AF_UNIX SCM_RIGHTS 传递 directory fd 和已加锁 sidecar fd，验证两种不同的 flock 语义，并检查 MSG_CMSG_CLOEXEC。
+- 专题报告、CSV 验收矩阵、审计模板、时序图和官方参考摘要归档于 resources 对应目录；新增 FRACAS 独立 Linux job。
+- 独立 Linux 实验模型，不修改生产 checkpoint 锁协议或 schema；CI 状态以专项 job 实际日志为准。

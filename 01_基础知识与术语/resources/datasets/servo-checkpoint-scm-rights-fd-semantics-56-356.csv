@@ -1,0 +1,3 @@
+case_id,scenario,expected_observation,interpretation,scope
+56.356-A,SCM_RIGHTS directory fd after rename and symlink redirect,"receiver fstat directory and relative-open sidecar match original dev/inode; independent LOCK_EX is blocked; received fd has FD_CLOEXEC","directory anchor transferred; child sidecar open is a new open-file-description participant","Linux AF_UNIX SOCK_STREAM"
+56.356-B,SCM_RIGHTS locked sidecar fd,"receiver LOCK_UN affects sender's shared lock; subsequent independent open on same inode acquires LOCK_EX; received fd has FD_CLOEXEC","SCM_RIGHTS duplicates the open file description; lock capability is delegated","Linux AF_UNIX SOCK_STREAM"

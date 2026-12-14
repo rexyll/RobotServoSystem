@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant P as Sender
+    participant S as AF_UNIX socket
+    participant W as Worker
+    participant K as Kernel flock
+
+    P->>P: open directory fd
+    P->>K: flock(sidecar_fd, LOCK_EX)
+    P->>S: sendmsg(SCM_RIGHTS, directory_fd)
+    S->>W: recvmsg(MSG_CMSG_CLOEXEC)
+    P->>P: close sender directory fd
+    W->>W: openat(received_dirfd, "intent.lock")
+    W->>K: flock(new_sidecar_fd, LOCK_EX|LOCK_NB)
+    K-->>W: blocked by sender holder
+
+    Note over P,W: Different open file descriptions; same sidecar inode
+
+    P->>S: sendmsg(SCM_RIGHTS, locked_sidecar_fd)
+    S->>W: receive duplicate open-file-description reference
+    W->>K: flock(received_fd, LOCK_UN)
+    K-->>P: Sender's shared lock is released
+
+    Note over P,W: Same open file description; receiver can change or release sender lock
