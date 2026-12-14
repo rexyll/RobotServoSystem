@@ -940,3 +940,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.362 Linux fs.protected_hardlinks 权限规则
 - 新增 root harness + nobody 子进程的权限测试，仅读取当前 fs.protected_hardlinks；启用值为 1 时验证 owner match、非 owner 读写权限、setuid/setgid 特殊位及 CAP_FOWNER 例外。系统设置为 0 时 skip，不改变 sysctl。
 - 新增 linkat(dirfd) 测试、研究报告、内核手册参考、CSV、审计模板、策略流程图和 FRACAS 专项 job；不把内核 sysctl 当成生产文件 provenance 的完整保证。
+
+- 56.362 专项 CI [Run #49327526954 / job 151787351894](https://github.com/rexyll/RobotServoSystem/actions/runs/49327526954/job/151787351894)：Ubuntu 26.04.1 / CPython 3.15.2，4/4 测试成功；确认 protected_hardlinks=1 条件下的 owner、读写权限、setid mode 与 CAP_FOWNER 判定。Safety Audit 2/2；FRACAS 矩阵记录时仍未结束。

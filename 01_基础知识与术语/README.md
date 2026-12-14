@@ -2477,3 +2477,5 @@
 - 新增 resources/tools/test_servo_checkpoint_protected_hardlinks.py：root harness 创建不同 owner/mode 文件，nobody 子进程通过继承的 destination dirfd 执行 linkat 风格创建；验证 EPERM 与成功条件、CAP_FOWNER 例外。
 - 测试仅读取 protected_hardlinks；值非 1 时 skip，绝不修改 sysctl；仅用现存 nobody 账户和临时目录。
 - 新增专题报告、proc_sys_fs(5)/link(2)参考摘要、CSV、审计模板、策略流程图及 FRACAS 专项 job。研究不设定生产 sysctl 或 st_nlink 策略。
+
+- 56.362 专项 CI job [151787351894](https://github.com/rexyll/RobotServoSystem/actions/runs/49327526954/job/151787351894) 成功（Ubuntu 26.04.1 / CPython 3.15.2，4/4，protected_hardlinks=1）；Safety Audit 2/2。FRACAS 总矩阵尚未完成。
