@@ -1554,3 +1554,17 @@ jobs:
       - name: Test BENEATH, IN_ROOT, symlink, magic-link and mount resolution rules
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_openat2_resolve.py
+
+  checkpoint-publisher-openat2-beneath-symlink-race:
+    name: Checkpoint publisher openat2 BENEATH symlink race
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test preflight TOCTOU and concurrent atomic symlink target replacement
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_openat2_beneath_race.py

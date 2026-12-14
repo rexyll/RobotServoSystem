@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant C as Caller
+    participant FS as Filesystem namespace
+    participant K as Kernel openat2
+
+    C->>FS: realpath(trusted/pivot/marker)
+    FS-->>C: resolves inside trusted tree
+    C->>FS: replace pivot -> ../outside
+    C->>FS: openat(dirfd, pivot/marker)
+    FS-->>C: OUTSIDE_TREE payload
+
+    C->>K: openat2(dirfd, pivot/marker, BENEATH|NO_MAGICLINKS)
+    K->>FS: resolve path under containment constraint
+    FS-->>K: pivot target escapes dirfd
+    K-->>C: EXDEV
+
+    Note over C,K: During concurrent symlink swaps, success must only return IN_TREE; EXDEV/EAGAIN/ENOENT are safe failure outcomes

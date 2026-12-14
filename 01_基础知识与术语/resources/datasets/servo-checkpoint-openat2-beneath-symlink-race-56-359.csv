@@ -1,0 +1,5 @@
+case_id,fixture,operation,expected_observation,acceptance
+56.359-A,symlink initially points inside; realpath preflight succeeds; pivot replaced to ../outside,plain os.open with dir_fd,Reads OUTSIDE_TREE,Deterministically demonstrates check/use race
+56.359-B,same replaced pivot,openat2 BENEATH+NO_MAGICLINKS,EXDEV,Rejects currently escaping symlink
+56.359-C,500 atomic pivot target swaps; 600 lookups,openat2 BENEATH+NO_MAGICLINKS,Success only reads IN_TREE; EXDEV/EAGAIN/ENOENT permitted,No outside payload and no unexpected errno
+56.359-D,concurrent lookup race,EAGAIN observation,May or may not occur,Do not require occurrence or claim race stress formal proof

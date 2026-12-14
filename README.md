@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.358；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.359；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -912,3 +912,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 同步新增 syscall 测试、专题报告、参考摘要、CSV、审计模板、流程图和 FRACAS job；不表示生产 checkpoint publisher 已采用 openat2。
 
 - 56.358 专项 CI [Run #49324006638 / job 151774742926](https://github.com/rexyll/RobotServoSystem/actions/runs/49324006638/job/151774742926)：Ubuntu 26.04.1 / CPython 3.15.2，5/5 测试成功，验证 BENEATH、IN_ROOT、NO_SYMLINKS、NO_MAGICLINKS 和 NO_XDEV 路径约束。Safety Audit 2/2；FRACAS 矩阵记录时仍在运行。
+
+
+## 56.359 Linux openat2 BENEATH 与 symlink TOCTOU 竞态
+- 新增确定性对照：realpath 预检确认路径在 trusted 树内后，原子替换 symlink 到 sibling outside；普通 dirfd-relative open 仍读到树外 payload，而 openat2(BENEATH|NO_MAGICLINKS) 对同一路径返回 EXDEV。
+- 新增并发 symlink target 原子替换压力测试，要求 openat2 的每次成功结果只能来自树内数据，允许 EXDEV/EAGAIN/ENOENT 安全失败；不要求一定观察到 EAGAIN，也不把一次压力运行当形式化证明。
+- 新增测试、专题报告、参考摘要、CSV、审计模板、时序图和 FRACAS job；不修改生产路径处理。
