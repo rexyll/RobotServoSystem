@@ -1,0 +1,27 @@
+sequenceDiagram
+  participant R0 as Existing Reader
+  participant W as Publisher
+  participant G as Intent Gate
+  participant D as Checkpoint Data Lock
+  participant R1 as Late Reader
+  R0->>G: LOCK_SH gate
+  G-->>R0: acquired
+  R0->>D: LOCK_SH data
+  D-->>R0: acquired
+  R0->>G: release gate, keep data SH
+  W->>G: LOCK_EX gate
+  G-->>W: acquired
+  W->>D: LOCK_EX data
+  D-->>W: waits for R0
+  R1->>G: LOCK_SH gate
+  G-->>R1: blocked by W intent
+  R0->>D: release data SH
+  D-->>W: acquired LOCK_EX
+  Note over W,G: Writer holds gate EX during the complete data-exclusive interval
+  W->>D: publish / complete critical section
+  W->>D: release data EX
+  W->>G: release gate EX
+  G-->>R1: acquired gate SH
+  R1->>D: LOCK_SH data
+  D-->>R1: acquired
+  R1->>G: release gate, continue read
