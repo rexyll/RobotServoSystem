@@ -1498,3 +1498,17 @@ jobs:
       - name: Test unlink, atomic replace, directory rename and copy migration lock domains
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_flock_sidecar_lifecycle.py
+
+  checkpoint-publisher-dir-fd-sidecar-anchor:
+    name: Checkpoint publisher dir_fd sidecar directory anchoring
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test renamed directory anchors, symlink redirects, absolute paths and child inode replacement
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_dir_fd_sidecar_anchor.py

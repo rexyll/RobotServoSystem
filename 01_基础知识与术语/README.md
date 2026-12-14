@@ -2420,3 +2420,5 @@
 - 56.354 补充 sidecar 锁文件生命周期：验证 unlink/recreate、原子替换与 copy/unlink 迁移会产生新的 inode 锁域；同文件系统目录 rename 保留原 inode，但旧路径重建会出现另一个锁域。新增测试与资源归档，未修改生产锁协议。
 
 - 56.354 专项 CI 4/4 成功，覆盖 sidecar 删除重建、原子替换、同文件系统目录重命名和复制迁移；Safety audit 2/2。FRACAS 总矩阵未完成（最近 65 jobs：18 success、16 in progress、31 queued）。
+
+- 56.355 验证 dir_fd/openat 锚定：directory fd 跨目录 rename 仍指向原目录，旧路径 symlink 不改变相对 basename 的锚定；绝对路径忽略 dir_fd；目录 fd 不固定 sidecar 子文件 inode，unlink/recreate 产生新锁域。新增 Linux 测试与参考资料，未修改生产锁协议。

@@ -881,3 +881,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 56.354 新增 Linux flock sidecar 生命周期实验：unlink+重建、os.replace、同文件系统目录 rename、copy+unlink 迁移，比较旧 holder 与新路径的 inode/锁域。新增测试、专题报告、CSV、模板、时序图和 flock(2) 参考资料；仅独立 Linux 模型，不改生产锁协议。
 
 - 56.354 专项 CI 在 Ubuntu 26.04.1 / CPython 3.15.2 通过 4/4：sidecar unlink/recreate、os.replace、同文件系统目录 rename、copy+unlink 迁移；Safety audit 2/2。FRACAS 最近检查 65 jobs：18 success、16 in progress、31 queued，尚未完成。
+
+- 56.355 新增 Linux dir_fd/openat sidecar 路径锚定验证：目录 rename 与旧路径 symlink redirect 后，固定 directory fd + 相对 basename 仍定位原目录；绝对路径忽略 dir_fd；同目录内 sidecar unlink/recreate 仍形成新 inode 锁域。已归档测试、专题报告、CSV、模板、时序图和参考资料，未改生产锁协议。

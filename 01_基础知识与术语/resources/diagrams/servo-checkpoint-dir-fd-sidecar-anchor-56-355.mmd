@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant P as Parent Directory
+  participant D as Open Directory FD
+  participant L as Sidecar Inode
+  participant N as New Path / Decoy
+  P->>D: open directory and keep fd
+  D->>L: openat relative intent.lock
+  L-->>D: inode A; LOCK_EX held
+  P->>P: rename directory; old path recreated as symlink
+  N->>N: pathname now resolves to decoy directory
+  D->>L: relative basename using dirfd
+  L-->>D: still inode A; probe BLOCKED
+  N->>N: absolute path + dir_fd
+  Note over N: Absolute path ignores dir_fd and resolves decoy
+  D->>L: unlink basename and recreate via same dirfd
+  L-->>D: basename now names inode B
+  Note over D,L: Directory fd pins directory inode, not the child sidecar inode
