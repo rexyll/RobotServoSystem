@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant R as Reader FD
+    participant T as Target Path
+    participant B as Backup Hardlink
+    participant W as Publisher
+
+    W->>T: target names old inode O
+    W->>B: link(target, backup), O.nlink = 2
+    R->>T: open(target)
+    W->>T: os.replace(stage inode N, target)
+    Note over T: target now names N; O.nlink = 1
+    W->>B: unlink(backup)
+    Note over B: O.nlink = 0, but R still holds O
+    R->>R: fstat/pread continues on O
+    R->>R: close(last fd)
+    Note over R: fd reference released; filesystem may reclaim O when no other references remain

@@ -2373,3 +2373,10 @@
 - 验证先 stat 后 open 可组合出旧 inode 元数据与新 inode 内容；先 open 后 stat 可组合出旧 fd 内容与新路径元数据。
 - 用单次 open 后同一 fd 执行 fstat/read/fstat 作对照，证明 fd 快照持续引用一个 inode；路径随后切换到新 inode不改变该 fd。
 - 新增专题报告、CSV、审计模板、时序图和每日记录并接入 FRACAS。独立 Linux 本地文件系统模型，不调用生产 reader/publisher；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
+
+## 56.346 checkpoint 替换后旧 inode 的 fd 生命周期、备份清理与空间回收边界
+- 新增 resources/tools/test_servo_checkpoint_publisher_unlinked_inode_lifetime.py，验证 replace 删除旧路径后打开 fd 仍能读取旧 inode，nlink 可降至 0，Linux procfs fd 显示 deleted，st_blocks 仍可通过 fd 读取。
+- 验证 hard-link backup 从 nlink 2→1→0 的清理过程；backup unlink 后 fd 继续读取旧数据，最后 fd close 后 procfs descriptor 条目消失。
+- 验证多个延迟读取者持有旧 inode 时，关闭一个 fd 不影响其他 fd；最后一个 fd 关闭前旧 inode 仍可访问。
+- 新增专题报告、CSV、审计模板、时序图和每日记录并接入 FRACAS。未将 statvfs 可用空间变化作为可移植断言；实际块回收时机取决于文件系统和其他内核引用。
+- 独立 Linux 本地文件系统测试模型，不调用生产 publisher/reader；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
