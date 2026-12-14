@@ -1,0 +1,9 @@
+flowchart TD
+    A[创建 staging 文件] --> B{请求 mode 0666 与 umask}
+    B --> C[实际 staging mode]
+    C --> D[同目录 os.replace]
+    D --> E[目标继承 staging inode mode]
+    E --> F{父目录 write 与 execute}
+    F -->|具备| G[已知 basename 可替换]
+    F -->|缺少任一项| H[PermissionError，旧目标保留]
+    I[旧目标原 mode] -.不会自动迁移.-> E

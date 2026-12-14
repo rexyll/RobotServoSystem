@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.275；POSIX CLI checkpoint读写生命周期已dirfd化；新增两项正式竞态回归验证最终basename stat后仍非CAS、父目录最终检查后rename可“已提交但报错”；Linux/macOS checkpoint CI通过；Windows原生锁仍未实现；V1.0任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.331；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 staging 文件 mode、umask 与父目录访问权限；仅为独立 POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -739,3 +739,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 补充确认目录 fd 只固定父目录对象，不固定 staging basename 对应的 inode：在 staging fd 校验后替换 basename，仅按 dir_fd 相对 replace 仍会发布替代 inode。
 - 增加已打开 fd 与目录项 st_dev/st_ino 身份复核，检测复核前的替换并拒绝发布；明确复核后至 rename 前仍有 TOCTOU 窗口。
 - 专题报告、CSV、审计模板、流程图和每日记录已归档并接入 FRACAS CI。仅为独立测试侧模型，不代表生产防护；未修改生产 checkpoint schema、锁协议、完整性算法、恢复策略或默认 interval。
+
+
+## 56.331 checkpoint 接收端发布文件权限、umask 与目录访问边界验证
+- 新增 test_servo_checkpoint_publisher_permission_boundaries.py：验证 umask 0077/0027/0002 形成的 staging mode，以及 os.replace 后目标承接 staging inode 权限而非旧目标权限。
+- 验证父目录缺少 write 或 execute 权限时拒绝替换；只有 write+execute、没有 read 时，对已知 basename 仍可替换。
+- 报告、CSV、审计模板、流程图和每日任务记录已归档并接入 FRACAS CI。测试仅是 POSIX 本地权限模型，不覆盖 ACL、xattr、跨 UID、MAC、网络文件系统或掉电；未修改生产 checkpoint schema、锁、完整性算法、恢复策略与默认 interval。

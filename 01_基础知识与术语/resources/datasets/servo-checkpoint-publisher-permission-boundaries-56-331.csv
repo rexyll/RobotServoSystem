@@ -1,0 +1,8 @@
+scenario,umask_or_directory_mode,staging_mode,previous_target_mode,published_target_mode,expected_outcome,scope
+umask_0077,0077,0600,0600,0600,ACCEPT,POSIX mode-bit model
+umask_0027,0027,0640,0600,0640,ACCEPT,POSIX mode-bit model
+umask_0002,0002,0664,0600,0664,ACCEPT,POSIX mode-bit model
+replace_mode_source,none,0644,0600,0644,ACCEPT,os.replace carries staging inode mode
+parent_no_write,0500,NA,NA,NA,REJECT,Requires unprivileged POSIX runner
+parent_no_execute,0600,NA,NA,NA,REJECT,Requires unprivileged POSIX runner
+parent_write_execute_no_read,0300,NA,NA,NA,ACCEPT,Known basename rename model
