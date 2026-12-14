@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.364；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.365；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -958,3 +958,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增测试、专题报告、credentials(7)/setfsuid(2)/proc_sys_fs(5)参考、CSV、审计模板、时序图和 FRACAS job；仅研究语义，不推荐生产程序滥用 setfsuid。
 
 - 56.364 专项 CI [Run #49329235624 / job 151793474252](https://github.com/rexyll/RobotServoSystem/actions/runs/49329235624/job/151793474252)：Ubuntu 26.04.1 / CPython 3.15.2，2/2 测试成功；固定 EUID、切换 FSUID 后 protected_symlinks 跟随决策发生变化，确认内核按 FSUID 而非 EUID 判定 owner exception。Safety Audit 2/2；FRACAS 矩阵记录时仍执行中。
+
+
+## 56.365 Linux protected_regular / protected_fifos 与 O_CREAT
+- 新增 root harness + nobody/daemon 降权子进程测试，仅读取 protected_regular 与 protected_fifos 当前 0/1/2 值；验证 sticky world-writable 与 group-writable 目录范围、target owner/caller/dir owner 例外及 EACCES。
+- 对照不带 O_CREAT 的现存对象打开、O_CREAT|O_EXCL 的 EEXIST 与新路径创建；FIFO 用 parent reader fd 排除无 reader 导致的 ENXIO。所有操作经继承 directory fd 执行。
+- 新增测试、专题报告、kernel sysctl/open(2) references、CSV、审计模板、策略流程图和 FRACAS 专项 job；不修改 sysctl 或生产 sidecar 创建策略。

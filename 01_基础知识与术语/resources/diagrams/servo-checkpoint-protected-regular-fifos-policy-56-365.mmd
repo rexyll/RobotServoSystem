@@ -1,0 +1,14 @@
+flowchart TD
+    A[openat dirfd, name, flags] --> B{O_CREAT set?}
+    B -->|No| C[No protected_regular/fifos check]
+    B -->|Yes| D{Existing object is regular or FIFO?}
+    D -->|No / new name| E[Normal open/create checks]
+    D -->|Yes| F{Correct sysctl enabled?}
+    F -->|No| E
+    F -->|Yes| G{Directory sticky + writable scope?}
+    G -->|No| E
+    G -->|Yes| H{Target owner == caller OR directory owner?}
+    H -->|Yes| E
+    H -->|No| I[EACCES]
+    A --> J{O_CREAT|O_EXCL and name exists?}
+    J -->|Yes| K[EEXIST]

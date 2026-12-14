@@ -1,0 +1,13 @@
+case_id,sysctl_value,object_type,dir_mode,object_owner,caller,flags,expected
+56.365-A,1 or 2,regular,01777,daemon, nobody,O_CREAT|O_WRONLY,EACCES
+56.365-B,1 or 2,regular,01777,daemon,nobody,O_WRONLY,open
+56.365-C,1 or 2,regular,01777,root (dir owner),nobody,O_CREAT|O_WRONLY,open
+56.365-D,1 or 2,regular,01777,nobody,nobody,O_CREAT|O_WRONLY,open
+56.365-E,0/1/2,regular,01777,daemon,nobody,O_CREAT|O_EXCL|O_WRONLY on existing path,EEXIST
+56.365-F,2,regular,01770 group-writable sticky,daemon,nobody,O_CREAT|O_WRONLY,EACCES
+56.365-G,1,regular,01770 group-writable sticky,daemon,nobody,O_CREAT|O_WRONLY,open
+56.365-H,1 or 2,FIFO,01777,daemon,nobody,O_CREAT|O_WRONLY|O_NONBLOCK,EACCES
+56.365-I,1 or 2,FIFO,01777,root (dir owner),nobody,O_CREAT|O_WRONLY|O_NONBLOCK,open
+56.365-J,2,FIFO,01770 group-writable sticky,daemon,nobody,O_CREAT|O_WRONLY|O_NONBLOCK,EACCES
+56.365-K,1,FIFO,01770 group-writable sticky,daemon,nobody,O_CREAT|O_WRONLY|O_NONBLOCK,open
+56.365-L,0/1/2,regular/FIFO,0777 nonsticky or 01755 not writable,daemon,nobody,O_CREAT,open
