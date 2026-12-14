@@ -854,7 +854,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 
 ## 56.349 checkpoint mmap 与并发原位截断竞态窗口压力验证
-- 新增 \`test_servo_checkpoint_publisher_mmap_truncate_race.py\`：在三个隔离子进程中并发执行 mmap 页读取与反复 \`ftruncate(0)\` / 恢复长度；父进程分类 SIGBUS 或带完整计数的正常结束。
+- 新增 `test_servo_checkpoint_publisher_mmap_truncate_race.py`：在三个隔离子进程中并发执行 mmap 页读取与反复 `ftruncate(0)` / 恢复长度；父进程分类 SIGBUS 或带完整计数的正常结束。
 - 测试允许竞态因调度而未命中 SIGBUS；正常结束不构成并发安全证明。所有潜在 SIGBUS 均限制在子进程内。
-- 增加 128 次并发 \`os.replace\` 对照，验证旧 mapping 保持旧 inode 内容；新增专题报告、CSV、审计模板、竞态图和每日记录并接入 FRACAS CI。
+- 增加 128 次并发 `os.replace` 对照，验证旧 mapping 保持旧 inode 内容；新增专题报告、CSV、审计模板、竞态图和每日记录并接入 FRACAS CI。
 - 独立 Linux 测试侧模型，不代表生产 reader 使用 mmap 或已有防截断保护；未修改生产 checkpoint schema、文件格式、环境指纹、锁协议、完整性算法、恢复策略、权限策略或默认 interval。
+
+- CI 专项 job 于 2026-12-14 在 Ubuntu 26.04.1 / CPython 3.15.2 成功（2/2）；3 个并发子进程均观察到 SIGBUS，原子替换对照通过。Safety audit 2/2 成功；FRACAS 全矩阵当时仍在运行。

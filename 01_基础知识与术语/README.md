@@ -419,9 +419,9 @@
 ## 2026-12-06 PMSM电流观察器建模、离散化与实时实现（56.124）
 - [56.124专题](01.01_补充研究_56.124_PMSM电流观察器建模离散化与实时实现.md)：dq/αβ模型、Luenberger/扰动/滑模观察器、Euler/Tustin/ZOH离散化、诊断独立性、参数不确定性和实时实现边界。
 - [公开资料摘要](resources/webpages/pmsm-current-observer-modeling-discretization.md)：新增SRC-01-0717～0722六条来源。
-- \`resources/algorithms/pmsm_dq_current_observer.py\`：二维dq模型系数构造、Euler/Tustin离散化和一步预测参考实现。
-- \`resources/algorithms/test_pmsm_dq_current_observer.py\`：参考实现的单元测试。
-- \`resources/term-additions/RBS-TERM-1315-1319.md\`：新增Luenberger观察器、扰动观察器、滑模观察器、零阶保持离散化、观察器独立性五条术语。
+- `resources/algorithms/pmsm_dq_current_observer.py`：二维dq模型系数构造、Euler/Tustin离散化和一步预测参考实现。
+- `resources/algorithms/test_pmsm_dq_current_observer.py`：参考实现的单元测试。
+- `resources/term-additions/RBS-TERM-1315-1319.md`：新增Luenberger观察器、扰动观察器、滑模观察器、零阶保持离散化、观察器独立性五条术语。
 - 本轮未取得目标电机参数、PWM时序、逆变器误差模型和MCU目标；未进行目标增益整定、稳定性证明、WCET、SIL/PIL/HIL或实机测试。
 - 研究游标：56.124；01.01继续进行中，01.02尚未开始。
 
@@ -2393,7 +2393,9 @@
 
 
 ## 56.349 checkpoint mmap 与并发原位截断竞态窗口压力验证
-- 新增 \`resources/tools/test_servo_checkpoint_publisher_mmap_truncate_race.py\`：三个独立子进程并发运行只读 mmap 页访问与最多 180 轮原位截断/恢复；SIGBUS 仅在子进程中观察，父进程区分 SIGBUS 与完整计数的正常结束。
-- 新增重复原子替换对照，128 次 \`os.replace\` 期间旧 mapping 保持原 inode 字节内容；新路径指向最终代际文件。
+- 新增 `resources/tools/test_servo_checkpoint_publisher_mmap_truncate_race.py`：三个独立子进程并发运行只读 mmap 页访问与最多 180 轮原位截断/恢复；SIGBUS 仅在子进程中观察，父进程区分 SIGBUS 与完整计数的正常结束。
+- 新增重复原子替换对照，128 次 `os.replace` 期间旧 mapping 保持原 inode 字节内容；新路径指向最终代际文件。
 - 新增专题报告、CSV、审计模板、竞态图和每日记录并接入 FRACAS CI。压力结果受调度影响；正常结束不证明并发截断安全。
 - 仅为独立 Linux 测试侧模型，不证明生产 reader 使用 mmap 或已有生命周期保护；未修改生产 checkpoint schema、文件格式、锁协议、完整性算法、恢复策略、owner/group 策略和默认 interval。
+
+- 2026-12-14 CI 专项 job 成功（2/2）：三个并发压力子进程均以 SIGBUS 退出，原子替换对照通过；Safety audit 2/2。FRACAS 全矩阵仍在运行，未宣称全矩阵通过。
