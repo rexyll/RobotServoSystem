@@ -2447,3 +2447,5 @@
 - 新增 resources/tools/test_servo_checkpoint_openat2_resolve.py：通过 x86_64 syscall 437 直接验证 BENEATH、IN_ROOT、NO_SYMLINKS、NO_MAGICLINKS 与 NO_XDEV。
 - 新增研究报告、Linux man-pages/UAPI 参考摘要、CSV 验收矩阵、审计模板和流程图，并将专项 job 接入 FRACAS。
 - 仅为 Linux x86_64 独立测试模型；不修改生产 checkpoint writer、路径解析、锁协议或 schema。
+
+- 56.358 专项 CI job [151774742926](https://github.com/rexyll/RobotServoSystem/actions/runs/49324006638/job/151774742926) 成功（Ubuntu 26.04.1 / CPython 3.15.2，5/5）；Safety Audit 2/2。FRACAS 总矩阵尚未结束。
