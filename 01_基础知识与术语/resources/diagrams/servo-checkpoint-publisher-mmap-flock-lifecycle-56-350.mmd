@@ -1,0 +1,13 @@
+flowchart TD
+    A["Reader opens checkpoint inode"] --> B["Reader obtains LOCK_SH"]
+    B --> C["Reader creates mmap"]
+    C --> D{"Publisher behavior"}
+    D -->|Cooperates| E["Publisher LOCK_EX | LOCK_NB is blocked"]
+    E --> F["Reader closes mmap then unlocks"]
+    F --> G["Publisher obtains LOCK_EX and may truncate"]
+    D -->|Ignores flock| H["Direct ftruncate proceeds"]
+    H --> I["Mapped page beyond EOF"]
+    I --> J["Reader child receives SIGBUS"]
+    C --> K["os.replace switches pathname to new inode"]
+    K --> L["Old LOCK_SH remains on old inode"]
+    K --> M["New path has distinct flock lock domain"]

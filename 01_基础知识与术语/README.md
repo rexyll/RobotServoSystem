@@ -2399,3 +2399,10 @@
 - 仅为独立 Linux 测试侧模型，不证明生产 reader 使用 mmap 或已有生命周期保护；未修改生产 checkpoint schema、文件格式、锁协议、完整性算法、恢复策略、owner/group 策略和默认 interval。
 
 - 2026-12-14 CI 专项 job 成功（2/2）：三个并发压力子进程均以 SIGBUS 退出，原子替换对照通过；Safety audit 2/2。FRACAS 全矩阵仍在运行，未宣称全矩阵通过。
+
+ 
+## 56.350 Linux advisory flock 对 checkpoint mmap 生命周期与截断协调边界
+- 新增 resources/tools/test_servo_checkpoint_publisher_mmap_flock_lifecycle.py，验证合作式 LOCK_SH/LOCK_EX 如何协调 mmap 解除与原位截断；reader unmap/unlock 前 publisher 独占锁被阻塞。
+- 验证不遵守协议的 publisher 可绕过 advisory flock 直接 ftruncate，隔离 reader 子进程触发 SIGBUS。
+- 验证 os.replace 后旧 inode 锁不迁移到新路径 inode，新旧 inode 存在不同 flock 锁域；新增专题报告、CSV、审计模板、流程图、每日记录并接入 FRACAS。
+- 仅 Linux 独立测试模型，不证明生产代码使用 flock；未修改生产 schema、文件格式、现有锁协议、完整性算法、恢复策略或默认 interval。

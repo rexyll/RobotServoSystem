@@ -1,0 +1,4 @@
+case_id,scenario,expected_observation,interpretation_limit
+MFL-001,reader holds LOCK_SH and mmap while cooperating publisher requests LOCK_EX,nonblocking exclusive lock is blocked until reader unmaps and unlocks,only cooperating processes using same inode and flock
+MFL-002,publisher ignores advisory lock while reader holds LOCK_SH and mmap,direct ftruncate proceeds and isolated reader child receives SIGBUS,advisory locks do not enforce compliance
+MFL-003,reader lock remains on old inode after os.replace,new path inode accepts independent LOCK_EX while old inode alias remains blocked by reader lock,flock is inode/open-file-description scoped not a stable pathname mutex

@@ -860,3 +860,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 独立 Linux 测试侧模型，不代表生产 reader 使用 mmap 或已有防截断保护；未修改生产 checkpoint schema、文件格式、环境指纹、锁协议、完整性算法、恢复策略、权限策略或默认 interval。
 
 - CI 专项 job 于 2026-12-14 在 Ubuntu 26.04.1 / CPython 3.15.2 成功（2/2）；3 个并发子进程均观察到 SIGBUS，原子替换对照通过。Safety audit 2/2 成功；FRACAS 全矩阵当时仍在运行。
+
+ 
+## 56.350 Linux advisory flock 对 checkpoint mmap 生命周期与截断协调边界
+- 新增 test_servo_checkpoint_publisher_mmap_flock_lifecycle.py：reader 持 LOCK_SH + mmap 时，遵守协议的 publisher 无法取得 LOCK_EX；reader 关闭映射并释放共享锁后，publisher 才能截断。
+- 增加绕过锁协议的隔离子进程用例：publisher 不调用 flock 仍可 ftruncate，reader 对超出 EOF 的映射页访问由子进程 SIGBUS 终止。
+- 验证 os.replace 后 flock 仍附着旧 inode；新路径 inode 可独立取得 LOCK_EX，说明 pathname 替换不会把旧 inode 锁迁移到新 inode。
+- 新增报告、CSV、审计模板、锁生命周期图和每日记录并接入 FRACAS CI。独立 Linux 测试模型，不证明生产实现采用 flock；未修改现有生产锁协议及 checkpoint 行为。
