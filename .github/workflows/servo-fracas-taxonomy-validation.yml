@@ -1196,3 +1196,20 @@ jobs:
       - name: Test process-wide umask interference across threads
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_publisher_umask_concurrency.py
+
+  checkpoint-publisher-ownership-boundaries:
+    name: Checkpoint publisher ownership and post-publish access
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test staging owner, group and mode preservation (unprivileged runner)
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_publisher_ownership_boundaries.py
+      - name: Test setgid and cross-UID access boundaries (privileged runner)
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo -E "$(command -v python)" -m unittest -v test_servo_checkpoint_publisher_ownership_boundaries.py

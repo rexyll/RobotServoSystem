@@ -1,0 +1,4 @@
+scenario,source_staging_owner,target_previous_owner,source_gid,destination_directory_gid,mode,published_metadata,result,scope
+replace_metadata,runner_uid_gid,runner_uid_gid,source_gid,receiver_gid,0600,staging_uid_gid_mode_and_inode,PRESERVED,POSIX local filesystem
+setgid_destination,root,root,root_gid,nobody_gid,0644,source_gid_retained,NO_GROUP_REWRITE,root-only Linux test
+cross_service_identity,nobody,daemon,nobody_gid,receiver_group,0600,target_owner_becomes_nobody,OTHER_UID_DENIED,root-only Linux test

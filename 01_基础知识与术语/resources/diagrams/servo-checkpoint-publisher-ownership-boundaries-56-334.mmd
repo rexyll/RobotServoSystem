@@ -1,0 +1,10 @@
+flowchart TD
+    A[staging inode created by uploader] --> B[staging UID/GID/mode fixed]
+    B --> C[os.replace into receiver path]
+    C --> D[target directory entry now references staging inode]
+    D --> E[target inherits staging UID/GID/mode]
+    F[old target UID/GID/mode] -. discarded with old inode .-> D
+    E --> G{consumer UID/GID matches access policy?}
+    G -->|yes| H[consumer can open]
+    G -->|no| I[permission denied despite successful publish]
+    J[setgid receiver directory] -. does not rewrite moved-in inode group .-> E

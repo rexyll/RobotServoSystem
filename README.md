@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.333；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖多线程进程级 umask 竞争及私有 staging 文件显式最小 mode 创建策略；仅为独立 POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.334；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 staging inode 所有权、setgid 目录组继承边界及发布后跨 UID 访问控制；仅为独立 POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -751,3 +751,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 test_servo_checkpoint_publisher_umask_concurrency.py：确定性复现一个线程临时放宽 umask 会改变其他线程创建文件的 mode；创建时显式请求 0600 的私有 staging 文件不会被 umask 放宽。
 - 验证事后 fchmod 可修正 mode，但不能消除创建到修正之间的初始暴露窗口；测试线程退出后恢复原始 umask。
 - 报告、CSV、审计模板、流程图和每日记录已归档并接入 FRACAS CI。仅为 POSIX 测试侧模型，不代表生产实现已统一加固；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
+
+
+## 56.334 checkpoint 接收端 staging 所有权、setgid 目录与发布后访问控制边界验证
+- 新增 test_servo_checkpoint_publisher_ownership_boundaries.py：验证 os.replace 后目标继承 staging inode UID/GID/mode；setgid 目标目录不会自动改写移入 staging 的 GID。
+- 增加需要 root 的跨 UID 场景：nobody 所有的 0600 staging 替换 daemon 所有旧目标后，目标转为 staging owner，daemon 身份无法继续读取。
+- FRACAS 分别以普通 runner 和 sudo root 运行测试，覆盖非特权与跨身份边界。独立 POSIX 测试模型，不代表生产服务已有 UID/GID 政策；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。
