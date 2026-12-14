@@ -1,0 +1,5 @@
+case_id,operation,old_inode_lock,new_path_inode,new_path_lock_available,observed_boundary
+unlink_recreate,unlink lock pathname then create same basename,retained via hard-link alias,different,true,same basename can represent new lock domain while old holder still holds old inode
+atomic_replace,os.replace staging inode over locked sidecar,retained via hard-link alias,different,true,atomic replace does not migrate flock to replacement inode
+same_fs_directory_rename,rename containing directory within filesystem,retained on moved path,same,false,moved path still points to original locked inode; recreation at old path makes a new inode
+copy_unlink_migration,copy sidecar to new directory then unlink old pathname,retained via old inode alias,different,true,copied sidecar is a new inode and does not inherit old flock

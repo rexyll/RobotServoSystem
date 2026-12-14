@@ -877,3 +877,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 56.352 新增 Linux flock 多 reader / publisher 竞争验证：3 个共享 reader 并存、publisher 等待最后一个 reader、阻塞 writer 被终止后的队列恢复；另记录 5 轮 late reader 与已排队 writer 的实际获取顺序，不假定 FIFO/公平性。已归档测试、报告、数据、模板、时序图和 Linux man-page 参考资料。
 
 - 56.353 新增 Linux flock reader 到达压力与 writer-intent gate 实验：writer 已排队后 8 个 late readers 的实际获取、双锁门闩阻止新 reader admission、writer SIGKILL 后锁释放。公平性只记录本地观察；门闩仅在 writer 已拿到 gate 后生效，不保证 gate 获取公平，也不修改生产锁协议。
+
+- 56.354 新增 Linux flock sidecar 生命周期实验：unlink+重建、os.replace、同文件系统目录 rename、copy+unlink 迁移，比较旧 holder 与新路径的 inode/锁域。新增测试、专题报告、CSV、模板、时序图和 flock(2) 参考资料；仅独立 Linux 模型，不改生产锁协议。

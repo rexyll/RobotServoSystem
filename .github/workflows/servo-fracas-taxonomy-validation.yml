@@ -1484,3 +1484,17 @@ jobs:
       - name: Test reader arrival pressure, writer-intent admission gate and SIGKILL cleanup
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_checkpoint_flock_writer_intent.py
+
+  checkpoint-publisher-flock-sidecar-lifecycle:
+    name: Checkpoint publisher flock sidecar inode and path lifecycle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test unlink, atomic replace, directory rename and copy migration lock domains
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_flock_sidecar_lifecycle.py

@@ -1,0 +1,11 @@
+flowchart TD
+  A[Old process holds LOCK_EX on inode A] --> B{Sidecar pathname lifecycle}
+  B -->|unlink + recreate| C[Path now points to inode B]
+  B -->|os.replace| D[Path atomically points to staging inode B]
+  B -->|same-fs directory rename| E[Moved path still points to inode A]
+  B -->|copy + unlink migration| F[Destination copy is inode B]
+  C --> G[Old holder still owns lock on A; new path B can lock independently]
+  D --> G
+  E --> H[Moved path remains in A lock domain]
+  H --> I[Recreating old directory/path creates inode B and a second lock domain]
+  F --> G
