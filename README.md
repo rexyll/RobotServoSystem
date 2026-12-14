@@ -956,3 +956,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 root harness 子进程实验：固定 RUID=nobody、EUID=daemon、saved UID=nobody，仅切换 FSUID；FSUID=nobody 时可跟随由 nobody 持有的 symlink，FSUID=daemon 时返回 EACCES。
 - 子进程通过 /proc/self/status 核实 UID 四元组，并经同一 directory fd 相对打开同一 symlink；实验证明 protected_symlinks 的 owner exception 应按 FSUID 判断，不能简化为 EUID。
 - 新增测试、专题报告、credentials(7)/setfsuid(2)/proc_sys_fs(5)参考、CSV、审计模板、时序图和 FRACAS job；仅研究语义，不推荐生产程序滥用 setfsuid。
+
+- 56.364 专项 CI [Run #49329235624 / job 151793474252](https://github.com/rexyll/RobotServoSystem/actions/runs/49329235624/job/151793474252)：Ubuntu 26.04.1 / CPython 3.15.2，2/2 测试成功；固定 EUID、切换 FSUID 后 protected_symlinks 跟随决策发生变化，确认内核按 FSUID 而非 EUID 判定 owner exception。Safety Audit 2/2；FRACAS 矩阵记录时仍执行中。
