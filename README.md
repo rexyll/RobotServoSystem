@@ -933,3 +933,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增实验：同一文件系统外部 regular file 的 hard link 别名放在 dirfd 根目录内；openat2(BENEATH|NO_XDEV|NO_MAGICLINKS) 允许打开该名字，fstat 显示与根外别名相同 dev/inode 且 nlink=2。
 - symlink 逃逸仍被 EXDEV 拒绝；对两个 hardlink 名称独立 open 后的 flock 争用确认在测试本地文件系统上共享同一锁域。该实验说明路径 containment 不等于 inode provenance/唯一命名约束。
 - 新增测试、专题报告、参考资料、CSV、审计模板、结构图及 FRACAS job，不制定生产 hardlink policy。
+
+- 56.361 专项 CI [Run #49326374984 / job 151783229565](https://github.com/rexyll/RobotServoSystem/actions/runs/49326374984/job/151783229565)：Ubuntu 26.04.1 / CPython 3.15.2，2/2 测试成功；验证 BENEATH|NO_XDEV 下的 hardlink inode 别名边界及别名 flock 冲突。Safety Audit 2/2；FRACAS 矩阵记录时仍有 14 个 job 未完成。

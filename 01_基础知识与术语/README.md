@@ -2469,3 +2469,5 @@
 ## 56.361 Linux openat2 路径约束与 hard link inode 来源边界
 - 新增 resources/tools/test_servo_checkpoint_openat2_hardlink_boundary.py：验证 BENEATH/NO_XDEV 允许根内 hardlink 名称指向同 mount 的根外 inode；symlink 逃逸仍返回 EXDEV；两别名 flock 争用表现为同一 inode 锁域。
 - 新增专题报告、官方 link(2)/symlink(7)/openat2(2) 摘要、CSV、审计模板、结构图和 FRACAS job。仅限本地测试文件系统，不更改生产单链接/创建策略。
+
+- 56.361 专项 CI job [151783229565](https://github.com/rexyll/RobotServoSystem/actions/runs/49326374984/job/151783229565) 成功（Ubuntu 26.04.1 / CPython 3.15.2，2/2）；Safety Audit 2/2。FRACAS 总矩阵记录时尚未结束（59 success、3 running、11 queued）。
