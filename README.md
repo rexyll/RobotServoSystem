@@ -786,3 +786,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 专题报告、CSV、审计模板、流程图和每日记录已归档，FRACAS 增加独立 root 专项 job。结果仅代表同一 Linux 本地文件系统，不代表生产 publisher 防护，也不覆盖跨设备 `EXDEV)、NFS/SMB、容器 user namespace、MAC 或 Windows ACL。
 - 未修改生产 checkpoint schema、文件格式、锁协议、完整性算法、owner/group 策略、恢复策略、默认 interval 或生产计算算法。
 - 前序 56.337 FRACAS [Run #49232281131](https://github.com/rexyll/RobotServoSystem/actions/runs/49232281131) 在重跑取消的 macOS arm64 job 后，53/53 jobs success；Safety audit [Run #49232281136](https://github.com/rexyll/RobotServoSystem/actions/runs/49232281136) 2/2 success。
+
+
+## 56.339 checkpoint 接收端目录 write/execute 权限与 sticky bit 组合边界
+- 新增 test_servo_checkpoint_publisher_directory_access.py，验证跨目录 rename 对源目录和目标目录分别要求 write+execute/search：任一目录缺少 write 或 execute 均拒绝并返回 EACCES，源与目标文件对象不变。
+- 验证两目录都无 read 位、但有 write+execute 和满足 sticky 所有权条件时，对已知 basename 仍可成功 rename；目标承接 staging inode。
+- 新增专题报告、CSV、审计模板、流程图和每日记录并接入 FRACAS；本地 Linux root 环境测试 5/5 通过，子进程降权为 nobody。
+- 独立 Linux 本地文件系统语义测试，不代表生产 publisher 已实施权限预检；不覆盖 NFS/SMB、ACL/MAC 叠加、容器 user namespace、idmapped mounts、跨设备 EXDEV 或 Windows ACL。未修改生产 checkpoint schema、锁、完整性算法、owner/group 策略、恢复策略或默认 interval。
+- 前序 56.338 跨目录 sticky 专项 [Run #49239283940](https://github.com/rexyll/RobotServoSystem/actions/runs/49239283940) 的专项 job 4/4 成功；Safety audit [Run #49239284027](https://github.com/rexyll/RobotServoSystem/actions/runs/49239284027) 成功。

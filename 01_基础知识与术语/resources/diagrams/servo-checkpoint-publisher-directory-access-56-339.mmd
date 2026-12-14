@@ -1,0 +1,10 @@
+flowchart TD
+    A["Rename known staging basename"] --> B{"Source dir has write + execute?"}
+    B -->|No| X["EACCES: cannot remove source entry"]
+    B -->|Yes| C{"Receiver dir has write + execute?"}
+    C -->|No| Y["EACCES: cannot create/replace target entry"]
+    C -->|Yes| D{"Source and destination sticky checks satisfied?"}
+    D -->|No| Z["EPERM: sticky ownership rule"]
+    D -->|Yes| E["os.replace succeeds"]
+    E --> F["Target references staging inode"]
+    G["Read permission"] -.->|Not required for known basenames| E

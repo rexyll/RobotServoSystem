@@ -2328,3 +2328,10 @@
 - 所有 rename 在同一临时文件系统内执行，由 root 测试 harness 降权至 nobody；源/目标文件的另一所有者使用 daemon。拒绝时核对内容与 inode 未变；成功时核对目标引用 staging inode。
 - 报告、CSV、审计模板、流程图与每日记录已归档，FRACAS 新增独立 root 驱动 job。本地 Linux 特权环境新增测试 4/4 通过。
 - 独立 Linux 本地文件系统模型，不证明生产 publisher 已实现 sticky bit 检查；不覆盖跨设备 `EXDEV)、NFS/SMB、容器 user namespace、idmapped mounts、MAC 或 Windows ACL。未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略和默认 interval。
+
+
+## 56.339 checkpoint 接收端目录 write/execute 权限与 sticky bit 组合边界
+- 新增 resources/tools/test_servo_checkpoint_publisher_directory_access.py，分别构造源目录无 write/no execute、目标目录无 write/no execute 四种拒绝路径，执行身份为 nobody。
+- 验证两目录无 read 位、但均有 write+execute 且 sticky 所有权检查通过时，已知 basename 的跨目录 rename 可以成功；read 不是 rename 已知目录项的必要权限。
+- 新增专题报告、CSV、审计模板、流程图和每日任务记录并接入 FRACAS；本地 Linux 特权环境 5/5 通过。
+- 独立 Linux 本地文件系统模型，不证明生产 publisher 已实现权限预检；不外推至 NFS/SMB、ACL/MAC 叠加、容器 user namespace、idmapped mounts、跨设备 EXDEV 或 Windows ACL。未修改生产 checkpoint schema、锁、完整性算法、owner/group 策略、恢复策略和默认 interval。

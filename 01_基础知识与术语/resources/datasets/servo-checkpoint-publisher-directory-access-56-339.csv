@@ -1,0 +1,6 @@
+scenario,source_directory_mode,receiver_directory_mode,sticky_bits,expected_errno,observed,source_target_unchanged,scope
+source_without_write,0555,0777,none,EACCES,EACCES,yes,LINUX_LOCAL_FS
+source_without_execute,0666,0777,none,EACCES,EACCES,yes,LINUX_LOCAL_FS
+receiver_without_write,0777,0555,none,EACCES,EACCES,yes,LINUX_LOCAL_FS
+receiver_without_execute,0777,0666,none,EACCES,EACCES,yes,LINUX_LOCAL_FS
+source_and_receiver_without_read,01333,01333,both,none,REPLACE_SUCCESS_STAGING_INODE_PUBLISHED,not_applicable,LINUX_LOCAL_FS
