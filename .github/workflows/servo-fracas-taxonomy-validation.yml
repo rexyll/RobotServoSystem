@@ -1289,6 +1289,20 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_publisher_directory_access.py
 
+  checkpoint-publisher-reader-views:
+    name: Checkpoint publisher atomic-replace reader and file-descriptor views
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test old/new inode descriptors and concurrent atomic-replace readers
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_publisher_reader_views.py
+
   checkpoint-publisher-metadata-repair:
     name: Checkpoint publisher metadata normalization and rename failure windows
     runs-on: ubuntu-latest

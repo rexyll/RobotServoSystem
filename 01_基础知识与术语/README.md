@@ -2361,3 +2361,9 @@
 - rename 前 chgrp 或 ACL 修订失败返回 EPERM 时，旧目标与 staging 均保持原 inode；rename 后同样失败时，新 inode 已发布，旧目标已被替换，后置 metadata 失败不代表发布未发生。
 - 验证 staging 在 rename 前完成 GID/mode/ACL 规范化后，目标首次可见即具有已核验元数据；验证 chown 改变 GID 后清除 setgid，chmod 可恢复指定 mode，并会改变 POSIX ACL mask 和 named-user 有效权限。
 - 新增专题报告、CSV、审计模板、流程图和每日记录并接入 FRACAS。独立 Linux 测试模型，不调用生产 publisher；未修改生产 checkpoint schema、锁、完整性算法、owner/group 策略、恢复策略或默认 interval。
+
+## 56.344 checkpoint 原子替换期间文件描述符快照与并发读取者可见性
+- 新增 resources/tools/test_servo_checkpoint_publisher_reader_views.py，覆盖已打开旧目标 fd、预先打开 staging fd 与 replace 后新路径读取者的 inode 视图。
+- 验证旧读者 fd 在 replace 后仍引用旧 inode；预先打开的 staging fd 在发布后仍引用新 target inode，通过该 fd 修改 mode 会反映到 target 路径而不改变旧 inode。
+- 使用 4 个读取线程并发观察 100 次 os.replace；每次以单 fd 执行 fstat/read/fstat，验证固定长度、generation、SHA-256 与 mode 一致，未观察到半成品或混合代际数据。
+- 新增专题报告、CSV、审计模板、时序图和每日记录并接入 FRACAS。独立 Linux 本地文件系统模型，不调用生产 publisher 或生产 reader；未修改生产 checkpoint schema、锁、完整性算法、恢复策略或默认 interval。

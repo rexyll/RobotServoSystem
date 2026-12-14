@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant W as Publisher
+    participant P as Target Path
+    participant R1 as Existing Reader FD
+    participant R2 as New Reader
+    W->>W: Write and validate staging inode N
+    R1->>P: open(target)
+    P-->>R1: FD references old inode O
+    W->>P: os.replace(staging, target)
+    Note over P: Path now references inode N
+    R1->>R1: fstat/read same FD
+    Note over R1: Still observes inode O
+    R2->>P: open(target)
+    P-->>R2: FD references inode N
+    R2->>R2: fstat/read same FD
+    Note over R2: Observes complete inode N
