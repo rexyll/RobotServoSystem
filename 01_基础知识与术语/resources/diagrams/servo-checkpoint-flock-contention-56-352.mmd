@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant R1 as Reader A
+  participant R2 as Reader B
+  participant W as Publisher
+  participant K as Linux flock
+  R1->>K: LOCK_SH
+  K-->>R1: acquired
+  W->>K: LOCK_EX
+  K-->>W: blocked while R1 holds SH
+  R2->>K: LOCK_SH (later request)
+  Note over R2,K: Its ordering relative to W is not specified as FIFO by the API contract
+  R1->>K: close / release LOCK_SH
+  alt reader barges first (observed 5/5 in local run)
+    K-->>R2: acquired LOCK_SH
+    R2->>K: close / release LOCK_SH
+    K-->>W: acquired LOCK_EX
+  else writer acquires first
+    K-->>W: acquired LOCK_EX
+    W->>K: close / release LOCK_EX
+    K-->>R2: acquired LOCK_SH
+  end
+  Note over R1,W: A publisher must not assume FIFO or bounded wait without a separately specified policy

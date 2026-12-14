@@ -1,0 +1,4 @@
+case_id,scenario,environment_or_rounds,observation,result,interpretation_limit
+multiple_shared_readers,3 independent LOCK_SH readers plus one blocked LOCK_EX publisher,Linux local regular file; 3 readers,publisher acquired only after final shared reader released,does not promise writer fairness against future readers
+late_reader_vs_queued_writer,reader A held; writer observed as blocked in /proc/locks; late reader enters,5 repeated rounds; Linux 6.18.64 / CPython 3.13.5,late_reader>writer in 5/5 rounds,empirical observation only; no FIFO or starvation guarantee
+blocked_writer_sigkill,kill writer after blocked FLOCK WRITE entry while reader A still holds LOCK_SH,one controlled process test,reader B acquires LOCK_SH and lock remains reusable,does not specify production cancellation policy

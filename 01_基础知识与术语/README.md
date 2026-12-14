@@ -2412,3 +2412,5 @@
 - 56.351 补充 Linux flock 生命周期：dup 与 fork 共享 open-file description；FD_CLOEXEC 只约束 exec、不阻止 fork；独立 open 创建独立锁描述对象；新增 5 项 Linux 测试与资料归档，保持生产 checkpoint 锁协议不变。
 
 - 56.351 专项 CI 在 Ubuntu 26.04.1 / CPython 3.15.2 成功，5/5；Safety audit 2/2 成功。FRACAS 全矩阵未完成，最近检查 58 jobs 中 25 success、14 in progress、19 queued。
+
+- 56.352 补充 Linux flock reader/writer 竞争：publisher 等待所有当前共享 reader 释放；本地 5 轮中 late reader 先于已排队 writer 获锁，属于有限环境观察，不是通用公平性保证。新增独立测试与资料归档，未改生产锁协议。

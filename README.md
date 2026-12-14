@@ -873,3 +873,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 56.351 新增 Linux flock fd 生命周期研究：区分 dup 最后引用关闭、同 PID 独立 open、fork 继承、exec 的 FD_CLOEXEC 与 os._exit 释放；新增独立测试 5 项、专题报告、审计模板、CSV、流程图并接入 FRACAS。仅为 Linux 测试模型，不修改生产锁协议。
 
 - 56.351 CI 实际验证：Linux 专项 job 在 Ubuntu 26.04.1 / CPython 3.15.2 运行 5 项测试，5/5 通过；安全审计 2/2 成功。FRACAS 总矩阵仍在运行（最近检查 58 jobs：25 success、14 in progress、19 queued）。
+
+- 56.352 新增 Linux flock 多 reader / publisher 竞争验证：3 个共享 reader 并存、publisher 等待最后一个 reader、阻塞 writer 被终止后的队列恢复；另记录 5 轮 late reader 与已排队 writer 的实际获取顺序，不假定 FIFO/公平性。已归档测试、报告、数据、模板、时序图和 Linux man-page 参考资料。
