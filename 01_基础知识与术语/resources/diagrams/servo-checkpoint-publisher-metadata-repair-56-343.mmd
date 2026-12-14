@@ -1,0 +1,18 @@
+flowchart TD
+    A["Create isolated staging inode"] --> B["Normalize staging owner/group"]
+    B --> C{"fchown/chgrp succeeds?"}
+    C -->|No| X["Stop: old target remains; staging retained"]
+    C -->|Yes| D["Apply mode and ACL"]
+    D --> E{"chmod/ACL validation succeeds?"}
+    E -->|No| Y["Stop: old target remains; staging retained"]
+    E -->|Yes| F["Read back UID/GID/mode/ACL"]
+    F --> G{"Metadata matches policy?"}
+    G -->|No| Z["Reject staging; do not publish"]
+    G -->|Yes| H["Atomic os.replace"]
+    H --> I["New inode becomes target"]
+    I --> J["Post-publish metadata repair, if any"]
+    J --> K{"Repair succeeds?"}
+    K -->|Yes| L["Published and normalized"]
+    K -->|No| M["New target already published; partial state needs recovery"]
+    N["chown may clear setgid"] -.-> B
+    O["chmod updates ACL mask"] -.-> D

@@ -815,3 +815,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - receiver 内创建 staging 时继承 setgid 目录 GID 和 default ACL；mode 0666 + umask 0777 得到 mode 0660，daemon 组可读写；mode 0600 虽继承接收组 GID，但 ACL mask 为 ---、reader 得到 EACCES。
 - 外部 staging rename 到 setgid receiver 后保留源 inode 的 UID/GID/mode/access ACL，不会获得 receiver setgid GID 或 default ACL；staging 在其他 setgid 源目录创建时，rename 后仍保留源目录继承的 GID。
 - 新增专题报告、CSV、审计模板、流程图和每日记录并接入 FRACAS。独立 Linux POSIX ACL/setgid 测试模型，不调用生产 publisher；未修改生产 checkpoint schema、锁、完整性算法、owner/group 策略、恢复策略或默认 interval。
+
+## 56.343 checkpoint 发布前后显式 owner/group、mode 与 ACL 修订失败窗口
+- 新增 resources/tools/test_servo_checkpoint_publisher_metadata_repair.py，使用 root harness 与 nobody/daemon 身份验证 fchown/chgrp、fchmod/chmod、POSIX ACL 修订和 os.replace 的先后顺序。
+- rename 前 chgrp 或 ACL 修订失败返回 EPERM 时，旧目标与 staging 均保持原 inode；rename 后同样失败时，新 inode 已发布，旧目标已被替换，后置 metadata 失败不代表发布未发生。
+- 验证 staging 在 rename 前完成 GID/mode/ACL 规范化后，目标首次可见即具有已核验元数据；验证 chown 改变 GID 后清除 setgid，chmod 可恢复指定 mode，并会改变 POSIX ACL mask 和 named-user 有效权限。
+- 新增专题报告、CSV、审计模板、流程图和每日记录并接入 FRACAS。独立 Linux 测试模型，不调用生产 publisher；未修改生产 checkpoint schema、锁、完整性算法、owner/group 策略、恢复策略或默认 interval。

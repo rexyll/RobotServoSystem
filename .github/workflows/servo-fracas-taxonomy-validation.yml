@@ -1289,6 +1289,20 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_publisher_directory_access.py
 
+  checkpoint-publisher-metadata-repair:
+    name: Checkpoint publisher metadata normalization and rename failure windows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test pre/post rename chgrp and ACL repair failures and metadata order
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_publisher_metadata_repair.py
+
   checkpoint-publisher-setgid-acl:
     name: Checkpoint publisher setgid, default ACL and staging GID
     runs-on: ubuntu-latest
