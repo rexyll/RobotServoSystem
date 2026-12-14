@@ -94,7 +94,9 @@ print(json.dumps(result, sort_keys=True))
     "Linux AF_UNIX SCM_RIGHTS is required",
 )
 class ScmRightsDescriptorSemanticsTests(unittest.TestCase):
-    def _receive_in_child(self, source_fd: int, mode: str) -> dict:
+    def _receive_in_child(
+        self, source_fd: int, mode: str, close_source_after_send: bool = False
+    ) -> dict:
         sender, receiver = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
         proc = subprocess.Popen(
             [sys.executable, "-c", CHILD, str(receiver.fileno()), mode],
@@ -116,6 +118,8 @@ class ScmRightsDescriptorSemanticsTests(unittest.TestCase):
                 ],
             )
             self.assertEqual(sent, 1)
+            if close_source_after_send:
+                os.close(source_fd)
         finally:
             sender.close()
 
@@ -144,12 +148,11 @@ class ScmRightsDescriptorSemanticsTests(unittest.TestCase):
             os.rename(active, moved)
             os.symlink(decoy, active)
 
-            # Closing the sender's directory fd after sendmsg must not revoke
-            # the descriptor reference already installed in the receiver.
-            try:
-                child = self._receive_in_child(directory_fd, "directory")
-            finally:
-                os.close(directory_fd)
+            # Close the sender's directory fd immediately after sendmsg,
+            # before the child receives and uses its SCM_RIGHTS copy.
+            child = self._receive_in_child(
+                directory_fd, "directory", close_source_after_send=True
+            )
 
             self.assertEqual(child["directory_dev"], original_directory.st_dev)
             self.assertEqual(child["directory_ino"], original_directory.st_ino)
@@ -182,30 +185,29 @@ class ScmRightsDescriptorSemanticsTests(unittest.TestCase):
             sender_stat = os.fstat(sender_fd)
             try:
                 child = self._receive_in_child(sender_fd, "locked_sidecar")
+                self.assertEqual(child["sidecar_dev"], sender_stat.st_dev)
+                self.assertEqual(child["sidecar_ino"], sender_stat.st_ino)
+                self.assertEqual(
+                    child["lock_state"], "receiver_unlocked_shared_open_description"
+                )
+                self.assertTrue(child["received_fd_cloexec"])
+
+                # Keep the sender's original descriptor open during this probe.
+                # If the receiver had not executed LOCK_UN, the original lock
+                # would still exist and this independent open would be blocked.
+                independent_fd = os.open(path, os.O_RDONLY)
+                try:
+                    independent_stat = os.fstat(independent_fd)
+                    self.assertEqual(
+                        (independent_stat.st_dev, independent_stat.st_ino),
+                        (sender_stat.st_dev, sender_stat.st_ino),
+                    )
+                    fcntl.flock(independent_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(independent_fd, fcntl.LOCK_UN)
+                finally:
+                    os.close(independent_fd)
             finally:
                 os.close(sender_fd)
-
-            self.assertEqual(child["sidecar_dev"], sender_stat.st_dev)
-            self.assertEqual(child["sidecar_ino"], sender_stat.st_ino)
-            self.assertEqual(
-                child["lock_state"], "receiver_unlocked_shared_open_description"
-            )
-            self.assertTrue(child["received_fd_cloexec"])
-
-            # A fresh open creates a distinct open file description. It can
-            # acquire LOCK_EX only because the receiver unlocked the shared
-            # description transferred from the sender.
-            independent_fd = os.open(path, os.O_RDONLY)
-            try:
-                independent_stat = os.fstat(independent_fd)
-                self.assertEqual(
-                    (independent_stat.st_dev, independent_stat.st_ino),
-                    (sender_stat.st_dev, sender_stat.st_ino),
-                )
-                fcntl.flock(independent_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                fcntl.flock(independent_fd, fcntl.LOCK_UN)
-            finally:
-                os.close(independent_fd)
 
 
 if __name__ == "__main__":
