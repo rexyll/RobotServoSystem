@@ -1652,3 +1652,17 @@ jobs:
       - name: Test O_CREAT owner rules for regular files and FIFOs
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_protected_regular_fifos.py
+
+  checkpoint-publisher-otmpfile-lifecycle:
+    name: Checkpoint publisher O_TMPFILE anonymous inode lifecycle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test O_TMPFILE lifecycle, linkat publication and O_EXCL
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_lifecycle.py

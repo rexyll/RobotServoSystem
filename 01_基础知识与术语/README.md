@@ -2503,3 +2503,9 @@
 - 新增报告、内核文档参考、CSV、审计模板、策略流程图和 FRACAS job。不修改生产 lockfile 创建方式或目录权限策略。
 
 - 56.365 专项 CI job [151797742859](https://github.com/rexyll/RobotServoSystem/actions/runs/49330425084/job/151797742859) 成功（Ubuntu 26.04.1 / CPython 3.15.2，5/5）；protected_regular/fifos 测试按 runner 实际 sysctl 值执行，未修改系统设置。Safety Audit 2/2。
+
+
+## 56.366 Linux O_TMPFILE 匿名 inode 生命周期与 linkat 发布
+- 新增 resources/tools/test_servo_checkpoint_otmpfile_lifecycle.py：覆盖匿名 inode st_nlink=0 生命周期、AT_EMPTY_PATH 和 procfs fallback、O_EXCL 禁止链接、linkat 目标冲突 EEXIST 及新名字发布。
+- CI 使用 root harness；AT_EMPTY_PATH 仅在检测到 CAP_DAC_READ_SEARCH 时执行；O_TMPFILE 不受支持的临时文件系统按 skip 处理。无 sysctl 或生产配置修改。
+- 新增专题报告、Linux open(2)/linkat(2)参考、CSV、审计模板、流程图及 FRACAS job。

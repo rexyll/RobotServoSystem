@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.365；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.366；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -966,3 +966,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增测试、专题报告、kernel sysctl/open(2) references、CSV、审计模板、策略流程图和 FRACAS 专项 job；不修改 sysctl 或生产 sidecar 创建策略。
 
 - 56.365 专项 CI [Run #49330425084 / job 151797742859](https://github.com/rexyll/RobotServoSystem/actions/runs/49330425084/job/151797742859)：Ubuntu 26.04.1 / CPython 3.15.2，5/5 测试成功；覆盖 protected_regular/protected_fifos 对 O_CREAT 的 owner 与目录 mode 规则、O_EXCL/EEXIST 和 no-O_CREAT 对照。Safety Audit 2/2；FRACAS 矩阵记录时仍未完成。
+
+
+## 56.366 Linux O_TMPFILE 匿名 inode 生命周期与 linkat 发布
+- 新增测试验证 O_TMPFILE 初始 st_nlink=0、目录中不可见、最后一个 fd 关闭后消失；不带 O_EXCL 时可通过 AT_EMPTY_PATH（需 CAP_DAC_READ_SEARCH）或 /proc/self/fd + AT_SYMLINK_FOLLOW 发布为同一 inode。
+- 验证 O_TMPFILE|O_EXCL 禁止后续链接，目标名已存在时 linkat 返回 EEXIST 且不覆盖旧内容；新名称发布成功。测试不代表生产 checkpoint publisher 已采用该模式。
+- 新增测试、专题报告、open(2)/linkat(2)参考、CSV、审计模板、流程图及 FRACAS 专项 job。

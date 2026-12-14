@@ -1,0 +1,8 @@
+case_id,creation_flags,publish_method,expected_st_nlink,expected_result,expected_errno
+56.366-A,O_TMPFILE|O_RDWR,not published,0,visible directory remains empty; last fd close deletes inode,
+56.366-B,O_TMPFILE|O_RDWR,linkat(AT_EMPTY_PATH),1,publish same inode and payload,requires CAP_DAC_READ_SEARCH
+56.366-C,O_TMPFILE|O_RDWR,linkat(/proc/self/fd/N,AT_SYMLINK_FOLLOW),1,publish same inode and payload,requires procfs
+56.366-D,O_TMPFILE|O_EXCL|O_RDWR,AT_EMPTY_PATH,0,link forbidden,link failure
+56.366-E,O_TMPFILE|O_EXCL|O_RDWR,procfs AT_SYMLINK_FOLLOW,0,link forbidden,ENOENT
+56.366-F,O_TMPFILE|O_RDWR,linkat to existing destination,0,existing content preserved,EEXIST
+56.366-G,O_TMPFILE|O_RDWR,linkat to fresh destination,1,published inode visible under new name,
