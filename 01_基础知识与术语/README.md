@@ -2487,3 +2487,9 @@
 - 新增专题报告、官方资料摘要、CSV、审计模板、策略流程图及 FRACAS job。不修改生产目录 owner/group 或 sysctl。
 
 - 56.363 专项 CI job [151790166062](https://github.com/rexyll/RobotServoSystem/actions/runs/49328311338/job/151790166062) 成功（Ubuntu 26.04.1 / CPython 3.15.2，4/4，protected_symlinks=1）；Safety Audit 2/2。FRACAS 总矩阵仍执行中。
+
+
+## 56.364 Linux protected_symlinks 的 FSUID / EUID 区分
+- 新增 resources/tools/test_servo_checkpoint_protected_symlinks_fsuid.py：保持 RUID/EUID/saved UID 不变，仅设置 FSUID 不同，验证 protected_symlinks 的 owner match 依据 FSUID 而非 EUID。
+- 通过 /proc/self/status Uid 行核验 RUID/EUID/SUID/FSUID；相同 directory fd 和 symlink basename 的 open 结果随 FSUID 变化。
+- 新增专题报告、官方 references、CSV、审计模板、时序图及 FRACAS job。仅研究 Linux 行为，不建议新生产程序主动依赖 setfsuid。

@@ -1,0 +1,4 @@
+case_id,protected_symlinks,ruid,euid,fsuid,symlink_owner,parent_dir_owner,expected
+56.364-A,1,nobody,daemon,nobody,nobody,root,follow allowed
+56.364-B,1,nobody,daemon,daemon,nobody,root,EACCES
+56.364-C,1,same fixed identity tuple,n/a,FSUID toggled only,nobody,root,decision follows FSUID not EUID

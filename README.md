@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.363；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.364；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -950,3 +950,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增测试、专题报告、proc_sys_fs(5)/credentials(7)参考、CSV、审计模板、策略流程图和 FRACAS 专项 job；不修改 sysctl 或生产权限策略。
 
 - 56.363 专项 CI [Run #49328311338 / job 151790166062](https://github.com/rexyll/RobotServoSystem/actions/runs/49328311338/job/151790166062)：Ubuntu 26.04.1 / CPython 3.15.2，4/4 测试成功；确认 protected_symlinks=1 的 follower/link/parent UID 条件，以及 sticky+world-writable 目录约束。Safety Audit 2/2；FRACAS 矩阵记录时仍未完成。
+
+
+## 56.364 Linux protected_symlinks 的 FSUID / EUID 区分
+- 新增 root harness 子进程实验：固定 RUID=nobody、EUID=daemon、saved UID=nobody，仅切换 FSUID；FSUID=nobody 时可跟随由 nobody 持有的 symlink，FSUID=daemon 时返回 EACCES。
+- 子进程通过 /proc/self/status 核实 UID 四元组，并经同一 directory fd 相对打开同一 symlink；实验证明 protected_symlinks 的 owner exception 应按 FSUID 判断，不能简化为 EUID。
+- 新增测试、专题报告、credentials(7)/setfsuid(2)/proc_sys_fs(5)参考、CSV、审计模板、时序图和 FRACAS job；仅研究语义，不推荐生产程序滥用 setfsuid。

@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant H as Root harness
+    participant N as Child process
+    participant D as Sticky directory
+    participant K as Kernel
+
+    H->>H: create 01777 root-owned dir
+    H->>H: create symlink owned by nobody
+    H->>N: pass directory fd
+
+    Note over N: RUID=nobody, EUID=daemon, saved UID=nobody
+    N->>K: setfsuid(nobody)
+    N->>K: openat(dirfd, symlink)
+    K-->>N: FSUID matches link owner; allow
+
+    H->>N: second child, same RUID/EUID/saved UID
+    N->>K: setfsuid(daemon)
+    N->>K: openat(same dirfd, same symlink)
+    K-->>N: FSUID mismatch and link owner != dir owner; EACCES
