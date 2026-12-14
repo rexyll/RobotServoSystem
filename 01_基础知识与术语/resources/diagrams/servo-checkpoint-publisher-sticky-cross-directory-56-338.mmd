@@ -1,0 +1,15 @@
+flowchart TD
+    A["Cross-directory rename: source entry to receiver name"] --> B{"Source directory sticky?"}
+    B -->|No| D["Source removal permitted by normal directory access"]
+    B -->|Yes| C{"Publisher owns source file or source directory / CAP_FOWNER?"}
+    C -->|No| X["EPERM: source entry remains"]
+    C -->|Yes| D
+    D --> E{"Receiver directory sticky?"}
+    E -->|No| H["Receiver directory access permits create/replace"]
+    E -->|Yes| F{"Destination name already exists?"}
+    F -->|No| H
+    F -->|Yes| G{"Publisher owns target or receiver directory / CAP_FOWNER?"}
+    G -->|No| Y["EPERM: source and target remain"]
+    G -->|Yes| H
+    H --> I["Move staging inode to target name"]
+    I --> J["Target keeps staging UID/GID/mode"]

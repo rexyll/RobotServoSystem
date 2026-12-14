@@ -2321,3 +2321,10 @@
 - 新增三个测试：目标所有者不能移动第三方 staging；第三方 staging 不能移入新目标名；staging 所有者可以发布到新目标名。测试实际以 nobody/daemon 两个不同非 root 身份运行，排除 root `CAP_FOWNER`。
 - 报告、CSV、审计模板、流程图和每日记录已归档，FRACAS 新增独立 root 驱动 job。新增测试本地 Linux root 环境 3/3 通过。
 - 独立 Linux 本地文件系统测试模型，不代表生产 publisher 已实现 sticky bit 防护；未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略和默认 interval。
+
+
+## 56.338 checkpoint 接收端跨目录 rename 的源/目标 sticky bit 独立约束
+- 新增 `resources/tools/test_servo_checkpoint_publisher_sticky_cross_directory.py`，覆盖源 sticky 拒绝、目标 sticky 拒绝、目标名不存在时允许创建，以及源目录所有者例外四种跨目录情形。
+- 所有 rename 在同一临时文件系统内执行，由 root 测试 harness 降权至 nobody；源/目标文件的另一所有者使用 daemon。拒绝时核对内容与 inode 未变；成功时核对目标引用 staging inode。
+- 报告、CSV、审计模板、流程图与每日记录已归档，FRACAS 新增独立 root 驱动 job。本地 Linux 特权环境新增测试 4/4 通过。
+- 独立 Linux 本地文件系统模型，不证明生产 publisher 已实现 sticky bit 检查；不覆盖跨设备 `EXDEV)、NFS/SMB、容器 user namespace、idmapped mounts、MAC 或 Windows ACL。未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略和默认 interval。

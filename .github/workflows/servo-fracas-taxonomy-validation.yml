@@ -1260,3 +1260,17 @@ jobs:
       - name: Test independent sticky checks for source and target directory entries
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_publisher_sticky_entry_rules.py
+
+  checkpoint-publisher-sticky-cross-directory-boundaries:
+    name: Checkpoint publisher cross-directory sticky-bit boundaries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test source and receiver sticky-bit rules across directories
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_publisher_sticky_cross_directory.py

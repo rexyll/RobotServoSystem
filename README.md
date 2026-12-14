@@ -777,3 +777,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 验证目标名不存在时，非源文件所有者仍无法移除 staging；源由发布者所有时可发布到新目标名，目标承接 staging inode。
 - 与 56.336 合并形成源所有者、目标所有者、目录所有者三类权限矩阵；专题报告、CSV、审计模板、流程图和每日记录已归档并接入 FRACAS CI。
 - 独立 Linux 本地文件系统测试模型，不代表生产服务已实现 sticky bit 预检；不外推至 NFS/SMB、容器 user namespace、idmapped mounts、MAC 或 Windows ACL。未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略或默认 interval。
+
+
+## 56.338 checkpoint 接收端跨目录 rename 的源/目标 sticky bit 独立约束
+- 新增 `test_servo_checkpoint_publisher_sticky_cross_directory.py`，分别验证 sticky source directory 与 sticky destination directory 的所有权约束；源目录不允许移走第三方 staging 时返回 `EPERM)，目标目录不允许替换第三方旧目标时同样返回 `EPERM)。
+- 验证 sticky destination 下目标名不存在时允许创建新目录项；验证源目录所有者例外，即使 staging 文件属于其他 UID 也可以移动。
+- 四项测试在本地 Linux root 环境 4/4 通过；测试实际降权为 nobody，文件所有者使用 daemon，排除 root `CAP_FOWNER`。
+- 专题报告、CSV、审计模板、流程图和每日记录已归档，FRACAS 增加独立 root 专项 job。结果仅代表同一 Linux 本地文件系统，不代表生产 publisher 防护，也不覆盖跨设备 `EXDEV)、NFS/SMB、容器 user namespace、MAC 或 Windows ACL。
+- 未修改生产 checkpoint schema、文件格式、锁协议、完整性算法、owner/group 策略、恢复策略、默认 interval 或生产计算算法。
+- 前序 56.337 FRACAS [Run #49232281131](https://github.com/rexyll/RobotServoSystem/actions/runs/49232281131) 在重跑取消的 macOS arm64 job 后，53/53 jobs success；Safety audit [Run #49232281136](https://github.com/rexyll/RobotServoSystem/actions/runs/49232281136) 2/2 success。
