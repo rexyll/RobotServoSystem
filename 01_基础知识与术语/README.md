@@ -2433,3 +2433,9 @@
 - 独立 Linux 实验模型，不修改生产 checkpoint 锁协议或 schema；CI 状态以专项 job 实际日志为准。
 
 - 56.356 专项 CI job [151766955381](https://github.com/rexyll/RobotServoSystem/actions/runs/49321828999/job/151766955381) 成功（Ubuntu 26.04.1 / CPython 3.15.2，2/2）；Safety Audit 2/2。FRACAS 总矩阵尚未结束。
+
+
+## 56.357 Linux AF_UNIX peer credentials 身份时点
+- 新增 `resources/tools/test_servo_checkpoint_scm_credentials_peercred.py`，覆盖 socketpair 创建时 SO_PEERCRED 快照、SO_PASSCRED/SCM_CREDENTIALS 当前消息发送者身份，以及 pathname listener 接收端对 connect 方的 SO_PEERCRED。
+- 专题报告、CSV、审计模板、时序图和 Linux 官方参考摘要已归档；FRACAS 新增 Linux 专项 job。
+- 独立 Linux IPC 语义测试，不设置生产 UID/GID allowlist，不修改生产 checkpoint writer 或锁协议。

@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.356；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.357；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -898,3 +898,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 仅为独立 Linux 测试模型，不修改生产 checkpoint 锁协议或恢复实现。
 
 - 56.356 专项 CI [Run #49321828999 / job 151766955381](https://github.com/rexyll/RobotServoSystem/actions/runs/49321828999/job/151766955381)：Ubuntu 26.04.1 / CPython 3.15.2，2/2 测试成功。directory fd SCM_RIGHTS 传递保留路径锚点，接收端相对打开 sidecar 形成独立 flock 参与者；直接传递已加锁 sidecar fd 则共享 open file description，接收端可解除发送端锁。Safety Audit 2/2；FRACAS 总矩阵记录时仍在运行。
+
+
+## 56.357 Linux AF_UNIX peer credentials 身份时点
+- 新增测试区分 `SO_PEERCRED` 的 connect/socketpair 时凭据快照与 `SO_PASSCRED` 产生的逐消息 `SCM_CREDENTIALS`，并与同一个消息携带的 `SCM_RIGHTS` descriptor 关联验证。
+- 增加 pathname listener / child connect 对照，明确只有新连接建立时 `SO_PEERCRED` 才对应该 connector；独立测试、报告、参考资料和 CI job 已归档，结果以 job log 为准。
