@@ -2335,3 +2335,11 @@
 - 验证两目录无 read 位、但均有 write+execute 且 sticky 所有权检查通过时，已知 basename 的跨目录 rename 可以成功；read 不是 rename 已知目录项的必要权限。
 - 新增专题报告、CSV、审计模板、流程图和每日任务记录并接入 FRACAS；本地 Linux 特权环境 5/5 通过。
 - 独立 Linux 本地文件系统模型，不证明生产 publisher 已实现权限预检；不外推至 NFS/SMB、ACL/MAC 叠加、容器 user namespace、idmapped mounts、跨设备 EXDEV 或 Windows ACL。未修改生产 checkpoint schema、锁、完整性算法、owner/group 策略、恢复策略和默认 interval。
+
+
+## 56.340 checkpoint 接收端 POSIX ACL、ACL mask 与 sticky bit 叠加边界
+- 新增 resources/tools/test_servo_checkpoint_publisher_acl_sticky.py，以 system.posix_acl_access xattr 设置源/接收目录 named-user ACL 和 ACL mask。
+- 验证 ACL mask 将 named ACL rwx 限制为 rw- 时两侧目录 execute 授权失败（EACCES）；ACL 完整 rwx 不会绕过源或接收 sticky 目录的文件所有权限制（EPERM）。
+- 验证 ACL 和 sticky 所有权条件同时满足时可以完成跨目录原子替换，目标承接 staging inode。新增测试本地 Linux root 环境 5/5 通过。
+- 专题报告、CSV、审计模板、流程图和每日任务记录已归档，FRACAS 新增 Ubuntu root job。
+- 独立 Linux ACL/sticky 测试模型，不代表生产服务已实施 ACL/sticky 权限预检；未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略和默认 interval。

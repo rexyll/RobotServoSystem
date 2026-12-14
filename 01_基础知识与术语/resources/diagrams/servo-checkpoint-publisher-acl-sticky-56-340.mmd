@@ -1,0 +1,13 @@
+flowchart TD
+    A["Cross-directory checkpoint rename"] --> B{"Source ACL grants write + execute?"}
+    B -->|No| X["EACCES: source directory authorization"]
+    B -->|Yes| C{"Receiver ACL grants write + execute?"}
+    C -->|No| Y["EACCES: receiver directory authorization"]
+    C -->|Yes| D{"Source sticky ownership check passes?"}
+    D -->|No| Z["EPERM: source directory sticky rule"]
+    D -->|Yes| E{"Existing target? If yes, target sticky check passes?"}
+    E -->|No| Q["EPERM: receiver directory sticky rule"]
+    E -->|Yes| R["os.replace succeeds"]
+    R --> S["Target inherits staging inode UID/GID/mode"]
+    M["ACL mask caps named ACL effective rights"] -.-> B
+    M -.-> C

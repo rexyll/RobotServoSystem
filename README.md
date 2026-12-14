@@ -794,3 +794,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增专题报告、CSV、审计模板、流程图和每日记录并接入 FRACAS；本地 Linux root 环境测试 5/5 通过，子进程降权为 nobody。
 - 独立 Linux 本地文件系统语义测试，不代表生产 publisher 已实施权限预检；不覆盖 NFS/SMB、ACL/MAC 叠加、容器 user namespace、idmapped mounts、跨设备 EXDEV 或 Windows ACL。未修改生产 checkpoint schema、锁、完整性算法、owner/group 策略、恢复策略或默认 interval。
 - 前序 56.338 跨目录 sticky 专项 [Run #49239283940](https://github.com/rexyll/RobotServoSystem/actions/runs/49239283940) 的专项 job 4/4 成功；Safety audit [Run #49239284027](https://github.com/rexyll/RobotServoSystem/actions/runs/49239284027) 成功。
+
+
+## 56.340 checkpoint 接收端 POSIX ACL、ACL mask 与 sticky bit 叠加边界
+- 新增 test_servo_checkpoint_publisher_acl_sticky.py：以 system.posix_acl_access xattr 对 source/receiver 目录授予 named-user ACL，并控制 ACL mask。
+- 验证 ACL mask 将 named ACL rwx 限制为 rw- 时，源或目标目录缺少 execute 均返回 EACCES；ACL 完整授予 rwx 仍不能绕过 sticky source 的第三方 staging 限制或 sticky receiver 的第三方旧目标限制（均 EPERM）。
+- 验证 ACL write/execute 与 sticky owner 条件同时满足时替换成功，目标承接 staging inode。新增专项测试本地 Linux root 环境 5/5 通过。
+- 专题报告、CSV、审计模板、流程图及每日记录已归档并接入 FRACAS。独立 Linux POSIX ACL/sticky 语义测试，不证明生产 publisher 已实施 ACL 检查；不覆盖 default ACL、NFS/SMB、MAC、容器 user namespace、idmapped mounts、跨设备 EXDEV 或 Windows DACL。
+- 未修改生产 checkpoint schema、文件格式、锁、完整性算法、owner/group 策略、恢复策略、默认 interval 或生产计算算法。
+- 前序 56.339 FRACAS [Run #49239902858](https://github.com/rexyll/RobotServoSystem/actions/runs/49239902858)：55/55 jobs success；Safety audit [Run #49239902845](https://github.com/rexyll/RobotServoSystem/actions/runs/49239902845)：success。
