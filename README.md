@@ -918,3 +918,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增确定性对照：realpath 预检确认路径在 trusted 树内后，原子替换 symlink 到 sibling outside；普通 dirfd-relative open 仍读到树外 payload，而 openat2(BENEATH|NO_MAGICLINKS) 对同一路径返回 EXDEV。
 - 新增并发 symlink target 原子替换压力测试，要求 openat2 的每次成功结果只能来自树内数据，允许 EXDEV/EAGAIN/ENOENT 安全失败；不要求一定观察到 EAGAIN，也不把一次压力运行当形式化证明。
 - 新增测试、专题报告、参考摘要、CSV、审计模板、时序图和 FRACAS job；不修改生产路径处理。
+
+- 56.359 专项 CI [Run #49324781379 / job 151777532790](https://github.com/rexyll/RobotServoSystem/actions/runs/49324781379/job/151777532790)：Ubuntu 26.04.1 / CPython 3.15.2，2/2 测试成功；realpath+open 的 TOCTOU 对照与 BENEATH 并发 symlink stress 均通过。FRACAS 矩阵仍执行中。

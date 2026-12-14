@@ -2455,3 +2455,5 @@
 - 新增 resources/tools/test_servo_checkpoint_openat2_beneath_race.py：确定性复现 realpath 检查与后续 open 间的 symlink 替换窗口，并以 openat2 BENEATH 对照；另运行 500 次 symlink 原子换向、600 次受限打开。
 - 成功读取必须是可信目录内数据；记录 EXDEV/EAGAIN/ENOENT，EAGAIN 不作为必须出现的竞态命中条件。
 - 新增专题报告、参考摘要、CSV、审计模板、时序图和 FRACAS 专项 job。独立 Linux 测试模型，不修改生产 checkpoint 路径处理。
+
+- 56.359 专项 CI job [151777532790](https://github.com/rexyll/RobotServoSystem/actions/runs/49324781379/job/151777532790) 成功（2/2）；Safety Audit 记录时 1/2 完成，FRACAS 总矩阵仍执行中。
