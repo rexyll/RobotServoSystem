@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.384；最新覆盖 quarantine recovery worker 通过同一 sidecar flock 串行化、锁内重读状态和 SIGKILL 后内核自动释放锁；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.385；最新覆盖 sidecar flock 锁通过可信 dev/inode 锚点防止普通文件替换导致 split-lock，flock 必须对已验证 fd 获取；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1124,3 +1124,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - lock pathname 被替换为 symlink 时，O_NOFOLLOW 拒绝跟随；持锁进程 SIGKILL 后，内核关闭 fd 并释放 flock，新 worker 可用 LOCK_EX|LOCK_NB 获取。
 - 本地 Linux 3/3 通过；flock 是 advisory，依赖所有参与者遵守同一锁协议；O_NOFOLLOW 不阻止普通文件被换 inode，生产需保护 lock parent 并核验 lock inode。
 - 新增报告、测试、CSV、Mermaid 图和审计清单。
+
+
+## 56.385 sidecar flock lock inode 锚定与 split-lock 防护
+- worker 通过受信任 lock dirfd + O_NOFOLLOW 打开 sidecar，对返回 fd fstat；仅当类型、owner、mode、dev/inode 与可信锚点一致时才 flock 同一 fd。
+- pathname 被替换为内容相同但 inode 不同的普通文件时返回 LOCK_IDENTITY_MISMATCH；symlink 被 O_NOFOLLOW 拒绝；已打开 fd 仍固定原 inode。
+- 本地 Linux 4/4 通过；未覆盖恶意同 UID 重写受控 lock directory、分布式锁或 NFS/SMB 锁语义。
+- 新增报告、测试、CSV、Mermaid 图、检查清单及 SRC-01-1171 flock(2) 来源登记。

@@ -1,0 +1,5 @@
+case_id,lock_path_state,expected_identity,decision,local_result,evidence
+56.385-A,original sidecar inode,matching dev ino,LOCK_ACQUIRED and flock applies to expected fd,PASS,local Linux
+56.385-B,replaced by same-content regular file,different dev ino,LOCK_IDENTITY_MISMATCH; refuse split-lock,PASS,local Linux deterministic replacement
+56.385-C,replaced by symlink,expected inode unavailable,O_NOFOLLOW rejects; do not follow target,PASS,local Linux
+56.385-D,path replaced after lock fd open,held fd stays original inode; new path fails identity check,original flock remains on pinned fd,PASS,local Linux fd lifecycle

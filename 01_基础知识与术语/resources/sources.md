@@ -1807,3 +1807,5 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1169 — Linux man-pages: `unlink(2)`.** https://man7.org/linux/man-pages/man2/unlink.2.html。访问日期：2026-12-15。相关内容：unlink 删除目录项；若它是最后一个硬链接且没有进程打开文件，对象可被回收；若仍有打开 fd，对象保持到最后一个 fd 关闭。用于区分“关闭匿名 O_TMPFILE fd”与“删除已 linkat 的 staging 目录项”。E1（Linux man-pages）。
 
 - **SRC-01-1170 — Linux man-pages: open(2), O_PATH / O_NOFOLLOW.** https://man7.org/linux/man-pages/man2/open.2.html。访问日期：2026-12-15。相关内容：O_PATH 返回路径对象 fd，可用于 fstat 等操作；与 O_NOFOLLOW 同用且最后一个组件是符号链接时，fd 可引用符号链接本身，调用方必须 fstat 并拒绝非普通文件。E1（Linux man-pages）。
+
+- **SRC-01-1171 — Linux man-pages: flock(2).** https://man7.org/linux/man-pages/man2/flock.2.html。访问日期：2026-12-15。相关内容：flock 在 fd 对应的 open file description 上施加 advisory lock；LOCK_EX 对同一文件排他；锁在显式 LOCK_UN 或所有相关 fd 关闭后释放；同一进程对同一文件进行独立 open 会形成独立 file descriptions；绕过 flock 的进程仍可 I/O。E1（Linux man-pages，访问核验 2026-12-15）。

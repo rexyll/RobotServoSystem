@@ -1,0 +1,11 @@
+flowchart TD
+  A["Trusted lock dirfd + expected dev/inode anchor"] --> B["openat(lock name, O_RDWR|O_NOFOLLOW)"]
+  B --> C["fstat the returned fd"]
+  C --> D{"Regular file, owner/mode and dev/inode match?"}
+  D -->|No| E["Close fd; reject split-lock path"]
+  D -->|Yes| F["flock(LOCK_EX) on the same verified fd"]
+  F --> G["Critical section: re-read checkpoint recovery state"]
+  G --> H["Keep verified fd until unlock/close"]
+  I["Path is renamed/replaced after fd open"] --> J["Held fd remains pinned to original inode"]
+  J --> K["Next worker opens replacement path"]
+  K --> C
