@@ -1,0 +1,16 @@
+flowchart TD
+ A[Acquire namespace guard LOCK_EX] --> B[Read and validate registry vN]
+ B --> C[Create immutable generation N+1]
+ C --> D[fsync sidecar, generation dir, root dir]
+ D --> E[Build one complete registry snapshot vN+1]
+ E --> F[Write temp and fsync temp fd]
+ F --> G{SIGKILL before replace?}
+ G -->|Yes| H[Old registry active; new gen and temp remain unregistered]
+ G -->|No| I[Atomic replace temp to registry]
+ I --> J{SIGKILL before root fsync?}
+ J -->|Yes| K[New registry runtime-visible; verify schema, guard, active inode]
+ K --> L[Recovery retries fsync root dirfd; do not roll back]
+ J -->|No| M[fsync root dirfd succeeds]
+ H --> N[GC ignores unregistered generation directories]
+ M --> O[GC under guard uses registered retained entries]
+ O --> P[Verify active and retained directory/sidecar inode before quarantine]

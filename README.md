@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.389；最新覆盖旧 lock generation 在 namespace LOCK_EX 下的 quarantine 隔离、active/sidecar/quarantine inode 锚定、有限删除与幂等恢复；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.390；最新覆盖 immutable lock generation 的单文件持久化 registry、active/inventory 原子快照、SIGKILL 前后恢复与 registry 驱动的 GC；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1163,3 +1163,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 中断后通过 active manifest、quarantine inode 与可信 generation inventory 幂等恢复；ALREADY_CLEANED 需确认源/隔离两路径均不存在。
 - 本地 Linux 9/9 测试通过；隔离中间态由确定性测试构造，不代表真实 kernel crash/journal replay 或掉电恢复。
 - 新增专题报告、测试脚本、CSV、Mermaid 图与审计清单。
+
+
+## 56.390 immutable lock-generation registry 持久化快照
+- 新增单文件 registry v2：revision、namespace guard inode 锚点、active generation、全部 retained/active generation directory/sidecar inode 身份和 SHA-256 摘要同一快照保存。
+- rotation 在 namespace guard LOCK_EX 下执行；generation 内容/目录先同步，临时 registry 文件 fsync 后原子 replace，最后 fsync root directory。
+- SIGKILL 在 replace 前：旧 registry 仍权威，新 generation/temp 未登记，GC 忽略 orphan；replace 后、root fsync 前：新 registry 运行时可见，恢复校验身份后补做 root fsync，不回滚 active。
+- GC 持同一排他 guard，只枚举 registry 登记的 retained entries；registry/guard/active identity 校验失败则 fail closed。
+- 本地 Linux / CPython 3.13.5 研究原型 7/7 测试通过；py_compile 与 ResourceWarning 严格检查通过。SHA-256 是无密钥摘要，不是认证；未做 kernel crash/掉电测试。
+- 新增专题报告、测试脚本、CSV、Mermaid 图、审计清单和 SRC-01-1173。

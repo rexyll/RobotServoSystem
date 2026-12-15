@@ -1811,3 +1811,5 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1171 — Linux man-pages: flock(2).** https://man7.org/linux/man-pages/man2/flock.2.html。访问日期：2026-12-15。相关内容：flock 在 fd 对应的 open file description 上施加 advisory lock；LOCK_EX 对同一文件排他；锁在显式 LOCK_UN 或所有相关 fd 关闭后释放；同一进程对同一文件进行独立 open 会形成独立 file descriptions；绕过 flock 的进程仍可 I/O。E1（Linux man-pages，访问核验 2026-12-15）。
 
 - **SRC-01-1172 — Linux man-pages: open(2)/openat(2), dirfd and stable directory references.** https://man7.org/linux/man-pages/man2/openat.2.html。访问日期：2026-12-15。相关内容：将目标目录打开为目录 fd 并把 fd 作为 openat/fstatat 等接口的 dirfd，可避免目录 pathname 在检查与操作间被改指向其他位置；dirfd 是稳定的目录引用，即使目录被 rename，已打开 fd 仍引用原目录对象；dirfd 还会阻止其底层文件系统被卸载。E1（Linux man-pages；在线核验 2026-12-15）。
+
+- **SRC-01-1173 — Python 3.15 documentation: hashlib.** https://docs.python.org/3.15/library/hashlib.html。访问日期：2026-12-15。相关内容：hashlib.sha256() 对规范化 bytes 计算 digest/hexdigest；本任务将其作为 registry 内容的无密钥完整性校验。它不能为能修改 registry 文件的攻击者提供身份认证或抗篡改保证。E1（Python 官方文档）。

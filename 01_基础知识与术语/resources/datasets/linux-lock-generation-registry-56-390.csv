@@ -1,0 +1,7 @@
+case_id,fault_point,registry_revision,active_generation,registered_generations,recovery_action,local_result,evidence_scope
+56.390-A,normal snapshot publish,1->2,1->2,gen1 retained plus gen2 active,validate one atomic snapshot and enumerate retained entries,PASS,local Linux
+56.390-B,SIGKILL before registry replace,stays 1,stays 1,gen1 active only,old registry remains authoritative; new gen/temp unregistered,PASS,user-process SIGKILL
+56.390-C,SIGKILL after registry replace before root fsync,2,2,gen1 retained plus gen2 active,validate new snapshot and retry root dirfsync,PASS,user-process SIGKILL
+56.390-D,schema digest version corruption,invalid,untrusted,not trusted,fail closed and block GC,PASS,synthetic corruption
+56.390-E,active or guard inode replacement,unchanged registry bytes,untrusted,identity mismatch,fail closed,PASS,path replacement simulation
+56.390-F,stale writer revision,old revision remains,old active remains,old snapshot authoritative,reject before replace,PASS,revision CAS model
