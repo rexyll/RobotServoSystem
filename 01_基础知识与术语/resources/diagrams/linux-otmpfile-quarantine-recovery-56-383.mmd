@@ -1,0 +1,20 @@
+flowchart TD
+  A["Recovery acquires checkpoint lock"] --> B["Verify final transaction identity, size, SHA-256"]
+  B --> C{"Final matches?"}
+  C -->|No| D["Preserve all evidence; fail closed"]
+  C -->|Yes| E["Open quarantine entry O_PATH|O_NOFOLLOW"]
+  E --> F{"Regular file + expected dev/inode/hash?"}
+  F -->|No| G["Preserve quarantine entry"]
+  F -->|Yes| H{"Stage path reappeared?"}
+  H -->|Same inode| I["Duplicate alias reconciliation required"]
+  H -->|Different inode| J["Preserve stage collision"]
+  H -->|No| K["fsync quarantine dir + staging dir"]
+  K --> L{"Sync succeeds?"}
+  L -->|No| M["Keep quarantine; retry later"]
+  L -->|Yes| N["Re-verify final"]
+  N --> O["unlink quarantine entry"]
+  O --> P["fsync quarantine dir"]
+  P --> Q["QUARANTINE_RECOVERY_CLEANED"]
+  E -->|Missing| R{"Stage also missing?"}
+  R -->|Yes| S["ALREADY_CLEANED"]
+  R -->|No| T["STAGE_REMAINS_MOVE_REQUIRED"]

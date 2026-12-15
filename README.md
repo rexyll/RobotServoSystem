@@ -1110,3 +1110,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 本地 Linux 6/6 通过：可信 stage 清理、普通文件替换保留、symlink 替换不跟随、隔离区名称 EEXIST、final 身份冲突、隔离区同步错误保留。
 - 依赖排他锁和目录权限；不防御有权写入 quarantine 的同 UID 恶意进程，也不是掉电测试。
 - 新增报告、测试脚本、CSV、Mermaid 图与检查清单。
+
+
+## 56.383 quarantine 中间态的幂等恢复
+- 恢复进程识别已移入 quarantine、但尚未 unlink 的 staging 项；先验证 final 与 quarantine inode/hash，再同步两个父目录，最后 unlink quarantine 项并再次同步。
+- 覆盖目录同步错误后重试、quarantine inode 冲突、final 不匹配、stage 同 inode alias 重新出现，以及 stage/quarantine 均缺失时的 ALREADY_CLEANED 判定。
+- 本地 Linux 6/6 通过；同步错误和重复目录项为合成恢复状态，不是实际掉电/journal replay。
+- 新增报告、测试、CSV、Mermaid 图和检查清单。

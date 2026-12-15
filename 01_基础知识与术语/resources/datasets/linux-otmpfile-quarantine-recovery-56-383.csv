@@ -1,0 +1,7 @@
+case_id,quarantine_entry,stage_entry,final_state,recovery_result,evidence
+56.383-A,expected inode and digest,absent,verified transaction,QUARANTINE_RECOVERY_CLEANED,local Linux
+56.383-B,expected inode and digest,absent with synthetic sync error,verified transaction,retry keeps item then cleans,synthetic EIO
+56.383-C,different inode,absent,verified transaction,QUARANTINE_IDENTITY_MISMATCH_PRESERVE,local Linux
+56.383-D,expected inode,different final generation,final mismatch,FINAL_MISMATCH_PRESERVE,local Linux
+56.383-E,expected inode,duplicate same-inode stage alias,verified transaction,DUPLICATE_STAGE_ALIAS_REQUIRES_RECONCILIATION,synthetic duplicate-name layout
+56.383-F,absent,absent,verified transaction,ALREADY_CLEANED,idempotency check
