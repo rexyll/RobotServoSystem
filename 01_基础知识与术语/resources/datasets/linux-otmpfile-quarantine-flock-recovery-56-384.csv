@@ -1,0 +1,4 @@
+case_id,concurrency_or_failure,expected_lock_result,recovery_result,local_result,evidence
+56.384-A,two workers race one quarantine item,serialized by same sidecar flock,one CLEANED; other ALREADY_CLEANED,PASS,local Linux threads with independent open fds
+56.384-B,lock pathname replaced by symlink,O_NOFOLLOW rejects lock open,LOCK_PATH_REJECTED; quarantine untouched,PASS,local Linux
+56.384-C,lock holder terminated by SIGKILL,kernel releases flock when fd closes,next LOCK_EX|LOCK_NB succeeds,PASS,local Linux child process

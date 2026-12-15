@@ -1,0 +1,13 @@
+flowchart TD
+  A["Recovery worker opens sidecar lock via trusted dirfd + O_NOFOLLOW"] --> B["flock(LOCK_EX)"]
+  B --> C["Re-read final/quarantine/stage after lock acquisition"]
+  C --> D{"Quarantine state"}
+  D -->|Valid pending item| E["Verify inode/hash; sync; unlink; fsync"]
+  E --> F["Release flock"]
+  D -->|Already absent; stage absent| G["ALREADY_CLEANED"]
+  D -->|Mismatch or duplicate stage| H["Preserve; return explicit conflict"]
+  G --> F
+  H --> F
+  I["Two recovery workers race"] --> B
+  J["Lock holder SIGKILL"] --> K["Kernel closes fd and releases flock"]
+  K --> L["Next worker acquires lock and re-reads state"]

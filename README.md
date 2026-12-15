@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.382；最新覆盖 staging 清理先以 RENAME_NOREPLACE 移入私有 quarantine，再核验 inode/hash 后 unlink，防止路径替换误删；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.384；最新覆盖 quarantine recovery worker 通过同一 sidecar flock 串行化、锁内重读状态和 SIGKILL 后内核自动释放锁；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1117,3 +1117,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 覆盖目录同步错误后重试、quarantine inode 冲突、final 不匹配、stage 同 inode alias 重新出现，以及 stage/quarantine 均缺失时的 ALREADY_CLEANED 判定。
 - 本地 Linux 6/6 通过；同步错误和重复目录项为合成恢复状态，不是实际掉电/journal replay。
 - 新增报告、测试、CSV、Mermaid 图和检查清单。
+
+
+## 56.384 quarantine 恢复 worker 的 flock 串行化
+- 两个 recovery worker 对同一 quarantine transaction 并发时，各自独立打开同一 sidecar lock inode 并取得 flock(LOCK_EX)；一个完成清理，另一个锁内重读后返回 ALREADY_CLEANED。
+- lock pathname 被替换为 symlink 时，O_NOFOLLOW 拒绝跟随；持锁进程 SIGKILL 后，内核关闭 fd 并释放 flock，新 worker 可用 LOCK_EX|LOCK_NB 获取。
+- 本地 Linux 3/3 通过；flock 是 advisory，依赖所有参与者遵守同一锁协议；O_NOFOLLOW 不阻止普通文件被换 inode，生产需保护 lock parent 并核验 lock inode。
+- 新增报告、测试、CSV、Mermaid 图和审计清单。
