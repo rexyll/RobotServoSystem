@@ -97,7 +97,7 @@ class SwtpmSession:
 
     def create_and_persist_key(self, label: str, handle: str = PERSISTENT_HANDLE) -> bytes:
         self.run(
-            "tpm2_create", "-C", "primary.ctx", "-G", "keyedhash",
+            "tpm2_create", "-C", "primary.ctx", "-G", "hmac",
             "-g", "sha256", "-a",
             "fixedtpm|fixedparent|sensitivedataorigin|userwithauth|sign",
             "-u", f"{label}.pub", "-r", f"{label}.priv"
@@ -172,7 +172,7 @@ class SwtpmPersistentHandleCommandTests(unittest.TestCase):
             tpm.create_primary()
             first_loaded_name = tpm.create_and_persist_key("k1")
             tpm.run(
-                "tpm2_create", "-C", "primary.ctx", "-G", "keyedhash",
+                "tpm2_create", "-C", "primary.ctx", "-G", "hmac",
                 "-g", "sha256", "-a",
                 "fixedtpm|fixedparent|sensitivedataorigin|userwithauth|sign",
                 "-u", "k2.pub", "-r", "k2.priv"
