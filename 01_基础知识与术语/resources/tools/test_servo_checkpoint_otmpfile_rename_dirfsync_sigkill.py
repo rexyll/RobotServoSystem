@@ -234,8 +234,11 @@ class OTmpfileRenameDirFsyncSigkillTests(unittest.TestCase):
         self.assertTrue(_matches_expected_final(self.dirfd, final_name, meta, payload))
         final_fd = os.open(final_name, os.O_WRONLY | getattr(os, "O_CLOEXEC", 0), dir_fd=self.dirfd)
         try:
+            # Keep the same length so this assertion specifically reaches SHA-256 validation.
+            tampered_payload = bytes([payload[0] ^ 0x01]) + payload[1:]
+            self.assertEqual(len(tampered_payload), len(payload))
             os.ftruncate(final_fd, 0)
-            _write_all(final_fd, b"tampered-after-publication")
+            _write_all(final_fd, tampered_payload)
             os.fsync(final_fd)
         finally:
             os.close(final_fd)
