@@ -35,7 +35,12 @@ class SwtpmSession:
         self.env = os.environ.copy()
         self.env["TPM2TOOLS_TCTI"] = f"swtpm:path={self.sock}"
 
-    def __enter__(self) -> "SwtpmSession":
+    def start_server(self) -> None:
+        for path in (self.sock, self.ctrl):
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                pass
         command = [
             "swtpm", "socket", "--tpm2",
             "--tpmstate", f"dir={self.state}",
@@ -50,22 +55,15 @@ class SwtpmSession:
         while time.monotonic() < deadline:
             if self.proc.poll() is not None:
                 details = self.proc.stderr.read().decode(errors="replace") if self.proc.stderr else ""
-                self.close()
+                self.stop_server()
                 raise RuntimeError(f"swtpm exited during startup: {details}")
             if self.sock.exists() and self.ctrl.exists():
-                break
+                return
             time.sleep(0.05)
-        else:
-            self.close()
-            raise RuntimeError("swtpm Unix sockets did not become ready")
-        try:
-            self.run("tpm2_startup", "-c")
-        except BaseException:
-            self.close()
-            raise
-        return self
+        self.stop_server()
+        raise RuntimeError("swtpm UnixIO sockets did not become ready")
 
-    def close(self) -> None:
+    def stop_server(self) -> None:
         if self.proc is not None and self.proc.poll() is None:
             self.proc.send_signal(signal.SIGTERM)
             try:
@@ -75,10 +73,20 @@ class SwtpmSession:
                 self.proc.wait(timeout=3)
         if self.proc is not None and self.proc.stderr is not None and not self.proc.stderr.closed:
             self.proc.stderr.close()
-        self.temp.cleanup()
+        self.proc = None
 
-    def __exit__(self, exc_type, exc, tb) -> None:
-        self.close()
+    def __enter__(self) -> "SwtpmSession":
+        self.start_server()
+        try:
+            self.run("tpm2_startup", "-c")
+        except BaseException:
+            self.close()
+            raise
+        return self
+
+    def close(self) -> None:
+        self.stop_server()
+        self.temp.cleanup()
 
     def run(self, *args: str, expected: bool = True) -> subprocess.CompletedProcess[str]:
         command = list(args)
@@ -147,6 +155,9 @@ class SwtpmPersistentHandleCommandTests(unittest.TestCase):
             before = tpm.transient_handles()
             self.assertTrue(before, "expected primary/key transient contexts before TPM2_Startup")
             tpm.run("tpm2_shutdown", "-c")
+            # Exercise a real simulator-process restart while preserving its TPM state directory.
+            tpm.stop_server()
+            tpm.start_server()
             tpm.run("tpm2_startup", "-c")
             after = tpm.transient_handles()
             self.assertEqual(after, set(), f"transient handles survived Startup: {sorted(after)}")
