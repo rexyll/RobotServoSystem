@@ -27,7 +27,7 @@ class SwtpmSession:
         self.state = self.root / "state"
         self.state.mkdir()
         self.sock = self.root / "tpm.sock"
-        self.ctrl = self.root / "ctrl.sock"
+        self.ctrl = Path(str(self.sock) + ".ctrl")
         self.proc: subprocess.Popen[bytes] | None = None
         self.work = self.root / "work"
         self.work.mkdir()
