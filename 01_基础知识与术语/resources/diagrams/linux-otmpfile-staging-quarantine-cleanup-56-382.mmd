@@ -1,0 +1,19 @@
+flowchart TD
+  A["Verify final inode, size, SHA-256 and generation"] --> B{"Final matches transaction?"}
+  B -->|No| C["Preserve stage and final; fail closed"]
+  B -->|Yes| D["renameat2(stage_dirfd, stage, quarantine_dirfd, unique, RENAME_NOREPLACE)"]
+  D --> E{"Move result"}
+  E -->|EEXIST| F["Keep stage and existing quarantine entry"]
+  E -->|ENOENT/EXDEV| G["Keep evidence; return explicit state"]
+  E -->|Success| H["fsync(quarantine dirfd) + fsync(stage dirfd)"]
+  H --> I{"Both syncs succeed?"}
+  I -->|No| J["Keep quarantine entry; retry later"]
+  I -->|Yes| K["Open quarantined entry O_PATH|O_NOFOLLOW; fstat"]
+  K --> L{"Regular file, expected dev/inode?"}
+  L -->|No| M["Preserve unexpected entry in quarantine"]
+  L -->|Yes| N["Verify size, SHA-256 and final again"]
+  N --> O{"All checks pass?"}
+  O -->|No| M
+  O -->|Yes| P["unlink(quarantine name)"]
+  P --> Q["fsync(quarantine dirfd)"]
+  Q --> R["Stage cleanup complete; final link retained"]

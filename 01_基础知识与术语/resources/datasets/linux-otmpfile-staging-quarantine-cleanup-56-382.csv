@@ -1,0 +1,7 @@
+case_id,scenario,result,evidence
+56.382-A,expected stage hard link,quarantined verified unlinked; final link retained,local Linux
+56.382-B,stage replaced by regular decoy,decoy quarantined and preserved not deleted,local Linux deterministic substitution
+56.382-C,stage replaced by symlink,symlink itself quarantined; target untouched,local Linux deterministic substitution
+56.382-D,quarantine target exists,RENAME_NOREPLACE EEXIST; both entries unchanged,local Linux
+56.382-E,final identity/hash mismatch,stage not moved,local Linux
+56.382-F,quarantine directory fsync error after move,quarantine entry preserved for retry,synthetic EIO

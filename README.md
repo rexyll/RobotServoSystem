@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.381；最新覆盖通过 O_PATH|O_NOFOLLOW 固定 staging inode 并从 procfs fd 发布，防止路径替换 TOCTOU；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.382；最新覆盖 staging 清理先以 RENAME_NOREPLACE 移入私有 quarantine，再核验 inode/hash 后 unlink，防止路径替换误删；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1102,3 +1102,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 本地 Linux 3/3 通过：final 始终指向最初 pinned inode；final 已存在时 EEXIST，不覆盖。
 - 需拒绝 O_PATH fd 指向的非普通文件；依赖 /proc/self/fd；目录权限与锁仍必需，不能将其视为完整的所有 TOCTOU 防护。
 - 新增报告、测试、CSV、流程图、检查清单和 SRC-01-1170 open(2)。
+
+
+## 56.382 staging 清理的 quarantine-before-unlink 防护
+- 先验证 final，再通过 renameat2(RENAME_NOREPLACE) 将 staging 当前目录项移入服务私有 0700 quarantine。
+- fsync quarantine 与 staging 两个父目录后，以 O_PATH|O_NOFOLLOW + fstat 核验普通文件类型和 dev/inode，再校验 size/SHA-256 与 final 身份；仅匹配对象才 unlink，随后 fsync quarantine 目录。
+- 本地 Linux 6/6 通过：可信 stage 清理、普通文件替换保留、symlink 替换不跟随、隔离区名称 EEXIST、final 身份冲突、隔离区同步错误保留。
+- 依赖排他锁和目录权限；不防御有权写入 quarantine 的同 UID 恶意进程，也不是掉电测试。
+- 新增报告、测试脚本、CSV、Mermaid 图与检查清单。
