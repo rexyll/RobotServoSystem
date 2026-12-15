@@ -1015,3 +1015,8 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.370 O_TMPFILE → linkat staging → renameat2 原子发布
 - 新增 Linux 专项测试：staging 中间名称可见、renameat2(flags=0) 原子替换、旧 reader fd 保持旧 inode、RENAME_NOREPLACE EEXIST 与重试、30 次替换期间并发读者只观察完整 generation。
 - 本地测试 3/3 通过；新增专题报告、CSV、流程图、审计清单、rename(2)/fsync(2)来源登记及 FRACAS 专项 job。未将运行时原子性等同于崩溃持久性。
+
+
+### 56.370 CI 状态（提交 `4d6a0525edac4c54f79dac2716ce6f60a249bd18`）
+- Safety Audit Run [#49455780719](https://github.com/rexyll/RobotServoSystem/actions/runs/49455780719)：2/2 jobs success。
+- FRACAS Run [#49455780746](https://github.com/rexyll/RobotServoSystem/actions/runs/49455780746)：执行/排队中；专项 job [152240311214](https://github.com/rexyll/RobotServoSystem/actions/runs/49455780746/job/152240311214) 当前 queued。未将远程专项测试提前标记为通过。
