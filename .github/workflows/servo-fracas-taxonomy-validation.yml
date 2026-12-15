@@ -2006,3 +2006,17 @@ jobs:
       - name: Test atomic generation registry snapshots and interruption recovery
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_generation_registry.py
+
+  checkpoint-publisher-lock-generation-orphan-recovery:
+    name: Checkpoint publisher lock-generation orphan quarantine recovery
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test prepared-registry pairing, quarantine, SIGKILL and idempotent cleanup
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_generation_orphan_recovery.py

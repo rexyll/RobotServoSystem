@@ -1,0 +1,19 @@
+flowchart TD
+  A["Acquire namespace guard LOCK_EX"] --> B["Read and validate authoritative registry revision R"]
+  B --> C["Find exactly one .next-(R+1) prepared snapshot"]
+  C --> D["Verify schema, SHA-256, canonical bytes, guard and exact inventory extension"]
+  D --> E["Verify new generation dir/sidecar inode, owner/mode/content and sidecar lock"]
+  E --> F["renameat2(RENAME_NOREPLACE): prepared registry -> quarantine"]
+  F --> G["fsync root + quarantine directories"]
+  G --> H["renameat2(RENAME_NOREPLACE): orphan generation -> quarantine"]
+  H --> I["fsync root + quarantine directories"]
+  I --> J["Re-verify quarantined generation and fixed sidecar"]
+  J --> K{"Only expected sidecar or empty directory?"}
+  K -->|Unexpected content| L["Preserve whole quarantine entry and evidence"]
+  K -->|Sidecar exists| M["Check sidecar LOCK_EX|LOCK_NB"]
+  M --> N["unlink sidecar + fsync generation dir"]
+  K -->|Already empty| O["fsync empty generation dir"]
+  N --> P["rmdir generation + fsync quarantine"]
+  O --> P
+  P --> Q["Re-verify prepared registry record"]
+  Q --> R["unlink prepared record + fsync quarantine"]

@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.390；最新覆盖 immutable lock generation 的单文件持久化 registry、active/inventory 原子快照、SIGKILL 前后恢复与 registry 驱动的 GC；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.391；最新覆盖 registry replace 前未提交 generation/temp snapshot 的严格配对、quarantine 隔离、真实 SIGKILL 中间态幂等续清与有限删除；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1172,3 +1172,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - GC 持同一排他 guard，只枚举 registry 登记的 retained entries；registry/guard/active identity 校验失败则 fail closed。
 - 本地 Linux / CPython 3.13.5 研究原型 7/7 测试通过；py_compile 与 ResourceWarning 严格检查通过。SHA-256 是无密钥摘要，不是认证；未做 kernel crash/掉电测试。
 - 新增专题报告、测试脚本、CSV、Mermaid 图、审计清单和 SRC-01-1173。
+
+
+## 56.391 immutable lock-generation 未提交 orphan 的配对识别与 quarantine 恢复
+- 严格配对当前 registry revision R 与临时 R+1 快照：校验 guard inode、旧 inventory 精确状态转换、唯一新 active generation 的目录/sidecar inode、owner/mode/content 与 sidecar flock。
+- 不 promote 未提交快照；先将临时 registry 隔离到 quarantine，再隔离 orphan generation；每步同步 root/quarantine directory。
+- 只删除经 inode 核验的固定 sidecar；发现额外文件或 symlink 时保留整个隔离目录；sidecar unlink 后的空目录可幂等续清。
+- 本地 Linux/CPython 3.13.5 9/9 通过；三个真实子进程 SIGKILL 中断点均在 namespace LOCK_EX 持有时注入。未做 kernel crash/journal replay/掉电测试。
+- 新增专题报告、测试脚本、CSV、Mermaid 图、检查清单；FRACAS 专项 CI 待验收。

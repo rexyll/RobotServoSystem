@@ -1,0 +1,10 @@
+case_id,orphan_pair_state,fault_or_adversary,expected_action,expected_authoritative_registry,local_result,evidence_level
+56.391-A,valid temp registry + exact new generation,none,quarantine pair then bounded delete,revision and active unchanged,PASS,local Linux file system
+56.391-B,temp registry already quarantined,SIGKILL while namespace LOCK_EX held,verify pair then move generation and complete cleanup,revision and active unchanged,PASS,real child SIGKILL
+56.391-C,temp registry and generation quarantined,SIGKILL while namespace LOCK_EX held,verify and continue limited deletion,revision and active unchanged,PASS,real child SIGKILL
+56.391-D,sidecar removed; empty generation dir remains,SIGKILL while namespace LOCK_EX held,fsync empty dir then rmdir and remove prepared record,revision and active unchanged,PASS,real child SIGKILL
+56.391-E,generation contains unexpected entry,unknown file,safely quarantine but preserve entire directory and recovery record,revision and active unchanged,PASS,local Linux filesystem
+56.391-F,prepared registry corrupted,invalid JSON or digest,leave root temp and generation untouched,revision and active unchanged,PASS,local corruption test
+56.391-G,unregistered generation has no prepared snapshot,orphan directory only,do not claim or sweep,revision and active unchanged,PASS,local Linux filesystem
+56.391-H,sidecar is independently flocked,LOCK_EX busy,refuse quarantine and cleanup,revision and active unchanged,PASS,local Linux flock
+56.391-I,quarantine pathname replaced,same-name different inode,fail closed on directory anchor mismatch,revision and active unchanged,PASS,local inode replacement
