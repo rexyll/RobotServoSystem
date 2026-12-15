@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.386；最新覆盖 parent dirfd 与 lock directory dev/inode 双层锚定，拒绝 lock directory pathname 替换导致的 split-lock；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.387；最新覆盖稳定 namespace guard 的 shared/exclusive flock、不可变 lock generation 目录与 active manifest 原子切换；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1138,3 +1138,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 本地 Linux 4/4 通过：正确目录链、同内容替换目录拒绝、symlink 替换拒绝、parent pathname 替换后 pinned dirfd 仍指向原目录。
 - 更高层 parent dirfd 本身必须来自可信 bootstrap；inode 锚点需有明确生命周期，不能把未验证 pathname 当作信任根。
 - 新增专题报告、测试脚本、CSV、Mermaid 图、审计清单及 SRC-01-1172 openat/dirfd 来源登记。
+
+
+## 56.387 lock namespace guard 与 generation 轮换协议
+- worker 在整个 checkpoint 临界区持有 namespace guard 共享 flock；rotator 必须取得排他 flock 后才能切换 active generation。
+- 新 generation 目录、sidecar lock 先创建并 fsync，再原子更新 active-generation manifest；旧 generation 暂时保留。
+- 只有目录存在但 manifest 尚未切换时，worker 仍使用旧 generation，不扫描目录或自动选择 orphan。
+- 本地 Linux 4/4 通过，覆盖共享锁阻止轮换、正常代际切换、未发布 orphan 忽略、active 目录 inode 替换拒绝。
+- 本轮未验证 manifest 切换中途 kernel crash/掉电恢复；未修改生产 publisher。
+- 新增专题报告、测试、CSV、Mermaid 图和检查清单。

@@ -1,0 +1,15 @@
+flowchart TD
+  A["Worker opens trusted namespace guard"] --> B["flock(LOCK_SH)"]
+  B --> C["Read active-generation manifest under shared guard"]
+  C --> D["Open immutable generation dir via rootfd"]
+  D --> E["Verify dir dev/inode and sidecar lock inode"]
+  E --> F["flock(sidecar LOCK_EX); run critical section"]
+  F --> G["Release sidecar, then namespace shared guard"]
+  H["Rotator opens same guard"] --> I["flock(LOCK_EX)"]
+  I --> J["Waits until all workers release shared guard"]
+  J --> K["Create new generation dir + sidecar"]
+  K --> L["fsync sidecar, generation dir, root dir"]
+  L --> M["Atomically replace active-generation manifest"]
+  M --> N["fsync root dir; release exclusive guard"]
+  O["Orphan generation exists but manifest unchanged"] --> C
+  O --> P["Worker keeps using manifest-selected old generation"]

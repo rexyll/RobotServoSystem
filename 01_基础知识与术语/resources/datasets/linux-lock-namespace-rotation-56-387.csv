@@ -1,0 +1,5 @@
+case_id,scenario,expected_state,result,evidence
+56.387-A,active worker holds namespace shared guard,rotator exclusive guard is blocked until worker leaves,rotation only proceeds after shared lease release,local Linux flock
+56.387-B,normal generation rotation,create and fsync new generation then atomically publish manifest,worker resolves generation 2; generation 1 retained,local Linux
+56.387-C,new generation directory exists but manifest not switched,manifest remains generation 1,worker continues using generation 1; orphan not auto-selected,synthetic partial rotation
+56.387-D,active generation directory path replaced by same-name different inode,manifest identity mismatch,worker rejects sidecar before flock,local Linux
