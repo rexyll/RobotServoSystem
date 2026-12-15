@@ -1801,7 +1801,7 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 
 - **SRC-01-1166 — Linux man-pages: `rename(2)` / `renameat2(2)`.** https://man7.org/linux/man-pages/man2/renameat2.2.html。访问日期：2026-12-15。相关内容：newpath 已存在时普通 rename 原子替换；打开的旧文件描述符不受影响；renameat2(flags=0) 等价 renameat；RENAME_NOREPLACE 在目标存在时返回 EEXIST，且需要底层文件系统支持；远程 NFS 可能出现服务端已执行但客户端收到失败的情况。E1（Linux man-pages）。
-- **SRC-01-1167 — Linux man-pages: `fsync(2)`.** https://man7.org/linux/man-pages/man2/fsync.2.html。访问日期：2026-12-15。相关内容：fsync 文件 fd 同步文件数据与元数据，但不能保证父目录中对应目录项已经持久化；目录项需要对目录 fd 单独 fsync。E1（Linux man-pages）。
+- **SRC-01-1167 — Linux man-pages: `fsync(2)`.** https://man7.org/linux/man-pages/man2/fsync.2.html。访问日期：2026-12-15。相关内容：fsync 文件 fd 同步文件数据与元数据，但不能保证父目录中对应目录项已经持久化；目录项需要对目录 fd 单独 fsync。成功返回 0，错误返回 -1 并设置 errno；EIO 表示同步 I/O 错误，ENOSPC 表示同步时空间耗尽；Linux 4.13 起写回错误会报告给可能写入触发错误数据的 fd。E1（Linux man-pages；访问核验 2026-12-15）。
 
 - **SRC-01-1168 — Linux man-pages: `linkat(2)`.** https://man7.org/linux/man-pages/man2/linkat.2.html。访问日期：2026-12-15。相关内容：`AT_SYMLINK_FOLLOW` 可通过 `/proc/self/fd/<fd>` 为 fd 指向的对象建立链接；`linkat` 成功后目标目录项引用该文件对象；目标名已存在时返回 EEXIST。E1（Linux man-pages）。
 - **SRC-01-1169 — Linux man-pages: `unlink(2)`.** https://man7.org/linux/man-pages/man2/unlink.2.html。访问日期：2026-12-15。相关内容：unlink 删除目录项；若它是最后一个硬链接且没有进程打开文件，对象可被回收；若仍有打开 fd，对象保持到最后一个 fd 关闭。用于区分“关闭匿名 O_TMPFILE fd”与“删除已 linkat 的 staging 目录项”。E1（Linux man-pages）。

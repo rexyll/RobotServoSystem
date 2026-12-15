@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.372；最新覆盖 O_TMPFILE → linkat → renameat2 成功后、目录 fsync 前 SIGKILL 的幂等恢复边界；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.373；最新覆盖 renameat2 成功后目录 fsync 返回 EIO/ENOSPC 的持久性状态区分、身份校验与重试恢复；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1040,3 +1040,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 本地 Linux 2/2 通过：最终名仍指向新 inode、staging 已消失、旧 reader fd 仍引用旧 inode；通过 inode/大小/SHA-256 识别已完成发布，摘要篡改后拒绝判定成功。
 - 恢复方可在校验 final 后补做 fsync(directory_fd)。本轮是进程级故障注入，不是掉电持久性测试。
 - 研究资料提交 `cc94eec4fc3a2703545a69f85af7cab530d1d456`；摘要分支测试修正提交 `61587edc138e14179c91aef4242a1cb915a7df57`，确保损坏 payload 长度不变、实际触发 SHA-256 校验。FRACAS Run [49457718716](https://github.com/rexyll/RobotServoSystem/actions/runs/49457718716) 专项 job [152246816459](https://github.com/rexyll/RobotServoSystem/actions/runs/49457718716/job/152246816459) success：Ubuntu / CPython 3.15.2，2/2 tests OK；FRACAS 总 workflow 仍有其他矩阵 jobs 排队，不宣称全局完成。
+
+
+## 56.373 renameat2 成功后目录 fsync EIO/ENOSPC 与重试恢复
+- 在 renameat2 成功后，通过测试包装层注入 directory fsync EIO、ENOSPC；验证 final 仍在运行时可见、staging 已消失、旧 reader fd 保持旧 inode，进程 SIGKILL 不触发回滚。
+- 恢复方先核对 final dev/inode、size、SHA-256 和 transaction 关联，再重试目录 fsync；同长度篡改 final 时 fail closed。
+- 本地 Linux 2/2 测试通过（覆盖 EIO、ENOSPC 与摘要拒绝子场景）；注入错误为合成 errno，不是真实存储设备故障。
+- 新增专项报告、测试、CSV、Mermaid 图、审计清单，并扩展 SRC-01-1167 的错误语义登记。

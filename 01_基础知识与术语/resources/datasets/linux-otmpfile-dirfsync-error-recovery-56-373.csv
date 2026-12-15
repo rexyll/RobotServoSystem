@@ -1,0 +1,4 @@
+case_id,error_injected_after,errno,final_runtime_state,recovery_gate,retry_action,local_result,evidence_level
+56.373-A,renameat2 success before directory fsync,EIO,new inode visible stage absent,verify dev ino size sha256 and generation,inject one retry error then real fsync(dirfd),PASS,local Linux synthetic errno injection
+56.373-B,renameat2 success before directory fsync,ENOSPC,new inode visible stage absent,verify dev ino size sha256 and generation,inject one retry error then real fsync(dirfd),PASS,local Linux synthetic errno injection
+56.373-C,after EIO and SIGKILL,none (digest tamper),final payload differs from transaction record,fail closed before declaring committed or retrying sync,none,PASS,local Linux same-length tamper validation

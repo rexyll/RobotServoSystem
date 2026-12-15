@@ -1,0 +1,15 @@
+flowchart TD
+  A["O_TMPFILE: write + fsync(file fd)"] --> B["linkat creates stage"]
+  B --> C["renameat2 succeeds: final -> new inode; stage disappears"]
+  C --> D["Inject fsync(directory fd) -> EIO / ENOSPC"]
+  D --> E["Final remains runtime-visible; durability unconfirmed"]
+  E --> F["Publisher SIGKILL / restart"]
+  F --> G["Acquire recovery lock"]
+  G --> H["Open final via dirfd + O_NOFOLLOW"]
+  H --> I["Verify inode, size, SHA-256, schema and generation"]
+  I --> J{"Matches trusted transaction?"}
+  J -->|No| K["Fail closed; no commit or sync claim"]
+  J -->|Yes| L["Retry fsync(directory fd)"]
+  L --> M{"Retry succeeds?"}
+  M -->|Yes| N["Mark DIRECTORY_SYNCED"]
+  M -->|No| O["Keep DIRECTORY_SYNC_ERROR; preserve evidence and retry later"]
