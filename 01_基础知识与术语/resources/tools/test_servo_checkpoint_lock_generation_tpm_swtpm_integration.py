@@ -12,10 +12,11 @@ import time
 import unittest
 from pathlib import Path
 
+PARENT_HANDLE = "0x81000042"
 PERSISTENT_HANDLE = "0x81010042"
 TOOLS = (
     "swtpm", "tpm2_startup", "tpm2_shutdown", "tpm2_createprimary",
-    "tpm2_create", "tpm2_load", "tpm2_evictcontrol", "tpm2_readpublic",
+    "tpm2_create", "tpm2_load", "tpm2_evictcontrol", "tpm2_readpublic", "tpm2_flushcontext",
     "tpm2_getcap",
 )
 
@@ -93,17 +94,20 @@ class SwtpmSession:
         return result
 
     def create_primary(self) -> None:
+        # Keep the parent persistent; release its transient context before child loads.
         self.run("tpm2_createprimary", "-C", "o", "-c", "primary.ctx")
+        self.run("tpm2_evictcontrol", "-C", "o", "-c", "primary.ctx", PARENT_HANDLE)
+        self.run("tpm2_flushcontext", "primary.ctx")
 
     def create_and_persist_key(self, label: str, handle: str = PERSISTENT_HANDLE) -> bytes:
         self.run(
-            "tpm2_create", "-C", "primary.ctx", "-G", "hmac",
+            "tpm2_create", "-C", PARENT_HANDLE, "-G", "hmac",
             "-g", "sha256", "-a",
             "fixedtpm|fixedparent|sensitivedataorigin|userwithauth|sign",
             "-u", f"{label}.pub", "-r", f"{label}.priv"
         )
         self.run(
-            "tpm2_load", "-C", "primary.ctx", "-u", f"{label}.pub",
+            "tpm2_load", "-C", PARENT_HANDLE, "-u", f"{label}.pub",
             "-r", f"{label}.priv", "-c", f"{label}.ctx", "-n", f"{label}.loaded-name"
         )
         self.run("tpm2_evictcontrol", "-C", "o", "-c", f"{label}.ctx", handle)
@@ -159,6 +163,7 @@ class SwtpmPersistentHandleCommandTests(unittest.TestCase):
             first_name, first_qname, _ = tpm.read_public("k1")
             self.assertEqual(first_name, first_loaded_name)
             tpm.run("tpm2_evictcontrol", "-C", "o", "-c", PERSISTENT_HANDLE)
+            tpm.run("tpm2_flushcontext", "k1.ctx")
             second_loaded_name = tpm.create_and_persist_key("k2")
             second_name, second_qname, _ = tpm.read_public("k2")
             self.assertEqual(second_name, second_loaded_name)
@@ -171,14 +176,15 @@ class SwtpmPersistentHandleCommandTests(unittest.TestCase):
         with SwtpmSession() as tpm:
             tpm.create_primary()
             first_loaded_name = tpm.create_and_persist_key("k1")
+            tpm.run("tpm2_flushcontext", "k1.ctx")
             tpm.run(
-                "tpm2_create", "-C", "primary.ctx", "-G", "hmac",
+                "tpm2_create", "-C", PARENT_HANDLE, "-G", "hmac",
                 "-g", "sha256", "-a",
                 "fixedtpm|fixedparent|sensitivedataorigin|userwithauth|sign",
                 "-u", "k2.pub", "-r", "k2.priv"
             )
             tpm.run(
-                "tpm2_load", "-C", "primary.ctx", "-u", "k2.pub",
+                "tpm2_load", "-C", PARENT_HANDLE, "-u", "k2.pub",
                 "-r", "k2.priv", "-c", "k2.ctx", "-n", "k2.loaded-name"
             )
             collision = tpm.run(
