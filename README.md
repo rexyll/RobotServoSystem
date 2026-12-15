@@ -1045,5 +1045,5 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 ## 56.373 renameat2 成功后目录 fsync EIO/ENOSPC 与重试恢复
 - 在 renameat2 成功后，通过测试包装层注入 directory fsync EIO、ENOSPC；验证 final 仍在运行时可见、staging 已消失、旧 reader fd 保持旧 inode，进程 SIGKILL 不触发回滚。
 - 恢复方先核对 final dev/inode、size、SHA-256 和 transaction 关联，再重试目录 fsync；同长度篡改 final 时 fail closed。
-- 本地 Linux 2/2 测试通过（覆盖 EIO、ENOSPC 与摘要拒绝子场景）；注入错误为合成 errno，不是真实存储设备故障。
+- 本地 Linux 2/2 测试通过（覆盖 EIO、ENOSPC 与摘要拒绝子场景）；注入错误为合成 errno，不是真实存储设备故障。FRACAS Run [49458240277](https://github.com/rexyll/RobotServoSystem/actions/runs/49458240277) 专项 job [152248562653](https://github.com/rexyll/RobotServoSystem/actions/runs/49458240277/job/152248562653) 已创建，当前 queued，远程结果待定。
 - 新增专项报告、测试、CSV、Mermaid 图、审计清单，并扩展 SRC-01-1167 的错误语义登记。
