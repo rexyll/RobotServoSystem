@@ -1,0 +1,4 @@
+case_id,policy,call_order,stage_sync_failure_behavior,expected_final,local_result,evidence_level
+56.374-A,durable-stage,file_fsync;linkat;dir_fsync_stage;renameat2;dir_fsync_final,not injected,new generation, PASS 1/1,local Linux syscall-order test
+56.374-B,durable-stage with injected error,file_fsync;linkat;dir_fsync_stage_error;dir_fsync_stage_retry;renameat2;dir_fsync_final,rename blocked until retry succeeds,new generation after recovery, PASS 1/1,synthetic EIO + real local dir fsync
+56.374-C,final-only,file_fsync;linkat;renameat2;dir_fsync_final,pre-rename directory barrier intentionally omitted,new generation after final barrier, PASS 1/1,local Linux syscall-order test

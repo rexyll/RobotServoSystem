@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.373；最新覆盖 renameat2 成功后目录 fsync 返回 EIO/ENOSPC 的持久性状态区分、身份校验与重试恢复；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.374；最新覆盖 durable-stage 与 final-only 两种策略下 linkat/renameat2 前后目录 fsync 的顺序、失败门控与恢复承诺；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1047,3 +1047,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 恢复方先核对 final dev/inode、size、SHA-256 和 transaction 关联，再重试目录 fsync；同长度篡改 final 时 fail closed。
 - 本地 Linux 2/2 测试通过（覆盖 EIO、ENOSPC 与摘要拒绝子场景）；注入错误为合成 errno，不是真实存储设备故障。FRACAS Run [49458240277](https://github.com/rexyll/RobotServoSystem/actions/runs/49458240277) 专项 job [152248562653](https://github.com/rexyll/RobotServoSystem/actions/runs/49458240277/job/152248562653) 已创建，当前 queued，远程结果待定。
 - 新增专项报告、测试、CSV、Mermaid 图、审计清单，并扩展 SRC-01-1167 的错误语义登记。
+
+
+## 56.374 O_TMPFILE staging 与 final 的双目录 fsync 顺序
+- 区分 durable-stage 与 final-only 两种发布承诺：前者要求 linkat 后、rename 前先 fsync 目录；rename 后再 fsync 目录；后者不承诺中间 staging 名具备崩溃持久性，只请求最终名称同步。
+- 本地 Linux 3/3 测试通过：调用顺序、stage fsync EIO 阻止 rename、同步重试成功后继续；final-only 路径只执行 rename 后目录同步。
+- 测试仅验证本地调用顺序与错误门控，不是 kernel crash 或掉电测试；未修改生产 publisher 或 Taskplan.md 冻结基线。
+- 新增专题报告、测试、CSV、Mermaid 图和审计清单。

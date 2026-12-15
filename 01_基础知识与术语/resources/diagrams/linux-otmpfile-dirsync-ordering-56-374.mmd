@@ -1,0 +1,15 @@
+flowchart TD
+  A["O_TMPFILE write payload"] --> B["fsync(file fd)"]
+  B --> C["linkat(stage name)"]
+  C --> D{"Durable-stage recovery required?"}
+  D -->|Yes| E["fsync(directory fd): stage barrier"]
+  E --> F{"Stage barrier succeeded?"}
+  F -->|No| G["STAGING_SYNC_ERROR; keep old final; do not rename"]
+  G --> H["Retry stage directory fsync"]
+  H --> E
+  F -->|Yes| I["renameat2(stage, final)"]
+  D -->|No: final-only| I
+  I --> J["fsync(directory fd): final barrier"]
+  J --> K{"Final sync succeeded?"}
+  K -->|Yes| L["FINAL_SYNCED"]
+  K -->|No| M["FINAL_SYNC_ERROR; final visible, durability unconfirmed"]
