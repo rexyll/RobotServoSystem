@@ -1,0 +1,14 @@
+flowchart TD
+  A["Cross-directory rename succeeds"] --> B["fsync(final parent) succeeds"]
+  B --> C["fsync(staging source parent) returns EIO"]
+  C --> D["Final is verified; source cleanup durability pending"]
+  D --> E["Recovery lock"]
+  E --> F["Verify final transaction, inode, size, SHA-256"]
+  F --> G{"Final matches trusted transaction?"}
+  G -->|No| H["Preserve final and stage; fail closed"]
+  G -->|Yes| I["Inspect possible stale stage"]
+  I --> J{"Same dev/inode + size + SHA-256?"}
+  J -->|No| K["Preserve unknown stage; no rename or auto-delete"]
+  J -->|Yes| L["Unlink duplicate stage alias"]
+  L --> M["fsync(staging source directory)"]
+  M --> N["Cross-directory names sync completed"]

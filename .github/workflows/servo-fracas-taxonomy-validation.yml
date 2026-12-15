@@ -1796,3 +1796,17 @@ jobs:
       - name: Test staging and final parent-directory fsync ordering
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_crossdir_fsync.py
+
+  checkpoint-publisher-otmpfile-crossdir-source-sync-recovery:
+    name: Checkpoint publisher O_TMPFILE cross-directory source-sync recovery
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test stale staging alias verification and safe cleanup
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_crossdir_source_sync_recovery.py

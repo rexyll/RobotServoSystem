@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.375；最新覆盖 staging 与 final 跨目录 rename 后两个 parent dirfd 的同步顺序、目标优先策略及失败恢复；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.376；最新覆盖跨目录 rename 后源目录 fsync 失败时的 stale staging alias 同 inode 校验、去重清理与 fail-closed 恢复；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1061,3 +1061,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 本地 Linux 3/3 通过：pre-rename staging sync 失败阻止 rename；post-rename final sync 失败则暂缓 source removal sync；目标重试成功后再同步源目录。
 - 目标优先/源目录后同步是本项目选定的恢复策略，不是所有文件系统上的掉电原子保证；未做 kernel crash/掉电实验。
 - 新增专题报告、测试脚本、CSV、流程图、审计清单。
+
+
+## 56.376 跨目录 rename 后源目录同步失败与 stale staging 去重
+- final 目录同步成功、staging 源目录同步注入 EIO 后，先验证 final，再处理可能残留的 stage。
+- 同 dev/inode、size、SHA-256 的 alias 只 unlink 并同步源目录；不同 inode/摘要不符的候选保留；final 摘要不符时不清理 stage。
+- 本地 Linux 3/3 通过。stale alias 通过硬链接合成，用于测试恢复判定，不是实际掉电/journal replay。
+- 新增报告、测试、CSV、Mermaid 图和审计清单。

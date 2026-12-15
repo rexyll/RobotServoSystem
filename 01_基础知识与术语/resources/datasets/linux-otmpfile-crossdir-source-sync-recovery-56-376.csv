@@ -1,0 +1,4 @@
+case_id,recovery_layout,final_validation,stage_validation,decision,local_result,evidence_level
+56.376-A,stale hard-link alias,dev ino size sha256 match,same dev ino and sha256,DUPLICATE_ALIAS_REMOVED; fsync source dir,PASS,synthetic stale alias recovery test
+56.376-B,unrelated stage inode,final matches trusted transaction,stage dev ino differs,STAGE_IDENTITY_MISMATCH_PRESERVE,PASS,synthetic unrelated candidate
+56.376-C,final content changed after source sync error,final SHA mismatch,stage aliases the tampered final,FINAL_MISMATCH_PRESERVE,PASS,same-length payload mutation
