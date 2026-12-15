@@ -1,0 +1,16 @@
+flowchart TD
+  A["Read registry revision R and witness value C"] --> B["Acquire namespace LOCK_EX and re-read authority"]
+  B --> C["Prepare generation + registry R+1 (expected witness C+1)"]
+  C --> D["fsync prepared file and root directory"]
+  D --> E["TPM2_NV_Increment on pinned NV Index Name"]
+  E --> F{"Observed counter value"}
+  F -->|C+1| G["Witness commit authorized"]
+  F -->|C| H["Increment not observed; retain prepared orphan"]
+  F -->|> C+1| I["Counter gap: fail closed"]
+  F -->|< C| J["Witness identity/rollback mismatch: fail closed"]
+  G --> K["Atomic replace registry + fsync root"]
+  K --> L["Registry and witness checkpoint agree"]
+  G --> M["SIGKILL before registry replace"]
+  M --> N["Verify exact R+1 prepared snapshot and generation identity"]
+  N --> O["Complete replace + fsync root"]
+  N --> P["Missing/corrupt/ambiguous prepare: fail closed"]

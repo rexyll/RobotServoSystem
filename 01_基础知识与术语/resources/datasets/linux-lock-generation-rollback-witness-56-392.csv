@@ -1,0 +1,10 @@
+case_id,registry_state,witness_state,prepared_state,expected_recovery,local_result,evidence_level
+56.392-A,revision R,logical witness R,valid next snapshot then committed,CONSISTENT after witness increment and replace,PASS,local Linux file-backed witness model
+56.392-B,revision R,logical witness R,valid R+1 snapshot,SIGKILL before witness leaves old registry authoritative and temp orphan,PASS,real child SIGKILL
+56.392-C,revision R,logical witness R+1,valid exact R+1 snapshot,SIGKILL after witness; recovery completes replace and root fsync,PASS,real child SIGKILL
+56.392-D,restored valid old revision R,external witness R+1,no matching prepared snapshot,WITNESS_AHEAD_PREPARED_MISSING_FAIL_CLOSED,PASS,valid old SHA registry rollback simulation
+56.392-E,registry revision R+1,logical witness R,any,REGISTRY_AHEAD_OF_WITNESS_FAIL_CLOSED,PASS,synthetic inconsistent witness
+56.392-F,registry revision R,logical witness R+2 or more,no exact next transaction,WITNESS_GAP_FAIL_CLOSED,PASS,synthetic counter gap
+56.392-G,registry revision R,logical witness R+1,corrupt next snapshot,PREPARED_SNAPSHOT_INVALID_FAIL_CLOSED,PASS,local corrupt snapshot
+56.392-H,registry revision R,malformed witness bytes,any,fail closed on invalid witness representation,PASS,local malformed file test
+56.392-I,registry revision R,logical witness R,same-inode sidecar content rewritten,revision witness still reports consistent; authentication is separate,PASS,local same-revision mutation limit test

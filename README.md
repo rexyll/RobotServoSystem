@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.391；最新覆盖 registry replace 前未提交 generation/temp snapshot 的严格配对、quarantine 隔离、真实 SIGKILL 中间态幂等续清与有限删除；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.392；最新覆盖 lock-generation registry 外部单调 revision witness、有效旧快照回滚检测、witness/replace 中断恢复与 TPM NV counter 持久性策略；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1180,3 +1180,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 只删除经 inode 核验的固定 sidecar；发现额外文件或 symlink 时保留整个隔离目录；sidecar unlink 后的空目录可幂等续清。
 - 本地 Linux/CPython 3.13.5 9/9 通过；三个真实子进程 SIGKILL 中断点均在 namespace LOCK_EX 持有时注入。未做 kernel crash/journal replay/掉电测试。
 - 新增专题报告、测试脚本、CSV、Mermaid 图、检查清单；FRACAS 专项 CI 待验收。
+
+
+## 56.392 lock-generation revision 外部单调 witness 与 registry 回滚检测
+- 使用独立逻辑 witness 模拟 revision 外部单调值，验证正常提交、witness 前后 SIGKILL、旧但 SHA 有效的 registry 回滚、counter 领先/落后/gap 与 prepared snapshot 损坏。
+- 本地 Linux/CPython 3.13.5 9/9 通过；同 revision sidecar 内容被改写的负向边界也通过，证明 revision witness 不等于内容认证。
+- TCG TPM 2.0 Library Version 185（2026-03-12）确认 TPMA_NV_COUNTER/TPM2_NV_Increment 语义；严格逐次提交应选 TPMA_NV_ORDERLY=CLEAR。TPM raw counter 起值不等于 registry revision，未来 registry v3 应保存 NV Index Name 与 last raw counter value。
+- 仅为 file-backed 逻辑 witness 模型，未连接 TPM 硬件；未修改生产 registry v2、checkpoint publisher 或冻结 Taskplan.md。
+- 新增专题报告、测试脚本、CSV、Mermaid 图、检查清单及 SRC-01-1174/1175；FRACAS 专项 CI 待验收。
