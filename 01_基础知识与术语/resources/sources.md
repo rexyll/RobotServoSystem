@@ -1790,3 +1790,7 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1159 — Linux man-pages: `open(2)`.** https://man7.org/linux/man-pages/man2/open.2.html。访问日期：2026-12-15。相关内容：O_TMPFILE 的目录参数与 inode 创建文件系统；mode 参数按 O_CREAT 规则决定权限；无 default ACL 时 mode 与 umask 的关系；Linux setgid 父目录对新文件 GID 继承的影响（并受部分文件系统挂载选项影响）。E1（Linux man-pages）。
 - **SRC-01-1160 — Linux man-pages: `acl(5)`.** https://man7.org/linux/man-pages/man5/acl.5.html。访问日期：2026-12-15。相关内容：具有 default ACL 的目录中新对象将其继承为 access ACL；创建调用的 mode 参数限制继承条目权限；无 default ACL 时按 mode 与创建 mask 初始化 ACL。E1（Linux man-pages）。
 - **SRC-01-1161 — Linux man-pages: `umask(2)`.** https://man7.org/linux/man-pages/man2/umask.2.html。访问日期：2026-12-15。相关内容：通常 umask 从 open/mkdir 的 mode 参数中清除权限；若父目录有 default ACL，则 umask 被忽略，default ACL 继承，mode 中未授予的权限仍会清除。E1（Linux man-pages）。
+
+
+- **SRC-01-1162 — Linux man-pages: `linkat(2)`.** https://man7.org/linux/man-pages/man2/linkat.2.html。访问日期：2026-12-15。相关内容：`EXDEV` 表示 oldpath/newpath 不在同一个 mounted filesystem；即使同一 filesystem 被 mount 到多个位置，跨不同 mount 也不能创建 hard link；NFS 服务器完成操作后连接中断时返回码可能无法准确反映是否完成。E1（Linux man-pages）。
+- **SRC-01-1163 — Linux man-pages: `open(2)`.** https://man7.org/linux/man-pages/man2/open.2.html。访问日期：2026-12-15。相关内容：`O_TMPFILE` 在 path 指定目录的 filesystem 中创建匿名 inode；不带 O_EXCL 时可用 linkat 发布；最后一个 fd 关闭且没有名称时数据丢弃。E1（Linux man-pages）。

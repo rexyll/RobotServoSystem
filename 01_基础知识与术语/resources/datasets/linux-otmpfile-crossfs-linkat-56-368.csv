@@ -1,0 +1,4 @@
+case_id,source_filesystem,destination_filesystem,operation,expected_errno,source_inode_after_failure,target_directory_after_failure,recovery
+56.368-A,O_TMPFILE-capable mount,distinct st_dev mount,linkat /proc/self/fd/N -> destination,EXDEV,st_nlink=0; same dev/ino; readable,payload absent,keep fd or retry same inode on source mount
+56.368-B,O_TMPFILE-capable mount,source mount,linkat after prior EXDEV,,st_nlink=1; same dev/ino,published payload present,same inode published successfully
+56.368-C,O_TMPFILE-capable mount,distinct st_dev mount,linkat fails EXDEV then close last fd,,inode disappears after last fd close,no source or destination directory entry,abandonment removes anonymous inode

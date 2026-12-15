@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.367；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 O_TMPFILE 创建期 mode/umask/default ACL/setgid GID 继承及 linkat 目标目录不重新初始化 inode 元数据；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.368；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 O_TMPFILE/linkat 跨 mounted filesystem 的 EXDEV、失败后匿名 inode 保留、同 mount 重试及关闭 fd 后的丢弃行为；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -983,3 +983,14 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增 Linux root harness：比较无 default ACL 时 O_TMPFILE 与 O_CREAT 的 mode/umask；比较有 default ACL 时继承 access ACL、umask 忽略及 mode 上限；验证 setgid 父目录 GID 继承。
 - 创建 source/destination 两个不同 setgid GID 与 default ACL 的目录；验证 linkat 后仍是同一 inode，UID/GID/mode/access ACL 保持创建期值，目标目录 default ACL 不重新应用。
 - 新增测试、专题报告、CSV 矩阵、审计清单、流程图及 FRACAS 专项 CI job。仅为 Linux/POSIX 独立验证，不修改生产 publisher、checkpoint schema、锁协议或伺服算法。
+
+
+## 56.367 O_TMPFILE 创建期元数据继承 — CI 实际验收
+- FRACAS Run [#49450746024](https://github.com/rexyll/RobotServoSystem/actions/runs/49450746024) success；专项 job [152223287750](https://github.com/rexyll/RobotServoSystem/actions/runs/49450746024/job/152223287750) 在 Ubuntu 26.04.1 / CPython 3.15.2 运行 3 项测试，`Ran 3 tests`、`OK`。
+- 56.366 O_TMPFILE 生命周期专项 job [152223287638](https://github.com/rexyll/RobotServoSystem/actions/runs/49450746024/job/152223287638) success；同一 FRACAS workflow 全部成功。
+- Safety Audit Run [#49450746040](https://github.com/rexyll/RobotServoSystem/actions/runs/49450746040) success。
+
+## 56.368 Linux O_TMPFILE/linkat 跨文件系统 EXDEV 与失败恢复
+- 新增独立 Linux 测试：自动选择 O_TMPFILE-capable 源 mount 与不同 st_dev 目标 mount；验证 linkat 返回 EXDEV、匿名 inode 仍可读且 st_nlink=0、目标目录不产生项。
+- 验证同一 fd 可在源 mount 内重试发布成功；若 EXDEV 后关闭最后一个 fd，未发布 inode 随之丢弃。
+- 新增专题报告、测试脚本、CSV、流程图、审计清单、man-pages 来源登记及 FRACAS job；未修改生产 publisher、checkpoint schema、锁协议或伺服算法。

@@ -1,0 +1,12 @@
+flowchart TD
+    A[Create O_TMPFILE in source mount] --> B[Write payload; st_nlink=0]
+    B --> C[linkat to destination mount]
+    C --> D{Same mounted filesystem?}
+    D -->|No| E[EXDEV]
+    E --> F{Keep source fd?}
+    F -->|Yes| G[Source inode remains readable and unnamed]
+    G --> H[Retry linkat to source mount]
+    H --> I[Success; same inode gains directory entry]
+    F -->|No| J[Close last fd]
+    J --> K[Unpublished inode is discarded]
+    D -->|Yes| I
