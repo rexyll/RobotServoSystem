@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.396；最新覆盖 TPM persistent handle 作为 locator、ReadPublic Name/Qualified Name 核验、handle reuse/relocation 与 Startup 后恢复；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.397；最新覆盖 swtpm/tpm2-tools 命令级 Startup、EvictControl、ReadPublic、persistent handle reuse 与槽位冲突验证；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1219,3 +1219,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 原 handle 被其他对象占用、对象缺失或同一 identity 多重匹配均 fail closed；唯一匹配对象移动到新 handle 时才允许在 namespace guard 下更新 locator。
 - 本地 Linux / CPython 3.13.5 10/10 通过；FakeTPM 的 Name/QName 和 device identity 是测试替身，不是真实 TPM Name 计算或 EK attestation。
 - 新增专题报告、测试、CSV、Mermaid 图、检查清单和 tpm2-tools 官方说明；来源 SRC-01-1185/1186。
+
+
+## 56.397 swtpm / tpm2-tools 命令级 persistent handle 验证
+- 在独立 swtpm state 与 TCTI socket 中实际执行 TPM2_CreatePrimary/Create/Load/EvictControl/ReadPublic/Shutdown/Startup/GetCapability。
+- 验证 Startup 清除 transient handles、persistent object 仍可读且 Name 稳定；evict 后同一个 numeric handle 可被另一个 object 重用但 Name/QName 改变；已占用槽位拒绝覆盖。
+- 本地容器缺少 swtpm/tpm2-tools，py_compile 通过、命令级 3 项本地 skip；CI Ubuntu 24.04 安装依赖并设置 REQUIRE_SWTPM=1 强制运行。软件模拟器不是实机 TPM/HIL。
+- 新增专题报告、集成测试、CSV、流程图、检查清单、官方说明与 SRC-01-1187–1190。

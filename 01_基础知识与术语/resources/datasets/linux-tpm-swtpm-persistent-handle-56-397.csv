@@ -1,0 +1,4 @@
+case_id,simulator,commands,expected_result,local_status,evidence
+56.397-A,swtpm,CreatePrimary/Create/Load/EvictControl/Shutdown(CLEAR)/Startup(CLEAR)/GetCapability/ReadPublic,transient handles empty and persistent object Name unchanged,NOT_RUN_LOCAL_DEPENDENCIES_MISSING,Ubuntu 24.04 FRACAS swtpm command-level
+56.397-B,swtpm,EvictControl(evict)/Create/Load/EvictControl(same handle)/ReadPublic,raw handle reused for new object and TPM Name/QName differs,NOT_RUN_LOCAL_DEPENDENCIES_MISSING,Ubuntu 24.04 FRACAS swtpm command-level
+56.397-C,swtpm,EvictControl(second object into occupied raw handle),command fails and first object Name remains unchanged,NOT_RUN_LOCAL_DEPENDENCIES_MISSING,Ubuntu 24.04 FRACAS swtpm command-level

@@ -1,0 +1,12 @@
+flowchart TD
+  A["Start swtpm + tpm2-tss TCTI"] --> B["TPM2_Startup(CLEAR)"]
+  B --> C["CreatePrimary + Create keyed-hash + Load"]
+  C --> D["TPM2_EvictControl -> persistent handle"]
+  D --> E["ReadPublic: compare TPM Name with Load Name; record QName"]
+  E --> F{"Startup / slot lifecycle"}
+  F -->|Shutdown + Startup| G["Transient handles flushed"]
+  G --> H["Persistent handle remains readable; Name unchanged"]
+  F -->|Evict old object| I["Persistent handle slot freed"]
+  I --> J["Persist new object to same raw handle"]
+  J --> K["ReadPublic returns new Name / QName"]
+  F -->|Try persist into occupied slot| L["EvictControl fails; old occupant unchanged"]
