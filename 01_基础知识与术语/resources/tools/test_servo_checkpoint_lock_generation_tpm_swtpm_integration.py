@@ -97,7 +97,7 @@ class SwtpmSession:
         # Keep the parent persistent; release its transient context before child loads.
         self.run("tpm2_createprimary", "-C", "o", "-c", "primary.ctx")
         self.run("tpm2_evictcontrol", "-C", "o", "-c", "primary.ctx", PARENT_HANDLE)
-        self.run("tpm2_flushcontext", "primary.ctx")
+        self.run("tpm2_flushcontext", "-t")
 
     def create_and_persist_key(self, label: str, handle: str = PERSISTENT_HANDLE) -> bytes:
         self.run(
@@ -163,7 +163,7 @@ class SwtpmPersistentHandleCommandTests(unittest.TestCase):
             first_name, first_qname, _ = tpm.read_public("k1")
             self.assertEqual(first_name, first_loaded_name)
             tpm.run("tpm2_evictcontrol", "-C", "o", "-c", PERSISTENT_HANDLE)
-            tpm.run("tpm2_flushcontext", "k1.ctx")
+            tpm.run("tpm2_flushcontext", "-t")
             second_loaded_name = tpm.create_and_persist_key("k2")
             second_name, second_qname, _ = tpm.read_public("k2")
             self.assertEqual(second_name, second_loaded_name)
@@ -176,7 +176,7 @@ class SwtpmPersistentHandleCommandTests(unittest.TestCase):
         with SwtpmSession() as tpm:
             tpm.create_primary()
             first_loaded_name = tpm.create_and_persist_key("k1")
-            tpm.run("tpm2_flushcontext", "k1.ctx")
+            tpm.run("tpm2_flushcontext", "-t")
             tpm.run(
                 "tpm2_create", "-C", PARENT_HANDLE, "-G", "hmac",
                 "-g", "sha256", "-a",
