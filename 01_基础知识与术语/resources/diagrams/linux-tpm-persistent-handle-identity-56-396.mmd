@@ -1,0 +1,14 @@
+flowchart TD
+  A["Registry key record: device binding + NV Name + object Name + Qualified Name + handle"] --> B["TPM Startup"]
+  B --> C["Transient contexts flushed; persistent objects retained"]
+  C --> D["GetCapability + ReadPublic for recorded handle"]
+  D --> E["Compare Name, Qualified Name, public area, hierarchy and device binding"]
+  E --> F{"Exact object match?"}
+  F -->|Yes| G["Use verified persistent object"]
+  F -->|No| H["Enumerate persistent handles and ReadPublic"]
+  H --> I{"Exactly one matching object identity?"}
+  I -->|At new handle| J["Update locator under guard lock + new authenticated registry revision"]
+  I -->|No match| K["KEY_OBJECT_MISSING / HANDLE_REUSED; fail closed"]
+  I -->|Multiple| L["Identity ambiguity; fail closed"]
+  M["TPM2_Clear"] --> N["SPS/EPS persistent objects + non-platform-created NV may be removed"]
+  N --> O["Reprovisioning requires new trust binding / offline migration permit"]

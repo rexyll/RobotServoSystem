@@ -1,0 +1,11 @@
+case_id,scenario,expected_state,local_result,evidence
+56.396-A,TPM2_Startup after transient+persistent object creation,persistent object remains transient object handle flushed,PASS,FakeTPM lifecycle model
+56.396-B,ReadPublic on the registered persistent handle,Name QualifiedName public area and hierarchy all match,PASS,FakeTPM ReadPublic model
+56.396-C,old persistent handle evicted and reused by other key,HANDLE_REUSED fail closed,PASS,FakeTPM handle-slot reuse
+56.396-D,persistent object absent from TPM,KEY_OBJECT_MISSING fail closed,PASS,FakeTPM object inventory
+56.396-E,same object found at a new handle,unique Name+QualifiedName match updates locator only,PASS,FakeTPM relocation model
+56.396-F,same object identity present at multiple handles,DUPLICATE_OBJECT_IDENTITY_AMBIGUOUS,PASS,FakeTPM duplicate inventory
+56.396-G,persistent handle slot already occupied,EvictControl collision does not overwrite existing object,PASS,FakeTPM persistent slot guard
+56.396-H,TPM2_Clear with owner and platform hierarchy assets,owner key and owner NV removed; platform assets retained,PASS,FakeTPM Clear model
+56.396-I,platform-created NV survives but owner HMAC key is gone,registry key still unavailable,PASS,FakeTPM Clear model
+56.396-J,same NV Name fixture on another TPM identity,device binding mismatch rejects reuse,PASS,FakeTPM device-binding model

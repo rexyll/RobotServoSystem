@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.395；最新覆盖 TPM2_Clear、TPM 更换与 EK/设备身份重新绑定、NV platform-created 属性、独立离线恢复授权和 recovery epoch 防重放；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.396；最新覆盖 TPM persistent handle 作为 locator、ReadPublic Name/Qualified Name 核验、handle reuse/relocation 与 Startup 后恢复；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1211,3 +1211,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增独立离线恢复授权模型，绑定旧 snapshot digest、旧 TPM/NV 身份、新 EK/NV/key identity 与 recovery epoch；缺少授权或 permit replay 时拒绝迁移。
 - 所有 TPM behavior 由测试替身模拟，未连接真实 TPM、未执行真实 Clear / attestation / NV 命令。
 - 新增专题报告、测试、CSV、Mermaid 图、检查清单、TPM 官方说明与 SRC-01-1182 至 1184；FRACAS 专项 CI 待验收。
+
+
+## 56.396 TPM persistent handle 定位语义与 object Name 核验
+- persistent handle 只是 TPM NV 对象 locator；对象被 evict 后 handle 可重新分配。普通 Startup 刷新 transient context，但 persistent object 保留。
+- 启动恢复时必须验证 TPM 实际 ReadPublic 的 Name、Qualified Name、public area 和 hierarchy，并另行核对 TPM device identity 与 NV witness。
+- 原 handle 被其他对象占用、对象缺失或同一 identity 多重匹配均 fail closed；唯一匹配对象移动到新 handle 时才允许在 namespace guard 下更新 locator。
+- 本地 Linux / CPython 3.13.5 10/10 通过；FakeTPM 的 Name/QName 和 device identity 是测试替身，不是真实 TPM Name 计算或 EK attestation。
+- 新增专题报告、测试、CSV、Mermaid 图、检查清单和 tpm2-tools 官方说明；来源 SRC-01-1185/1186。
