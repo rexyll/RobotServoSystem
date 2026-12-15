@@ -1,0 +1,11 @@
+case_id,scenario,expected_result,local_result,evidence_level
+56.395-A,normal TPM startup,transient handles flushed while persistent key and NV witness remain verifiable,PASS,TPM fixture model
+56.395-B,TPM2_Clear with owner key and non-platform-created NV,owner key unavailable and NV witness released; no auto recovery,PASS,TPM fixture model following v185 policy
+56.395-C,TPM2_Clear with platform-created NV,platform NV retained but owner-hierarchy HMAC key is unavailable; fail closed,PASS,TPM fixture model
+56.395-D,replacement TPM with new EK identity,old registry rejected despite same revision or copied counter value,PASS,device identity model
+56.395-E,same key material/object-name fixture on a different TPM,EK binding still prevents cross-device acceptance,PASS,cloned-object test model
+56.395-F,offline authorized migration,permit-bound snapshot is re-sealed under new TPM/new key/new NV binding,PASS,offline HMAC authority fixture
+56.395-G,snapshot digest differs from migration permit,migration rejected without consuming recovery epoch,PASS,offline recovery model
+56.395-H,new EK/NV/key binding differs from permit,migration rejected,PASS,offline recovery model
+56.395-I,recovery permit epoch replay,second use rejected by monotonic recovery epoch,PASS,offline recovery model
+56.395-J,old key/witness absent and no offline permit,automatic trust reconstruction refused,PASS,fail-closed model

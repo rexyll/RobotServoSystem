@@ -1,0 +1,17 @@
+flowchart TD
+  A["Registry bound to old TPM EK, NV Name/counter, K2 Name"] --> B{"TPM event"}
+  B -->|Startup| C["Transient handles flushed; persistent objects/NV remain"]
+  C --> D["Reload persistent K2 and verify original binding"]
+  B -->|TPM2_Clear| E["SPS/EPS objects flushed; non-platform-created NV indexes released"]
+  E --> F{"K2 + bound witness both available?"}
+  F -->|Yes| G["Revalidate exact old binding and recover"]
+  F -->|No| H["Automatic recovery fails closed"]
+  B -->|TPM replacement| I["New EK/device identity"]
+  I --> H
+  H --> J{"Trusted one-time offline migration permit?"}
+  J -->|No| K["Preserve snapshot; no automatic rebind"]
+  J -->|Yes| L["Verify old snapshot digest and old/new identity + NV + new key binding"]
+  L --> M{"Permit valid and epoch unused?"}
+  M -->|No| K
+  M -->|Yes| N["Re-seal next revision under new TPM key and new NV witness"]
+  N --> O["Persist migration record; consume recovery epoch"]

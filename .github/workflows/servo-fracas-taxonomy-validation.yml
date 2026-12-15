@@ -2062,3 +2062,17 @@ jobs:
       - name: Test transactional HMAC key rotation, recovery, retention and revocation
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_generation_key_rotation.py
+
+  checkpoint-publisher-lock-generation-tpm-disaster-recovery:
+    name: Checkpoint publisher TPM clear and replacement recovery boundaries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test TPM startup, clear, device replacement and offline recovery permits
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_generation_tpm_recovery.py

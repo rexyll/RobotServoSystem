@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.394；最新覆盖 HMAC key K1→K2 轮换、pending/active/verify-only/revoked 生命周期、prepared-envelope/witness 中断恢复与旧密钥保留撤销策略；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.395；最新覆盖 TPM2_Clear、TPM 更换与 EK/设备身份重新绑定、NV platform-created 属性、独立离线恢复授权和 recovery epoch 防重放；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1203,3 +1203,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 本地 Linux 10/10 通过；py_compile 与 ResourceWarning 严格模式通过。
 - TPM2_ObjectChangeAuth 仅改变对象 authorization，不替代 HMAC key material；真实轮换应创建新 keyed-hash object 并采用 TPM 返回的新 Name。未连接真实 TPM。
 - 新增报告、测试、CSV、Mermaid 图、检查清单、TPM key lifecycle 来源说明及 SRC-01-1180/1181；FRACAS 专项 CI 待验收。
+
+
+## 56.395 TPM2_Clear / TPM 更换与 registry 灾难恢复
+- 区分普通 Startup、TPM2_Clear 和 TPM replacement：transient handle 清理、SPS/EPS persistent objects、PPS/platform objects 及 TPMA_NV_PLATFORMCREATE NV index 的生命周期不同。
+- 本地 Linux 10/10 通过：owner key 和 owner-created NV 被 Clear 影响；platform-created NV 可保留但 owner key 丢失时仍 fail closed；TPM replacement / EK mismatch 拒绝自动信任。
+- 新增独立离线恢复授权模型，绑定旧 snapshot digest、旧 TPM/NV 身份、新 EK/NV/key identity 与 recovery epoch；缺少授权或 permit replay 时拒绝迁移。
+- 所有 TPM behavior 由测试替身模拟，未连接真实 TPM、未执行真实 Clear / attestation / NV 命令。
+- 新增专题报告、测试、CSV、Mermaid 图、检查清单、TPM 官方说明与 SRC-01-1182 至 1184；FRACAS 专项 CI 待验收。
