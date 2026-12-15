@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.392；最新覆盖 lock-generation registry 外部单调 revision witness、有效旧快照回滚检测、witness/replace 中断恢复与 TPM NV counter 持久性策略；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.393；最新覆盖 lock-generation registry 的 HMAC-SHA-256 内容认证、key ID/TPM NV Name 与 raw counter 绑定、prepared snapshot 认证及外部 witness 分层防回滚；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1188,3 +1188,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - TCG TPM 2.0 Library Version 185（2026-03-12）确认 TPMA_NV_COUNTER/TPM2_NV_Increment 语义；严格逐次提交应选 TPMA_NV_ORDERLY=CLEAR。TPM raw counter 起值不等于 registry revision，未来 registry v3 应保存 NV Index Name 与 last raw counter value。
 - 仅为 file-backed 逻辑 witness 模型，未连接 TPM 硬件；未修改生产 registry v2、checkpoint publisher 或冻结 Taskplan.md。
 - 新增专题报告、测试脚本、CSV、Mermaid 图、检查清单及 SRC-01-1174/1175；FRACAS 专项 CI 待验收。
+
+
+## 56.393 lock-generation registry HMAC 内容认证与 TPM 密钥保护
+- 为 registry v2 增加研究用 authenticated envelope：HMAC-SHA-256 覆盖 canonical registry、算法、key ID、TPM NV Index Name 与 raw counter binding；prepared snapshot 同样认证。
+- 本地 Linux 11 项测试覆盖同 revision 篡改、prepared 篡改、key/NV identity 绑定、严格 canonical JSON、大消息 1024-byte chunk HMAC 等价性，以及旧的合法 HMAC snapshot 仍需外部 monotonic witness 阻止回放。
+- TPM 规范核验：TPM2_HMAC/Start 的 keyed-hash object 需 sign set / restricted clear；大消息采用 HMAC sequence，TPM v185 保证 SequenceUpdate 至少 1024 octets。
+- 未连接真实 TPM；file-backed key 是测试 fixture，不能作为硬件 key protection 或真实 anti-rollback 证据；不修改生产 registry v2 或 Taskplan.md。

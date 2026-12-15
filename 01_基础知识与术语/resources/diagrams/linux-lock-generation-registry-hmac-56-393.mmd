@@ -1,0 +1,19 @@
+flowchart TD
+  A["Registry v2 snapshot + generation identity inventory"] --> B["Canonical JSON: sorted keys, strict parse, duplicate-key rejection"]
+  B --> C["Bind key ID + TPM NV Index Name + raw counter"]
+  C --> D["Domain-separated HMAC-SHA-256"]
+  D --> E["Authenticated active envelope"]
+  E --> F{"Registry integrity/authentication valid?"}
+  F -->|No| G["Fail closed"]
+  F -->|Yes| H["Compare witness Name and raw counter"]
+  H --> I{"Counter matches active binding?"}
+  I -->|Yes| J["Current snapshot accepted; prepared R+1 remains uncommitted"]
+  I -->|Exactly one ahead| K["Load authenticated prepared envelope"]
+  K --> L{"HMAC + key ID + NV Name/value + next revision + inode inventory all match?"}
+  L -->|No| G
+  L -->|Yes| M["Atomic replace registry + fsync root"]
+  I -->|Behind, gap, wrong Name| G
+  N["Large payload"] --> O["TPM2_HMAC_Start"]
+  O --> P["TPM2_SequenceUpdate in <=1024-byte chunks"]
+  P --> Q["TPM2_SequenceComplete"]
+  Q --> D

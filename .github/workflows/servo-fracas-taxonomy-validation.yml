@@ -2034,3 +2034,17 @@ jobs:
       - name: Test monotonic witness commit ordering, rollback detection and recovery
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_generation_rollback_witness.py
+
+  checkpoint-publisher-lock-generation-registry-hmac:
+    name: Checkpoint publisher lock-generation registry HMAC authentication
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test authenticated snapshots, strict canonicalization and TPM-style chunking
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_generation_registry_hmac.py

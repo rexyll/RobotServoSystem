@@ -1,0 +1,12 @@
+case_id,scenario,expected_result,local_result,evidence_level
+56.393-A,canonical authenticated envelope round-trip,registry schema and HMAC verify with trusted key ID and witness binding,PASS,local Linux file-backed key fixture
+56.393-B,same-revision registry mutation with recomputed plain SHA-256,HMAC verification fails,PASS,local integrity/authentication separation test
+56.393-C,witness Name or raw counter changed without recomputing MAC,HMAC verification fails,PASS,local authenticated witness-binding test
+56.393-D,valid prepared next revision and witness exactly +1,authenticated prepared envelope is promoted and root is fsynced,PASS,local recovery model
+56.393-E,prepared snapshot modified and plain SHA recomputed but HMAC unchanged,fail closed; active revision remains old,PASS,local tamper test
+56.393-F,valid old authenticated envelope replayed after witness advanced,HMAC passes but external witness detects rollback,PASS,local layered protection test
+56.393-G,wrong NV Index Name or witness gap,fail closed,PASS,local witness binding model
+56.393-H,wrong key ID or secret / unknown algorithm / missing tag,fail closed,PASS,local key provider fixture
+56.393-I,duplicate JSON key / non-canonical bytes / NaN,strict parser rejects,PASS,local canonical parser test
+56.393-J,key path replaced with different inode,key provider refuses replacement,PASS,local inode anchor test
+56.393-K,large message chunked at 1024 bytes,HMAC streaming result equals whole-message result,PASS,Python HMAC sequence analogue only
