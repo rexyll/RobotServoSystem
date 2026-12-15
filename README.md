@@ -1039,4 +1039,4 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 子进程完成 O_TMPFILE 写入/fsync、linkat staging 和 renameat2 后，在任何父目录 fsync 前暂停；父进程注入 SIGKILL。
 - 本地 Linux 2/2 通过：最终名仍指向新 inode、staging 已消失、旧 reader fd 仍引用旧 inode；通过 inode/大小/SHA-256 识别已完成发布，摘要篡改后拒绝判定成功。
 - 恢复方可在校验 final 后补做 fsync(directory_fd)。本轮是进程级故障注入，不是掉电持久性测试。
-- 新增专项测试、专题报告、CSV、Mermaid 图和恢复清单；FRACAS 专项 CI 待远程验收。
+- 研究资料提交 `cc94eec4fc3a2703545a69f85af7cab530d1d456`；摘要分支测试修正提交 `61587edc138e14179c91aef4242a1cb915a7df57`，确保损坏 payload 长度不变、实际触发 SHA-256 校验。FRACAS Run [49457718716](https://github.com/rexyll/RobotServoSystem/actions/runs/49457718716) 专项 job [152246816459](https://github.com/rexyll/RobotServoSystem/actions/runs/49457718716/job/152246816459) 已创建，当前 queued，尚无远程结论。
