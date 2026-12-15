@@ -1,0 +1,11 @@
+case_id,scenario,expected_result,local_result,evidence_level
+56.394-A,K2 provisioned and prepared but witness unchanged,K1 remains active and prepared K2 is not promoted,PASS,local TestKeyring model
+56.394-B,witness incremented exactly once with valid K2 prepared envelope,promote K2 registry and mark K1 verify-only,PASS,local recovery model
+56.394-C,witness advanced but K2 key unavailable,fail closed without K1 signing fallback,PASS,local missing-key simulation
+56.394-D,old K1 envelope replayed while K1 verify-only,K1 HMAC remains verifiable but external witness detects rollback,PASS,local replay model
+56.394-E,registry replace complete before keyring state reconciliation,reconstruct K2 active and K1 verify-only from authenticated active envelope,PASS,local reconciliation model
+56.394-F,old key revocation before retention deadline,refuse revocation; revoke only after retention policy completion,PASS,local lifecycle policy
+56.394-G,unknown key ID or reuse existing K1 Name,refuse pending key registration/rotation,PASS,local key identity model
+56.394-H,prepared envelope key ID changed without recomputing HMAC,fail closed and keep K1 registry,PASS,local MAC integrity test
+56.394-I,verify-only K1 attempted as new active signer,allow verification only; refuse new rotation to K1,PASS,local lifecycle policy
+56.394-J,wrong NV Index Name or witness gap,fail closed,PASS,local witness binding model

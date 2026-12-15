@@ -1,0 +1,16 @@
+flowchart TD
+  A["K1 active; registry R; NV counter C"] --> B["Provision new keyed-hash object K2; obtain TPM-returned Name"]
+  B --> C["Register K2 pending; keep K1 active"]
+  C --> D["Prepare registry R+1 envelope signed by K2; bind same NV Name, counter C+1"]
+  D --> E["fsync prepared envelope + required directory"]
+  E --> F{"Increment/read-back NV counter"}
+  F -->|Still C| G["Prepare not committed; keep K1 active; K2 pending"]
+  F -->|Exactly C+1| H["Atomically replace registry with K2 envelope"]
+  F -->|Name mismatch / gap / ambiguous| I["Fail closed; never decrement or fall back to K1 signing"]
+  H --> J["fsync registry root"]
+  J --> K["Reconcile keyring from authenticated registry"]
+  K --> L["K2 active; K1 verify-only"]
+  L --> M["Retention window expires; inventory old snapshots/backups"]
+  M --> N{"No remaining K1 verification dependency?"}
+  N -->|No| O["Keep K1 verify-only"]
+  N -->|Yes| P["Revoke K1"]
