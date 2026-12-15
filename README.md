@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.397；最新覆盖 swtpm/tpm2-tools 命令级 Startup、EvictControl、ReadPublic、persistent handle reuse 与槽位冲突验证；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.398；最新覆盖 swtpm TPM NV Counter 的 8-byte/NT=counter、ORDERLY=CLEAR、increment/auth/restart 与 undefine/redefine 防回滚验证；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1226,3 +1226,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 验证 Startup 清除 transient handles、persistent object 仍可读且 Name 稳定；evict 后同一个 numeric handle 可被另一个 object 重用但 Name/QName 改变；已占用槽位拒绝覆盖。
 - 本地容器缺少 swtpm/tpm2-tools，py_compile 通过、命令级 3 项本地 skip；CI Ubuntu 24.04 安装依赖并设置 REQUIRE_SWTPM=1 强制运行。软件模拟器不是实机 TPM/HIL。
 - 新增专题报告、集成测试、CSV、流程图、检查清单、官方说明与 SRC-01-1187–1190。
+
+
+## 56.398 swtpm TPM NV Counter revision witness 命令级验证
+- 新增 swtpm/tpm2-tools NV 命令级测试：8-byte nt=counter、TPMA_NV_ORDERLY CLEAR、increment exact +1、错误 auth 不递增、ordinary index 拒绝 increment、Shutdown/Startup + simulator process restart 值保持，以及 undefine/redefine 防回滚。
+- 本地环境未安装 swtpm/tpm2-tools/TCTI；本地命令级测试按依赖缺失 skip，不宣称已通过。FRACAS Ubuntu 24.04 job 安装依赖并设 REQUIRE_SWTPM=1，缺依赖或 skip 会失败。
+- swtpm/libtpms 仅为软件模拟器，不等价于物理 TPM 掉电、NV endurance、EK attestation 或硬件防篡改测试。
+- 新增专题报告、测试脚本、CSV、Mermaid 图、检查清单、官方来源说明及 SRC-01-1192/1193。

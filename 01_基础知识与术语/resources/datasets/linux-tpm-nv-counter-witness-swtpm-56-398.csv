@@ -1,0 +1,7 @@
+case_id,scenario,expected_result,evidence,local_status
+56.398-A,counter index definition,8-byte nt=counter and orderly CLEAR,TPM2_NV_Define plus NV_ReadPublic,not run locally: swtpm tools missing
+56.398-B,exact increments,each successful TPM2_NV_Increment advances logical value by exactly 1,TPM2_NV_Increment plus TPM2_NV_Read,not run locally: swtpm tools missing
+56.398-C,wrong index authorization,increment fails and counter remains unchanged,TPM2_NV_Increment with bad auth then authenticated read,not run locally: swtpm tools missing
+56.398-D,ordinary index increment rejection,non-counter index rejects increment and payload stays unchanged,TPM2_NV_Write then TPM2_NV_Increment and NV_Read,not run locally: swtpm tools missing
+56.398-E,orderly simulator restart,counter value survives Shutdown/Startup and swtpm process restart,TPM2_Shutdown(CLEAR), restart same state, TPM2_Startup(CLEAR),not run locally: swtpm tools missing
+56.398-F,undefine/redefine anti-rollback,recreated counter first increment exceeds prior historical maximum,TPM2_NV_Undefine / NV_Define / NV_Increment / NV_Read,not run locally: swtpm tools missing

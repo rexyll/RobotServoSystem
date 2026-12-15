@@ -1,0 +1,14 @@
+flowchart TD
+  A["Start isolated swtpm state"] --> B["TPM2_Startup(CLEAR)"]
+  B --> C["TPM2_NV_Define: size=8, NT=counter"]
+  C --> D["TPMA_NV_ORDERLY=CLEAR"]
+  D --> E["TPM2_NV_Increment"]
+  E --> F["TPM2_NV_Read: decode unsigned big-endian 64-bit"]
+  F --> G{"Counter exactly +1?"}
+  G -->|No| H["Fail closed; do not advance registry"]
+  G -->|Yes| I["Commit prepared authenticated registry snapshot"]
+  I --> J["Update witness before registry replace"]
+  J --> K["Restart simulator with same state"]
+  K --> L["Read counter; verify no rollback"]
+  L --> M["NV_Undefine / NV_Define test"]
+  M --> N["New first increment must exceed historical maximum"]
