@@ -1,0 +1,4 @@
+case_id,recovery_state,stage_state,final_state,decision,local_result,evidence_level
+56.379-A,final link exists but final directory fsync EIO,verified durable stage and same inode,final same inode/hash,retry final sync then unlink stage and sync staging dir,PASS,local Linux SIGKILL plus synthetic EIO
+56.379-B,final path absent in synthetic recovery namespace,verified durable stage,missing,recreate linkat final then sync final and clean stage,PASS,synthetic namespace outcome after publisher SIGKILL
+56.379-C,final name claimed by unrelated inode,verified durable stage,unrelated final inode,collision preserve both and fail closed,PASS,local Linux collision recovery

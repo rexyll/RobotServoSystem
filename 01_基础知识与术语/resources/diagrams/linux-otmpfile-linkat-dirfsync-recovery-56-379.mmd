@@ -1,0 +1,17 @@
+flowchart TD
+  A["O_TMPFILE write + fsync(file fd)"] --> B["linkat creates durable staging name"]
+  B --> C["fsync(staging directory)"]
+  C --> D["linkat(stage, final) creates second name"]
+  D --> E["Inject final-directory fsync EIO"]
+  E --> F["Keep stage + final; final sync pending"]
+  F --> G["Recovery lock + verify stage transaction"]
+  G --> H{"Final state"}
+  H -->|Same inode and hash| I["Retry fsync(final directory)"]
+  H -->|Missing| J["Retry linkat(stage, final)"]
+  J --> I
+  H -->|Different inode| K["Collision: preserve both, fail closed"]
+  I --> L{"Final directory sync succeeds?"}
+  L -->|No| M["Keep both names and retry later"]
+  L -->|Yes| N["unlink(stage)"]
+  N --> O["fsync(staging directory)"]
+  O --> P["Final retained; stage cleanup complete"]
