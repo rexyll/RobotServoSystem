@@ -994,3 +994,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增独立 Linux 测试：自动选择 O_TMPFILE-capable 源 mount 与不同 st_dev 目标 mount；验证 linkat 返回 EXDEV、匿名 inode 仍可读且 st_nlink=0、目标目录不产生项。
 - 验证同一 fd 可在源 mount 内重试发布成功；若 EXDEV 后关闭最后一个 fd，未发布 inode 随之丢弃。
 - 新增专题报告、测试脚本、CSV、流程图、审计清单、man-pages 来源登记及 FRACAS job；未修改生产 publisher、checkpoint schema、锁协议或伺服算法。
+
+
+## 56.368 O_TMPFILE/linkat 跨文件系统 EXDEV — CI 实际验收
+- 提交 [d43eafc68dda6e576d623b452f1521d2f28d882d](https://github.com/rexyll/RobotServoSystem/commit/d43eafc68dda6e576d623b452f1521d2f28d882d) 的专项 job [152234988207](https://github.com/rexyll/RobotServoSystem/actions/runs/49454209448/job/152234988207) success：3/3 tests OK。
+- Safety Audit Run [#49454209334](https://github.com/rexyll/RobotServoSystem/actions/runs/49454209334) success。
+- FRACAS 总 workflow [#49454209448](https://github.com/rexyll/RobotServoSystem/actions/runs/49454209448) 在记录时仍有其它并行 jobs 运行/排队；仅宣告 56.368 专项 job 通过。
