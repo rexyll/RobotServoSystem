@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.388；最新覆盖 active-generation manifest 替换前/后的 SIGKILL 中断窗口、恢复时身份核验与 orphan generation 保留；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.389；最新覆盖旧 lock generation 在 namespace LOCK_EX 下的 quarantine 隔离、active/sidecar/quarantine inode 锚定、有限删除与幂等恢复；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1155,3 +1155,11 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - rename 后中断：active manifest 指向 generation 2；恢复方核验 directory/sidecar dev/inode 后补做 root directory fsync，不回退旧 generation。
 - 本地 Linux 4/4 通过；EIO 为合成注入，未模拟 kernel crash/journal replay/掉电。
 - 新增专题报告、测试脚本、CSV、Mermaid 图和恢复清单。
+
+
+## 56.389 immutable lock generation 安全回收与 quarantine 恢复
+- 旧 generation 仅在 namespace LOCK_EX、active manifest/active directory/sidecar 身份通过校验、候选 generation 低于 active、候选 sidecar 可取得 LOCK_EX 时才允许回收。
+- 使用锚定 quarantine dirfd + renameat2(RENAME_NOREPLACE) 先隔离，再同步 root/quarantine 目录；隔离后只允许删除固定 sidecar 内容，额外文件或 symlink 保留，不递归遍历。
+- 中断后通过 active manifest、quarantine inode 与可信 generation inventory 幂等恢复；ALREADY_CLEANED 需确认源/隔离两路径均不存在。
+- 本地 Linux 9/9 测试通过；隔离中间态由确定性测试构造，不代表真实 kernel crash/journal replay 或掉电恢复。
+- 新增专题报告、测试脚本、CSV、Mermaid 图与审计清单。

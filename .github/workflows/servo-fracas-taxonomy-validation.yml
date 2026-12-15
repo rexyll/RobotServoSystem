@@ -1978,3 +1978,17 @@ jobs:
       - name: Test manifest rotation SIGKILL windows and recovery
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_namespace_rotation_recovery.py
+
+  checkpoint-publisher-lock-generation-quarantine-gc:
+    name: Checkpoint publisher immutable lock-generation quarantine GC
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test safe generation retirement and quarantine recovery
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_generation_gc.py

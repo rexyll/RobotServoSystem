@@ -1,0 +1,10 @@
+case_id,scenario,expected_state,decision,local_result,evidence_level
+56.389-A,retire generation 1 when active is generation 2,old generation quarantined then exact sidecar removal,GENERATION_RETIRED,PASS,local Linux dirfd and renameat2
+56.389-B,attempt collect active generation 2 or orphan generation 3,all entries stay in root,ACTIVE_OR_NEWER_PRESERVE,PASS,local Linux generation manifest model
+56.389-C,interruption after quarantine rename,quarantine item persists and can resume,recovery removes it; next run ALREADY_CLEANED,PASS,deterministic intermediate-state test
+56.389-D,old generation name replaced by different inode,decoy remains in root,identity mismatch fail closed,PASS,local Linux inode replacement test
+56.389-E,worker holds namespace LOCK_SH,old generation remains in place,BLOCKED_BY_ACTIVE_WORKER,PASS,local Linux flock test
+56.389-F,quarantine path replaced by different directory inode,decoy quarantine untouched,quarantine anchor mismatch fail closed,PASS,local Linux dirfd anchor test
+56.389-G,sidecar lock remains held,old generation remains in place,GENERATION_LOCK_BUSY,PASS,local Linux flock test
+56.389-H,unexpected symlink in generation,whole directory retained in quarantine,UNEXPECTED_CONTENTS_PRESERVE; no symlink traversal,PASS,local Linux no-follow inventory test
+56.389-I,active manifest directory replaced,active generation not trusted,fail closed before moving old generation,PASS,local Linux active-inode mismatch test

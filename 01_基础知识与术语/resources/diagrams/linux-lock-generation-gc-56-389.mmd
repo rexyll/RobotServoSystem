@@ -1,0 +1,19 @@
+flowchart TD
+  A["GC opens stable namespace guard"] --> B["Acquire LOCK_EX"]
+  B --> C{"Any worker holds LOCK_SH?"}
+  C -->|Yes| D["BLOCKED_BY_ACTIVE_WORKER; no mutation"]
+  C -->|No| E["Read active manifest"]
+  E --> F["Verify active directory + sidecar inode"]
+  F --> G["Candidate generation must be older than active"]
+  G --> H["Verify candidate dir inode + sidecar inode + sidecar flock free"]
+  H --> I["Open anchored quarantine dirfd and verify inode"]
+  I --> J["renameat2(RENAME_NOREPLACE) old generation into quarantine"]
+  J --> K["fsync root dir + quarantine dir"]
+  K --> L["Reopen quarantine object and verify exact identity/content set"]
+  L --> M{"Only expected sidecar present?"}
+  M -->|No| N["Preserve quarantine evidence; no recursive delete"]
+  M -->|Yes| O["unlink sidecar; rmdir generation"]
+  O --> P["fsync quarantine dir; retirement complete"]
+  K --> Q["Interrupted after quarantine"]
+  Q --> R["Recovery LOCK_EX + revalidate active/quarantine/inventory"]
+  R --> L
