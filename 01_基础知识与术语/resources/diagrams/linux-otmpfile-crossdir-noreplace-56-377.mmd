@@ -1,0 +1,11 @@
+flowchart TD
+  A["Two publishers create O_TMPFILE candidates"] --> B["write + fsync(file fd)"]
+  B --> C["linkat unique staging names"]
+  C --> D["fsync(staging directory)"]
+  D --> E["Both call renameat2(RENAME_NOREPLACE) for same final"]
+  E --> F{"Kernel arbitration"}
+  F -->|Winner| G["rename succeeds; final points to winner inode"]
+  F -->|Loser| H["EEXIST; loser stage remains"]
+  G --> I["fsync(final directory) and staging directory"]
+  H --> J["Preserve loser candidate for generation policy / audit"]
+  J --> K["Retry only under a distinct authorized name or explicit cleanup policy"]

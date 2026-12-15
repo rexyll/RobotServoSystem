@@ -1810,3 +1810,17 @@ jobs:
       - name: Test stale staging alias verification and safe cleanup
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_crossdir_source_sync_recovery.py
+
+  checkpoint-publisher-otmpfile-crossdir-noreplace-concurrency:
+    name: Checkpoint publisher O_TMPFILE cross-directory RENAME_NOREPLACE
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test EEXIST preservation and concurrent no-overwrite publishers
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_crossdir_noreplace.py

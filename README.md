@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.376；最新覆盖跨目录 rename 后源目录 fsync 失败时的 stale staging alias 同 inode 校验、去重清理与 fail-closed 恢复；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.377；最新覆盖跨目录 RENAME_NOREPLACE 的 EEXIST 冲突、stage 保留与并发 publisher 单赢家仲裁；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1068,3 +1068,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 同 dev/inode、size、SHA-256 的 alias 只 unlink 并同步源目录；不同 inode/摘要不符的候选保留；final 摘要不符时不清理 stage。
 - 本地 Linux 3/3 通过。stale alias 通过硬链接合成，用于测试恢复判定，不是实际掉电/journal replay。
 - 新增报告、测试、CSV、Mermaid 图和审计清单。
+
+
+## 56.377 跨目录 RENAME_NOREPLACE 冲突与并发仲裁
+- final 已存在时，renameat2(RENAME_NOREPLACE) 返回 EEXIST，旧 final 不变，候选 stage 保留并可按授权策略重试。
+- 两个 publisher 并发争抢同一个空 final 名，内核仲裁后恰好一个成功、另一个 EEXIST；失败者 staging 保留。
+- 本地 Linux 2/2 通过。仅验证本地同挂载文件系统；NFS RPC 不确定提交不在测试范围。
+- 新增报告、测试脚本、CSV、Mermaid 图、检查清单，并扩展 SRC-01-1166 来源登记。

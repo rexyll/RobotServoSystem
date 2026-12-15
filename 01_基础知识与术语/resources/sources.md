@@ -1800,7 +1800,7 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1165 — Linux man-pages: `mount_namespaces(7)`.** https://man7.org/linux/man-pages/man7/mount_namespaces.7.html。访问日期：2026-12-15。相关内容：mount namespace 隔离进程可见的 mounts；新 namespace 内的 mount 变化与其他 namespace 隔离；使用 MS_PRIVATE/MS_SLAVE 控制传播。E1（Linux man-pages）。
 
 
-- **SRC-01-1166 — Linux man-pages: `rename(2)` / `renameat2(2)`.** https://man7.org/linux/man-pages/man2/renameat2.2.html。访问日期：2026-12-15。相关内容：rename 可在目录间移动文件；newpath 已存在时普通 rename 原子替换，打开的旧文件描述符不受影响；renameat2(flags=0) 等价 renameat；跨目录 rename 会修改源、目标父目录项，原子运行时名称切换不等同于两个目录项的持久性同步。RENAME_NOREPLACE 在目标存在时返回 EEXIST 且需要底层文件系统支持。E1（Linux man-pages）。
+- **SRC-01-1166 — Linux man-pages: rename(2)/renameat2(2).** https://man7.org/linux/man-pages/man2/renameat2.2.html。访问日期：2026-12-15。相关内容：renameat2 的 RENAME_NOREPLACE 不覆盖目标，目标已存在返回 EEXIST；该 flag 需底层文件系统支持，不支持时可能返回 EINVAL；跨目录 rename 在本地同挂载文件系统中修改两个父目录；NFS 上 RPC 失败不保证服务端没有执行 rename，必须做最终状态核验。E1（Linux man-pages，检索核验 2026-12-15）。
 - **SRC-01-1167 — Linux man-pages: `fsync(2)`.** https://man7.org/linux/man-pages/man2/fsync.2.html。访问日期：2026-12-15。相关内容：fsync 文件 fd 同步文件数据与元数据，但不保证父目录中的对应目录项已持久化；目录项需对目录 fd 单独 fsync。跨目录 rename 修改源与目标两个父目录，本任务分别同步两个 dirfd；目标优先、源后是应用恢复策略而非 man-pages 规定的固定顺序。成功返回 0，错误返回 -1 并设置 errno；EIO 表示同步 I/O 错误，ENOSPC 表示同步时空间耗尽。E1（Linux man-pages）。
 
 - **SRC-01-1168 — Linux man-pages: `linkat(2)`.** https://man7.org/linux/man-pages/man2/linkat.2.html。访问日期：2026-12-15。相关内容：`AT_SYMLINK_FOLLOW` 可通过 `/proc/self/fd/<fd>` 为 fd 指向的对象建立链接；`linkat` 成功后目标目录项引用该文件对象；目标名已存在时返回 EEXIST。E1（Linux man-pages）。

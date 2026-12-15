@@ -1,0 +1,3 @@
+case_id,scenario,expected_errno,final_result,staging_result,local_result,evidence_level
+56.377-A,final already exists,EEXIST,old final inode and bytes unchanged,candidate stage remains and can retry under authorized alternate name,PASS,local Linux RENAME_NOREPLACE
+56.377-B,two publishers race same absent final,one success plus one EEXIST,exactly winner payload/inode is final,loser stage remains and winner stage disappears,PASS,local Linux threaded syscall race
