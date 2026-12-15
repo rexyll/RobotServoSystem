@@ -1,0 +1,15 @@
+flowchart TD
+  A["O_TMPFILE: write payload + fsync(file fd)"] --> B["linkat(fd, stage)"]
+  B --> C["fsync(staging directory)"]
+  C --> D["linkat(stage, final): no-overwrite final creation"]
+  D --> E{"Target name exists?"}
+  E -->|Yes| F["EEXIST; final unchanged; stage retained"]
+  E -->|No| G["Success: stage + final are two names for same inode"]
+  G --> H["Verify dev/inode, size, SHA-256 and transaction"]
+  H --> I["fsync(final directory)"]
+  I --> J{"Final sync succeeds?"}
+  J -->|No| K["Keep both names; recover and verify"]
+  J -->|Yes| L["unlink(stage)"]
+  L --> M["fsync(staging directory)"]
+  M --> N["Final remains; staging alias removed"]
+  D --> O["Concurrent publisher race: one succeeds, other EEXIST"]

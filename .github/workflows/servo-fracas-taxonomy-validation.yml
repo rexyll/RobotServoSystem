@@ -1824,3 +1824,17 @@ jobs:
       - name: Test EEXIST preservation and concurrent no-overwrite publishers
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_crossdir_noreplace.py
+
+  checkpoint-publisher-otmpfile-linkat-noreplace-fallback:
+    name: Checkpoint publisher O_TMPFILE linkat no-overwrite fallback
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test hard-link no-overwrite publication, EEXIST and concurrent publishers
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_linkat_noreplace_fallback.py

@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.377；最新覆盖跨目录 RENAME_NOREPLACE 的 EEXIST 冲突、stage 保留与并发 publisher 单赢家仲裁；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.378；最新覆盖 linkat(stage, final) 的 no-overwrite 硬链接发布备选、EEXIST 与 staging 双名字清理语义；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1075,3 +1075,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 两个 publisher 并发争抢同一个空 final 名，内核仲裁后恰好一个成功、另一个 EEXIST；失败者 staging 保留。
 - 本地 Linux 2/2 通过。仅验证本地同挂载文件系统；NFS RPC 不确定提交不在测试范围。
 - 新增报告、测试脚本、CSV、Mermaid 图、检查清单，并扩展 SRC-01-1166 来源登记。
+
+
+## 56.378 linkat(stage, final) no-overwrite 发布备选
+- 验证 linkat 在 final 已存在时返回 EEXIST、不覆盖 final 且保留 stage；final 不存在时创建与 stage 同 inode 的第二个名字。
+- final 目录 fsync 成功后再 unlink stage 并 fsync staging 目录；并发场景中两个 publisher 同时 link 到同一个 final，内核只允许一个成功，另一个 EEXIST。
+- 本地 Linux 3/3 通过；只适用于支持硬链接、同一 mounted filesystem 的合规文件对象，不能当作 RENAME_NOREPLACE 的通用替代。
+- 新增专题报告、测试、CSV、Mermaid 图、审计清单；扩展 SRC-01-1168 来源。

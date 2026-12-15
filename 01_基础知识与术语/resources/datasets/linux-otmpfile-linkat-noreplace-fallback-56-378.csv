@@ -1,0 +1,4 @@
+case_id,scenario,expected_result,link_count_after_operation,stage_state,final_state,local_result,evidence_level
+56.378-A,final already exists,EEXIST without overwrite,stage remains one link,retained,old final unchanged,PASS,local Linux linkat
+56.378-B,final absent and link succeeds,final and stage same dev inode,2 before cleanup then 1,removed only after final dir fsync,final retains payload,PASS,local Linux hard-link publication
+56.378-C,two publishers race same final,one success and one EEXIST,winner stage inode has 2 links and loser 1,winner stage cleaned after final sync; loser stage kept,final matches winner,PASS,local threaded linkat race
