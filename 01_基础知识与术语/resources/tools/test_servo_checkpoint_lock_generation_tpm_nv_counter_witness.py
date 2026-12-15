@@ -154,8 +154,11 @@ class SwtpmNVRevisionWitnessTests(unittest.TestCase):
             tpm.define_counter()
             text = tpm.nv_public_text()
             lower = text.lower()
-            self.assertIn(COUNTER_INDEX.lower(), lower,
-                          "nvreadpublic did not list the counter index")
+            display_handle = f"0x{int(COUNTER_INDEX, 16):x}".lower()
+            self.assertTrue(
+                COUNTER_INDEX.lower() in lower or display_handle in lower,
+                "nvreadpublic did not list the counter index"
+            )
             attrs_lines = [
                 line.lower() for line in text.splitlines()
                 if "friendly:" in line and ("nt=" in line or "counter" in line)
@@ -166,7 +169,7 @@ class SwtpmNVRevisionWitnessTests(unittest.TestCase):
             self.assertNotRegex(attrs, r"\borderly\b",
                                 "revision witness must not set TPMA_NV_ORDERLY")
             handle_block = re.search(
-                rf"(?ms)^\s*{re.escape(COUNTER_INDEX)}:\s*(.*?)(?=^\s*0x[0-9a-fA-F]+:|\Z)",
+                rf"(?ms)^\s*{re.escape(display_handle)}:\s*(.*?)(?=^\s*0x[0-9a-fA-F]+:|\Z)",
                 text
             )
             self.assertIsNotNone(handle_block, f"no metadata block for {COUNTER_INDEX}: {text}")
