@@ -1696,3 +1696,18 @@ jobs:
       - name: Test EXDEV, anonymous inode survival, same-mount retry and close
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_crossfs.py
+
+
+  checkpoint-publisher-otmpfile-bind-mount-exdev:
+    name: Checkpoint publisher O_TMPFILE same-device bind-mount EXDEV
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test same st_dev, distinct mount IDs and linkat EXDEV in private namespace
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_bind_mount.py

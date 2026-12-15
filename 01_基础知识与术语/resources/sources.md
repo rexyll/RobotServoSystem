@@ -1794,3 +1794,7 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 - **SRC-01-1162 — Linux man-pages: `linkat(2)`.** https://man7.org/linux/man-pages/man2/linkat.2.html。访问日期：2026-12-15。相关内容：`EXDEV` 表示 oldpath/newpath 不在同一个 mounted filesystem；即使同一 filesystem 被 mount 到多个位置，跨不同 mount 也不能创建 hard link；NFS 服务器完成操作后连接中断时返回码可能无法准确反映是否完成。E1（Linux man-pages）。
 - **SRC-01-1163 — Linux man-pages: `open(2)`.** https://man7.org/linux/man-pages/man2/open.2.html。访问日期：2026-12-15。相关内容：`O_TMPFILE` 在 path 指定目录的 filesystem 中创建匿名 inode；不带 O_EXCL 时可用 linkat 发布；最后一个 fd 关闭且没有名称时数据丢弃。E1（Linux man-pages）。
+
+
+- **SRC-01-1164 — Linux man-pages: `mount(2)`.** https://man7.org/linux/man-pages/man2/mount.2.html。访问日期：2026-12-15。相关内容：`MS_BIND` 将目录树在同一目录层级的另一挂载点再次暴露；`MS_PRIVATE` 使 mount/unmount 事件不向外传播；`MS_REC` 将传播属性递归应用。E1（Linux man-pages）。
+- **SRC-01-1165 — Linux man-pages: `mount_namespaces(7)`.** https://man7.org/linux/man-pages/man7/mount_namespaces.7.html。访问日期：2026-12-15。相关内容：mount namespace 隔离进程可见的 mounts；新 namespace 内的 mount 变化与其他 namespace 隔离；使用 MS_PRIVATE/MS_SLAVE 控制传播。E1（Linux man-pages）。

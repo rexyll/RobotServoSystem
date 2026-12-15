@@ -1,0 +1,2 @@
+case_id,source_mount,destination_mount,expected_st_dev,expected_mnt_id,expected_linkat_errno,expected_inode_state
+56.369-A,source directory mount,bind-mounted alias,same,different,EXDEV,st_nlink=0; same dev/inode; content readable; no target entry

@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.368；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 O_TMPFILE/linkat 跨 mounted filesystem 的 EXDEV、失败后匿名 inode 保留、同 mount 重试及关闭 fd 后的丢弃行为；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.369；最新研究扩展至同一 st_dev、不同 bind mount ID 的 O_TMPFILE/linkat EXDEV 边界；56.368 跨文件系统失败、同 mount 重试及匿名 inode 关闭语义已通过本地与远程专项验证；bind mount 实测依赖私有 mount namespace 权限；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1000,3 +1000,9 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 提交 [d43eafc68dda6e576d623b452f1521d2f28d882d](https://github.com/rexyll/RobotServoSystem/commit/d43eafc68dda6e576d623b452f1521d2f28d882d) 的专项 job [152234988207](https://github.com/rexyll/RobotServoSystem/actions/runs/49454209448/job/152234988207) success：3/3 tests OK。
 - Safety Audit Run [#49454209334](https://github.com/rexyll/RobotServoSystem/actions/runs/49454209334) success。
 - FRACAS 总 workflow [#49454209448](https://github.com/rexyll/RobotServoSystem/actions/runs/49454209448) 在记录时仍有其它并行 jobs 运行/排队；仅宣告 56.368 专项 job 通过。
+
+
+## 56.369 O_TMPFILE/linkat 同一 st_dev、不同 bind mount EXDEV
+- 根据 Linux linkat(2) 与 mount(2) 语义，新增隔离 mount namespace 的 bind-mount 专项探针；比较目录 fd 的 st_dev 与 /proc/self/fdinfo mnt_id，验证 same-device/different-mount 下 linkat 仍返回 EXDEV。
+- 测试会在独立子进程 mount namespace 内执行 MS_PRIVATE 与 bind mount；环境不具备权限时显式 skip，不把 skip 当作通过。
+- 新增探针、专题报告、CSV、流程图、审计清单、mount(2)/mount_namespaces(7)来源登记及 FRACAS 专项 CI job。远程实际运行结果待补录。

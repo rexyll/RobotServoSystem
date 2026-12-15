@@ -1,0 +1,13 @@
+flowchart TD
+    A[Create private mount namespace] --> B[Set MS_PRIVATE propagation]
+    B --> C[Create source directory and bind target]
+    C --> D[Bind mount source onto target]
+    D --> E[Open both directories]
+    E --> F{st_dev equal and mnt_id different?}
+    F -->|No| G[Reject test setup]
+    F -->|Yes| H[Create O_TMPFILE in source mount]
+    H --> I[linkat via procfs fd into bind mount]
+    I --> J{Result}
+    J -->|EXDEV| K[Verify inode unchanged and st_nlink=0]
+    J -->|Success/other errno| L[Fail semantic assertion]
+    K --> M[Unmount inside private namespace and clean up]
