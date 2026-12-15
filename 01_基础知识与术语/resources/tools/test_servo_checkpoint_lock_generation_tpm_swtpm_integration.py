@@ -84,6 +84,9 @@ class SwtpmSession:
             raise
         return self
 
+    def __exit__(self, exc_type: object, exc: object, traceback: object) -> None:
+        self.close()
+
     def close(self) -> None:
         self.stop_server()
         self.temp.cleanup()
