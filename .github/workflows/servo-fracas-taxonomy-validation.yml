@@ -2097,6 +2097,13 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Disable unavailable preconfigured Microsoft apt feed
+        run: |
+          sudo bash -c 'for source_file in /etc/apt/sources.list.d/*; do
+            if [ -f "$source_file" ] && grep -q "packages.microsoft.com" "$source_file"; then
+              rm -f "$source_file"
+            fi
+          done'
       - name: Install swtpm and TPM2 tools
         run: |
           sudo apt-get update
