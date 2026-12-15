@@ -1,0 +1,15 @@
+flowchart TD
+  A["Trusted higher-level root dirfd"] --> B["fstat root/parent anchor"]
+  B --> C["openat(parentfd, lockdir, O_DIRECTORY|O_NOFOLLOW)"]
+  C --> D{"Lock-directory dev/inode matches anchor?"}
+  D -->|No| E["Reject replacement/symlink; no flock"]
+  D -->|Yes| F["Keep verified lockdirfd"]
+  F --> G["openat(lockdirfd, sidecar, O_RDWR|O_NOFOLLOW)"]
+  G --> H["fstat sidecar regular-file identity/owner/mode"]
+  H --> I{"Sidecar inode matches anchor?"}
+  I -->|No| J["Reject split-lock"]
+  I -->|Yes| K["flock(LOCK_EX) on same fd"]
+  K --> L["Recovery critical section"]
+  M["Pathname replaced after dirfd open"] --> N["Pinned dirfd still refers to original directory"]
+  N --> O["New worker resolves replacement"]
+  O --> C

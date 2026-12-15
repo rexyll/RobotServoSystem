@@ -1,0 +1,5 @@
+case_id,pathname_change,expected_anchor,expected_result,evidence
+56.386-A,no directory replacement,parent and lock directory dev inode match,LOCK_ACQUIRED on verified sidecar fd,local Linux
+56.386-B,lock directory replaced by same-content new directory,expected lock directory dev inode mismatch,LOCK_DIRECTORY_IDENTITY_MISMATCH; no split-lock,local Linux same-content decoy
+56.386-C,lock directory replaced by symlink,final-component O_NOFOLLOW,LOCK_DIRECTORY_PATH_REJECTED,local Linux
+56.386-D,parent directory path replaced after parent dirfd opened,pinned parent dirfd and expected identity,fresh pathname resolution rejected; pinned dirfd remains original,local Linux
