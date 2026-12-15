@@ -1,0 +1,17 @@
+flowchart TD
+  A["O_TMPFILE: st_nlink=0"] --> B["write payload + fsync(file fd)"]
+  B --> C["linkat staging name: st_nlink=1"]
+  C --> D{"SIGKILL before renameat2"}
+  D --> E["Kernel closes process fds"]
+  E --> F["Staging directory entry remains"]
+  F --> G["Final name still references old generation"]
+  F --> H["Recovery lock + owner termination check"]
+  H --> I["Open with dirfd + O_NOFOLLOW; fstat identity"]
+  I --> J["Verify transaction metadata, generation, size and SHA-256"]
+  J --> K{"Checks pass and commit is authorized?"}
+  K -->|Yes| L["renameat2(flags=0): final -> new inode"]
+  L --> M["fsync(directory fd) if durability requested"]
+  K -->|No| N["Do not promote; retain/quarantine"]
+  H --> O["Cleanup only after exact identity and policy checks"]
+  O --> P["unlinkat(stage name)"]
+  G --> Q["Old open reader fd keeps old inode"]

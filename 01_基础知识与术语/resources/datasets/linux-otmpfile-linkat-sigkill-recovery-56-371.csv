@@ -1,0 +1,4 @@
+case_id,scenario,fault_injection_point,expected_final,expected_staging,validation_gate,local_result,evidence_level
+56.371-A,SIGKILL then recovery,after linkat before renameat2,old inode then new inode after validated rename,stage persists with same dev ino size payload sha256,owner reaped plus regular file identity and digest,PASS 1/1,local Linux process-kill test
+56.371-B,stale stage cleanup,after linkat and child wait/reap,old final unchanged,removed only after inode type nlink identity and digest checks,owner termination and exact stage identity plus payload digest,PASS 1/1,local Linux process-kill test
+56.371-C,digest mismatch rejection,after linkat and child wait/reap,old final unchanged,suspect stage retained for review,actual sha256 must equal expected generation sha256 before promotion,PASS 1/1,local Linux synthetic corruption test

@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.370；最新覆盖 O_TMPFILE → linkat staging → renameat2 原子替换/RENAME_NOREPLACE 两阶段发布边界；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.371；最新覆盖 O_TMPFILE → linkat staging → renameat2 两阶段发布的 SIGKILL 遗留、校验恢复与安全清理边界；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1026,3 +1026,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - FRACAS Run [#49455780746](https://github.com/rexyll/RobotServoSystem/actions/runs/49455780746) 专项 job [152240311214](https://github.com/rexyll/RobotServoSystem/actions/runs/49455780746/job/152240311214) success；Ubuntu / CPython 3.x，`Ran 3 tests`、`OK`。
 - Safety Audit Run [#49455780719](https://github.com/rexyll/RobotServoSystem/actions/runs/49455780719) success：2/2 jobs。
 - FRACAS 总 workflow 仍有其他作业排队/运行；本记录仅确认 56.370 专项 job 通过。
+
+
+## 56.371 O_TMPFILE/linkat staging 的 SIGKILL 崩溃窗口与恢复
+- 子进程在 O_TMPFILE payload 写入并 fsync、linkat staging 成功后暂停；父进程在 renameat2 前发送 SIGKILL 并 wait/reap。
+- 本地 Linux 3/3 测试通过：stage inode/内容/SHA-256 保留、final 旧 inode 不变；校验后可显式 rename 恢复；失主进程回收后可按精确 inode/摘要清理；摘要不匹配则拒绝提升并保留现场。
+- 新增专项测试、报告、CSV、Mermaid 图、审计清单和 SRC-01-1168/1169 来源登记。
+- 仅验证用户进程 SIGKILL，不代表 kernel crash 或掉电持久性；未修改生产 publisher、checkpoint schema、锁协议或伺服算法。
