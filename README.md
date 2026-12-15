@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.369；最新研究扩展至同一 st_dev、不同 bind mount ID 的 O_TMPFILE/linkat EXDEV 边界；56.368 跨文件系统失败、同 mount 重试及匿名 inode 关闭语义已通过本地与远程专项验证；bind mount 实测依赖私有 mount namespace 权限；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.370；最新覆盖 O_TMPFILE → linkat staging → renameat2 原子替换/RENAME_NOREPLACE 两阶段发布边界；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1006,3 +1006,12 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 根据 Linux linkat(2) 与 mount(2) 语义，新增隔离 mount namespace 的 bind-mount 专项探针；比较目录 fd 的 st_dev 与 /proc/self/fdinfo mnt_id，验证 same-device/different-mount 下 linkat 仍返回 EXDEV。
 - 测试会在独立子进程 mount namespace 内执行 MS_PRIVATE 与 bind mount；环境不具备权限时显式 skip，不把 skip 当作通过。
 - 新增探针、专题报告、CSV、流程图、审计清单、mount(2)/mount_namespaces(7)来源登记及 FRACAS 专项 CI job。远程实际运行结果待补录。
+
+
+## 56.369 O_TMPFILE/linkat same-device bind-mount EXDEV — CI 实际验收
+- FRACAS Run [#49454604967](https://github.com/rexyll/RobotServoSystem/actions/runs/49454604967) 专项 job [152236325530](https://github.com/rexyll/RobotServoSystem/actions/runs/49454604967/job/152236325530) success；测试用例 `test_same_device_distinct_bind_mounts_reject_linkat_with_exdev` 明确执行成功，非 skip。
+- 在私有 mount namespace 内建立 bind mount，验证目录 fd 的 st_dev 相同、mount ID 不同；linkat 返回 EXDEV，源匿名 inode保持 st_nlink=0。
+
+## 56.370 O_TMPFILE → linkat staging → renameat2 原子发布
+- 新增 Linux 专项测试：staging 中间名称可见、renameat2(flags=0) 原子替换、旧 reader fd 保持旧 inode、RENAME_NOREPLACE EEXIST 与重试、30 次替换期间并发读者只观察完整 generation。
+- 本地测试 3/3 通过；新增专题报告、CSV、流程图、审计清单、rename(2)/fsync(2)来源登记及 FRACAS 专项 job。未将运行时原子性等同于崩溃持久性。

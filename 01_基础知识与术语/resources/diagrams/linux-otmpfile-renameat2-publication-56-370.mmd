@@ -1,0 +1,13 @@
+flowchart TD
+    A[Create O_TMPFILE anonymous inode] --> B[Write payload and fsync file fd]
+    B --> C[linkat to unique staging name]
+    C --> D[Staging name visible; final name still old]
+    D --> E{Publish policy}
+    E -->|Replace| F[renameat2 flags=0]
+    E -->|Do not overwrite| G[renameat2 RENAME_NOREPLACE]
+    F --> H[Final name atomically references new inode]
+    G -->|Final exists| I[EEXIST; old final and stage remain]
+    G -->|Final absent| H
+    H --> J[Stage name disappears]
+    H --> K[Old open fd still references old inode]
+    H --> L[Directory fsync required for directory-entry durability]

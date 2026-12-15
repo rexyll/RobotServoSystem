@@ -1711,3 +1711,18 @@ jobs:
       - name: Test same st_dev, distinct mount IDs and linkat EXDEV in private namespace
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_bind_mount.py
+
+
+  checkpoint-publisher-otmpfile-renameat2-atomic-publication:
+    name: Checkpoint publisher O_TMPFILE staging and renameat2 atomic publication
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test O_TMPFILE staging, atomic replace, NOREPLACE and concurrent readers
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_rename_publish.py

@@ -1798,3 +1798,7 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 - **SRC-01-1164 — Linux man-pages: `mount(2)`.** https://man7.org/linux/man-pages/man2/mount.2.html。访问日期：2026-12-15。相关内容：`MS_BIND` 将目录树在同一目录层级的另一挂载点再次暴露；`MS_PRIVATE` 使 mount/unmount 事件不向外传播；`MS_REC` 将传播属性递归应用。E1（Linux man-pages）。
 - **SRC-01-1165 — Linux man-pages: `mount_namespaces(7)`.** https://man7.org/linux/man-pages/man7/mount_namespaces.7.html。访问日期：2026-12-15。相关内容：mount namespace 隔离进程可见的 mounts；新 namespace 内的 mount 变化与其他 namespace 隔离；使用 MS_PRIVATE/MS_SLAVE 控制传播。E1（Linux man-pages）。
+
+
+- **SRC-01-1166 — Linux man-pages: `rename(2)` / `renameat2(2)`.** https://man7.org/linux/man-pages/man2/renameat2.2.html。访问日期：2026-12-15。相关内容：newpath 已存在时普通 rename 原子替换；打开的旧文件描述符不受影响；renameat2(flags=0) 等价 renameat；RENAME_NOREPLACE 在目标存在时返回 EEXIST，且需要底层文件系统支持；远程 NFS 可能出现服务端已执行但客户端收到失败的情况。E1（Linux man-pages）。
+- **SRC-01-1167 — Linux man-pages: `fsync(2)`.** https://man7.org/linux/man-pages/man2/fsync.2.html。访问日期：2026-12-15。相关内容：fsync 文件 fd 同步文件数据与元数据，但不能保证父目录中对应目录项已经持久化；目录项需要对目录 fd 单独 fsync。E1（Linux man-pages）。

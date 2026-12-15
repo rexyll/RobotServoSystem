@@ -1,0 +1,6 @@
+case_id,operation,old_final_before,new_final_after,stage_after,expected_result
+56.370-A,O_TMPFILE create,old file,old file,absent,anonymous inode has no pathname
+56.370-B,linkat to staging,old file,old file,new inode under staging,stage visible before final publish
+56.370-C,renameat2 flags=0,old file,new inode,absent,atomic final-name replacement; old open fd remains valid
+56.370-D,renameat2 RENAME_NOREPLACE with existing target,old file,old file,new inode under staging,EEXIST and stage remains retryable
+56.370-E,concurrent readers during 30 replacements,old/new generations,one complete known generation,transient stage only,no missing target and no partial payload observed
