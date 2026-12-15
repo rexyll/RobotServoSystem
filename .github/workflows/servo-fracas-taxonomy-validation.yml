@@ -1740,3 +1740,17 @@ jobs:
       - name: Test SIGKILL staging survival, verified recovery, and safe cleanup
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_sigkill_recovery.py
+
+  checkpoint-publisher-otmpfile-rename-dirfsync-sigkill:
+    name: Checkpoint publisher O_TMPFILE rename-before-directory-fsync SIGKILL
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test SIGKILL after rename and idempotent final verification
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_rename_dirfsync_sigkill.py

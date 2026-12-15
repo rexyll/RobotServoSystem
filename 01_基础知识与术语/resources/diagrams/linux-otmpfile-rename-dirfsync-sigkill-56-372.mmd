@@ -1,0 +1,12 @@
+flowchart TD
+  A["O_TMPFILE: write + fsync(file fd)"] --> B["linkat creates stage"]
+  B --> C["renameat2 succeeds: final -> new inode; stage disappears"]
+  C --> D{"SIGKILL before fsync(directory fd)"}
+  D --> E["Process fds close; runtime final remains new"]
+  E --> F["Old open reader fd still references old inode"]
+  E --> G["Recovery lock + inspect final"]
+  G --> H["Verify transaction UUID, dev/inode, size, SHA-256 and generation"]
+  H --> I{"Final exactly matches transaction?"}
+  I -->|Yes| J["Idempotent: publication already completed"]
+  J --> K["fsync(directory fd) to finish requested directory sync"]
+  I -->|No| L["Fail closed; do not claim committed or blindly rollback"]

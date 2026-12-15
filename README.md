@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.371；最新覆盖 O_TMPFILE → linkat staging → renameat2 两阶段发布的 SIGKILL 遗留、校验恢复与安全清理边界；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.372；最新覆盖 O_TMPFILE → linkat → renameat2 成功后、目录 fsync 前 SIGKILL 的幂等恢复边界；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1033,3 +1033,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 本地 Linux 3/3 测试通过：stage inode/内容/SHA-256 保留、final 旧 inode 不变；校验后可显式 rename 恢复；失主进程回收后可按精确 inode/摘要清理；摘要不匹配则拒绝提升并保留现场。
 - 新增专项测试、报告、CSV、Mermaid 图、审计清单和 SRC-01-1168/1169 来源登记。
 - 仅验证用户进程 SIGKILL，不代表 kernel crash 或掉电持久性；未修改生产 publisher、checkpoint schema、锁协议或伺服算法。
+
+
+## 56.372 renameat2 成功后、目录 fsync 前 SIGKILL 与幂等恢复
+- 子进程完成 O_TMPFILE 写入/fsync、linkat staging 和 renameat2 后，在任何父目录 fsync 前暂停；父进程注入 SIGKILL。
+- 本地 Linux 2/2 通过：最终名仍指向新 inode、staging 已消失、旧 reader fd 仍引用旧 inode；通过 inode/大小/SHA-256 识别已完成发布，摘要篡改后拒绝判定成功。
+- 恢复方可在校验 final 后补做 fsync(directory_fd)。本轮是进程级故障注入，不是掉电持久性测试。
+- 新增专项测试、专题报告、CSV、Mermaid 图和恢复清单；FRACAS 专项 CI 待远程验收。

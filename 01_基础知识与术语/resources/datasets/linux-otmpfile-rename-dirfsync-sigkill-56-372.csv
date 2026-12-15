@@ -1,0 +1,3 @@
+case_id,scenario,fault_point,stage_after_kill,final_after_kill,old_reader_fd,recovery_decision,local_result,evidence_level
+56.372-A,SIGKILL after successful renameat2 before directory fsync,after renameat2 before fsync(dirfd),absent,new inode and expected payload,continues reading old generation,verify final then fsync directory,PASS 1/1,local Linux process-kill test
+56.372-B,idempotent publish recognition and tamper rejection,after renameat2 before fsync(dirfd),absent,matching inode size and sha256 is accepted; tampered payload is rejected,not applicable,no repeated rename; mismatch is fail-closed,PASS 1/1,local Linux recovery-classifier test
