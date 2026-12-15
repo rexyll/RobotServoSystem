@@ -1,0 +1,4 @@
+case_id,create_directory,requested_mode,umask,default_acl,setgid_parent_gid,expected_inode_metadata,post_link_expectation
+56.367-A,no-default-acl,0666,0027,no,12345,mode=0640 gid=12345 uid=euid nlink=0,O_CREAT control also mode=0640 gid=12345
+56.367-B,source-default-acl,0660,0077,yes,12345,mode=0660 gid=12345 inherited-access-acl ACL_MASK=rw- ACL_OTHER=---,umask ignored; mode caps inherited ACL
+56.367-C,source-dir-A-to-destination-dir-B,0660,0077,source ACL A; destination ACL B,source=12345 destination=23456,source gid and ACL A retained,linkat preserves dev/ino uid gid mode access ACL; nlink 0 to 1

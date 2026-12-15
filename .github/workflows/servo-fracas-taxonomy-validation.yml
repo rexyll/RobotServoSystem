@@ -1666,3 +1666,18 @@ jobs:
       - name: Test O_TMPFILE lifecycle, linkat publication and O_EXCL
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_lifecycle.py
+
+
+  checkpoint-publisher-otmpfile-metadata-inheritance:
+    name: Checkpoint publisher O_TMPFILE creation-time metadata inheritance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test O_TMPFILE mode, umask, default ACL, setgid and linkat metadata
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_metadata.py

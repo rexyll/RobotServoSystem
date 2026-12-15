@@ -1,0 +1,13 @@
+flowchart TD
+    A[Open directory with O_TMPFILE and requested mode] --> B{Creation directory has default ACL?}
+    B -->|No| C[Apply mode with process umask]
+    B -->|Yes| D[Inherit default ACL as access ACL]
+    D --> E[Requested mode caps inherited ACL permissions]
+    C --> F[Apply parent setgid GID inheritance where applicable]
+    E --> F
+    F --> G[Anonymous inode created in source filesystem]
+    G --> H[Record UID GID mode access ACL dev inode]
+    H --> I[linkat into destination directory]
+    I --> J[Same inode gains a directory entry]
+    J --> K[Source UID GID mode ACL remain unchanged]
+    K --> L[Destination directory controls link permission, not inode reinitialization]

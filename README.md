@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.366；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 POSIX access ACL、default ACL、原子替换后的 ACL 保留及 chmod 对 ACL mask 的影响；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.367；持续验证 checkpoint 恢复/接收端发布边界，最新覆盖 O_TMPFILE 创建期 mode/umask/default ACL/setgid GID 继承及 linkat 目标目录不重新初始化 inode 元数据；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -972,3 +972,14 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 新增测试验证 O_TMPFILE 初始 st_nlink=0、目录中不可见、最后一个 fd 关闭后消失；不带 O_EXCL 时可通过 AT_EMPTY_PATH（需 CAP_DAC_READ_SEARCH）或 /proc/self/fd + AT_SYMLINK_FOLLOW 发布为同一 inode。
 - 验证 O_TMPFILE|O_EXCL 禁止后续链接，目标名已存在时 linkat 返回 EEXIST 且不覆盖旧内容；新名称发布成功。测试不代表生产 checkpoint publisher 已采用该模式。
 - 新增测试、专题报告、open(2)/linkat(2)参考、CSV、审计模板、流程图及 FRACAS 专项 job。
+
+
+## 56.366 Linux O_TMPFILE 匿名 inode 生命周期与 linkat 发布 — CI 实际验收
+- FRACAS Run [#49331642228](https://github.com/rexyll/RobotServoSystem/actions/runs/49331642228) 的专项 job [151802151308](https://github.com/rexyll/RobotServoSystem/actions/runs/49331642228/job/151802151308) 成功：Ubuntu runner / CPython 3.15.2，5/5 测试通过（`Ran 5 tests`、`OK`）。
+- Safety Audit Run [#49331642479](https://github.com/rexyll/RobotServoSystem/actions/runs/49331642479) 的 2/2 jobs 成功。
+- FRACAS 总 workflow 结果为 failure，因为无关的 macOS synthetic numerical observation job [151802150162](https://github.com/rexyll/RobotServoSystem/actions/runs/49331642228/job/151802150162) 被取消；O_TMPFILE 专项 job 本身成功，不把专项通过误写成整轮通过。
+
+## 56.367 O_TMPFILE 创建期元数据继承与 linkat 目标目录边界
+- 新增 Linux root harness：比较无 default ACL 时 O_TMPFILE 与 O_CREAT 的 mode/umask；比较有 default ACL 时继承 access ACL、umask 忽略及 mode 上限；验证 setgid 父目录 GID 继承。
+- 创建 source/destination 两个不同 setgid GID 与 default ACL 的目录；验证 linkat 后仍是同一 inode，UID/GID/mode/access ACL 保持创建期值，目标目录 default ACL 不重新应用。
+- 新增测试、专题报告、CSV 矩阵、审计清单、流程图及 FRACAS 专项 CI job。仅为 Linux/POSIX 独立验证，不修改生产 publisher、checkpoint schema、锁协议或伺服算法。
