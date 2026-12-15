@@ -1,0 +1,4 @@
+case_id,simulated_linkat_result,observed_final,classification,allowed_action,local_result,evidence_level
+56.380-A,EIO after target hardlink was actually created,same dev inode size sha256 as stage,LINK_APPLIED_ACK_UNCERTAIN,do not relink; verify and fsync final parent,PASS,synthetic lost-ack model on local filesystem
+56.380-B,EIO before target hardlink creation,missing,FINAL_NOT_OBSERVED_RETRYABLE,verify stage and retry linkat under lock,PASS,synthetic no-effect error then real retry
+56.380-C,ambiguous error or concurrent operation,different inode final,FINAL_DIFFERENT_INODE_COLLISION,preserve final and stage; no overwrite/cleanup,PASS,local Linux unrelated target collision

@@ -1,0 +1,12 @@
+flowchart TD
+  A["linkat(stage, final) returns error / uncertain result"] --> B["Acquire transaction recovery lock"]
+  B --> C["Verify stage: type, dev/inode, size, SHA-256"]
+  C --> D{"Final path observation"}
+  D -->|Same inode + digest| E["LINK_APPLIED_ACK_UNCERTAIN"]
+  E --> F["Do not relink; fsync final parent"]
+  D -->|Missing| G["FINAL_NOT_OBSERVED_RETRYABLE"]
+  G --> H["Retry linkat under lock"]
+  H --> I{"Retry outcome"}
+  I -->|Success| F
+  I -->|EEXIST| D
+  D -->|Different inode or invalid object| J["Collision / mismatch: preserve both, fail closed"]

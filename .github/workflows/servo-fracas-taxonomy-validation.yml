@@ -1852,3 +1852,17 @@ jobs:
       - name: Test linkat final-sync errors, retry and collision recovery
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_linkat_dirfsync_recovery.py
+
+  checkpoint-publisher-otmpfile-linkat-uncertain-outcome:
+    name: Checkpoint publisher O_TMPFILE linkat uncertain outcome reconciliation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test linkat outcome reconciliation by inode and payload identity
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_otmpfile_linkat_uncertain_outcome.py
