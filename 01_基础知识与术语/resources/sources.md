@@ -1805,3 +1805,5 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 - **SRC-01-1168 — Linux man-pages: `linkat(2)`.** https://man7.org/linux/man-pages/man2/linkat.2.html。访问日期：2026-12-15。相关内容：`AT_SYMLINK_FOLLOW` 可通过 `/proc/self/fd/<fd>` 为 fd 指向的对象建立链接；linkat 成功会新增目录项而不移动 oldpath；目标名已存在时返回 EEXIST 且不覆盖；硬链接不能跨文件系统/mount，需满足对象类型、权限与链接数限制；NFS/RPC 失败可能存在服务端已执行但客户端未收到成功应答的情况，应通过 stat 核验两个路径的 inode/事务状态。E1（Linux man-pages）。
 - **SRC-01-1169 — Linux man-pages: `unlink(2)`.** https://man7.org/linux/man-pages/man2/unlink.2.html。访问日期：2026-12-15。相关内容：unlink 删除目录项；若它是最后一个硬链接且没有进程打开文件，对象可被回收；若仍有打开 fd，对象保持到最后一个 fd 关闭。用于区分“关闭匿名 O_TMPFILE fd”与“删除已 linkat 的 staging 目录项”。E1（Linux man-pages）。
+
+- **SRC-01-1170 — Linux man-pages: open(2), O_PATH / O_NOFOLLOW.** https://man7.org/linux/man-pages/man2/open.2.html。访问日期：2026-12-15。相关内容：O_PATH 返回路径对象 fd，可用于 fstat 等操作；与 O_NOFOLLOW 同用且最后一个组件是符号链接时，fd 可引用符号链接本身，调用方必须 fstat 并拒绝非普通文件。E1（Linux man-pages）。

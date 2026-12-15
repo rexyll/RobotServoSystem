@@ -1,0 +1,4 @@
+case_id,path_mutation,expected_final_object,security_assertion,local_result,evidence_level
+56.381-A,stage pathname replaced by another regular file,pinned original inode,fd-based link does not follow replacement name,PASS,local Linux O_PATH + procfs fd
+56.381-B,stage pathname replaced by symlink,pinned original inode,fd-based link does not publish symlink target,PASS,local Linux O_PATH|O_NOFOLLOW
+56.381-C,final already exists,existing final inode unchanged,fd-based linkat returns EEXIST,PASS,local Linux

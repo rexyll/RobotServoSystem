@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.380；最新覆盖 linkat 返回错误后的操作结果对账：同 inode 已应用、final 缺失可重试、不同 inode 冲突；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.381；最新覆盖通过 O_PATH|O_NOFOLLOW 固定 staging inode 并从 procfs fd 发布，防止路径替换 TOCTOU；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1095,3 +1095,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 针对 NFS man-pages 明确记录的 linkat 返回码可能不准确边界，建立恢复侧检查：final 与 stage 同 inode/摘要表示操作已应用；final 不存在表示当前未观察到链接、可在锁内重试；final 不同 inode 则为冲突。
 - 本地 Linux 3/3 通过；“操作已应用但应答丢失”及 EIO 均为合成模型，不是真实 NFS server crash/RPC fault。
 - 新增报告、测试、CSV、Mermaid 图和检查清单。
+
+
+## 56.381 fd-pinned linkat 源对象与 staging 路径替换防护
+- 用 O_PATH|O_NOFOLLOW 从可信 staging dirfd 打开并 fstat 固定源 inode；随后将 staging 路径替换为普通文件或符号链接，再通过 /proc/self/fd/N + AT_SYMLINK_FOLLOW 创建 final。
+- 本地 Linux 3/3 通过：final 始终指向最初 pinned inode；final 已存在时 EEXIST，不覆盖。
+- 需拒绝 O_PATH fd 指向的非普通文件；依赖 /proc/self/fd；目录权限与锁仍必需，不能将其视为完整的所有 TOCTOU 防护。
+- 新增报告、测试、CSV、流程图、检查清单和 SRC-01-1170 open(2)。

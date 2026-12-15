@@ -1,0 +1,9 @@
+flowchart TD
+  A["Open stage via trusted dirfd: O_PATH | O_NOFOLLOW"] --> B["fstat: require regular file; bind dev/inode"]
+  B --> C["Attacker replaces stage pathname"]
+  C --> D["Publish /proc/self/fd/N with AT_SYMLINK_FOLLOW"]
+  D --> E{"Final name absent?"}
+  E -->|Yes| F["Final hard link targets opened inode"]
+  E -->|No| G["EEXIST; existing final remains"]
+  F --> H["Verify final dev/inode against pinned fd"]
+  H --> I["fsync final dir; later clean stage by identity"]
