@@ -1,0 +1,4 @@
+case_id,phase,operation,source_dir_sync,target_dir_sync,expected_state,local_result,evidence_level
+56.375-A,normal durable-stage move,linkat;fsync(stage);crossdir rename;fsync(final);fsync(stage),before rename and after rename,after rename first,new final synced then source-name removal synced,PASS 1/1,local Linux same-mount directory test
+56.375-B,pre-rename stage barrier error,linkat;stage fsync EIO;retry;rename;final fsync;stage fsync,failed then retry success,after rename,old final retained until stage sync retry succeeds,PASS 1/1,synthetic EIO + real dir fsync
+56.375-C,post-rename target barrier error,stage fsync;crossdir rename;final fsync EIO;retry final;stage fsync,deferred until target retry,failed then retry success,stage source removal sync deferred after target failure,PASS 1/1,synthetic EIO + real dir fsync

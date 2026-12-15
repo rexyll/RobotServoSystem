@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.374；最新覆盖 durable-stage 与 final-only 两种策略下 linkat/renameat2 前后目录 fsync 的顺序、失败门控与恢复承诺；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.375；最新覆盖 staging 与 final 跨目录 rename 后两个 parent dirfd 的同步顺序、目标优先策略及失败恢复；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
@@ -1054,3 +1054,10 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 - 本地 Linux 3/3 测试通过：调用顺序、stage fsync EIO 阻止 rename、同步重试成功后继续；final-only 路径只执行 rename 后目录同步。
 - 测试仅验证本地调用顺序与错误门控，不是 kernel crash 或掉电测试；未修改生产 publisher 或 Taskplan.md 冻结基线。
 - 新增专题报告、测试、CSV、Mermaid 图和审计清单。
+
+
+## 56.375 O_TMPFILE 跨目录 rename 的双目录 fsync
+- staging 与 final 放在同一文件系统的两个目录；durable-stage 先 fsync staging 目录，再执行跨目录 renameat2；rename 后先 fsync final 目录，再 fsync staging 源目录。
+- 本地 Linux 3/3 通过：pre-rename staging sync 失败阻止 rename；post-rename final sync 失败则暂缓 source removal sync；目标重试成功后再同步源目录。
+- 目标优先/源目录后同步是本项目选定的恢复策略，不是所有文件系统上的掉电原子保证；未做 kernel crash/掉电实验。
+- 新增专题报告、测试脚本、CSV、流程图、审计清单。

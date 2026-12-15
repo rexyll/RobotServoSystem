@@ -1,0 +1,16 @@
+flowchart TD
+  A["O_TMPFILE in staging directory"] --> B["write payload + fsync(file fd)"]
+  B --> C["linkat(stage name)"]
+  C --> D["fsync(staging dir): durable stage"]
+  D --> E{"Stage sync succeeded?"}
+  E -->|No| F["Keep old final + stage; do not rename"]
+  F --> G["Retry staging directory fsync"]
+  G --> D
+  E -->|Yes| H["renameat2(staging dirfd, stage, final dirfd, final)"]
+  H --> I["fsync(final directory) first"]
+  I --> J{"Final directory sync succeeded?"}
+  J -->|No| K["Defer source-dir removal sync; final visible, durability uncertain"]
+  K --> L["Retry final directory fsync"]
+  L --> I
+  J -->|Yes| M["fsync(staging source directory)"]
+  M --> N["Both directory sync requests succeeded"]
