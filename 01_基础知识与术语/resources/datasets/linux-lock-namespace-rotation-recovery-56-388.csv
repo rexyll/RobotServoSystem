@@ -1,0 +1,5 @@
+case_id,fault_point,post_interruption_active_state,recovery_action,local_result,evidence
+56.388-A,SIGKILL before active manifest rename,generation 1 remains active; generation 2/temp manifest orphan,preserve orphan; verify and sync generation 1,PASS,local Linux subprocess SIGKILL
+56.388-B,SIGKILL after manifest rename before root dirfsync,generation 2 is runtime-active,verify generation 2 directory/sidecar then fsync root dir,PASS,local Linux subprocess SIGKILL
+56.388-C,synthetic EIO after manifest rename,generation 2 manifest remains visible,verify target and retry root dirfsync,PASS,synthetic EIO plus local recovery
+56.388-D,active manifest points to replaced directory inode,manifest target mismatch,fail closed; no fallback to old generation,PASS,local Linux path replacement

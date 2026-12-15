@@ -1,0 +1,13 @@
+flowchart TD
+  A["Generation 1 is active"] --> B["Acquire namespace guard LOCK_EX"]
+  B --> C["Create generation 2 + sidecar; fsync them"]
+  C --> D["Write and fsync temporary active manifest"]
+  D --> E{"SIGKILL point"}
+  E -->|Before manifest rename| F["Active manifest still generation 1"]
+  F --> G["Generation 2 remains orphan; do not auto-promote"]
+  E -->|After manifest rename| H["Active manifest now generation 2"]
+  H --> I["Root directory fsync still pending"]
+  I --> J["Recovery acquires guard and validates manifest target"]
+  J --> K{"Directory and sidecar dev/inode match?"}
+  K -->|No| L["Fail closed; preserve evidence; no fallback"]
+  K -->|Yes| M["fsync(root dirfd) and keep generation 2 active"]
