@@ -1,0 +1,2 @@
+case_id,coordination,writer_processes,lock_scope,writer_a_before_after,writer_b_before_after,final_counter,expected_registry_state,evidence_boundary
+56.404-A,shared POSIX flock on one host,2,prepare through journal completed,initial to initial+1,initial+1 to initial+2,initial+2,both operation IDs and revisions match completed journals,Ubuntu/Linux subprocesses plus swtpm/libtpms

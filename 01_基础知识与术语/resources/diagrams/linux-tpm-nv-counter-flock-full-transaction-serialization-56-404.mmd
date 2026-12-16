@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant A as Writer A process
+  participant B as Writer B process
+  participant L as Shared flock file
+  participant TPM as swtpm NV Counter
+  A->>L: flock(LOCK_EX)
+  B->>L: flock(LOCK_EX), blocks
+  A->>TPM: Read initial; prepare; increment; readback
+  A->>A: Publish registry; journal completed
+  A->>L: flock(LOCK_UN)
+  L-->>B: Exclusive lock granted
+  B->>TPM: Read initial+1; prepare; increment; readback
+  B->>B: Publish registry; journal completed
+  B->>L: flock(LOCK_UN)
+  Note over TPM: Final counter = initial+2

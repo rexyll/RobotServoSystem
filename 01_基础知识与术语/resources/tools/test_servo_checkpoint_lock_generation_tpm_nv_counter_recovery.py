@@ -595,6 +595,144 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
                 self.assertEqual(read_json(tx.journal_path)["phase"], "dispatching")
                 self.assertEqual(read_json(tx.registry_path)["revision"], before)
 
+    def test_global_flock_serializes_full_transactions_across_processes(self) -> None:
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            lock_path = root / "shared-tpm-writer.lock"
+            initial = self.make_transaction(tpm, root / "baseline").prepare(
+                "op-flock-baseline"
+            )["before_counter"]
+
+            worker_code = """
+import fcntl
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from test_servo_checkpoint_lock_generation_tpm_nv_counter_recovery import (
+    COUNTER_INDEX, INDEX_AUTH, NVWitnessTransaction,
+)
+
+lock_path = Path(sys.argv[1])
+txn_root = Path(sys.argv[2])
+operation_id = sys.argv[3]
+work = Path.cwd()
+env = os.environ.copy()
+
+class TpmClient:
+    def run(self, *args):
+        result = subprocess.run(
+            list(args), cwd=work, env=env, capture_output=True,
+            text=True, timeout=20,
+        )
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"TPM command failed: {args!r}; "
+                f"stdout={result.stdout!r}; stderr={result.stderr!r}"
+            )
+        return result
+
+    def read_counter(self, name="counter.bin"):
+        output = work / name
+        self.run(
+            "tpm2_nvread", "-C", COUNTER_INDEX, "-P", INDEX_AUTH,
+            "-s", "8", "-o", str(output), COUNTER_INDEX,
+        )
+        data = output.read_bytes()
+        if len(data) != 8:
+            raise RuntimeError(f"invalid NV counter size: {len(data)}")
+        return int.from_bytes(data, "big", signed=False)
+
+    def increment(self):
+        return self.run(
+            "tpm2_nvincrement", "-C", COUNTER_INDEX, "-P", INDEX_AUTH,
+            COUNTER_INDEX,
+        )
+
+client = TpmClient()
+with lock_path.open("a+b") as lock_stream:
+    fcntl.flock(lock_stream.fileno(), fcntl.LOCK_EX)
+    tx = NVWitnessTransaction(txn_root, client)
+    intent = tx.prepare(operation_id)
+    tx.mark_dispatching()
+    client.increment()
+    registry = tx.recover()
+    after = client.read_counter(name=f"{operation_id}-after.bin")
+    journal = json.loads(tx.journal_path.read_text(encoding="utf-8"))
+    print(json.dumps({
+        "operation_id": operation_id,
+        "before": intent["before_counter"],
+        "after": after,
+        "registry": registry,
+        "journal_phase": journal["phase"],
+    }, sort_keys=True))
+    fcntl.flock(lock_stream.fileno(), fcntl.LOCK_UN)
+"""
+            tools_dir = str(Path(__file__).resolve().parent)
+            child_env = dict(tpm.env)
+            existing_pythonpath = child_env.get("PYTHONPATH", "")
+            child_env["PYTHONPATH"] = (
+                tools_dir + os.pathsep + existing_pythonpath
+                if existing_pythonpath else tools_dir
+            )
+            workers = [
+                ("op-flock-writer-a", root / "writer-a"),
+                ("op-flock-writer-b", root / "writer-b"),
+            ]
+            processes: list[subprocess.Popen[str]] = []
+            results: list[tuple[str, str]] = []
+            try:
+                for operation_id, txn_root in workers:
+                    processes.append(subprocess.Popen(
+                        [
+                            sys.executable, "-c", worker_code,
+                            str(lock_path), str(txn_root), operation_id,
+                        ],
+                        cwd=tpm.work,
+                        env=child_env,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                    ))
+                results = [process.communicate(timeout=35.0) for process in processes]
+            finally:
+                for process in processes:
+                    if process.poll() is None:
+                        process.kill()
+                        process.communicate(timeout=3.0)
+
+            records: list[dict[str, Any]] = []
+            for process, (stdout, stderr) in zip(processes, results):
+                self.assertEqual(
+                    process.returncode, 0,
+                    f"serialized writer failed: stdout={stdout!r}, stderr={stderr!r}",
+                )
+                records.append(json.loads(stdout.strip().splitlines()[-1]))
+
+            self.assertEqual(
+                {record["operation_id"] for record in records},
+                {"op-flock-writer-a", "op-flock-writer-b"},
+            )
+            self.assertEqual(
+                sorted(record["before"] for record in records),
+                [initial, initial + 1],
+                "the second writer must observe the first writer's committed counter",
+            )
+            self.assertEqual(
+                sorted(record["after"] for record in records),
+                [initial + 1, initial + 2],
+            )
+            for record in records:
+                self.assertEqual(record["registry"]["revision"], record["after"])
+                self.assertEqual(
+                    record["registry"]["last_operation_id"], record["operation_id"]
+                )
+                self.assertEqual(record["journal_phase"], "completed")
+
+            final_counter = tpm.read_counter(name="after-serialized-writers.bin")
+            self.assertEqual(final_counter, initial + 2)
     def test_witness_advanced_crash_publishes_registry_without_increment(self) -> None:
         with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
             tx = self.make_transaction(tpm, Path(directory))
