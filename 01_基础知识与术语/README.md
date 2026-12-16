@@ -2523,4 +2523,4 @@
 - 将56.351的OFD/fork描述符生命周期与56.405的TPM NV Counter恢复组合；新增两个真实fork + swtpm故障测试。
 - 验证non-inheritable/FD_CLOEXEC只约束exec：fork child仍持有相同OFD，父进程SIGKILL后flock保持busy，直到最后一个引用关闭。
 - before-dispatch场景释放锁后仍为AmbiguousNotAdvanced；post-increment场景释放锁后仅提交registry，counter不二次递增。
-- 新增专题报告、CSV、Mermaid时序图和任务记录；FRACAS Ubuntu 24.04 swtpm job新增REQUIRE_SWTPM=1独立测试步骤，待远程验收。
+- 新增专题报告、CSV、Mermaid时序图和任务记录；FRACAS Ubuntu 24.04 swtpm job [153285730070](https://github.com/rexyll/RobotServoSystem/actions/runs/49758053109/job/153285730070) success：基础NV Counter 6/6、既有recovery 12/12、新增fork继承恢复2/2，REQUIRE_SWTPM=1且无skip；整轮workflow矩阵未结束。
