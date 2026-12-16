@@ -1,0 +1,4 @@
+case_id,layer,process_state,parent_fd_open,child_fd_open,child_action,independent_lock_result,tpm_counter_before,tpm_counter_after,writer_a_recovery,expected_registry_state,boundary
+A,lock-only,parent_alive,yes,yes,LOCK_UN,LOCK_EX_NB_success,,,,not_applicable,shared_OFD_lock_released_immediately,Linux_local_POSIX_flock
+B,dual-writer,parent_alive,yes,yes,LOCK_UN,writer_B_acquires_LOCK_EX,initial,initial+1,writer_B_completed,writer_B_revision=initial+1,swtpm_libtpms
+C,dual-writer,parent_alive,yes,yes,LOCK_UN,writer_A_increments_while_B_holds_LOCK_EX,initial+1,initial+2,writer_A_RecoveryError_fail_closed,writer_A_registry_remains_initial;s_journal_dispatching,swtpm_libtpms

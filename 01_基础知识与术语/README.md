@@ -2524,3 +2524,10 @@
 - 验证non-inheritable/FD_CLOEXEC只约束exec：fork child仍持有相同OFD，父进程SIGKILL后flock保持busy，直到最后一个引用关闭。
 - before-dispatch场景释放锁后仍为AmbiguousNotAdvanced；post-increment场景释放锁后仅提交registry，counter不二次递增。
 - 新增专题报告、CSV、Mermaid时序图和任务记录；FRACAS Ubuntu 24.04 swtpm job [153285730070](https://github.com/rexyll/RobotServoSystem/actions/runs/49758053109/job/153285730070) success：基础NV Counter 6/6、既有recovery 12/12、新增fork继承恢复2/2，REQUIRE_SWTPM=1且无skip；整轮workflow矩阵未结束。
+
+
+## 56.408 fork 子进程显式 LOCK_UN 提前释放父进程 flock 与 TPM 双 writer 冲突
+- 新增两项 Linux 专项测试：fork child 对继承的共享 OFD 执行 LOCK_UN 后，parent/child 均继续存活且 fd 仍打开，但第三方已可取得 LOCK_EX；真实 swtpm 场景中 writer B 完成 before+1 时，writer A 仍可在 B 持锁期间执行第二次 increment。
+- writer A 观察到 before+2 后 recovery 必须 RecoveryError/fail closed，journal 保持 dispatching、registry 保持 before；writer B 保持 completed。
+- 新增专题报告、CSV、Mermaid、SRC-01-1197 的参考摘要与独立 TaskplanRecord；FRACAS 增加 REQUIRE_SWTPM=1 专项 job。
+- 本提交后 CI 待验收；仅限 Linux 本地 POSIX flock + swtpm/libtpms，不代表物理 TPM/HIL；未修改生产代码或冻结 Taskplan.md。

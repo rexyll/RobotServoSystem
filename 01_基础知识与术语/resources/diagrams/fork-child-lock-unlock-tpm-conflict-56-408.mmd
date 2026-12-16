@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    participant A as Writer A parent
+    participant K as Fork child keeper
+    participant L as Linux flock/OFD
+    participant B as Controller / Writer B
+    participant T as swtpm NV Counter
+    participant JA as Journal A
+
+    A->>L: open sidecar + LOCK_EX
+    A->>JA: prepare(before) + dispatching
+    A->>K: fork (same OFD reference)
+    K->>L: flock(inherited_fd, LOCK_UN)
+    Note over A,K: Parent and child remain alive; both fds remain open
+    B->>L: independent open + LOCK_EX|LOCK_NB
+    L-->>B: success (A's shared OFD lock was cleared)
+    B->>T: NV_Increment
+    T-->>B: counter = before + 1
+    B->>JA: writer B registry/journal completed
+    Note over B,L: B still holds LOCK_EX
+    B-->>A: release parent increment failpoint
+    A->>T: NV_Increment without reacquiring flock
+    T-->>A: counter = before + 2
+    Note over A,B: Advisory flock does not fence A's TPM side effect
+    B->>L: LOCK_UN
+    A->>K: release keeper
+    K->>K: exit; close inherited fd
+    A->>L: recovery owner acquires LOCK_EX
+    A->>T: read counter = before + 2
+    A->>JA: expected after = before + 1
+    JA-->>A: mismatch; RecoveryError / fail closed
+    Note over A,JA: Journal A stays dispatching; registry A stays before
