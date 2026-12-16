@@ -2531,3 +2531,17 @@
 - writer A 观察到 before+2 后 recovery 必须 RecoveryError/fail closed，journal 保持 dispatching、registry 保持 before；writer B 保持 completed。
 - 新增专题报告、CSV、Mermaid、SRC-01-1197 的参考摘要与独立 TaskplanRecord；FRACAS 增加 REQUIRE_SWTPM=1 专项 job。
 - 本提交后 CI 待验收；仅限 Linux 本地 POSIX flock + swtpm/libtpms，不代表物理 TPM/HIL；未修改生产代码或冻结 Taskplan.md。
+
+
+## 56.408 专项 CI 实际验收（2026-12-16）
+- FRACAS Run [49772726068](https://github.com/rexyll/RobotServoSystem/actions/runs/49772726068)，swtpm NV Counter 专项 job [153335356454](https://github.com/rexyll/RobotServoSystem/actions/runs/49772726068/job/153335356454) success。
+- Ubuntu 24.04 / swtpm 0.7.3-0ubuntu5.24.04.1 / libtpms 0.9.3-0ubuntu4.24.04.1 / tpm2-tools 5.6-1build4；REQUIRE_SWTPM=1。
+- 基础 NV Counter 6/6、既有 recovery 12/12、56.407 fork recovery 2/2、56.408 fork-child LOCK_UN conflict 2/2；日志中两项新测试均为 ok，Ran 2 tests，无 skip。
+- 实测：child 对共享 OFD 执行 LOCK_UN 后仍持有 FD 且仍存活，parent 也仍存活且 FD 仍打开；新 open 可以取得 LOCK_EX。writer B 完成 before+1 后仍持锁，writer A 在此期间执行第二次 increment，counter 达到 before+2；A recovery 拒绝归因并 fail closed，A registry/journal 不被错误推进。
+- FRACAS Run aggregate 为 failure：109 jobs success、3 cancelled、2 skipped、0 failure；取消项为 macOS 检查/恢复任务。仅声明 swtpm 专项 job success，不声明 workflow overall success。
+- swtpm/libtpms 是软件模拟器，不代表物理 TPM、掉电、硬件 NV 耐久性或 HIL。未修改生产代码与冻结 Taskplan.md。
+
+## 56.409 独立 open-file description 的 LOCK_UN 负向对照
+- 验证 fork child 通过独立 open() 打开同一 sidecar inode 后，对自己的独立 OFD 执行 LOCK_UN，不会解除 parent 原 OFD 的 flock。
+- 新增 Linux fork 测试：child 独立 OFD 的 LOCK_EX|LOCK_NB 被 parent 原锁阻塞；child 对未持锁 OFD 执行 LOCK_UN 后，第三方 probe 仍 busy；parent 释放后第三方可取得锁，即使 child fd 仍打开。
+- 新增报告、CSV、Mermaid、TaskplanRecord 和 FRACAS job；CI 待验收。不修改生产实现。

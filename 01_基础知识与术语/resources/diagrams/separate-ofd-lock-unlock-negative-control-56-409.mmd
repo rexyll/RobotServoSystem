@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant P as Parent
+    participant K as Fork child
+    participant A as OFD-A (parent open)
+    participant B as OFD-B (child new open)
+    participant Q as Third-party probe
+    P->>A: open + LOCK_EX
+    P->>K: fork
+    K->>B: independent open same inode
+    K->>B: LOCK_EX|LOCK_NB
+    B-->>K: EWOULDBLOCK (A owns lock)
+    K->>B: LOCK_UN (B held no lock)
+    Note over P,K: Child remains alive; OFD-B fd remains open
+    Q->>Q: independent open + LOCK_EX|LOCK_NB
+    Q-->>P: busy (OFD-A still locked)
+    P->>A: LOCK_UN
+    Q->>Q: retry LOCK_EX|LOCK_NB
+    Q-->>P: success (child OFD-B still open)

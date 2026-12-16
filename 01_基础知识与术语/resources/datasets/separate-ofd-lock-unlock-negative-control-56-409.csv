@@ -1,0 +1,2 @@
+case_id,parent_ofd,child_ofd,same_inode,child_lock_attempt,child_action,parent_lock_after_child_action,third_party_probe_before_parent_unlock,third_party_probe_after_parent_unlock,child_fd_open
+negative-control-A,exclusive-locked,separate-open-ofd,yes,blocked,LOCK_UN_on_unlocked_OFD,still-locked,busy,success,yes
