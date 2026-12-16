@@ -202,4 +202,17 @@ class ForkserverPreloadFlockInheritanceTests(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(
-                    completed.
+                    completed.returncode,
+                    0,
+                    msg=(
+                        f"helper mode={mode} failed\nstdout:\n{completed.stdout}\n"
+                        f"stderr:\n{completed.stderr}"
+                    ),
+                )
+                self.assertIn(f"mode={mode}", completed.stdout)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "--forkserver-helper":
+        raise SystemExit(_forkserver_helper(sys.argv[2], sys.argv[3]))
+    unittest.main(verbosity=2)
