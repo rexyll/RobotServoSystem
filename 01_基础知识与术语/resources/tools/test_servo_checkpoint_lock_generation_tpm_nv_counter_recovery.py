@@ -204,18 +204,27 @@ class SwtpmResponseDropProxy:
         self.backend_path = str(backend_path)
         self.temp = tempfile.TemporaryDirectory(prefix="servo-swtpm-drop-proxy-")
         self.path = Path(self.temp.name) / "proxy.sock"
+        self.control_path = Path(str(self.path) + ".ctrl")
         self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.listener.bind(str(self.path))
         self.listener.listen(1)
         self.listener.settimeout(15.0)
+        self.control_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.control_listener.bind(str(self.control_path))
+        self.control_listener.listen(1)
+        self.control_listener.settimeout(15.0)
         self.thread = threading.Thread(target=self._serve, daemon=True)
+        self.control_thread = threading.Thread(target=self._serve_control, daemon=True)
         self.error: BaseException | None = None
+        self.control_error: BaseException | None = None
         self.command_code: int | None = None
         self.response_code: int | None = None
         self.response_size: int | None = None
         self.response_dropped = False
         self.backend_response_complete = False
         self.empty_probe_connections = 0
+        self.control_command_code: int | None = None
+        self.control_response_code: int | None = None
 
     @staticmethod
     def recv_exact(stream: socket.socket, size: int) -> bytes:
@@ -239,8 +248,33 @@ class SwtpmResponseDropProxy:
         return size
 
     def __enter__(self) -> "SwtpmResponseDropProxy":
+        self.control_thread.start()
         self.thread.start()
         return self
+
+    def _serve_control(self) -> None:
+        """Forward the TCTI SET_LOCALITY control command to swtpm's .ctrl socket."""
+        try:
+            client, _ = self.control_listener.accept()
+            with client:
+                client.settimeout(10.0)
+                request = self.recv_exact(client, 5)
+                self.control_command_code = int.from_bytes(request[:4], "big")
+                if self.control_command_code != 0x00000005:
+                    raise ValueError(
+                        f"unexpected swtpm control command: 0x{self.control_command_code:08x}"
+                    )
+                # SET_LOCALITY carries one byte; swtpm control replies begin
+                # with a four-byte response code (zero means success).
+                with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as backend:
+                    backend.settimeout(10.0)
+                    backend.connect(self.backend_path + ".ctrl")
+                    backend.sendall(request)
+                    response = self.recv_exact(backend, 4)
+                self.control_response_code = int.from_bytes(response, "big")
+                client.sendall(response)
+        except BaseException as exc:
+            self.control_error = exc
 
     def _serve(self) -> None:
         try:
@@ -283,21 +317,24 @@ class SwtpmResponseDropProxy:
 
     def wait(self) -> None:
         self.thread.join(timeout=12.0)
-        if self.thread.is_alive():
-            raise TimeoutError("response-drop proxy thread did not terminate")
+        self.control_thread.join(timeout=12.0)
+        if self.thread.is_alive() or self.control_thread.is_alive():
+            raise TimeoutError("response-drop proxy worker thread did not terminate")
         if self.error is not None:
-            raise RuntimeError("response-drop proxy failed") from self.error
+            raise RuntimeError("response-drop data proxy failed") from self.error
+        if self.control_error is not None:
+            raise RuntimeError("response-drop control proxy failed") from self.control_error
 
     def __exit__(self, exc_type, exc, tb) -> None:
         try:
-            if self.thread.is_alive():
-                self.listener.close()
-                self.thread.join(timeout=2.0)
+            for listener in (self.listener, self.control_listener):
+                try:
+                    listener.close()
+                except OSError:
+                    pass
+            self.thread.join(timeout=2.0)
+            self.control_thread.join(timeout=2.0)
         finally:
-            try:
-                self.listener.close()
-            except OSError:
-                pass
             self.temp.cleanup()
 
 
@@ -455,6 +492,9 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
                 result.returncode, 0,
                 "client must observe a transport failure after proxy drops the response",
             )
+            self.assertEqual(proxy.empty_probe_connections, 1)
+            self.assertEqual(proxy.control_command_code, 0x00000005)
+            self.assertEqual(proxy.control_response_code, 0)
             self.assertEqual(proxy.command_code, SwtpmResponseDropProxy.TPM_CC_NV_INCREMENT)
             self.assertTrue(proxy.backend_response_complete)
             self.assertEqual(proxy.response_code, 0, "swtpm must have completed the command")
