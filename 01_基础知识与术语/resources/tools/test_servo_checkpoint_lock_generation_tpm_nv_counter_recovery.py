@@ -800,11 +800,11 @@ with lock_path.open("a+b") as lock_stream:
     tx.mark_dispatching()
     if increment_before_kill:
         client.increment()
-    marker_path.write_text(
-        "increment-complete" if increment_before_kill else "dispatching-before-send",
-        encoding="utf-8",
-    )
-    with marker_path.open("rb") as marker:
+    with marker_path.open("w", encoding="utf-8") as marker:
+        marker.write(
+            "increment-complete" if increment_before_kill else "dispatching-before-send"
+        )
+        marker.flush()
         os.fsync(marker.fileno())
     os.kill(os.getpid(), 9)
 """
