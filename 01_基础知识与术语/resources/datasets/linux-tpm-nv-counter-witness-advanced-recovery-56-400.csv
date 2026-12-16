@@ -1,0 +1,2 @@
+case_id,crash_or_fault_point,journal_phase_at_recovery,tpm_counter_at_recovery,registry_at_recovery,expected_recovery_action,automatic_increment_retry,expected_result,evidence_boundary
+56.400-A,after durable witness_advanced before registry publication,witness_advanced,exact_after,before_snapshot_with_matching_digest,publish registry and mark completed,no,counter unchanged and registry reaches exact after with matching operation ID,actual swtpm increment plus deterministic durable-state recovery injection

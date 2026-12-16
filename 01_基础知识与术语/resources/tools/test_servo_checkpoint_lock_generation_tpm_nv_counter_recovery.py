@@ -295,5 +295,37 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
             self.assertEqual(read_json(tx.journal_path)["phase"], "dispatching")
 
 
+    def test_witness_advanced_crash_publishes_registry_without_increment(self) -> None:
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            tx = self.make_transaction(tpm, Path(directory))
+            tx.prepare("op-witness-advanced-registry-pending")
+            tx.mark_dispatching()
+            before = tpm.read_counter(name="before-witness-advanced.bin")
+
+            # The TPM operation completes and the witness_advanced journal
+            # phase is durably recorded, but registry publication has not begun.
+            result = tpm.increment()
+            self.assertEqual(result.returncode, 0)
+            advanced = tpm.read_counter(name="after-witness-increment.bin")
+            self.assertEqual(advanced, before + 1)
+
+            intent = read_json(tx.journal_path)
+            intent["phase"] = "witness_advanced"
+            write_json_durable(tx.journal_path, intent)
+            self.assertEqual(read_json(tx.registry_path)["revision"], before)
+
+            registry = tx.recover()
+            final_counter = tpm.read_counter(name="after-witness-advanced-recovery.bin")
+
+            self.assertEqual(final_counter, advanced,
+                             "recovery must publish registry without another increment")
+            self.assertEqual(registry["revision"], advanced)
+            self.assertEqual(
+                registry["last_operation_id"],
+                "op-witness-advanced-registry-pending",
+            )
+            self.assertEqual(read_json(tx.journal_path)["phase"], "completed")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

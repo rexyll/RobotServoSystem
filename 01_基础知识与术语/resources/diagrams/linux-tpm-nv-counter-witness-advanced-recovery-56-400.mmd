@@ -1,0 +1,14 @@
+flowchart TD
+  A[Load durable journal] --> B{Phase is witness_advanced?}
+  B -- No --> X[Use other recovery branch]
+  B -- Yes --> C[Read TPM NV counter]
+  C --> D{Counter equals exact after?}
+  D -- No --> F[Fail closed]
+  D -- Yes --> E[Read registry]
+  E --> G{Registry state}
+  G -- Before + matching digest --> H[Atomic registry publish and fsync]
+  G -- Exact target + matching operation ID --> I[Idempotent completion]
+  G -- Conflict --> F
+  H --> J[Durably mark completed]
+  I --> J
+  J --> K[Read counter again; assert unchanged]

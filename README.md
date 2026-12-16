@@ -23,7 +23,7 @@ RobotServoSystem 是独立的伺服系统知识库；MotionControlAlgorithms 是
 
 - 第一版计划：已落盘，见 Taskplan.md。
 - 章节目录与文档骨架：正在建立。
-- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.400；56.397 swtpm persistent-handle 专项 CI 3/3 通过、无 skip；56.398 TPM NV Counter 基础专项 CI 6/6 通过、无 skip；56.399 TPM2_NV_Increment 响应不确定与崩溃恢复专项 CI 5/5 通过、无 skip（FRACAS Run 49694405654 的总体 failure 来自独立 macOS observation job cancelled）。上述均为 swtpm/libtpms 软件模拟器证据，不代表物理 TPM/HIL；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
+- 当前进行中任务：01.01 基本概念与定义（内部研究游标56.400（witness_advanced 恢复边界专项复验中）；56.397 swtpm persistent-handle 专项 CI 3/3 通过、无 skip；56.398 TPM NV Counter 基础专项 CI 6/6 通过、无 skip；56.399 TPM2_NV_Increment 响应不确定与崩溃恢复专项 CI 5/5 通过、无 skip（FRACAS Run 49694405654 的总体 failure 来自独立 macOS observation job cancelled）。上述均为 swtpm/libtpms 软件模拟器证据，不代表物理 TPM/HIL；56.369 同一 st_dev、不同 bind mount ID 的 EXDEV 已通过远程专项测试；仅为独立 Linux/POSIX 测试侧模型；Windows 原生锁仍未实现；V1.0 任务基线保持不变）。
 - 完整任务与状态以根目录 Taskplan.md 为准。
 
 ## 56.229 Bootstrap checkpoint输出路径冲突与结果发布恢复
