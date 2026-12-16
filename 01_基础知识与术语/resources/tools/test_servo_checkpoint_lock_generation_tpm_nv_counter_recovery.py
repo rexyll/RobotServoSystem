@@ -220,6 +220,13 @@ class SwtpmResponseDropProxy:
         self.response_dropped = False
         self.backend_response_complete = False
         self.empty_probe_connections = 0
+        self.data_connections_accepted = 0
+        self.command_header_received = False
+        self.command_body_received = False
+        self.backend_connected = False
+        self.command_forwarded = False
+        self.backend_response_header_received = False
+        self.backend_response_body_received = False
 
     @staticmethod
     def recv_exact(stream: socket.socket, size: int) -> bytes:
@@ -250,6 +257,7 @@ class SwtpmResponseDropProxy:
         try:
             while True:
                 client, _ = self.listener.accept()
+                self.data_connections_accepted += 1
                 with client:
                     client.settimeout(10.0)
                     first = client.recv(10)
@@ -259,19 +267,24 @@ class SwtpmResponseDropProxy:
                         self.empty_probe_connections += 1
                         continue
                     request_header = first + self.recv_exact(client, 10 - len(first))
+                    self.command_header_received = True
                     request_size = self.packet_size(request_header)
                     request = request_header + self.recv_exact(client, request_size - 10)
+                    self.command_body_received = True
                     self.command_code = int.from_bytes(request[6:10], "big")
 
                     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as backend:
                         backend.settimeout(10.0)
                         backend.connect(self.backend_path)
+                        self.backend_connected = True
                         backend.sendall(request)
+                        self.command_forwarded = True
                         response_header = self.recv_exact(backend, 10)
+                        self.backend_response_header_received = True
                         self.response_size = self.packet_size(response_header)
-                        response = response_header + self.recv_exact(
-                            backend, self.response_size - 10
-                        )
+                        response_body = self.recv_exact(backend, self.response_size - 10)
+                        self.backend_response_body_received = True
+                        response = response_header + response_body
 
                     self.response_code = int.from_bytes(response[6:10], "big")
                     self.backend_response_complete = True
@@ -446,6 +459,22 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
                 tpm.env["TPM2TOOLS_TCTI"] = f"swtpm:path={proxy.path}"
                 try:
                     result = tpm.increment(expected=False)
+                except subprocess.TimeoutExpired as exc:
+                    stderr = exc.stderr.decode(errors="replace") if isinstance(exc.stderr, bytes) else exc.stderr
+                    raise AssertionError(
+                        "tpm2_nvincrement timed out; proxy diagnostics="
+                        f"{{'accepted': {proxy.data_connections_accepted}, "
+                        f"'empty_probes': {proxy.empty_probe_connections}, "
+                        f"'command_header': {proxy.command_header_received}, "
+                        f"'command_body': {proxy.command_body_received}, "
+                        f"'command_code': {proxy.command_code}, "
+                        f"'backend_connected': {proxy.backend_connected}, "
+                        f"'command_forwarded': {proxy.command_forwarded}, "
+                        f"'response_header': {proxy.backend_response_header_received}, "
+                        f"'response_body': {proxy.backend_response_body_received}, "
+                        f"'response_code': {proxy.response_code}, "
+                        f"'proxy_error': {proxy.error!r}, 'stderr': {stderr!r}}}"
+                    ) from exc
                 finally:
                     tpm.env["TPM2TOOLS_TCTI"] = direct_tcti
                 proxy.wait()
