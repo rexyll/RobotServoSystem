@@ -1,0 +1,5 @@
+case_id,popen_mode,lock_fd_inheritable,pass_fds,exec_child_references_same_inode,parent_close_lock_state,after_child_close
+56.411-A,default close_fds=True,yes,no,no,available,available
+56.411-B,close_fds=False,yes,no,yes,busy,available
+56.411-C,close_fds=False,no,no,no,available,available
+56.411-D,close_fds=True forced by pass_fds,no,yes,yes,busy,available

@@ -1,0 +1,17 @@
+flowchart TD
+  A[Parent opens sidecar and flock LOCK_EX] --> B{Popen descriptor policy}
+  B -->|default close_fds=True| C[Close non-standard fd before exec]
+  B -->|close_fds=False| D{FD inheritable?}
+  D -->|yes| E[exec child retains same OFD]
+  D -->|no| F[FD_CLOEXEC closes at exec]
+  B -->|pass_fds includes lock fd| G[force close_fds=True; preserve selected fd]
+  C --> H[Parent closes fd]
+  F --> H
+  H --> I[Probe can acquire flock]
+  E --> J[Parent closes fd]
+  G --> J
+  J --> K[Child still holds OFD; probe busy]
+  K --> L[Child closes fd / exits]
+  L --> M[Probe can acquire flock]
+  I --> N[End]
+  M --> N
