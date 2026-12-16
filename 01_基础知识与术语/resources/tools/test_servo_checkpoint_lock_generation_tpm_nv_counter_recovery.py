@@ -483,17 +483,19 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
                 finally:
                     tpm.env["TPM2TOOLS_TCTI"] = direct_tcti
                 proxy.wait()
+                # Inspect the temporary control-path symlink before the proxy
+                # context manager removes its temporary directory.
+                self.assertTrue(proxy.control_path.is_symlink())
+                self.assertEqual(
+                    proxy.control_path.resolve(),
+                    Path(str(tpm.sock) + ".ctrl").resolve(),
+                )
 
             self.assertNotEqual(
                 result.returncode, 0,
                 "client must observe a transport failure after proxy drops the response",
             )
             self.assertEqual(proxy.empty_probe_connections, 1)
-            self.assertTrue(proxy.control_path.is_symlink())
-            self.assertEqual(
-                proxy.control_path.resolve(),
-                Path(str(tpm.sock) + ".ctrl").resolve(),
-            )
             self.assertEqual(proxy.command_code, SwtpmResponseDropProxy.TPM_CC_NV_INCREMENT)
             self.assertIn(0x0000017A, proxy.forwarded_command_codes,
                           "the preceding GetCapability probe must be transparently relayed")
