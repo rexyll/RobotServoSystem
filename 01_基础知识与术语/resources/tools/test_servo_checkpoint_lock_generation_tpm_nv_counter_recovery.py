@@ -215,6 +215,7 @@ class SwtpmResponseDropProxy:
         self.thread = threading.Thread(target=self._serve, daemon=True)
         self.error: BaseException | None = None
         self.command_code: int | None = None
+        self.forwarded_command_codes: list[int] = []
         self.response_code: int | None = None
         self.response_size: int | None = None
         self.response_dropped = False
@@ -272,6 +273,7 @@ class SwtpmResponseDropProxy:
                     request = request_header + self.recv_exact(client, request_size - 10)
                     self.command_body_received = True
                     self.command_code = int.from_bytes(request[6:10], "big")
+                    self.forwarded_command_codes.append(self.command_code)
 
                     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as backend:
                         backend.settimeout(10.0)
@@ -293,8 +295,11 @@ class SwtpmResponseDropProxy:
                         # client-facing stream receives EOF instead of those bytes.
                         self.response_dropped = True
                         return
+                    # tpm2-tools may issue preparatory TPM commands (for
+                    # example GetCapability) before NV_Increment. Preserve normal
+                    # request/response behavior and keep accepting until the target
+                    # Increment response has been deliberately dropped.
                     client.sendall(response)
-                    return
         except BaseException as exc:
             self.error = exc
 
@@ -490,6 +495,12 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
                 Path(str(tpm.sock) + ".ctrl").resolve(),
             )
             self.assertEqual(proxy.command_code, SwtpmResponseDropProxy.TPM_CC_NV_INCREMENT)
+            self.assertIn(0x0000017A, proxy.forwarded_command_codes,
+                          "the preceding GetCapability probe must be transparently relayed")
+            self.assertEqual(
+                proxy.forwarded_command_codes.count(SwtpmResponseDropProxy.TPM_CC_NV_INCREMENT),
+                1,
+            )
             self.assertTrue(proxy.backend_response_complete)
             self.assertEqual(proxy.response_code, 0, "swtpm must have completed the command")
             self.assertTrue(proxy.response_dropped)
