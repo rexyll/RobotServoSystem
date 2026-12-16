@@ -1,0 +1,7 @@
+case_id,crash_or_fault_point,journal_phase_at_recovery,tpm_counter_at_recovery,expected_recovery_action,automatic_increment_retry,expected_result,evidence_boundary
+56.399-A,after durable prepare before dispatch,prepared,before,write dispatching then increment once,yes_once,registry revision becomes before+1,actual swtpm command
+56.399-B,after dispatch marker before command completion,dispatching,before,keep pending and fail closed,no,registry unchanged,synthetic ambiguous state plus real NV read
+56.399-C,after TPM increment completion but caller discards result,dispatching,before+1,read back and finalize registry,no,exactly one increment,real swtpm command plus app-boundary result discard
+56.399-D,child process SIGKILL after increment command returns,dispatching,before+1,read back and finalize registry,no,exactly one increment,real swtpm command and child SIGKILL
+56.399-E,counter advanced beyond expected next,dispatching,before+2,fail closed and preserve registry,no,registry remains at before revision,real swtpm commands
+56.399-F,after journal witness_advanced before registry replace,witness_advanced,before+1,publish registry only,no,registry revision catches up without increment,recovery protocol branch

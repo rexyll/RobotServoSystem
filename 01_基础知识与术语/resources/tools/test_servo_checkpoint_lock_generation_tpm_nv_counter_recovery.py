@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Crash/response-ambiguity recovery tests for a TPM NV counter witness using swtpm."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any
+
+from test_servo_checkpoint_lock_generation_tpm_nv_counter_witness import (
+    COUNTER_INDEX, INDEX_AUTH, SwtpmNVSession, TOOLS as BASE_TOOLS,
+)
+
+TOOLS = tuple(BASE_TOOLS) + ("python3",)
+JOURNAL_NAME = "counter-operation.json"
+REGISTRY_NAME = "registry.json"
+
+
+class RecoveryError(RuntimeError):
+    """Fail-closed recovery error."""
+
+
+class AmbiguousNotAdvanced(RecoveryError):
+    """A dispatch may have happened; counter readback does not prove completion."""
+
+
+def canonical_json(value: Any) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=False).encode("utf-8")
+
+
+def sha256_json(value: Any) -> str:
+    return hashlib.sha256(canonical_json(value)).hexdigest()
+
+
+def fsync_directory(path: Path) -> None:
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def write_json_durable(path: Path, value: Any) -> None:
+    """Atomic same-directory replacement followed by parent-directory fsync."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp",
+                                     dir=path.parent)
+    temp_path = Path(temp_name)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(canonical_json(value) + b"\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_path, path)
+        fsync_directory(path.parent)
+    finally:
+        try:
+            temp_path.unlink()
+        except FileNotFoundError:
+            pass
+
+
+def read_json(path: Path) -> dict[str, Any]:
+    with path.open("r", encoding="utf-8") as stream:
+        value = json.load(stream)
+    if not isinstance(value, dict):
+        raise RecoveryError(f"{path.name} must contain a JSON object")
+    return value
+
+
+class NVWitnessTransaction:
+    """Test-only protocol model; callers must serialize all writers externally."""
+
+    def __init__(self, root: Path, tpm: SwtpmNVSession) -> None:
+        self.root = root
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.tpm = tpm
+        self.journal_path = self.root / JOURNAL_NAME
+        self.registry_path = self.root / REGISTRY_NAME
+
+    def prepare(self, operation_id: str) -> dict[str, Any]:
+        if not operation_id or self.journal_path.exists():
+            raise RecoveryError("operation ID must be non-empty and journal must be absent")
+        counter = self.tpm.read_counter(name="prepare-counter.bin")
+        registry = {"schema": 1, "revision": counter, "last_operation_id": None}
+        write_json_durable(self.registry_path, registry)
+        intent = {
+            "schema": 1,
+            "operation_id": operation_id,
+            "phase": "prepared",
+            "before_counter": counter,
+            "after_counter": counter + 1,
+            "registry_before_sha256": sha256_json(registry),
+        }
+        write_json_durable(self.journal_path, intent)
+        return intent
+
+    def mark_dispatching(self) -> dict[str, Any]:
+        intent = read_json(self.journal_path)
+        if intent.get("phase") != "prepared":
+            raise RecoveryError("only a prepared intent may enter dispatching")
+        intent["phase"] = "dispatching"
+        write_json_durable(self.journal_path, intent)
+        return intent
+
+    @staticmethod
+    def check_before_registry(registry: dict[str, Any],
+                              intent: dict[str, Any]) -> None:
+        if registry.get("revision") != intent["before_counter"]:
+            raise RecoveryError("registry is not at the intent's before revision")
+        if sha256_json(registry) != intent["registry_before_sha256"]:
+            raise RecoveryError("pre-operation registry snapshot does not match intent")
+
+    def recover(self) -> dict[str, Any]:
+        intent = read_json(self.journal_path)
+        required = {
+            "schema", "operation_id", "phase", "before_counter",
+            "after_counter", "registry_before_sha256",
+        }
+        if set(intent) != required or intent.get("schema") != 1:
+            raise RecoveryError("journal schema/fields are invalid")
+        before, after = intent["before_counter"], intent["after_counter"]
+        if type(before) is not int or type(after) is not int or after != before + 1:
+            raise RecoveryError("journal counter interval is invalid")
+
+        phase = intent["phase"]
+        counter = self.tpm.read_counter(name="recovery-counter.bin")
+        registry = read_json(self.registry_path)
+
+        if phase == "prepared":
+            # The protocol persists dispatching before it sends the TPM command.
+            # Therefore a still-prepared intent proves this operation was not sent.
+            self.check_before_registry(registry, intent)
+            if counter != before:
+                raise RecoveryError("counter changed before this intent was dispatched")
+            intent["phase"] = "dispatching"
+            write_json_durable(self.journal_path, intent)
+            self.tpm.increment()
+            counter = self.tpm.read_counter(name="after-recovery-increment.bin")
+            if counter != after:
+                raise RecoveryError(f"increment readback {counter} != expected {after}")
+            intent["phase"] = "witness_advanced"
+            write_json_durable(self.journal_path, intent)
+            phase = "witness_advanced"
+
+        elif phase == "dispatching":
+            self.check_before_registry(registry, intent)
+            if counter == before:
+                raise AmbiguousNotAdvanced(
+                    "counter remains at before; dispatch outcome is unresolved; "
+                    "automatic TPM2_NV_Increment retry is forbidden"
+                )
+            if counter != after:
+                raise RecoveryError(
+                    f"counter {counter} is neither before {before} nor expected after {after}"
+                )
+            intent["phase"] = "witness_advanced"
+            write_json_durable(self.journal_path, intent)
+            phase = "witness_advanced"
+
+        elif phase in ("witness_advanced", "completed"):
+            if counter != after:
+                raise RecoveryError(
+                    f"journal phase {phase} requires counter {after}, found {counter}"
+                )
+        else:
+            raise RecoveryError(f"unknown journal phase: {phase!r}")
+
+        target = {
+            "schema": 1,
+            "revision": after,
+            "last_operation_id": intent["operation_id"],
+        }
+        registry = read_json(self.registry_path)
+        if registry.get("revision") == before:
+            if phase != "witness_advanced":
+                raise RecoveryError("registry cannot publish before witness confirmation")
+            self.check_before_registry(registry, intent)
+            write_json_durable(self.registry_path, target)
+        elif registry != target:
+            raise RecoveryError("registry revision/operation identity conflicts with intent")
+
+        if intent["phase"] != "completed":
+            intent["phase"] = "completed"
+            write_json_durable(self.journal_path, intent)
+        return read_json(self.registry_path)
+
+
+class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        import shutil
+        missing = [tool for tool in TOOLS if shutil.which(tool) is None]
+        if missing:
+            message = f"TPM NV recovery dependencies unavailable: {', '.join(missing)}"
+            if os.environ.get("REQUIRE_SWTPM") == "1":
+                raise RuntimeError(message)
+            raise unittest.SkipTest(message)
+
+    def test_crash_after_durable_prepare_before_dispatch_recovers_once(self) -> None:
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            tx = NVWitnessTransaction(Path(directory), tpm)
+            intent = tx.prepare("op-before-dispatch")
+            self.assertEqual(intent["phase"], "prepared")
+            before = tpm.read_counter(name="before-pre-dispatch.bin")
+            registry = tx.recover()
+            after = tpm.read_counter(name="after-pre-dispatch.bin")
+            self.assertEqual(after, before + 1)
+            self.assertEqual(registry["revision"], after)
+            self.assertEqual(registry["last_operation_id"], "op-before-dispatch")
+            self.assertEqual(read_json(tx.journal_path)["phase"], "completed")
+
+    def test_completed_increment_with_application_response_dropped_reconciles(self) -> None:
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            tx = NVWitnessTransaction(Path(directory), tpm)
+            tx.prepare("op-response-dropped")
+            tx.mark_dispatching()
+            before = tpm.read_counter(name="before-response-drop.bin")
+            result = tpm.increment()
+            self.assertEqual(result.returncode, 0)
+            # Deliberately discard the success result before writing durable ack.
+            registry = tx.recover()
+            after = tpm.read_counter(name="after-response-drop-recovery.bin")
+            self.assertEqual(after, before + 1, "recovery must not increment twice")
+            self.assertEqual(registry["revision"], after)
+
+    def test_sigkill_after_increment_command_returns_reconciles_without_retry(self) -> None:
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            tx = NVWitnessTransaction(Path(directory), tpm)
+            tx.prepare("op-sigkill-after-response")
+            tx.mark_dispatching()
+            before = tpm.read_counter(name="before-sigkill.bin")
+            command = [
+                "tpm2_nvincrement", "-C", COUNTER_INDEX, "-P", INDEX_AUTH,
+                COUNTER_INDEX,
+            ]
+            child_code = (
+                "import os, signal, subprocess; "
+                f"subprocess.run({command!r}, check=True); "
+                "os.kill(os.getpid(), signal.SIGKILL)"
+            )
+            child = subprocess.run(
+                [sys.executable, "-c", child_code],
+                cwd=tpm.work, env=tpm.env, capture_output=True, text=True, timeout=20,
+            )
+            self.assertEqual(child.returncode, -signal.SIGKILL,
+                             f"child did not die at failpoint: {child.stderr}")
+            self.assertEqual(tpm.read_counter(name="after-child-sigkill.bin"), before + 1)
+            registry = tx.recover()
+            after = tpm.read_counter(name="after-sigkill-recovery.bin")
+            self.assertEqual(after, before + 1, "recovery must not retry a completed increment")
+            self.assertEqual(registry["revision"], after)
+            self.assertEqual(registry["last_operation_id"], "op-sigkill-after-response")
+
+    def test_dispatching_with_counter_still_before_is_not_automatically_retried(self) -> None:
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            tx = NVWitnessTransaction(Path(directory), tpm)
+            tx.prepare("op-ambiguous-not-advanced")
+            tx.mark_dispatching()
+            before = tpm.read_counter(name="before-ambiguous.bin")
+            with self.assertRaises(AmbiguousNotAdvanced):
+                tx.recover()
+            self.assertEqual(tpm.read_counter(name="after-ambiguous.bin"), before)
+            self.assertEqual(read_json(tx.journal_path)["phase"], "dispatching")
+            self.assertEqual(read_json(tx.registry_path)["revision"], before)
+
+    def test_counter_ahead_of_expected_fails_closed_without_registry_publish(self) -> None:
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            tx = NVWitnessTransaction(Path(directory), tpm)
+            tx.prepare("op-counter-ahead")
+            tx.mark_dispatching()
+            before = tpm.read_counter(name="before-ahead.bin")
+            tpm.increment()
+            tpm.increment()
+            with self.assertRaises(RecoveryError):
+                tx.recover()
+            self.assertEqual(tpm.read_counter(name="after-ahead.bin"), before + 2)
+            self.assertEqual(read_json(tx.registry_path)["revision"], before)
+            self.assertEqual(read_json(tx.journal_path)["phase"], "dispatching")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -1,0 +1,19 @@
+flowchart TD
+  A[Read TPM counter and registry revision] --> B{Equal?}
+  B -- No --> X[Fail closed]
+  B -- Yes --> C[Durably write prepared intent]
+  C --> D[Durably write dispatching phase]
+  D --> E[Send TPM2_NV_Increment once]
+  E --> F{Command result known?}
+  F -- Yes --> G[Read back exact before plus one]
+  F -- No / process died --> H[Recovery reads TPM counter]
+  H --> I{Counter value}
+  I -- before --> J[Keep pending; do not retry]
+  I -- exact next --> K[Reconcile as incremented]
+  I -- Other --> X
+  G --> L{Exact next?}
+  L -- No --> X
+  L -- Yes --> M[Durably mark witness_advanced]
+  K --> M
+  M --> N[Atomically publish registry and fsync parent]
+  N --> O[Durably mark completed]
