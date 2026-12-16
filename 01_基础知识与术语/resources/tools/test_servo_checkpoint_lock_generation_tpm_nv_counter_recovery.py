@@ -231,6 +231,7 @@ class SwtpmResponseDropProxy:
         self.command_body_received = False
         self.backend_connected = False
         self.command_forwarded = False
+        self.target_command_forwarded = False
         self.backend_response_header_received = False
         self.backend_response_body_received = False
 
@@ -294,6 +295,8 @@ class SwtpmResponseDropProxy:
                         self.backend_connected = True
                         backend.sendall(request)
                         self.command_forwarded = True
+                        if self.command_code == self.TPM_CC_NV_INCREMENT:
+                            self.target_command_forwarded = True
                         response_header = self.recv_exact(backend, 10)
                         self.backend_response_header_received = True
                         self.response_size = self.packet_size(response_header)
@@ -468,8 +471,8 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
                         proxy.command_code, SwtpmResponseDropProxy.TPM_CC_NV_INCREMENT
                     )
                     self.assertFalse(
-                        proxy.command_forwarded,
-                        "held command must not have reached swtpm yet",
+                        proxy.target_command_forwarded,
+                        "held TPM2_NV_Increment must not have reached swtpm yet",
                     )
 
                     # The client has dispatched the command to the intermediary,
@@ -501,6 +504,7 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
                         process.communicate(timeout=3.0)
 
             self.assertTrue(proxy.backend_response_complete)
+            self.assertTrue(proxy.target_command_forwarded)
             self.assertEqual(proxy.response_code, 0)
             self.assertTrue(proxy.response_dropped)
             self.assertEqual(
