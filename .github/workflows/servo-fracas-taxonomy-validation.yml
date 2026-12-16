@@ -2142,3 +2142,6 @@ jobs:
       - name: Run TPM NV counter recovery ambiguity tests (skip forbidden)
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo env REQUIRE_SWTPM=1 "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_generation_tpm_nv_counter_recovery.py
+      - name: Run fork-inherited flock TPM recovery tests (skip forbidden)
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo env REQUIRE_SWTPM=1 "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_fork_tpm_recovery.py

@@ -1,0 +1,34 @@
+sequenceDiagram
+  participant C as Controller/Test
+  participant P as Lock Owner Parent
+  participant K as fork Keeper Child
+  participant F as Linux flock / OFD
+  participant T as swtpm TPM NV
+
+  P->>F: open sidecar + LOCK_EX
+  P->>T: prepare + durable dispatching
+  P->>K: fork (fd remains non-inheritable for exec)
+  Note over K,F: K inherits a reference to the same OFD
+  K->>K: publish ready marker; pause
+  alt command not yet dispatched
+    P->>P: SIGKILL
+    Note over K,F: parent fd closes; child reference keeps lock
+    C->>F: independent LOCK_EX|LOCK_NB
+    F-->>C: busy
+    C->>K: SIGKILL
+    K->>F: last OFD reference closes
+    C->>F: acquire LOCK_EX
+    C->>T: read counter = before
+    Note over C,T: recover => AmbiguousNotAdvanced; no retry
+  else increment completed
+    P->>T: TPM2_NV_Increment succeeds
+    P->>P: SIGKILL before witness_advanced
+    Note over K,F: child reference keeps lock after parent death
+    C->>F: independent LOCK_EX|LOCK_NB
+    F-->>C: busy
+    C->>K: SIGKILL
+    K->>F: last OFD reference closes
+    C->>F: acquire LOCK_EX
+    C->>T: read counter = before + 1
+    Note over C,T: recover => publish registry; no second increment
+  end

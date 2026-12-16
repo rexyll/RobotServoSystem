@@ -1,0 +1,9 @@
+scenario,phase,lock_fd_inheritable,parent_status,child_status,journal_phase,tpm_counter,recovery_expected,observed_scope
+"before-dispatch","parent owns after fork","false (FD_CLOEXEC set)","alive","alive","dispatching","before","no takeover while child holds OFD","Linux local flock + fork model"
+"before-dispatch","parent SIGKILL","false (FD_CLOEXEC set)","SIGKILL","alive","dispatching","before","lock remains busy","Linux local flock + fork model"
+"before-dispatch","child SIGKILL","false (FD_CLOEXEC set)","SIGKILL","SIGKILL","dispatching","before","lock becomes acquirable; recovery remains pending","swtpm command-level NV read + journal model"
+"before-dispatch","recovery","false (FD_CLOEXEC set)","dead","dead","dispatching","before","AmbiguousNotAdvanced; no automatic increment","swtpm/libtpms only"
+"post-increment","parent owns after fork","false (FD_CLOEXEC set)","alive","alive","dispatching","before","no takeover while child holds OFD","Linux local flock + fork model"
+"post-increment","parent SIGKILL after TPM success","false (FD_CLOEXEC set)","SIGKILL","alive","dispatching","before+1","lock remains busy","swtpm command-level NV increment"
+"post-increment","child SIGKILL","false (FD_CLOEXEC set)","SIGKILL","SIGKILL","dispatching","before+1","lock becomes acquirable","Linux local flock + fork model"
+"post-increment","recovery","false (FD_CLOEXEC set)","dead","dead","completed","before+1","publish registry only; never increment twice","swtpm/libtpms only"
