@@ -215,6 +215,7 @@ class SwtpmResponseDropProxy:
         self.response_size: int | None = None
         self.response_dropped = False
         self.backend_response_complete = False
+        self.empty_probe_connections = 0
 
     @staticmethod
     def recv_exact(stream: socket.socket, size: int) -> bytes:
@@ -243,32 +244,40 @@ class SwtpmResponseDropProxy:
 
     def _serve(self) -> None:
         try:
-            client, _ = self.listener.accept()
-            with client:
-                client.settimeout(10.0)
-                request_header = self.recv_exact(client, 10)
-                request_size = self.packet_size(request_header)
-                request = request_header + self.recv_exact(client, request_size - 10)
-                self.command_code = int.from_bytes(request[6:10], "big")
+            while True:
+                client, _ = self.listener.accept()
+                with client:
+                    client.settimeout(10.0)
+                    first = client.recv(10)
+                    if not first:
+                        # tcti-swtpm performs a connect/close sanity probe during
+                        # initialization before it opens a command data connection.
+                        self.empty_probe_connections += 1
+                        continue
+                    request_header = first + self.recv_exact(client, 10 - len(first))
+                    request_size = self.packet_size(request_header)
+                    request = request_header + self.recv_exact(client, request_size - 10)
+                    self.command_code = int.from_bytes(request[6:10], "big")
 
-                with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as backend:
-                    backend.settimeout(10.0)
-                    backend.connect(self.backend_path)
-                    backend.sendall(request)
-                    response_header = self.recv_exact(backend, 10)
-                    self.response_size = self.packet_size(response_header)
-                    response = response_header + self.recv_exact(
-                        backend, self.response_size - 10
-                    )
+                    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as backend:
+                        backend.settimeout(10.0)
+                        backend.connect(self.backend_path)
+                        backend.sendall(request)
+                        response_header = self.recv_exact(backend, 10)
+                        self.response_size = self.packet_size(response_header)
+                        response = response_header + self.recv_exact(
+                            backend, self.response_size - 10
+                        )
 
-                self.response_code = int.from_bytes(response[6:10], "big")
-                self.backend_response_complete = True
-                if self.command_code == self.TPM_CC_NV_INCREMENT:
-                    # The simulator returned a complete TPM response, but the
-                    # client-facing Unix stream receives EOF instead of those bytes.
-                    self.response_dropped = True
+                    self.response_code = int.from_bytes(response[6:10], "big")
+                    self.backend_response_complete = True
+                    if self.command_code == self.TPM_CC_NV_INCREMENT:
+                        # The simulator returned a complete TPM response, but the
+                        # client-facing stream receives EOF instead of those bytes.
+                        self.response_dropped = True
+                        return
+                    client.sendall(response)
                     return
-                client.sendall(response)
         except BaseException as exc:
             self.error = exc
 
