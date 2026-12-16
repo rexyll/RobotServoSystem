@@ -2509,3 +2509,11 @@
 - 新增 resources/tools/test_servo_checkpoint_otmpfile_lifecycle.py：覆盖匿名 inode st_nlink=0 生命周期、AT_EMPTY_PATH 和 procfs fallback、O_EXCL 禁止链接、linkat 目标冲突 EEXIST 及新名字发布。
 - CI 使用 root harness；AT_EMPTY_PATH 仅在检测到 CAP_DAC_READ_SEARCH 时执行；O_TMPFILE 不受支持的临时文件系统按 skip 处理。无 sysctl 或生产配置修改。
 - 新增专题报告、Linux open(2)/linkat(2)参考、CSV、审计模板、流程图及 FRACAS job。
+
+
+## 56.406 跨主机 writer ownership、lease 与 fencing 证据边界
+- 对比本机 POSIX flock、NFSv4.1 lease/reclaim、Consul session/LockIndex、etcd lease/revision、Kubernetes Lease 与 Chubby sequencer。
+- 新增租约到期但旧 owner 仍存活、客户端检查与 TPM side effect 的 TOCTOU、资源端 fencing、epoch 持久化和 operation ID 去重模型；8项单元测试。
+- 结论：租约/锁服务不会自动阻止旧 owner 执行外部副作用；fencing token 必须由实际资源端强制校验。
+- TPM2_NV_Increment 不含应用层 fencing token/operation ID；多主机故障转移只能作为唯一 TPM gateway + 旧设备访问外部 fencing 的候选架构，尚未实现/验证。
+- 新增报告、CSV、Mermaid、参考摘要和 SRC-01-1197 至 1202；远程 CI 待验收。

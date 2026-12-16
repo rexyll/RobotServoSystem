@@ -27,6 +27,9 @@ jobs:
           python-version: '3.x'
       - name: Validate FRACAS, taxonomy and FMEA cross-references
         run: python "01_基础知识与术语/resources/tools/validate_servo_fracas_v1.py"
+      - name: Test distributed writer lease and fencing model
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m unittest -v test_servo_checkpoint_distributed_writer_fencing.py
       - name: Test servo load matching calculation kernel
         working-directory: 01_基础知识与术语/resources/tools
         run: python -m unittest -v test_servo_load_matching_calculator.py

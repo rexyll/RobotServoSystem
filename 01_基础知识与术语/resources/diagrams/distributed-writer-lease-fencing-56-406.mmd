@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph Unsafe["Unsafe: lease without resource-side fencing"]
+    A["Host A: epoch 41<br/>delayed request"]
+    C["Lease coordinator<br/>41 expires"]
+    B["Host B: epoch 42<br/>new lease"]
+    T["TPM NV Counter<br/>blind NV_Increment"]
+    A -->|"network pause, then resumes"| T
+    C --> B
+    B -->|"increment"| T
+    A -. "lease expiry does not stop A" .-> T
+  end
+
+  subgraph Safer["Candidate: fenced single TPM owner"]
+    CO["Linearizable coordinator<br/>monotonic epoch"]
+    HA["Host A client"]
+    HB["Host B client"]
+    G["Exclusive TPM gateway<br/>persist epoch high-water<br/>serialize full transaction<br/>recover unresolved journal"]
+    TPM["TPM NV Counter"]
+    CO -->|"epoch 41 / 42"| HA
+    CO -->|"epoch 42"| HB
+    HA -->|"request + epoch"| G
+    HB -->|"request + epoch"| G
+    G -->|"only after old path fenced<br/>and epoch activated"| TPM
+  end
