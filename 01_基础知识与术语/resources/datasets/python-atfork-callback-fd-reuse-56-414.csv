@@ -1,0 +1,4 @@
+case_id,scenario,callback_or_fd_state,expected_child_effect,observed,evidence_boundary
+56.414-A,callback_order_and_persistence,callbacks_registered_A_B_C,ABCRABCR,pass,Linux CPython repeated os.fork
+56.414-B,stale_integer_capture,old_fd_closed_and_number_reused,child_replacement_fd_closed,pass,Linux fd lowest-available reuse
+56.414-C,managed_owner_state,owner_fd_set_to_minus_one_before_close,child_replacement_fd_remains_open,pass,single-owner lifecycle only

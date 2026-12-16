@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant P as Parent process
+  participant R as at-fork registry
+  participant F as FD table
+  participant C as Child process
+  P->>R: register after_in_child(A, B, C)
+  P->>F: open original -> fd=N
+  P->>R: register handler capturing integer N
+  P->>F: close(N)
+  Note over F: N becomes available for reuse
+  P->>F: open replacement -> fd=N
+  P->>C: fork()
+  R->>C: execute persistent callbacks in registration order
+  alt stale integer callback
+    C->>F: close(N)
+    Note over C,F: replacement resource is accidentally closed
+  else managed owner state
+    R->>C: read owner.fd == -1
+    Note over C,F: replacement fd N remains open
+  end

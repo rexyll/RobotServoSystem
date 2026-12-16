@@ -2221,3 +2221,18 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_forkserver_preload_fd_inheritance.py
 
+
+  checkpoint-publisher-atfork-callback-fd-reuse:
+    name: Checkpoint publisher at-fork callback ordering and fd reuse
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test at-fork callback ordering, persistence and stale fd reuse
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_atfork_callback_fd_reuse.py
+

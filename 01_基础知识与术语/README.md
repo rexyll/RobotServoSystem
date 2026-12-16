@@ -2552,3 +2552,11 @@
 - 最新内部研究游标推进至 56.413：验证 Python `set_forkserver_preload()` 的模块导入副作用。preload 模块在 forkserver 中打开并锁定的 non-inheritable fd 会在 fork 时被 worker 继承；在 `os.register_at_fork(after_in_child=...)` 中关闭后，worker 不再保留该 fd。
 - 56.413 本地 Linux / CPython 3.13.5 测试 1/1 通过（内部两个隔离 helper 情形均通过）；独立 Ubuntu FRACAS job 已接入，远程 CI 待验收。
 - 结论仅适用于本专题 CPython/Linux/POSIX 测试边界；01.01 继续进行中，01.02 未启动；未修改 V1.0 任务基线。
+
+
+## 56.414 at-fork callback 与 FD 数字复用风险（2026-12-16）
+- 新增专题 56.414：验证 `after_in_child` 回调注册顺序和父进程连续 fork 时的持久性；复现捕获旧 FD 整数后，父进程关闭并复用该整数，child callback 误关闭 replacement 文件的风险。
+- 新增单一 FD owner 状态管理对照：owner close 时先清空 FD 状态；child callback 检查当前 owner 状态，因此不会关闭复用后的 replacement FD。该模式要求所有 close/transfer 都由同一 owner 管理，不覆盖外部绕过 owner 的关闭路径。
+- 本地 Linux / CPython 3.13.5：3 个 unittest 全部通过，无 skip；测试脚本 SHA-256 为 `12ed34485e190b12d7ef27d33c095c0e08d9b2ff910717a669eca25c040f5fba`。
+- 新增专题报告、测试、CSV、Mermaid、官方来源摘要和 SRC-01-1208；接入独立 Ubuntu FRACAS job。远程 CI 待验收。
+- 01.01 继续进行中；01.02 未启动；不修改冻结 Taskplan.md 或生产 checkpoint 锁实现。
