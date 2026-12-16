@@ -2516,4 +2516,4 @@
 - 新增租约到期但旧 owner 仍存活、客户端检查与 TPM side effect 的 TOCTOU、资源端 fencing、epoch 持久化和 operation ID 去重模型；8项单元测试。
 - 结论：租约/锁服务不会自动阻止旧 owner 执行外部副作用；fencing token 必须由实际资源端强制校验。
 - TPM2_NV_Increment 不含应用层 fencing token/operation ID；多主机故障转移只能作为唯一 TPM gateway + 旧设备访问外部 fencing 的候选架构，尚未实现/验证。
-- 新增报告、CSV、Mermaid、参考摘要和 SRC-01-1197 至 1202；远程 CI 待验收。
+- 新增报告、CSV、Mermaid、参考摘要和 SRC-01-1197 至 1202；FRACAS validate模型测试8/8通过，整轮workflow仍未结束。
