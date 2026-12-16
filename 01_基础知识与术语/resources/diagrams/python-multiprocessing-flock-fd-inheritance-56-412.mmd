@@ -1,0 +1,23 @@
+sequenceDiagram
+  participant P as Parent writer
+  participant L as flock sidecar
+  participant C as Multiprocessing child
+  P->>L: open + LOCK_EX; fd non-inheritable
+  alt context=fork
+    P->>C: fork child copies fd table
+    Note over C: Same OFD reference retained
+    P->>L: close parent fd
+    Note over L: Lock remains busy
+    C->>C: close inherited fd / exit
+    Note over L: Lock becomes available
+  else context=spawn
+    P->>C: start fresh interpreter with required resources only
+    Note over C: Unrelated lock fd absent
+    P->>L: close parent fd
+    Note over L: Lock becomes available
+  else context=forkserver
+    P->>C: ask forkserver to fork worker
+    Note over C: Parent's unrelated fd not in server resources
+    P->>L: close parent fd
+    Note over L: Lock becomes available
+  end

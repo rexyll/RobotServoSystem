@@ -1,0 +1,4 @@
+case_id,multiprocessing_context,parent_fd_inheritable,child_same_inode_reference,parent_close_lock_state,after_child_exit,evidence_boundary
+56.412-A,fork,false,yes,busy,available,explicit Linux multiprocessing fork context
+56.412-B,spawn,false,no,available,available,explicit Linux multiprocessing spawn context
+56.412-C,forkserver,false,no,available,available,explicit Linux multiprocessing forkserver context

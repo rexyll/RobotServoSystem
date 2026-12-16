@@ -1860,3 +1860,5 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1204 — Python os file descriptor inheritance and PEP 446.** https://docs.python.org/3.15/library/os.html#inheritance-of-file-descriptors；https://peps.python.org/pep-0446/。访问日期：2026-12-16。相关内容：Python 自 3.4 起新 fd 默认 non-inheritable；Unix 上 non-inheritable fd 仍被 fork 继承，但在 exec 新程序时关闭；subprocess close_fds/pass_fds 是不同的 fd 管理路径。E1（Python 官方文档/PEP）。
 
 - **SRC-01-1205 — Python 3.15 subprocess.Popen descriptor inheritance.** https://docs.python.org/3/library/subprocess.html#subprocess.Popen。访问日期：2026-12-16。相关内容：POSIX 下 close_fds 默认 True，子程序执行前关闭 0/1/2 之外的 fd；close_fds=False 时依据 fd inheritable 标志决定 exec 后是否保留；pass_fds 列出需保留的 fd，且会强制 close_fds=True（POSIX only）。与 SRC-01-1204/PEP 446 组合说明 pass_fds 对指定 fd 的子进程继承处理。E1（Python 官方文档）。
+
+- **SRC-01-1206 — Python 3.15 multiprocessing contexts and start methods.** https://docs.python.org/3.15/library/multiprocessing.html#contexts-and-start-methods。访问日期：2026-12-16。相关内容：fork 在 POSIX 复制父进程全部资源；spawn 启动新解释器，仅继承运行进程对象所需资源，不继承无关 fd；forkserver 由独立 server fork worker，官方说明不继承无关资源；Python 3.14 起 POSIX 默认改为 forkserver（具体默认仍取决于平台与环境）。E1（Python 官方文档）。
