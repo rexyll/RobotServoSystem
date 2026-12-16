@@ -205,8 +205,12 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
             raise unittest.SkipTest(message)
 
     def make_transaction(self, tpm: SwtpmNVSession, root: Path) -> NVWitnessTransaction:
-        # Each SwtpmNVSession starts with a fresh TPM state directory.
+        # Each session starts with an uninitialized NV counter index.
+        # swtpm returns TPM_RC_NV_UNINITIALIZED (0x14A) on NV_Read until
+        # the counter has been initialized by its first successful increment.
+        # This bootstrap increment is outside the application transaction under test.
         tpm.define_counter()
+        tpm.increment()
         return NVWitnessTransaction(root, tpm)
 
     def test_crash_after_durable_prepare_before_dispatch_recovers_once(self) -> None:
