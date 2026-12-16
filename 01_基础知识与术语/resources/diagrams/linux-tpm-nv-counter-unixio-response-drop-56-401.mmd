@@ -1,0 +1,14 @@
+flowchart TD
+  A[Persist dispatching intent] --> B[tpm2-tools connects to UnixIO proxy]
+  B --> C[Proxy forwards TPM_CC_NV_Increment]
+  C --> D[swtpm executes and returns complete response]
+  D --> E{Command response code}
+  E -- Success --> F[Proxy discards response and closes client stream]
+  E -- Error --> X[Record backend error and fail test]
+  F --> G[Client observes TCTI I/O failure]
+  G --> H[Reconnect directly and read NV counter]
+  H --> I{Counter exact before+1?}
+  I -- No --> X
+  I -- Yes --> J[Recovery does not increment]
+  J --> K[Publish registry and complete journal]
+  K --> L[Verify counter unchanged after recovery]

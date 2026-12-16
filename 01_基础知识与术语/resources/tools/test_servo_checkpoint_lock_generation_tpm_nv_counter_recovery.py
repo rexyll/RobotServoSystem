@@ -6,8 +6,10 @@ import hashlib
 import json
 import os
 import signal
+import socket
 import subprocess
 import sys
+import threading
 import tempfile
 import unittest
 from pathlib import Path
@@ -193,6 +195,103 @@ class NVWitnessTransaction:
         return read_json(self.registry_path)
 
 
+class SwtpmResponseDropProxy:
+    """Forward one UnixIO TPM command and discard its complete TPM response."""
+
+    TPM_CC_NV_INCREMENT = 0x00000134
+
+    def __init__(self, backend_path: Path) -> None:
+        self.backend_path = str(backend_path)
+        self.temp = tempfile.TemporaryDirectory(prefix="servo-swtpm-drop-proxy-")
+        self.path = Path(self.temp.name) / "proxy.sock"
+        self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.listener.bind(str(self.path))
+        self.listener.listen(1)
+        self.listener.settimeout(15.0)
+        self.thread = threading.Thread(target=self._serve, daemon=True)
+        self.error: BaseException | None = None
+        self.command_code: int | None = None
+        self.response_code: int | None = None
+        self.response_size: int | None = None
+        self.response_dropped = False
+        self.backend_response_complete = False
+
+    @staticmethod
+    def recv_exact(stream: socket.socket, size: int) -> bytes:
+        chunks = bytearray()
+        while len(chunks) < size:
+            chunk = stream.recv(size - len(chunks))
+            if not chunk:
+                raise ConnectionError(
+                    f"UnixIO stream ended after {len(chunks)} of {size} required bytes"
+                )
+            chunks.extend(chunk)
+        return bytes(chunks)
+
+    @classmethod
+    def packet_size(cls, header: bytes) -> int:
+        if len(header) != 10:
+            raise ValueError("TPM 2.0 packet header must be exactly 10 bytes")
+        size = int.from_bytes(header[2:6], "big")
+        if size < 10 or size > 1024 * 1024:
+            raise ValueError(f"TPM packet size outside test bounds: {size}")
+        return size
+
+    def __enter__(self) -> "SwtpmResponseDropProxy":
+        self.thread.start()
+        return self
+
+    def _serve(self) -> None:
+        try:
+            client, _ = self.listener.accept()
+            with client:
+                client.settimeout(10.0)
+                request_header = self.recv_exact(client, 10)
+                request_size = self.packet_size(request_header)
+                request = request_header + self.recv_exact(client, request_size - 10)
+                self.command_code = int.from_bytes(request[6:10], "big")
+
+                with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as backend:
+                    backend.settimeout(10.0)
+                    backend.connect(self.backend_path)
+                    backend.sendall(request)
+                    response_header = self.recv_exact(backend, 10)
+                    self.response_size = self.packet_size(response_header)
+                    response = response_header + self.recv_exact(
+                        backend, self.response_size - 10
+                    )
+
+                self.response_code = int.from_bytes(response[6:10], "big")
+                self.backend_response_complete = True
+                if self.command_code == self.TPM_CC_NV_INCREMENT:
+                    # The simulator returned a complete TPM response, but the
+                    # client-facing Unix stream receives EOF instead of those bytes.
+                    self.response_dropped = True
+                    return
+                client.sendall(response)
+        except BaseException as exc:
+            self.error = exc
+
+    def wait(self) -> None:
+        self.thread.join(timeout=12.0)
+        if self.thread.is_alive():
+            raise TimeoutError("response-drop proxy thread did not terminate")
+        if self.error is not None:
+            raise RuntimeError("response-drop proxy failed") from self.error
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        try:
+            if self.thread.is_alive():
+                self.listener.close()
+                self.thread.join(timeout=2.0)
+        finally:
+            try:
+                self.listener.close()
+            except OSError:
+                pass
+            self.temp.cleanup()
+
+
 class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -324,6 +423,44 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
                 registry["last_operation_id"],
                 "op-witness-advanced-registry-pending",
             )
+            self.assertEqual(read_json(tx.journal_path)["phase"], "completed")
+
+
+    def test_tcti_response_dropped_after_swtpm_executes_increment(self) -> None:
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            tx = self.make_transaction(tpm, Path(directory))
+            tx.prepare("op-tcti-response-dropped")
+            tx.mark_dispatching()
+            before = tpm.read_counter(name="before-tcti-response-drop.bin")
+            direct_tcti = tpm.env["TPM2TOOLS_TCTI"]
+
+            with SwtpmResponseDropProxy(tpm.sock) as proxy:
+                tpm.env["TPM2TOOLS_TCTI"] = f"swtpm:path={proxy.path}"
+                try:
+                    result = tpm.increment(expected=False)
+                finally:
+                    tpm.env["TPM2TOOLS_TCTI"] = direct_tcti
+                proxy.wait()
+
+            self.assertNotEqual(
+                result.returncode, 0,
+                "client must observe a transport failure after proxy drops the response",
+            )
+            self.assertEqual(proxy.command_code, SwtpmResponseDropProxy.TPM_CC_NV_INCREMENT)
+            self.assertTrue(proxy.backend_response_complete)
+            self.assertEqual(proxy.response_code, 0, "swtpm must have completed the command")
+            self.assertTrue(proxy.response_dropped)
+            self.assertGreaterEqual(proxy.response_size or 0, 10)
+
+            # Query through the direct TCTI after the client-facing response was lost.
+            after_drop = tpm.read_counter(name="after-tcti-response-drop.bin")
+            self.assertEqual(after_drop, before + 1)
+            registry = tx.recover()
+            after_recovery = tpm.read_counter(name="after-tcti-recovery.bin")
+            self.assertEqual(after_recovery, after_drop,
+                             "recovery must not issue a second NV increment")
+            self.assertEqual(registry["revision"], after_drop)
+            self.assertEqual(registry["last_operation_id"], "op-tcti-response-dropped")
             self.assertEqual(read_json(tx.journal_path)["phase"], "completed")
 
 

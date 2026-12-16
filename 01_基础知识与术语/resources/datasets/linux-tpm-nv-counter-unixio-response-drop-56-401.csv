@@ -1,0 +1,2 @@
+case_id,proxy_action,command_code,swtpm_response,client_observation,counter_readback,recovery_action,expected_result,evidence_boundary
+56.401-A,forward TPM command then discard complete server response,0x00000134,response fully read and responseCode=0,tpm2-tools TCTI reports I/O failure,before+1,dispatching exact-next reconciles without increment,counter remains before+1 and registry reaches matching revision,local UnixIO proxy plus swtpm/libtpms
