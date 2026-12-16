@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant P as Application parent
+  participant S as Forkserver
+  participant M as Preloaded module
+  participant W as Worker
+  participant L as flock sidecar
+
+  P->>S: set_forkserver_preload(module); start first worker
+  S->>M: import module in forkserver
+  M->>L: open fd + LOCK_EX; set non-inheritable
+  S->>W: os.fork() worker
+  alt no at-fork cleanup
+    Note over W: Worker inherits preloaded fd / same OFD
+    P->>S: terminate forkserver while worker remains alive
+    Note over L: Lock remains busy because worker holds fd
+    W->>L: close inherited fd
+    Note over L: Lock becomes available
+  else os.register_at_fork(after_in_child=close_fd)
+    W->>W: at-fork child callback closes inherited fd
+    P->>S: terminate forkserver while worker remains alive
+    Note over L: Lock is available although worker remains alive
+  end

@@ -2545,3 +2545,10 @@
 - 验证 fork child 通过独立 open() 打开同一 sidecar inode 后，对自己的独立 OFD 执行 LOCK_UN，不会解除 parent 原 OFD 的 flock。
 - 新增 Linux fork 测试：child 独立 OFD 的 LOCK_EX|LOCK_NB 被 parent 原锁阻塞；child 对未持锁 OFD 执行 LOCK_UN 后，第三方 probe 仍 busy；parent 释放后第三方可取得锁，即使 child fd 仍打开。
 - 新增报告、CSV、Mermaid、TaskplanRecord 和 FRACAS job；CI 待验收。不修改生产实现。
+
+
+## 56.412 状态复核与 56.413 研究进度（2026-12-16）
+- 56.412 已提交专题报告、测试、CSV、Mermaid、来源摘要及 FRACAS 独立 Ubuntu job；push run [49813858933](https://github.com/rexyll/RobotServoSystem/actions/runs/49813858933) aggregate 为 failure，当前已获取的 job 列表不足以独立确认 56.412 专项 job 的状态，故不宣称该专题 CI 通过。
+- 最新内部研究游标推进至 56.413：验证 Python `set_forkserver_preload()` 的模块导入副作用。preload 模块在 forkserver 中打开并锁定的 non-inheritable fd 会在 fork 时被 worker 继承；在 `os.register_at_fork(after_in_child=...)` 中关闭后，worker 不再保留该 fd。
+- 56.413 本地 Linux / CPython 3.13.5 测试 1/1 通过（内部两个隔离 helper 情形均通过）；独立 Ubuntu FRACAS job 已接入，远程 CI 待验收。
+- 结论仅适用于本专题 CPython/Linux/POSIX 测试边界；01.01 继续进行中，01.02 未启动；未修改 V1.0 任务基线。

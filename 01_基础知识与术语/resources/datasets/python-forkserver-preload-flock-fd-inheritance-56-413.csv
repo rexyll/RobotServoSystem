@@ -1,0 +1,3 @@
+case_id,preload_module_behavior,fd_noninheritable,worker_same_inode_fd,forkserver_terminated_while_worker_alive,lock_state_before_worker_release,lock_state_after_worker_release,evidence_boundary
+56.413-A,open_and_lock_in_preload,false,yes,yes,busy,available,Linux CPython forkserver preload
+56.413-B,register_at_fork_child_close,false,no,yes,available,available,Linux CPython forkserver preload plus child fd cleanup

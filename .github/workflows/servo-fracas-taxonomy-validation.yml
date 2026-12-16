@@ -2206,3 +2206,18 @@ jobs:
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_multiprocessing_start_methods.py
 
+
+  checkpoint-publisher-forkserver-preload-flock:
+    name: Checkpoint publisher forkserver preload flock descriptor inheritance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test forkserver preload descriptor inheritance and at-fork cleanup
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_forkserver_preload_fd_inheritance.py
+
