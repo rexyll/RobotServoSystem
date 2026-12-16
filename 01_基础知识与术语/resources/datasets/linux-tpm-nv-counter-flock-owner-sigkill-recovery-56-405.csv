@@ -1,0 +1,3 @@
+case_id,lock_owner_crash_point,journal_phase,counter_at_handoff,lock_reacquisition,expected_recovery,evidence_boundary
+56.405-A,after durable dispatching before TPM command,dispatching,before,LOCK_EX|LOCK_NB succeeds,remain pending; no retry,child SIGKILL and swtpm direct read
+56.405-B,after TPM increment success before witness_advanced,dispatching,before+1,LOCK_EX|LOCK_NB succeeds,reconcile exact-next and publish registry only,child SIGKILL and actual swtpm increment

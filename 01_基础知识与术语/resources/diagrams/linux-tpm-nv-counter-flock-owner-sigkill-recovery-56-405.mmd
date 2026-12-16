@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant Owner as Lock owner process
+  participant Lock as POSIX flock
+  participant TPM as swtpm NV Counter
+  participant Next as Recovery process
+  Owner->>Lock: LOCK_EX
+  Owner->>Owner: Persist dispatching journal
+  alt SIGKILL before TPM command
+    Owner--xOwner: SIGKILL
+    Note over Lock: Kernel releases flock
+    Next->>Lock: LOCK_EX succeeds
+    Next->>TPM: Read counter = before
+    Next->>Next: Keep pending; do not retry
+  else SIGKILL after increment success
+    Owner->>TPM: TPM2_NV_Increment
+    TPM-->>Owner: Success; counter=before+1
+    Owner--xOwner: SIGKILL before witness_advanced
+    Note over Lock: Kernel releases flock
+    Next->>Lock: LOCK_EX succeeds
+    Next->>TPM: Read counter = before+1
+    Next->>Next: Publish registry only; completed
+  end

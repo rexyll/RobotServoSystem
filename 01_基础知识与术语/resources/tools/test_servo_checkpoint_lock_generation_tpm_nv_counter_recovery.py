@@ -733,6 +733,193 @@ with lock_path.open("a+b") as lock_stream:
 
             final_counter = tpm.read_counter(name="after-serialized-writers.bin")
             self.assertEqual(final_counter, initial + 2)
+    def run_flock_crash_worker(
+        self,
+        tpm: SwtpmNVSession,
+        lock_path: Path,
+        txn_root: Path,
+        operation_id: str,
+        marker_path: Path,
+        *,
+        increment_before_kill: bool,
+    ) -> subprocess.CompletedProcess[str]:
+        worker_code = """
+import fcntl
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from test_servo_checkpoint_lock_generation_tpm_nv_counter_recovery import (
+    COUNTER_INDEX, INDEX_AUTH, NVWitnessTransaction,
+)
+
+lock_path = Path(sys.argv[1])
+txn_root = Path(sys.argv[2])
+operation_id = sys.argv[3]
+marker_path = Path(sys.argv[4])
+increment_before_kill = sys.argv[5] == "1"
+work = Path.cwd()
+env = os.environ.copy()
+
+class TpmClient:
+    def run(self, *args):
+        result = subprocess.run(
+            list(args), cwd=work, env=env, capture_output=True,
+            text=True, timeout=20,
+        )
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"TPM command failed: {args!r}; "
+                f"stdout={result.stdout!r}; stderr={result.stderr!r}"
+            )
+        return result
+
+    def read_counter(self, name="counter.bin"):
+        output = work / name
+        self.run(
+            "tpm2_nvread", "-C", COUNTER_INDEX, "-P", INDEX_AUTH,
+            "-s", "8", "-o", str(output), COUNTER_INDEX,
+        )
+        data = output.read_bytes()
+        if len(data) != 8:
+            raise RuntimeError(f"invalid NV counter size: {len(data)}")
+        return int.from_bytes(data, "big", signed=False)
+
+    def increment(self):
+        return self.run(
+            "tpm2_nvincrement", "-C", COUNTER_INDEX, "-P", INDEX_AUTH,
+            COUNTER_INDEX,
+        )
+
+with lock_path.open("a+b") as lock_stream:
+    fcntl.flock(lock_stream.fileno(), fcntl.LOCK_EX)
+    client = TpmClient()
+    tx = NVWitnessTransaction(txn_root, client)
+    tx.prepare(operation_id)
+    tx.mark_dispatching()
+    if increment_before_kill:
+        client.increment()
+    marker_path.write_text(
+        "increment-complete" if increment_before_kill else "dispatching-before-send",
+        encoding="utf-8",
+    )
+    with marker_path.open("rb") as marker:
+        os.fsync(marker.fileno())
+    os.kill(os.getpid(), 9)
+"""
+        child_env = dict(tpm.env)
+        tools_dir = str(Path(__file__).resolve().parent)
+        existing_pythonpath = child_env.get("PYTHONPATH", "")
+        child_env["PYTHONPATH"] = (
+            tools_dir + os.pathsep + existing_pythonpath
+            if existing_pythonpath else tools_dir
+        )
+        process = subprocess.Popen(
+            [
+                sys.executable, "-c", worker_code,
+                str(lock_path), str(txn_root), operation_id, str(marker_path),
+                "1" if increment_before_kill else "0",
+            ],
+            cwd=tpm.work,
+            env=child_env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        try:
+            stdout, stderr = process.communicate(timeout=25.0)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate(timeout=3.0)
+        return subprocess.CompletedProcess(
+            args=process.args,
+            returncode=process.returncode,
+            stdout=stdout,
+            stderr=stderr,
+        )
+
+    def test_flock_released_after_sigkill_before_tpm_dispatch_remains_ambiguous(self) -> None:
+        import fcntl
+
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tpm.define_counter()
+            tpm.increment()
+            before = tpm.read_counter(name="before-flock-kill-pre-dispatch.bin")
+            lock_path = root / "shared-writer.lock"
+            txn_root = root / "writer-killed-before-dispatch"
+            marker = root / "writer-before-dispatch.marker"
+            tx = NVWitnessTransaction(txn_root, tpm)
+
+            child = self.run_flock_crash_worker(
+                tpm, lock_path, txn_root, "op-flock-killed-before-dispatch",
+                marker, increment_before_kill=False,
+            )
+            self.assertEqual(child.returncode, -signal.SIGKILL, child.stderr)
+            self.assertEqual(marker.read_text(encoding="utf-8"), "dispatching-before-send")
+
+            # Kernel releases flock when the owning process dies.
+            with lock_path.open("a+b") as lock_stream:
+                fcntl.flock(
+                    lock_stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB
+                )
+                self.assertEqual(
+                    tpm.read_counter(name="after-flock-kill-pre-dispatch.bin"), before
+                )
+                with self.assertRaises(AmbiguousNotAdvanced):
+                    tx.recover()
+                self.assertEqual(
+                    tpm.read_counter(name="after-pending-flock-recovery.bin"), before
+                )
+                self.assertEqual(read_json(tx.journal_path)["phase"], "dispatching")
+                self.assertEqual(read_json(tx.registry_path)["revision"], before)
+                fcntl.flock(lock_stream.fileno(), fcntl.LOCK_UN)
+
+    def test_flock_released_after_sigkill_post_increment_recovers_without_retry(self) -> None:
+        import fcntl
+
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tpm.define_counter()
+            tpm.increment()
+            before = tpm.read_counter(name="before-flock-kill-post-increment.bin")
+            lock_path = root / "shared-writer.lock"
+            txn_root = root / "writer-killed-after-increment"
+            marker = root / "writer-after-increment.marker"
+            tx = NVWitnessTransaction(txn_root, tpm)
+
+            child = self.run_flock_crash_worker(
+                tpm, lock_path, txn_root, "op-flock-killed-after-increment",
+                marker, increment_before_kill=True,
+            )
+            self.assertEqual(child.returncode, -signal.SIGKILL, child.stderr)
+            self.assertEqual(marker.read_text(encoding="utf-8"), "increment-complete")
+            after_command = tpm.read_counter(
+                name="after-flock-kill-post-increment.bin"
+            )
+            self.assertEqual(after_command, before + 1)
+            self.assertEqual(read_json(tx.journal_path)["phase"], "dispatching")
+
+            # A new owner obtains the released lock and reconciles the exact-next
+            # witness. Recovery must publish registry without another increment.
+            with lock_path.open("a+b") as lock_stream:
+                fcntl.flock(
+                    lock_stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB
+                )
+                registry = tx.recover()
+                after_recovery = tpm.read_counter(
+                    name="after-flock-post-increment-recovery.bin"
+                )
+                self.assertEqual(after_recovery, after_command)
+                self.assertEqual(registry["revision"], after_command)
+                self.assertEqual(
+                    registry["last_operation_id"], "op-flock-killed-after-increment"
+                )
+                self.assertEqual(read_json(tx.journal_path)["phase"], "completed")
+                fcntl.flock(lock_stream.fileno(), fcntl.LOCK_UN)
+
     def test_witness_advanced_crash_publishes_registry_without_increment(self) -> None:
         with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
             tx = self.make_transaction(tpm, Path(directory))
