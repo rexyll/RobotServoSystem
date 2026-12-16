@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant P as Parent
+  participant K as Kernel FD/OFD table
+  participant C as Fork child then exec
+  participant W as Third-party writer
+  P->>K: open sidecar + flock(LOCK_EX)
+  P->>C: fork()
+  alt FD_CLOEXEC=1
+    Note over C: exec closes inherited lock fd
+    C->>P: report no original lock inode fd; remain alive
+    P->>K: close parent fd
+    W->>K: LOCK_EX|LOCK_NB succeeds
+  else FD_CLOEXEC=0
+    Note over C: exec retains inherited fd / same OFD
+    C->>P: report original lock inode fd present
+    P->>K: close parent fd
+    W->>K: LOCK_EX|LOCK_NB is busy
+    P->>C: release child
+    C->>K: close inherited lock fd
+    W->>K: LOCK_EX|LOCK_NB succeeds
+  end

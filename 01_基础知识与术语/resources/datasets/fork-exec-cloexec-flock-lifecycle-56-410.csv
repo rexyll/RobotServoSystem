@@ -1,0 +1,3 @@
+case_id,lock_fd_flag,fork_behavior,exec_child_fd_state,parent_close_result,child_release_result,expected_lock_state,evidence_boundary
+56.410-A,FD_CLOEXEC=1,fd copied by fork,closed on successful exec,parent close releases final OFD reference,child remains alive without lock fd,third party can acquire while child alive,Linux local filesystem + os.fork/os.execv
+56.410-B,FD_CLOEXEC=0,fd copied by fork,continues referencing same OFD,parent close leaves child OFD reference alive,child closes fd then exits,third party busy until child close,Linux local filesystem + os.fork/os.execv
