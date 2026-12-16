@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant App as Client tpm2-tools
+  participant Proxy as UnixIO Proxy
+  participant TPM as swtpm TPM
+  participant Recovery as Recovery Worker
+  App->>Proxy: TPM2_NV_Increment request
+  Proxy->>Proxy: Capture full command; hold before backend forward
+  Recovery->>TPM: Read NV counter
+  TPM-->>Recovery: before
+  Recovery->>Recovery: dispatching + before => pending; no retry
+  Proxy->>TPM: Release original captured command
+  TPM-->>Proxy: Success response (responseCode=0)
+  Proxy--xApp: Drop response
+  Recovery->>TPM: Read NV counter
+  TPM-->>Recovery: before + 1
+  Recovery->>Recovery: Publish registry only; mark completed

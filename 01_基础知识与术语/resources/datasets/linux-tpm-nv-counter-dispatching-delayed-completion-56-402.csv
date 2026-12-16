@@ -1,0 +1,2 @@
+case_id,client_transport_state,proxy_forward_state,counter_readback,journal_phase,recovery_action,late_completion,expected_counter_after_recovery,evidence_boundary
+56.402-A,TPM2_NV_Increment request captured by proxy,not yet forwarded to swtpm,before,dispatching,keep pending and do not retry,original request later forwarded and succeeds,before+1 exactly once,local UnixIO proxy plus swtpm/libtpms

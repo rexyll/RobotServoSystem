@@ -200,8 +200,13 @@ class SwtpmResponseDropProxy:
 
     TPM_CC_NV_INCREMENT = 0x00000134
 
-    def __init__(self, backend_path: Path) -> None:
+    def __init__(self, backend_path: Path, *, hold_target_command: bool = False) -> None:
         self.backend_path = str(backend_path)
+        self.hold_target_command = hold_target_command
+        self.target_command_captured = threading.Event()
+        self.forward_target_command = threading.Event()
+        if not hold_target_command:
+            self.forward_target_command.set()
         self.temp = tempfile.TemporaryDirectory(prefix="servo-swtpm-drop-proxy-")
         self.path = Path(self.temp.name) / "proxy.sock"
         # TCTI uses path + ".ctrl" for swtpm lifecycle/locality commands.
@@ -254,6 +259,10 @@ class SwtpmResponseDropProxy:
         self.thread.start()
         return self
 
+    def allow_target_forward(self) -> None:
+        """Release a captured Increment request so it can reach swtpm."""
+        self.forward_target_command.set()
+
     def _serve(self) -> None:
         try:
             while True:
@@ -274,6 +283,10 @@ class SwtpmResponseDropProxy:
                     self.command_body_received = True
                     self.command_code = int.from_bytes(request[6:10], "big")
                     self.forwarded_command_codes.append(self.command_code)
+                    if self.command_code == self.TPM_CC_NV_INCREMENT and self.hold_target_command:
+                        self.target_command_captured.set()
+                        if not self.forward_target_command.wait(timeout=12.0):
+                            raise TimeoutError("held TPM2_NV_Increment was not released")
 
                     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as backend:
                         backend.settimeout(10.0)
@@ -312,6 +325,7 @@ class SwtpmResponseDropProxy:
 
     def __exit__(self, exc_type, exc, tb) -> None:
         try:
+            self.allow_target_forward()
             self.listener.close()
             self.thread.join(timeout=2.0)
         finally:
@@ -419,6 +433,96 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
             self.assertEqual(read_json(tx.registry_path)["revision"], before)
             self.assertEqual(read_json(tx.journal_path)["phase"], "dispatching")
 
+
+    def test_dispatching_before_read_stays_pending_while_captured_increment_is_delayed(self) -> None:
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            tx = self.make_transaction(tpm, Path(directory))
+            tx.prepare("op-dispatching-delayed-increment")
+            tx.mark_dispatching()
+            before = tpm.read_counter(name="before-delayed-increment.bin")
+            process: subprocess.Popen[str] | None = None
+
+            with SwtpmResponseDropProxy(tpm.sock, hold_target_command=True) as proxy:
+                child_env = dict(tpm.env)
+                child_env["TPM2TOOLS_TCTI"] = f"swtpm:path={proxy.path}"
+                command = [
+                    "tpm2_nvincrement", "-C", COUNTER_INDEX, "-P", INDEX_AUTH,
+                    COUNTER_INDEX,
+                ]
+                try:
+                    process = subprocess.Popen(
+                        command,
+                        cwd=tpm.work,
+                        env=child_env,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                    )
+                    self.assertTrue(
+                        proxy.target_command_captured.wait(timeout=8.0),
+                        "proxy did not capture the target increment; "
+                        f"commands={proxy.forwarded_command_codes!r}, "
+                        f"error={proxy.error!r}",
+                    )
+                    self.assertEqual(
+                        proxy.command_code, SwtpmResponseDropProxy.TPM_CC_NV_INCREMENT
+                    )
+                    self.assertFalse(
+                        proxy.command_forwarded,
+                        "held command must not have reached swtpm yet",
+                    )
+
+                    # The client has dispatched the command to the intermediary,
+                    # but the TPM simulator has not received it. A before-value
+                    # readback is not proof that the in-flight request cannot arrive.
+                    self.assertEqual(
+                        tpm.read_counter(name="while-command-held.bin"), before
+                    )
+                    with self.assertRaises(AmbiguousNotAdvanced):
+                        tx.recover()
+                    self.assertEqual(
+                        tpm.read_counter(name="after-pending-recovery.bin"), before
+                    )
+                    self.assertEqual(read_json(tx.journal_path)["phase"], "dispatching")
+                    self.assertEqual(read_json(tx.registry_path)["revision"], before)
+
+                    proxy.allow_target_forward()
+                    stdout, stderr = process.communicate(timeout=12.0)
+                    self.assertNotEqual(
+                        process.returncode, 0,
+                        "client should observe the intentionally discarded TPM response; "
+                        f"stdout={stdout!r}, stderr={stderr!r}",
+                    )
+                    proxy.wait()
+                finally:
+                    proxy.allow_target_forward()
+                    if process is not None and process.poll() is None:
+                        process.kill()
+                        process.communicate(timeout=3.0)
+
+            self.assertTrue(proxy.backend_response_complete)
+            self.assertEqual(proxy.response_code, 0)
+            self.assertTrue(proxy.response_dropped)
+            self.assertEqual(
+                proxy.forwarded_command_codes.count(
+                    SwtpmResponseDropProxy.TPM_CC_NV_INCREMENT
+                ),
+                1,
+                "the delayed TPM command must be forwarded exactly once",
+            )
+            after_dispatch = tpm.read_counter(name="after-delayed-command-completes.bin")
+            self.assertEqual(after_dispatch, before + 1)
+            registry = tx.recover()
+            after_recovery = tpm.read_counter(name="after-delayed-recovery.bin")
+            self.assertEqual(
+                after_recovery, after_dispatch,
+                "recovery must reconcile the late success without a second increment",
+            )
+            self.assertEqual(registry["revision"], after_dispatch)
+            self.assertEqual(
+                registry["last_operation_id"], "op-dispatching-delayed-increment"
+            )
+            self.assertEqual(read_json(tx.journal_path)["phase"], "completed")
 
     def test_witness_advanced_crash_publishes_registry_without_increment(self) -> None:
         with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
