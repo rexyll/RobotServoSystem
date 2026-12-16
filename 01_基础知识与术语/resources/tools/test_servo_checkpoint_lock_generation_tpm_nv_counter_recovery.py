@@ -204,9 +204,14 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
                 raise RuntimeError(message)
             raise unittest.SkipTest(message)
 
+    def make_transaction(self, tpm: SwtpmNVSession, root: Path) -> NVWitnessTransaction:
+        # Each SwtpmNVSession starts with a fresh TPM state directory.
+        tpm.define_counter()
+        return NVWitnessTransaction(root, tpm)
+
     def test_crash_after_durable_prepare_before_dispatch_recovers_once(self) -> None:
         with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
-            tx = NVWitnessTransaction(Path(directory), tpm)
+            tx = self.make_transaction(tpm, Path(directory))
             intent = tx.prepare("op-before-dispatch")
             self.assertEqual(intent["phase"], "prepared")
             before = tpm.read_counter(name="before-pre-dispatch.bin")
@@ -219,7 +224,7 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
 
     def test_completed_increment_with_application_response_dropped_reconciles(self) -> None:
         with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
-            tx = NVWitnessTransaction(Path(directory), tpm)
+            tx = self.make_transaction(tpm, Path(directory))
             tx.prepare("op-response-dropped")
             tx.mark_dispatching()
             before = tpm.read_counter(name="before-response-drop.bin")
@@ -233,7 +238,7 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
 
     def test_sigkill_after_increment_command_returns_reconciles_without_retry(self) -> None:
         with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
-            tx = NVWitnessTransaction(Path(directory), tpm)
+            tx = self.make_transaction(tpm, Path(directory))
             tx.prepare("op-sigkill-after-response")
             tx.mark_dispatching()
             before = tpm.read_counter(name="before-sigkill.bin")
@@ -261,7 +266,7 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
 
     def test_dispatching_with_counter_still_before_is_not_automatically_retried(self) -> None:
         with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
-            tx = NVWitnessTransaction(Path(directory), tpm)
+            tx = self.make_transaction(tpm, Path(directory))
             tx.prepare("op-ambiguous-not-advanced")
             tx.mark_dispatching()
             before = tpm.read_counter(name="before-ambiguous.bin")
@@ -273,7 +278,7 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
 
     def test_counter_ahead_of_expected_fails_closed_without_registry_publish(self) -> None:
         with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
-            tx = NVWitnessTransaction(Path(directory), tpm)
+            tx = self.make_transaction(tpm, Path(directory))
             tx.prepare("op-counter-ahead")
             tx.mark_dispatching()
             before = tpm.read_counter(name="before-ahead.bin")
