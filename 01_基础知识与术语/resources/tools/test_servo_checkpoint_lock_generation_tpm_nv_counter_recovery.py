@@ -528,6 +528,73 @@ class SwtpmNVRecoveryAmbiguityTests(unittest.TestCase):
             )
             self.assertEqual(read_json(tx.journal_path)["phase"], "completed")
 
+    def test_two_uncoordinated_writers_on_shared_counter_fail_closed(self) -> None:
+        with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # Define/bootstrap the shared counter once, then give each logical
+            # writer its own durable journal and registry snapshot.
+            tpm.define_counter()
+            tpm.increment()
+            tx_a = NVWitnessTransaction(root / "writer-a", tpm)
+            tx_b = NVWitnessTransaction(root / "writer-b", tpm)
+
+            intent_a = tx_a.prepare("op-uncoordinated-writer-a")
+            intent_b = tx_b.prepare("op-uncoordinated-writer-b")
+            before = tpm.read_counter(name="before-uncoordinated-writers.bin")
+            self.assertEqual(intent_a["before_counter"], before)
+            self.assertEqual(intent_b["before_counter"], before)
+            self.assertEqual(intent_a["after_counter"], before + 1)
+            self.assertEqual(intent_b["after_counter"], before + 1)
+
+            tx_a.mark_dispatching()
+            tx_b.mark_dispatching()
+
+            command = [
+                "tpm2_nvincrement", "-C", COUNTER_INDEX, "-P", INDEX_AUTH,
+                COUNTER_INDEX,
+            ]
+            processes: list[subprocess.Popen[str]] = []
+            results: list[tuple[str, str]] = []
+            try:
+                # Two distinct command clients share one NV counter and neither
+                # owns a global writer lock. Both commands are actually issued.
+                for _ in range(2):
+                    processes.append(subprocess.Popen(
+                        command,
+                        cwd=tpm.work,
+                        env=tpm.env,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                    ))
+                results = [process.communicate(timeout=20.0) for process in processes]
+            finally:
+                for process in processes:
+                    if process.poll() is None:
+                        process.kill()
+                        process.communicate(timeout=3.0)
+
+            for process, (stdout, stderr) in zip(processes, results):
+                self.assertEqual(
+                    process.returncode, 0,
+                    f"uncoordinated TPM increment failed: stdout={stdout!r}, stderr={stderr!r}",
+                )
+
+            after_both = tpm.read_counter(name="after-two-uncoordinated-writers.bin")
+            self.assertEqual(after_both, before + 2)
+
+            # Each journal expects only before+1. The shared raw counter contains
+            # two advances and has no operation ID to attribute either advance.
+            for tx in (tx_a, tx_b):
+                with self.assertRaises(RecoveryError):
+                    tx.recover()
+                self.assertEqual(
+                    tpm.read_counter(name="after-fail-closed-writer-recovery.bin"),
+                    before + 2,
+                )
+                self.assertEqual(read_json(tx.journal_path)["phase"], "dispatching")
+                self.assertEqual(read_json(tx.registry_path)["revision"], before)
+
     def test_witness_advanced_crash_publishes_registry_without_increment(self) -> None:
         with SwtpmNVSession() as tpm, tempfile.TemporaryDirectory() as directory:
             tx = self.make_transaction(tpm, Path(directory))

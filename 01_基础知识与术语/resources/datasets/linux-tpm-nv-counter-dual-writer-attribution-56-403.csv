@@ -1,0 +1,2 @@
+case_id,writer_count,shared_counter_before,per_writer_expected_after,actual_successful_increments,shared_counter_after,recovery_result,registry_publication,evidence_boundary
+56.403-A,2,before,before+1,both clients succeed,before+2,both writers fail closed,both registries remain before,two real tpm2-tools clients on one swtpm NV index

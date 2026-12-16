@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant A as Writer A
+  participant B as Writer B
+  participant TPM as Shared TPM NV Counter
+  A->>TPM: Read counter = before
+  B->>TPM: Read counter = before
+  A->>A: Persist dispatching intent (expected before+1)
+  B->>B: Persist dispatching intent (expected before+1)
+  A->>TPM: TPM2_NV_Increment
+  TPM-->>A: Success
+  B->>TPM: TPM2_NV_Increment
+  TPM-->>B: Success
+  Note over TPM: Shared counter = before+2
+  A->>TPM: Read counter
+  TPM-->>A: before+2; cannot attribute
+  B->>TPM: Read counter
+  TPM-->>B: before+2; cannot attribute
+  A->>A: Fail closed; registry remains before
+  B->>B: Fail closed; registry remains before
