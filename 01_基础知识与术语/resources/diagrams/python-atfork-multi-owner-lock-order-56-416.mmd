@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant W as Normal worker
+  participant F as Forking main thread
+  participant A as Lock A
+  participant B as Lock B
+
+  alt correct registration: register B then A
+    W->>A: acquire A
+    F->>A: before_A waits / acquires A
+    Note over W,F: worker may finish A then B before fork callback acquires A
+    F->>B: before_B acquire B
+    F->>F: fork
+    F->>B: after callbacks release B
+    F->>A: after callbacks release A
+  else wrong registration: register A then B
+    W->>A: acquire A
+    F->>B: before_B acquire B
+    F->>W: before_B signals worker
+    W->>B: waits for B while holding A
+    F->>A: before_A waits for A while holding B
+    Note over W,F: deadlock cycle A->B and B->A
+  end

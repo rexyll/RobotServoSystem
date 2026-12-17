@@ -1,0 +1,3 @@
+case_id,normal_lock_order,callback_registration_order,before_execution_order,after_execution_order,observed,result,evidence_boundary
+56.416-A,A_then_B,B_then_A,A_then_B,B_then_A,child_acquires_both_locks_after_fork,passed,Linux CPython two-lock model
+56.416-B,A_then_B,A_then_B,B_then_A,A_then_B,cycle_BeforeFork_holds_B_waits_A_worker_holds_A_waits_B,timeout_detected,Linux CPython isolated helper
