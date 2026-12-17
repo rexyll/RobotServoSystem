@@ -1,0 +1,19 @@
+flowchart TD
+  A[owner id] --> B{mapping strategy}
+  B --> C[raw id modulo]
+  B --> D[shift aligned bits]
+  B --> E[xor mix high and low bits]
+  B --> F[SplitMix64]
+  C --> G[shard bucket]
+  D --> G
+  E --> G
+  F --> G
+  H[cleanup event] --> I[read cursor shard]
+  I --> J[scan actual bucket occupancy]
+  J --> K[remove dead weakrefs]
+  K --> L[advance cursor modulo shard_count]
+  L --> M{one full rotation complete?}
+  M -->|no| H
+  M -->|yes| N[every shard had one cleanup opportunity]
+  O[tombstone created just after its shard was swept] --> P[wait for remaining shard events]
+  P --> Q[at most shard_count cleanup events under continuous calls]
