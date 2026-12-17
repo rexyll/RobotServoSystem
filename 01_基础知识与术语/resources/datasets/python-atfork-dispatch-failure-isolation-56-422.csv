@@ -1,0 +1,7 @@
+case,environment,expected,observed,passed,notes
+parent_failure_isolation,Linux x86_64 CPython 3.13.5,owner_0_failure_does_not_skip_owner_1,"owner_0 and owner_1 hooks executed; lock available",true,deterministic snapshot ordering injected for test
+parent_child_process_local_errors,Linux x86_64 CPython 3.13.5,parent_and_child_continue_and_keep_separate_diagnostics,"parent RuntimeError and child SystemExit recorded independently; later owner ran in both",true,uses real os.fork and os.register_at_fork
+snapshot_build_failure_recovery,Linux x86_64 CPython 3.13.5,failed_snapshot_releases_lock_and_next_lifecycle_recovers,"MemoryError propagated after state reset; after hook no-op; next cycle succeeds",true,direct callback lifecycle fault injection
+before_failure_real_fork,Linux x86_64 CPython 3.13.5,fork_continues_and_next_fork_succeeds,"first fork parent/child no-op with locks available; second fork hooks execute",true,CPython unraisable reporting path exercised
+bounded_diagnostics_and_owner_gc,Linux x86_64 CPython 3.13.5,diagnostics_bounded_without_retaining_owner_or_exception,"maxlen=3 retained last three scalar records; weakrefs cleared",true,no exception message traceback or owner stored
+diagnostic_sink_failure,Linux x86_64 CPython 3.13.5,diagnostic_failure_does_not_abort_owner_dispatch,"later owner executed and registry lock remained available",true,MemoryError injected in diagnostic sink
