@@ -7,16 +7,21 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import contextmanager
 import tempfile
 import unittest
 import uuid
 from pathlib import Path
 
 
-def db_connect(path: str) -> sqlite3.Connection:
+@contextmanager
+def db_connect(path: str):
     db = sqlite3.connect(path, isolation_level=None, timeout=5)
-    db.execute("PRAGMA busy_timeout=5000")
-    return db
+    try:
+        db.execute("PRAGMA busy_timeout=5000")
+        yield db
+    finally:
+        db.close()
 
 
 def init_source(path: str) -> None:
