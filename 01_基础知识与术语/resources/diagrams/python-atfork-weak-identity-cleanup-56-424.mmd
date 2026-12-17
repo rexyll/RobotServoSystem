@@ -1,0 +1,14 @@
+flowchart TD
+  A[register or unregister] --> B[Acquire registry lock]
+  B --> C[Prune weakrefs whose referent is dead]
+  C --> D[Lookup numeric id slot]
+  D --> E{weakref referent is exact owner?}
+  E -->|yes| F[Reuse token or remove exact entry]
+  E -->|no| G[Allocate a new token and replace stale slot]
+  H[before_fork] --> I[Acquire registry lock]
+  I --> J[Prune dead weakref metadata]
+  J --> K[Materialize live owner plus token snapshot]
+  K --> L[Hold strong snapshot across fork]
+  L --> M[after parent or child]
+  M --> N[Clear snapshot and release lock]
+  N --> O[Run owner hooks]
