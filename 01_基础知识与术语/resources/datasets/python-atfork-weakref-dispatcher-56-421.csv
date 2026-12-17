@@ -1,0 +1,5 @@
+case_id,scenario,assertion,observed_result,evidence_scope
+56.421-A,WeakSet owner registration followed by gc.collect,owner and temporary FD released,owner dead; FD closed,Linux CPython 3.13.5
+56.421-B,drop last ordinary owner ref after before snapshot,owner hook runs in both processes; resource released after hook,parent and child each see FD open in hook then dead owner and closed FD,Linux CPython 3.13.5
+56.421-C,register child-only owner after fork,registry mutation is process-local,child sees 2 owners; parent sees 1 owner,Linux CPython 3.13.5
+56.421-D,concurrent registry mutation and snapshot lock gate,snapshot observes completed mutation,new owner only; no partial state or deadlock,Linux CPython 3.13.5
