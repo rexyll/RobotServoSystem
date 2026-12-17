@@ -2585,3 +2585,12 @@
 - 56.414：Run #925 专项 job 3/3 success。
 - 56.415：Run #925 专项 job 2/2 success。
 - 56.416：Run #926 已创建独立 Ubuntu job，当前 queued，尚未远程验收。
+
+
+## 56.417 at-fork callback 异常与 unraisable 处理（2026-12-17）
+- 新增专题研究 CPython at-fork callback 抛异常时的实际行为：before 异常不会取消 fork；parent/child after 异常也不阻断其进程中的后续 callback；异常通过 sys.unraisablehook 报告。
+- 本地 Linux / CPython 3.13.5：2/2 unittest 通过，无 skip；分别验证 before 异常与 parent/child after 异常三种阶段。
+- CPython v3.15.2 `Modules/posixmodule.c` 的 `run_at_forkers()` 对 callback 异常调用 `PyErr_FormatUnraisable` 后继续循环；这是实现细节，不作为 Python API 跨实现保证。
+- 新增专题报告、测试、CSV、Mermaid、参考摘要和 SRC-01-1210；接入独立 Ubuntu FRACAS job。远程 CI 待验收。
+- 56.416 已通过远程 CI：Run #926 job 154000488404，Ubuntu / CPython 3.15.2，2/2。
+- 不修改生产 checkpoint lock、TPM witness 协议或冻结 Taskplan.md。

@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant P as Parent Python process
+  participant C as Child process
+  participant H as sys.unraisablehook
+
+  P->>P: run before callback
+  P->>H: callback raises RuntimeError
+  H-->>P: record unraisable exception
+  Note over P: CPython continues remaining before callbacks
+  P->>C: os.fork() still creates child
+  par parent after callbacks
+    P->>H: parent callback raises
+    H-->>P: record unraisable exception
+    P->>P: run later parent callback
+  and child after callbacks
+    C->>H: child callback raises
+    H-->>C: record unraisable exception
+    C->>C: run later child callback
+  end
