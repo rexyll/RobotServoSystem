@@ -1,0 +1,21 @@
+flowchart TD
+    A[Receive operation_id] --> B{ID in completed cache?}
+    B -->|yes| C[Return cached BatchResult]
+    B -->|no| D{Active operation exists?}
+    D -->|same ID| E[Resume active operation]
+    D -->|different ID| F[Reject OperationInProgress]
+    D -->|none| G{ID greater than high-water mark?}
+    G -->|no| H[Reject OperationExpired]
+    G -->|yes| I[Publish active operation with shard and budget]
+    I --> E
+    E --> J{Remaining budget and queue item?}
+    J -->|yes| K[Publish in-flight token]
+    K --> L[Detach token from queue]
+    L --> M[Publish immutable progress tuple]
+    M --> N[Clear in-flight token]
+    N --> J
+    J -->|no| O[Build BatchResult and bounded cache copy]
+    O --> P[Single state-reference publication]
+    P --> Q[Return result]
+    P -. exception after publish .-> C
+    O -. exception before publish .-> E
