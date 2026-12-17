@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant API as Servo API
+    participant DB as Source DB
+    participant Relay as Outbox Relay
+    participant Broker as Message Broker
+    participant Consumer as Consumer
+    participant Device as Drive / Device
+    API->>DB: BEGIN: command + outbox event
+    DB-->>API: COMMIT
+    Relay->>DB: claim event with lease token
+    Relay->>Broker: publish stable event_id
+    Note over Relay,Broker: Crash before SENT update may cause duplicate publish
+    Relay->>DB: mark SENT (fenced by lease token)
+    Broker->>Consumer: at-least-once delivery
+    Consumer->>Consumer: inbox dedupe + local DB effect in one transaction
+    Consumer->>Device: send command with stable command identity
+    Device-->>Consumer: ACK or response lost
+    alt ACK received and validated
+        Consumer->>DB: persist ACKNOWLEDGED
+    else outcome uncertain
+        Consumer->>DB: persist UNKNOWN / RECONCILIATION_REQUIRED
+        Consumer->>Device: query command sequence and physical state
+        alt confirmed executed
+            Consumer->>DB: RECONCILED_EXECUTED
+        else confirmed not executed and policy authorizes
+            Consumer->>DB: RETRY_AUTHORIZED
+        end
+    end
