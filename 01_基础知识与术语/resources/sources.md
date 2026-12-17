@@ -1904,3 +1904,6 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 
 - **SRC-01-1222 — Python 3.15.3 threading.Lock, built-in thread-safety guarantees and os.register_at_fork boundaries.** https://docs.python.org/3/library/threading.html#lock-objects；https://docs.python.org/3/builtins/threadsafety.html；https://docs.python.org/3/library/os.html#os.register_at_fork。访问日期：2026-12-17。相关内容：primitive Lock 提供 acquire/release 与上下文管理协议，但多个等待线程的获取顺序未定义；dict/list/set 等容器的单次操作安全性不能自动推广到多步骤复合事务；at-fork callback 仅在相应 fork 路径触发，典型 subprocess 不触发；进程内缓存不构成崩溃或重启后的持久幂等保证。E1（Python 官方文档）；operation ID、活动批次、bounded replay cache 与过期 ID fail-closed 是本专题应用层模型设计，另有 Linux x86_64 / CPython 3.13.5 的 15 项单元测试和 7 场景确定性矩阵支持。
+
+
+- **SRC-01-1223 — Python 3.15.3 os.fork / os.register_at_fork 与 threading.Lock。** https://docs.python.org/3/library/os.html#os.register_at_fork；https://docs.python.org/3/library/threading.html#lock-objects。访问日期：2026-12-17。官方 API 定义 before、after_in_parent、after_in_child 回调；典型 subprocess 不触发这些回调；第三方 C 代码直接 fork 若未调用 PyOS_* hooks 不能保证 Python 回调执行；没有公开注销接口。Python 3.12 起可检测多线程时 os.fork 会发出 DeprecationWarning，官方警告多线程 fork 不安全且解释器/分配器可能存在子进程无法恢复的锁。E1（Python 官方文档）。(pid, fork_generation, operation_id) 及 child reset 策略属于本专题隔离模型设计，由真实 Linux/POSIX fork 测试验证，不是 Python API 保证。
