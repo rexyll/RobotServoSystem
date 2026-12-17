@@ -2399,4 +2399,4 @@ jobs:
         run: sudo "$(command -v python)" -W error::ResourceWarning -m unittest -v test_servo_checkpoint_lock_atfork_cleanup_policy.py
       - name: Compile cleanup benchmark
         working-directory: 01_基础知识与术语/resources/tools
-        run: "$(command -v python)" -m py_compile benchmark_servo_checkpoint_lock_atfork_cleanup.py
+        run: python -m py_compile benchmark_servo_checkpoint_lock_atfork_cleanup.py
