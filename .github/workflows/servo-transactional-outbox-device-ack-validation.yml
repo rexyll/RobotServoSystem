@@ -1,0 +1,31 @@
+name: Servo transactional outbox and device acknowledgement validation
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '01_基础知识与术语/resources/tools/test_servo_transactional_outbox_device_ack.py'
+      - '.github/workflows/servo-transactional-outbox-device-ack-validation.yml'
+  pull_request:
+    paths:
+      - '01_基础知识与术语/resources/tools/test_servo_transactional_outbox_device_ack.py'
+      - '.github/workflows/servo-transactional-outbox-device-ack-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  outbox-inbox-device-ack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Compile outbox and device acknowledgement tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m py_compile test_servo_transactional_outbox_device_ack.py
+      - name: Run transactional outbox and recovery tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -W error::ResourceWarning -m unittest -v test_servo_transactional_outbox_device_ack.py
