@@ -1,0 +1,5 @@
+case_id,registration_mode,phase,registration_count,observed_invocations,per_fork_invocations,registry_entries_after_fork,result,evidence_scope
+56.419-A,same callable explicitly registered twice,before,2,2,2,2,passed,Linux CPython 3.13.5
+56.419-A,same callable explicitly registered twice,after_in_parent,2,2,2,2,passed,Linux CPython 3.13.5
+56.419-A,same callable explicitly registered twice,after_in_child,2,2,2,2,passed,Linux CPython 3.13.5
+56.419-B,callback registers itself on every invocation,after_in_parent,1 initial,15 total,"1;2;4;8","2;4;8;16",passed,Linux CPython 3.13.5

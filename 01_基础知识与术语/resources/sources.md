@@ -1873,3 +1873,6 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 
 - **SRC-01-1211 — CPython 3.15.2 at-fork callback list snapshot and phase-local dynamic registration timing.** https://github.com/python/cpython/blob/v3.15.2/Modules/posixmodule.c；https://docs.python.org/3.15/library/os.html#os.register_at_fork。访问日期：2026-12-17。相关内容：CPython `run_at_forkers()` 每次阶段调用时以 PyList_GetSlice 复制该阶段回调列表，遍历副本；在当前阶段 callback 内新增的同阶段 callback 不会进入本轮迭代。before、after-in-parent、after-in-child 分别在各自阶段取快照，因此 before 内注册的 after callback 可参与随后发生的本轮 after 阶段；after 阶段内注册的同阶段 callback 要到该进程下一次 fork 才参与执行。Python API 文档定义回调顺序、触发边界并说明没有注销接口，但不将快照时序规定为跨实现保证。E1（CPython 官方源码与 Python 官方 API 文档）。
+
+
+- **SRC-01-1212 — CPython 3.15.2 at-fork callback duplicate registration and recursive list growth.** https://github.com/python/cpython/blob/v3.15.2/Modules/posixmodule.c；https://docs.python.org/3.15/library/os.html#os.register_at_fork。访问日期：2026-12-17。相关内容：CPython `register_at_forker()` 对非空 callback 直接执行 `PyList_Append`，注册路径不按 callable identity 查找或去重；结合每阶段执行列表快照，可解释同一 callable 被重复注册后被重复调用，以及 callback 每次执行时重新注册自己导致后续 fork 中回调条目几何增长。Python 官方 API 文档明确 before 逆序、after 顺序执行，且没有注销 callback 的接口；文档未承诺 identity 去重。E1（CPython 官方源码与 Python 官方 API 文档）。

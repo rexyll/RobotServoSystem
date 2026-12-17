@@ -2603,3 +2603,13 @@
 - 本地 Linux / CPython 3.13.5：3/3 unittest 通过，无 skip；测试文件 Git blob SHA：`f9dfdb602241aa93846e74dc03dc249e4304ebd3`。
 - 新增专题报告、测试、CSV、Mermaid、参考摘要和 SRC-01-1211；独立 Ubuntu FRACAS job [154021952832](https://github.com/rexyll/RobotServoSystem/actions/runs/49968878773/job/154021952832) success，CPython 3.15.2 实际执行 3/3，无 skip。
 - 不修改冻结 Taskplan.md、生产 checkpoint lock 或 TPM witness 协议；01.01 仍进行中，01.02 未启动。
+
+
+## 56.419 Python at-fork callback 重复注册、重复执行与增长风险（2026-12-17）
+- 同一个 callable 在 before、after_in_parent、after_in_child 中分别显式注册两次，三个阶段各执行两次；没有按 callable identity 去重。
+- CPython v3.15.2 的 `register_at_forker()` 对非空 callback 直接调用 `PyList_Append`；API 文档没有承诺 identity 去重，并明确没有注销 callback 的接口。
+- parent after callback 每次执行时再次注册自己，连续四次 fork 的调用数为 1、2、4、8；每次 fork 后注册表条目数为 2、4、8、16，暴露无 guard 自注册的几何增长风险。
+- 本地 Linux / CPython 3.13.5：2/2 unittest 通过，无 skip；测试脚本 SHA-256：`0b3b5a7704f053e127e4d0b87c9cbf5df77a762906a9ea0c596617b6f436e970`。
+- 新增专题报告、测试、CSV、Mermaid、参考摘要和 SRC-01-1212；接入独立 Ubuntu FRACAS job。远程 CI 待验收。
+- 建议在进程初始化阶段统一注册；禁止 callback 无条件自注册；动态注册必须有进程内去重 guard。
+- 不修改冻结 Taskplan.md、生产 checkpoint lock 或 TPM witness 协议；01.01 仍进行中，01.02 未启动。

@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant P as Parent process
+  participant R as at-fork callback registry
+  participant C as Child process
+
+  P->>R: register same callable twice
+  Note over R: two list entries; no identity de-duplication
+  P->>P: before callable runs twice
+  P->>C: fork
+  P->>P: parent after callable runs twice
+  C->>C: child after callable runs twice
+
+  Note over R: recursive self-registration example
+  loop each parent fork
+    R->>P: invoke every callback in phase snapshot
+    P->>R: each invocation appends another copy
+    Note over R: registry doubles for next fork
+  end
+  Note over R: per-fork calls 1, 2, 4, 8

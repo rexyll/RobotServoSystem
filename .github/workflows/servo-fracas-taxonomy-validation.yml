@@ -2295,3 +2295,17 @@ jobs:
       - name: Test at-fork callback list snapshots and dynamic registration timing
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_atfork_callback_snapshot.py
+
+  checkpoint-publisher-atfork-duplicate-registration:
+    name: Checkpoint publisher at-fork duplicate callback registration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test duplicate and recursive at-fork callback registration
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_atfork_duplicate_registration.py
