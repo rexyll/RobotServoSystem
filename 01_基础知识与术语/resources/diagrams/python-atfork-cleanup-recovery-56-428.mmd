@@ -1,0 +1,33 @@
+flowchart TD
+    A[Cleanup event acquires registry lock] --> B{Shard has an in-flight token?}
+    B -- No --> C[Build next queue generation off to the side]
+    C --> D[Publish queue state with one reference swap]
+    D --> E[Peek first pending token without removing it]
+    E --> F[Publish in-flight record]
+    B -- Yes --> G[Reuse existing in-flight record]
+    F --> H[Idempotently remove token from source segment]
+    G --> H
+    H --> I{Registration entry matches token?}
+    I -- Missing or replaced --> J[Mark token terminal]
+    I -- Owner dead --> K[Delete registry entry; mark removed and terminal]
+    I -- Owner live --> L{Token already in next_live?}
+    L -- Yes --> J
+    L -- No --> M[Append token to next_live]
+    M --> J
+    J --> N[Clear in-flight record]
+    K --> N
+    N --> O{Source segment empty?}
+    O -- Yes --> P[Remove empty segment]
+    O -- No --> Q[Continue within remaining item budget]
+    P --> Q
+    Q --> R{Budget remains and pending work exists?}
+    R -- Yes --> E
+    R -- No --> S[Build batch result under lock]
+    S --> T[Commit round-robin cursor]
+    T --> U[Release lock and return]
+    H -. exception .-> V[Keep in-flight record; release lock; propagate]
+    I -. exception .-> V
+    M -. exception .-> V
+    D -. exception before swap .-> W[Old queue generation remains authoritative]
+    V --> X[Next cleanup call resumes in-flight token first]
+    X --> G
