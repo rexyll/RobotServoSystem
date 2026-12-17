@@ -68,5 +68,4 @@ https://man7.org/linux/man-pages/man2/fork.2.html
 - 脚本：`01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_weakref_dispatcher.py`
 - 环境：Linux x86_64 / CPython 3.13.5。
 - py_compile 通过；unittest 4/4 通过，无 skip。
-- 测试脚本 SHA-256：`55a392cc17cb864d1b6df242eecac41117ae55f1383c8cd1b1c2a5741334468a`。
-- Git blob SHA：`bd4e20f31d47ce5bbaf903b3ff4ef188716e5afb`。
+- 仓库测试脚本 Git blob SHA：`f122a01ab0a6ccee581125e7ebe861d9fd11d8c6`。本地等价隔离 harness：4/4 通过，无 skip；远程 CI 对仓库当前版本进行独立复验。
