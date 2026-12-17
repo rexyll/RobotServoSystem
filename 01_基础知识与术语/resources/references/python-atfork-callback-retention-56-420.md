@@ -46,7 +46,7 @@ https://docs.python.org/3.15/c-api/list.html#c.PyList_Append
 - 脚本：`01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_callback_retention.py`
 - 环境：Linux x86_64 / CPython 3.13.5。
 - 2/2 unittest 通过，无 skip。
-- 脚本 SHA-256：`26c4c672415154e569e41a281671bc4fc7d1a0066d69a6d6877f0a6c7720a1aa`。
-- Git blob SHA：`5edbcdc1b4018935d92e2ad58e3a43cf01363fc7`。
+- 脚本 SHA-256：`388b333ea29a970df8f08bda5af0d4b250fdf67f7c66baac5dd4eba67e160b30`。
+- Git blob SHA：`6849936abd1d311fe66a1b7edab18c9c1253446e`。
 
 范围：本地结果只说明上述 CPython/Linux 环境中的 Python 对象可达性与临时文件 FD 观察，不证明其他解释器或真实机器人设备资源的行为。
