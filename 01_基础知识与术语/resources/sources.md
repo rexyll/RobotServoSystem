@@ -1907,3 +1907,8 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 
 - **SRC-01-1223 — Python 3.15.3 os.fork / os.register_at_fork 与 threading.Lock。** https://docs.python.org/3/library/os.html#os.register_at_fork；https://docs.python.org/3/library/threading.html#lock-objects。访问日期：2026-12-17。官方 API 定义 before、after_in_parent、after_in_child 回调；典型 subprocess 不触发这些回调；第三方 C 代码直接 fork 若未调用 PyOS_* hooks 不能保证 Python 回调执行；没有公开注销接口。Python 3.12 起可检测多线程时 os.fork 会发出 DeprecationWarning，官方警告多线程 fork 不安全且解释器/分配器可能存在子进程无法恢复的锁。E1（Python 官方文档）。(pid, fork_generation, operation_id) 及 child reset 策略属于本专题隔离模型设计，由真实 Linux/POSIX fork 测试验证，不是 Python API 保证。
+
+
+- **SRC-01-1231 — SQLite Write-Ahead Logging.** 官方文档：https://www.sqlite.org/wal.html。用于 WAL commit record、checkpoint、并发读写和 WAL 同机限制说明。WAL 不支持网络文件系统；checkpoint 是回写维护过程，不是业务提交边界。摘要归档：`resources/references/sqlite-wal-idempotency-56-431.md`。
+- **SRC-01-1232 — SQLite PRAGMA synchronous.** 官方文档：https://www.sqlite.org/pragma.html#pragma_synchronous。用于 FULL/NORMAL/OFF 同步语义；WAL + FULL 在每次提交时增加 WAL sync，NORMAL 在系统崩溃/断电后可能丢失最近事务的持久性。摘要归档：同上。
+- **SRC-01-1233 — SQLite Atomic Commit.** 官方文档：https://www.sqlite.org/atomiccommit.html。用于 SQLite 原子提交与同步屏障的机制背景；不能外推到数据库之外的物理设备或 RPC 副作用。摘要归档：同上。
