@@ -2601,5 +2601,5 @@
 - before 阶段注册的 after_in_parent / after_in_child callback 可在当前 fork 后续阶段执行，因为 parent/child after 列表分别在后续阶段取快照。
 - 在 parent 或 child after callback 内注册的同阶段 callback，要到对应进程下一次 fork 才执行；child 新注册只影响 child 及其后代。
 - 本地 Linux / CPython 3.13.5：3/3 unittest 通过，无 skip；测试文件 Git blob SHA：`f9dfdb602241aa93846e74dc03dc249e4304ebd3`。
-- 新增专题报告、测试、CSV、Mermaid、参考摘要和 SRC-01-1211；接入独立 Ubuntu FRACAS job。远程 CI 待验收。
+- 新增专题报告、测试、CSV、Mermaid、参考摘要和 SRC-01-1211；独立 Ubuntu FRACAS job [154021952832](https://github.com/rexyll/RobotServoSystem/actions/runs/49968878773/job/154021952832) success，CPython 3.15.2 实际执行 3/3，无 skip。
 - 不修改冻结 Taskplan.md、生产 checkpoint lock 或 TPM witness 协议；01.01 仍进行中，01.02 未启动。
