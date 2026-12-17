@@ -1,0 +1,19 @@
+flowchart TD
+    A[Process-lifetime dispatcher] --> B[WeakSet owner registry]
+    B -. weak reference .-> C[Short-lived owner instances]
+    A --> D[One stable at-fork callback set]
+    D --> E[before: acquire registry lock]
+    E --> F[materialize live owners as strong tuple]
+    F --> G[fork]
+    G --> H[Parent address space]
+    G --> I[Child address space]
+    H --> J[after_in_parent: take snapshot]
+    I --> K[after_in_child: take snapshot]
+    J --> L[clear pending state and release lock]
+    K --> M[clear pending state and release lock]
+    L --> N[run parent owner hooks]
+    M --> O[run child owner hooks]
+    N --> P[release parent snapshot; owner may be GC'd]
+    O --> Q[release child snapshot; owner may be GC'd]
+    R[Registry mutation after fork] --> I
+    R -. copy-on-write isolation .-> H
