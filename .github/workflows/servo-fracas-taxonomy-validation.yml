@@ -1,6 +1,6 @@
 name: Robot Servo FRACAS and Taxonomy Validation
 
-on:
+"on":
   push:
     branches: [main]
     paths:
