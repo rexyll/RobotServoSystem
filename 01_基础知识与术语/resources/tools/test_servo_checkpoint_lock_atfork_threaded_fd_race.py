@@ -197,7 +197,7 @@ class ThreadedAtForkFdRaceTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, f"stdout={result.stdout}\nstderr={result.stderr}")
         return result.stdout
 
-    def test_unsynchronized_fork_can_observe_stale_fd_transition) -> None:
+    def test_unsynchronized_fork_can_observe_stale_fd_transition(self) -> None:
         if not sys.platform.startswith("linux"):
             self.skipTest("requires Linux os.fork and lowest-available fd reuse")
         self.assertIn("observed stale fd transition and closed child replacement", self._run_helper("unsafe"))
