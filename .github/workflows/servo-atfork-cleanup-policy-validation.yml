@@ -37,3 +37,5 @@ jobs:
       - name: Smoke-test small cleanup benchmark matrix
         working-directory: 01_基础知识与术语/resources/tools
         run: "$(command -v python)" benchmark_servo_checkpoint_lock_atfork_cleanup.py --sizes 200,500 --ratios 0.1,0.5 --repeats 1 --shards 8 --output /tmp/servo-atfork-cleanup-smoke.csv
+
+# This standalone workflow intentionally validates only the cleanup policy tools.
