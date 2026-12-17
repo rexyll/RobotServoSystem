@@ -174,7 +174,8 @@ def _safe_helper(directory: str) -> int:
 
     os.close(report_w)
     child_state = os.read(report_r, 100)
-    os.close(report_r)\n    replacement_fd = replacement_ref["fd"]
+    os.close(report_r)
+    replacement_fd = replacement_ref["fd"]
     parent_state = _state_of_fd(replacement_fd)
     if child_state != b"closed" or parent_state != b"open":
         raise AssertionError(f"safe scenario: child={child_state}, parent={parent_state}")
@@ -196,7 +197,7 @@ class ThreadedAtForkFdRaceTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, f"stdout={result.stdout}\nstderr={result.stderr}")
         return result.stdout
 
-    def test_unsynchronized_fork_can_observe_stale_fd_transition_self) -> None:
+    def test_unsynchronized_fork_can_observe_stale_fd_transition) -> None:
         if not sys.platform.startswith("linux"):
             self.skipTest("requires Linux os.fork and lowest-available fd reuse")
         self.assertIn("observed stale fd transition and closed child replacement", self._run_helper("unsafe"))
@@ -204,7 +205,7 @@ class ThreadedAtForkFdRaceTests(unittest.TestCase):
     def test_atfork_lock_serializes_owner_fd_transition(self) -> None:
         if not sys.platform.startswith("linux"):
             self.skipTest("requires Linux os.fork and lowest-available fd reuse")
-        self.assertIn("child closed current owned fd", self._run_helper(safe"))
+        self.assertIn("child closed current owned fd", self._run_helper("safe"))
 
 
 if __name__ == "__main__":
