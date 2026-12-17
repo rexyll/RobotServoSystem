@@ -1889,3 +1889,6 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 
 - **SRC-01-1217 — Python weak-reference lifecycle, identity-based registry cleanup and at-fork snapshot coordination.** https://docs.python.org/3.15/library/weakref.html；https://docs.python.org/3.15/library/os.html#os.register_at_fork。访问日期：2026-12-17。相关内容：weakref 不会强持有 referent；对象身份需通过 referent 的 is 比较验证，不能仅依赖 id 数值；fork 前快照应在 registry lock 保护下建立，parent / child after hook 各自消费其进程内 snapshot；本专题不使用 weakref callback，而在 register / unregister / snapshot mutation 点惰性清理死条目，避免 cleanup callback 反向获取 registry lock 的重入风险。E1（Python 官方文档）；tombstone churn、模拟 id 槽位复用、不可哈希但值相等对象、finalizer 和 lock barrier 另有 Linux / CPython 3.13.5 7 项专项实测。
+
+
+- **SRC-01-1218 — Python weakref callback lifecycle, primitive lock semantics and fork lock state.** https://docs.python.org/3.15/library/weakref.html；https://docs.python.org/3.15/library/threading.html#lock-objects；https://docs.python.org/3.15/c-api/threads.html#cautions-about-fork。访问日期：2026-12-17。相关内容：weakref 不强持有 referent；weakref.ref callback 在 referent 即将 finalize 时调用，回调异常无法向普通调用者传播；primitive threading.Lock.acquire 在锁被释放前会阻塞且不像 RLock 那样允许同线程递归获取；POSIX fork 后仅调用线程保留，应用锁需要自行进行 fork 协调。设计含义：不在弱引用 callback 中重新获取 registry lock，改在显式维护点按 shard 增量清理；快照和 registry mutation 使用同一把锁保护。E1（Python 官方文档）；eager/sharded 清理的 latency、lock-hold、tracemalloc 和正确性矩阵另有 Linux x86_64 / CPython 3.13.5 本地测量。
