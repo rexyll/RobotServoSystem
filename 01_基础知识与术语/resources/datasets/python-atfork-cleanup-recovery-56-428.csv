@@ -1,0 +1,13 @@
+injection_phase,owner_state,exception_raised,registry_before_retry,queued_tokens_before_retry,duplicate_tokens_before_retry,retry_inspected,retry_removed,registry_after_retry,queued_tokens_after_retry,duplicate_tokens_after_retry,expected_live_registration_preserved,expected_dead_registration_removed,token_lost,token_duplicated,cursor_after_retry
+before_cycle_swap,dead,True,1,1,0,1,1,0,0,0,False,True,False,False,0
+after_cycle_swap,dead,True,1,1,0,1,1,0,0,0,False,True,False,False,0
+after_inflight_publish,dead,True,1,1,0,1,1,0,0,0,False,True,False,False,0
+after_pending_pop,dead,True,1,1,0,1,1,0,0,0,False,True,False,False,0
+after_entry_lookup,dead,True,1,1,0,1,1,0,0,0,False,True,False,False,0
+after_weakref_lookup,dead,True,1,1,0,1,1,0,0,0,False,True,False,False,0
+before_live_enqueue,live,True,1,1,0,1,0,1,1,0,True,False,False,False,0
+after_live_enqueue,live,True,1,1,0,1,0,1,1,0,True,False,False,False,0
+after_dead_entry_delete,dead,True,0,1,0,1,1,0,0,0,False,True,False,False,0
+after_flight_commit,dead,True,0,0,0,0,0,0,0,0,False,True,False,False,0
+before_cursor_advance,dead,True,0,0,0,0,0,0,0,0,False,True,False,False,0
+before_cursor_advance,live,True,1,1,0,1,0,1,1,0,True,False,False,False,0
