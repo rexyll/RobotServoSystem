@@ -1,0 +1,25 @@
+flowchart TD
+  A[register owner] --> B{same live weakref identity?}
+  B -->|yes| C[Return existing token]
+  B -->|no| D[Allocate next registration token]
+  D --> E[Store weakref plus token]
+  F[before_fork] --> G[Prune dead weakrefs and build strong snapshot]
+  G --> H[Increment process-local fork epoch]
+  H --> I[prepared = true]
+  I --> J[after hook takes snapshot once]
+  J --> K[Clear pending state and unlock before dispatch]
+  K --> L[Run owner hook]
+  L --> M{hook failed?}
+  M -->|yes| N[Aggregate by token and phase]
+  N --> O[Increment failure and streak counters]
+  M -->|no| P[Record recovery if prior state failed]
+  P --> Q[Reset consecutive streak]
+  O --> R{ledger at capacity for new key?}
+  R -->|yes| S[Evict least recently updated key]
+  R -->|no| T[Keep bounded ledger]
+  S --> T
+  T --> U[Next owner]
+  Q --> U
+  U --> V[Release snapshot references]
+  J --> W[Duplicate after hook call]
+  W --> X[prepared is false: no-op]
