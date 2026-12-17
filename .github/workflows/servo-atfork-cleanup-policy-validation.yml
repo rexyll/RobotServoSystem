@@ -5,8 +5,10 @@ name: Servo at-fork cleanup policy validation
     branches: [main]
     paths:
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_cleanup_policy.py'
+      - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_process_namespace.py'
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_segmented_cleanup.py'
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_cleanup_operation_ledger.py'
+      - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_process_namespace.py'
       - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_cleanup_operation_ledger.py'
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_cleanup_recovery.py'
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_cleanup_operation_ledger.py'
@@ -88,3 +90,10 @@ jobs:
       - name: Smoke-test cleanup operation ledger recovery matrix
         working-directory: 01_基础知识与术语/resources/tools
         run: python benchmark_servo_checkpoint_lock_atfork_cleanup_operation_ledger.py --output /tmp/servo-atfork-cleanup-operation-ledger-smoke.csv
+
+      - name: Test real fork process namespace isolation
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -W error::ResourceWarning -m unittest -v test_servo_checkpoint_lock_atfork_process_namespace.py
+      - name: Compile fork process namespace test
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m py_compile test_servo_checkpoint_lock_atfork_process_namespace.py
