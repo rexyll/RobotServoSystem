@@ -1,4 +1,6 @@
 """Tests for eager and sharded-batch weak identity registry cleanup."""
+
+# Kept importable by both the FRACAS suite and standalone cleanup-policy validation.
 from __future__ import annotations
 
 import gc
