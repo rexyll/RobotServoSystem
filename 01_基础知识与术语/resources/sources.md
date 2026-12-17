@@ -1886,3 +1886,6 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 
 - **SRC-01-1216 — Python weak references, fork callback lifecycle and ordered bounded failure-ledger operations.** https://docs.python.org/3.15/library/weakref.html；https://docs.python.org/3.15/library/os.html#os.register_at_fork；https://docs.python.org/3.15/library/collections.html#collections.OrderedDict。访问日期：2026-12-17。相关内容：weakref 不强持有 owner referent；identity registry 使用 id(owner) 作为槽位时仍需比较 weakref() is owner，防止 id 复用产生误命中；at-fork parent / child 分别执行进程本地 callback 状态，fork 后写入不会跨进程回流；OrderedDict 支持移动更新 key 与淘汰最久未更新项，用于限制唯一失败 key 数。E1（Python 官方文档）；registration token、失败计数、恢复与 after-hook 幂等性另有 Linux / CPython 3.13.5 的 7 项专项实测。
+
+
+- **SRC-01-1217 — Python weak-reference lifecycle, identity-based registry cleanup and at-fork snapshot coordination.** https://docs.python.org/3.15/library/weakref.html；https://docs.python.org/3.15/library/os.html#os.register_at_fork。访问日期：2026-12-17。相关内容：weakref 不会强持有 referent；对象身份需通过 referent 的 is 比较验证，不能仅依赖 id 数值；fork 前快照应在 registry lock 保护下建立，parent / child after hook 各自消费其进程内 snapshot；本专题不使用 weakref callback，而在 register / unregister / snapshot mutation 点惰性清理死条目，避免 cleanup callback 反向获取 registry lock 的重入风险。E1（Python 官方文档）；tombstone churn、模拟 id 槽位复用、不可哈希但值相等对象、finalizer 和 lock barrier 另有 Linux / CPython 3.13.5 7 项专项实测。
