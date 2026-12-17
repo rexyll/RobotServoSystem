@@ -1,0 +1,15 @@
+flowchart TD
+    A[os.register_at_fork callback] --> B[CPython interpreter callback list]
+    B --> C{Callback object form}
+    C --> D[Bound method]
+    C --> E[Closure function]
+    D --> F[Owner instance via __self__]
+    E --> G[Closure cell]
+    G --> H[Captured owner]
+    F --> I[Owned resource objects]
+    H --> I
+    J[Delete caller reference and gc.collect] --> K{Callback still registered?}
+    K -->|Yes| L[Owner remains reachable]
+    L --> M[Temporary FD remains open]
+    K -->|No: unregistered control| N[Owner becomes unreachable]
+    N --> O[Resource finalization closes FD]
