@@ -2382,3 +2382,21 @@ jobs:
       - name: Test tombstone cleanup, id reuse identity checks and finalizer safety
         working-directory: 01_基础知识与术语/resources/tools
         run: sudo "$(command -v python)" -m unittest -v test_servo_checkpoint_lock_atfork_weak_identity_cleanup.py
+
+
+  checkpoint-publisher-atfork-cleanup-policy:
+    name: Checkpoint publisher at-fork eager versus sharded cleanup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test full-sweep and sharded-batch cleanup correctness
+        working-directory: 01_基础知识与术语/resources/tools
+        run: sudo "$(command -v python)" -W error::ResourceWarning -m unittest -v test_servo_checkpoint_lock_atfork_cleanup_policy.py
+      - name: Compile cleanup benchmark
+        working-directory: 01_基础知识与术语/resources/tools
+        run: "$(command -v python)" -m py_compile benchmark_servo_checkpoint_lock_atfork_cleanup.py
