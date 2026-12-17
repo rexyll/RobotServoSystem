@@ -288,6 +288,20 @@ class SegmentedCleanupTests(unittest.TestCase):
         arrivals_result = registry.cleanup_next_batch()
         self.assertEqual(arrivals_result.inspected_tokens, tuple(new_tokens))
 
+    def test_fixed_budget_is_shared_across_live_and_arrival_segments(self):
+        registry = SegmentedBudgetRegistry(shard_count=1, item_budget=2)
+        old = [Owner(f"old-{i}") for i in range(3)]
+        old_tokens = [registry.register(owner) for owner in old]
+        self.assertEqual(registry.cleanup_next_batch().inspected_tokens, tuple(old_tokens[:2]))
+        new_owner = Owner("arrived-during-cycle")
+        new_token = registry.register(new_owner)
+        self.assertEqual(registry.cleanup_next_batch().inspected_tokens, (old_tokens[2],))
+        self.assertEqual(registry.cleanup_next_batch().inspected_tokens, tuple(old_tokens[:2]))
+        crossing = registry.cleanup_next_batch()
+        self.assertEqual(crossing.inspected_tokens, (old_tokens[2], new_token))
+        self.assertEqual(crossing.inspected, 2)
+        self.assertLessEqual(crossing.inspected, registry.item_budget)
+
     def test_unregister_removes_token_from_any_queue_and_reregister_uses_new_token(self):
         registry = SegmentedBudgetRegistry(shard_count=1, item_budget=3)
         owner = Owner("reused")
