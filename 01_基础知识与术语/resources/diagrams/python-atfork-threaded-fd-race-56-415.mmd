@@ -1,0 +1,25 @@
+sequenceDiagram
+  participant M as Mutator thread
+  participant O as FD owner
+  participant F as FD table
+  participant P as Main thread
+  participant C as Child process
+
+  alt no owner lock
+    M->>F: close(old fd N)
+    M->>F: open replacement -> fd N
+    Note over O: owner.fd is still stale N
+    P->>C: os.fork()
+    C->>O: after_in_child reads owner.fd=N
+    C->>F: close(N)
+    Note over C,F: child replacement is unintentionally closed
+  else shared owner lock + at-fork hooks
+    M->>O: acquire owner lock
+    M->>F: close old; open replacement; publish owner.fd=N
+    P->>O: before callback waits for owner lock
+    M->>O: release owner lock
+    P->>C: fork proceeds
+    C->>O: after_in_child reads current owner.fd=N
+    C->>F: close(N), set owner.fd=-1, release lock
+    Note over P,F: parent copy of fd N remains open
+  end

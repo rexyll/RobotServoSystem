@@ -2560,3 +2560,12 @@
 - 本地 Linux / CPython 3.13.5：3 个 unittest 全部通过，无 skip；测试脚本 SHA-256 为 `12ed34485e190b12d7ef27d33c095c0e08d9b2ff910717a669eca25c040f5fba`。
 - 新增专题报告、测试、CSV、Mermaid、官方来源摘要和 SRC-01-1208；接入独立 Ubuntu FRACAS job。远程 CI 待验收。
 - 01.01 继续进行中；01.02 未启动；不修改冻结 Taskplan.md 或生产 checkpoint 锁实现。
+
+
+## 56.415 多线程 FD owner 转换与 at-fork 锁协调（2026-12-17）
+- 新增专题 56.415：在后台线程 close/open/owner 发布的中间窗口，由主解释器主线程 fork；无同步对照稳定复现 child stale callback 误关闭 replacement FD。
+- 同一 owner lock 同时保护 close/open/owner 状态发布，并由 before callback 在 fork 前取得；after_in_parent 释放父进程锁，after_in_child 关闭 child 当前 owner FD 并释放子进程锁。parent FD 保持打开。
+- 本地 Linux / CPython 3.13.5：2/2 unittest 通过，无 skip；测试脚本 SHA-256：`71fcb54f303c04f973cec28a526df3d74e318851b37a6ea5f95e6ba128b455ab`。
+- 同步更新 56.412/56.414 的 CI 证据：FRACAS Run #921 中各自专项 job 均 3/3 success；56.413 在该 run 中因测试文件语法截断失败，已由 `991d443` 修复，Run #922 queued。
+- 新增报告、测试、CSV、Mermaid、参考摘要 SRC-01-1209，并接入独立 Ubuntu FRACAS job。56.415 远程 CI 待验收。
+- 01.01 仍进行中；01.02 未启动；不修改冻结 Taskplan.md 或生产 checkpoint 锁实现。

@@ -1,0 +1,3 @@
+case_id,scenario,fd_owner_transition,fork_coordination,child_fd_state,parent_fd_state,result,evidence_boundary
+56.415-A,unsynchronized_race,close_old_open_replacement_before_owner_publish,none,closed_by_stale_callback,open,reproduced,Linux CPython main-thread os.fork
+56.415-B,owner_lock_serialization,close_old_open_replacement_publish_under_same_lock,before_acquire_after_parent_release_after_child_cleanup,closed_by_current_owner_policy,open,passed,Linux CPython single owner lock
