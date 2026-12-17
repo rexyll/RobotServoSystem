@@ -1,0 +1,10 @@
+flowchart TD
+    A[调用方请求 namespace + idempotency key + payload hash] --> B[BEGIN IMMEDIATE]
+    B --> C{账本中已有 key?}
+    C -->|是且 hash 相同| D[读取持久化结果]
+    C -->|是但 hash 不同| E[拒绝冲突]
+    C -->|否| F[写业务效果与结果账本]
+    F --> G[COMMIT]
+    G --> H[向调用方返回结果]
+    F -. 崩溃前未提交 .-> I[ROLLBACK / 重启后两者均不可见]
+    G -. 提交后响应前崩溃 .-> J[重启后读取已提交结果并重放响应]
