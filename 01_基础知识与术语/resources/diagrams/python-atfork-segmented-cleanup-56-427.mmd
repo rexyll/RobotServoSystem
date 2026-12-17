@@ -1,0 +1,24 @@
+flowchart TD
+  A[Register owner] --> B[Assign identity token and shard]
+  B --> C[Append token to arrivals]
+  D[Cleanup event] --> E[Select one shard by round-robin cursor]
+  E --> F{Cycle active?}
+  F -->|no| G[Create at most two pending segments]
+  F -->|yes| H[Continue existing pending segments]
+  G --> I[Set remaining budget B]
+  H --> I
+  I --> J[Pop one token from first pending segment]
+  J --> K{Weakref alive and token current?}
+  K -->|dead| L[Remove registry entry]
+  K -->|live| M[Append to next_live]
+  K -->|stale| N[Discard defensive stale node]
+  L --> O[Decrement remaining budget]
+  M --> O
+  N --> O
+  O --> P{Budget remains and pending nonempty?}
+  P -->|yes| J
+  P -->|no| Q[Advance shard cursor]
+  Q --> R[Release registry lock]
+  S[Register during active cycle] --> T[Append to arrivals]
+  U[Unregister or id-slot replacement] --> V[Remove token from all queues]
+  W[Snapshot] --> X[Lock registry and collect live owners strongly]
