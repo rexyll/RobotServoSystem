@@ -1,0 +1,5 @@
+case_id,callback_form,registered_count,owner_weakref_alive,temporary_fd_open,observed_result,evidence_scope
+56.420-A,bound_method,1,true,true,owner retained after gc.collect,CPython 3.13.5 Linux isolated helper
+56.420-A,closure_capturing_owner,1,true,true,owner retained after gc.collect,CPython 3.13.5 Linux isolated helper
+56.420-A,unregistered_control,0,false,false,owner collected and temporary fd closed,CPython 3.13.5 Linux isolated helper
+56.420-B,bound_method,6,6 of 6,6 of 6,transient owners accumulate while interpreter remains alive,CPython 3.13.5 Linux isolated helper
