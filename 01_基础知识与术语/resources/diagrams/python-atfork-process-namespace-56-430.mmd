@@ -1,0 +1,14 @@
+flowchart TD
+    A[Parent process ledger] --> B[before callback acquires model lock]
+    B --> C[os.fork copies process image]
+    C --> D[after_in_parent releases parent lock]
+    C --> E[after_in_child replaces inherited lock]
+    E --> F[Update child PID and fork generation]
+    F --> G[Clear child active operation]
+    G --> H[Clear child replay cache and high-water mark]
+    H --> I[Child starts fresh operation namespace]
+    D --> J[Parent retains original PID, generation and ledger]
+    I --> K[Child may reuse numeric operation_id]
+    J --> L[Parent continues its own operation sequence]
+    K -. separate identity .-> M[(pid, fork_generation, operation_id)]
+    L -. separate identity .-> M
