@@ -5,11 +5,15 @@ name: Servo at-fork cleanup policy validation
     branches: [main]
     paths:
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_cleanup_policy.py'
+      - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_segmented_cleanup.py'
+      - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_segmented_cleanup.py'
       - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_cleanup.py'
       - '.github/workflows/servo-atfork-cleanup-policy-validation.yml'
   pull_request:
     paths:
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_cleanup_policy.py'
+      - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_segmented_cleanup.py'
+      - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_segmented_cleanup.py'
       - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_cleanup.py'
       - '.github/workflows/servo-atfork-cleanup-policy-validation.yml'
   workflow_dispatch:
@@ -48,3 +52,13 @@ jobs:
       - name: Smoke-test shard distribution benchmark
         working-directory: 01_基础知识与术语/resources/tools
         run: python benchmark_servo_checkpoint_lock_atfork_shard_distribution.py --sizes 200,1000 --shards 8,16 --repeats 1 --output /tmp/servo-atfork-shard-smoke.csv
+
+      - name: Test fixed-budget segmented cleanup and cursor fairness
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -W error::ResourceWarning -m unittest -v test_servo_checkpoint_lock_atfork_segmented_cleanup.py
+      - name: Compile segmented cleanup benchmark
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m py_compile benchmark_servo_checkpoint_lock_atfork_segmented_cleanup.py
+      - name: Smoke-test fixed-budget segmented cleanup benchmark
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python benchmark_servo_checkpoint_lock_atfork_segmented_cleanup.py --sizes 200,500 --ratios 0.1,0.5 --budgets 4,16 --shards 8 --repeats 1 --output /tmp/servo-atfork-segmented-smoke.csv
