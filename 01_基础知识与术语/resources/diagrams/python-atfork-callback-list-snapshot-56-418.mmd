@@ -1,0 +1,26 @@
+sequenceDiagram
+  participant P as Parent process
+  participant C as Child process
+  participant G as Grandchild process
+
+  Note over P: before list snapshot is created
+  P->>P: original before callback runs
+  P->>P: registers late before + parent after + child after
+  Note over P: late before is absent from current before snapshot
+  P->>C: fork
+  P->>P: parent-after list is copied later
+  P->>P: late parent-after callback runs in this fork
+  C->>C: child-after list is copied later
+  C->>C: late child-after callback runs in this fork
+
+  Note over P: next parent fork sees late before callback
+  P->>P: late before runs, then original before
+  P->>C: next fork
+
+  Note over P: original parent-after registers another parent callback
+  P->>P: new callback is absent from current after snapshot
+  P->>P: new callback runs on a later parent fork
+
+  Note over C: original child-after registers another child callback
+  C->>G: child forks again
+  G->>G: copied child-after list includes original + late callback

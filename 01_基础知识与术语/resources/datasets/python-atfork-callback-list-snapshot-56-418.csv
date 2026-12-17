@@ -1,0 +1,6 @@
+case_id,registration_origin,registered_callback_phase,current_phase_visibility,next_fork_visibility,observed_order,local_result,evidence_scope
+56.418-A,before callback,before,not current before iteration,yes on next fork,late_before then original_before on second fork,passed,Linux CPython 3.13.5
+56.418-A,before callback,after_in_parent,yes in current parent after phase,yes on later forks,late_parent runs after fork that registered it,passed,Linux CPython 3.13.5
+56.418-A,before callback,after_in_child,yes in current child after phase,yes on later forks,late_child runs after fork that registered it,passed,Linux CPython 3.13.5
+56.418-B,after_in_parent callback,after_in_parent,not current parent iteration,yes on next fork in parent,original_parent then late_parent,passed,Linux CPython 3.13.5
+56.418-C,after_in_child callback,after_in_child,not current child iteration,yes on next fork from child,original_child then late_child in grandchild,passed,Linux CPython 3.13.5

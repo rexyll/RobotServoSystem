@@ -2591,6 +2591,15 @@
 - 新增专题研究 CPython at-fork callback 抛异常时的实际行为：before 异常不会取消 fork；parent/child after 异常也不阻断其进程中的后续 callback；异常通过 sys.unraisablehook 报告。
 - 本地 Linux / CPython 3.13.5：2/2 unittest 通过，无 skip；分别验证 before 异常与 parent/child after 异常三种阶段。
 - CPython v3.15.2 `Modules/posixmodule.c` 的 `run_at_forkers()` 对 callback 异常调用 `PyErr_FormatUnraisable` 后继续循环；这是实现细节，不作为 Python API 跨实现保证。
-- 新增专题报告、测试、CSV、Mermaid、参考摘要和 SRC-01-1210；接入独立 Ubuntu FRACAS job。远程 CI 待验收。
+- 新增专题报告、测试、CSV、Mermaid、参考摘要和 SRC-01-1210；接入独立 Ubuntu FRACAS job。FRACAS Run [#927](https://github.com/rexyll/RobotServoSystem/actions/runs/49963033915) 的专项 job [154002675983](https://github.com/rexyll/RobotServoSystem/actions/runs/49963033915/job/154002675983) success；Ubuntu / CPython 3.15.2，2/2，无 skip。
 - 56.416 已通过远程 CI：Run #926 job 154000488404，Ubuntu / CPython 3.15.2，2/2。
 - 不修改生产 checkpoint lock、TPM witness 协议或冻结 Taskplan.md。
+
+
+## 56.418 Python at-fork callback 列表快照与动态注册时序（2026-12-17）
+- CPython v3.15.2 的 `run_at_forkers()` 在每个阶段开始时复制该阶段 callback list；同阶段 callback 内新注册的 callback 不进入当前遍历副本。
+- before 阶段注册的 after_in_parent / after_in_child callback 可在当前 fork 后续阶段执行，因为 parent/child after 列表分别在后续阶段取快照。
+- 在 parent 或 child after callback 内注册的同阶段 callback，要到对应进程下一次 fork 才执行；child 新注册只影响 child 及其后代。
+- 本地 Linux / CPython 3.13.5：3/3 unittest 通过，无 skip；测试文件 Git blob SHA：`f9dfdb602241aa93846e74dc03dc249e4304ebd3`。
+- 新增专题报告、测试、CSV、Mermaid、参考摘要和 SRC-01-1211；接入独立 Ubuntu FRACAS job。远程 CI 待验收。
+- 不修改冻结 Taskplan.md、生产 checkpoint lock 或 TPM witness 协议；01.01 仍进行中，01.02 未启动。
