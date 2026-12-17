@@ -1,0 +1,8 @@
+case,environment,expected,observed,passed,notes
+registration_churn_tombstone_cleanup,Linux x86_64 CPython 3.13.5,dead_weakref_slots_pruned_on_next_mutation,"100 transient owners collected; registry_size=0",true,cleanup before each registration
+id_slot_reuse_register,Linux x86_64 CPython 3.13.5,old_referent_never_mistaken_for_new_owner,"stale weakref injected at replacement id slot; new token allocated",true,deterministic slot injection not actual allocator reuse
+id_slot_reuse_unregister,Linux x86_64 CPython 3.13.5,stale_unregister_does_not_delete_new_referent,"mapping still resolves to the live replacement owner",true,strict referent identity required for delete
+equal_unhashable_identity,Linux x86_64 CPython 3.13.5,equal_objects_have_distinct_registration,"two equal unhashable owners have distinct token and snapshot entries",true,identity semantics independent of __eq__/__hash__
+owner_finalizer_unregister,Linux x86_64 CPython 3.13.5,finalizer_unregister_does_not_deadlock,"__del__ invoked unregister; owner collected and lock available",true,no weakref callback re-enters registry lock
+resource_release,Linux x86_64 CPython 3.13.5,owner_collection_closes_resource_fd,"owner weakref dead; os.fstat(fd) raises OSError; no ResourceWarning",true,owner finalizer explicitly closes tempfile
+mutation_snapshot_barrier,Linux x86_64 CPython 3.13.5,snapshot_observes_complete_generation_after_lock_release,"snapshot includes new owner only; both threads joined",true,deterministic lock barrier
