@@ -8,11 +8,8 @@ name: Servo at-fork cleanup policy validation
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_process_namespace.py'
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_segmented_cleanup.py'
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_cleanup_operation_ledger.py'
-      - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_process_namespace.py'
       - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_cleanup_operation_ledger.py'
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_cleanup_recovery.py'
-      - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_cleanup_operation_ledger.py'
-      - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_cleanup_operation_ledger.py'
       - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_segmented_cleanup.py'
       - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_cleanup_recovery.py'
       - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_cleanup.py'
@@ -23,6 +20,8 @@ name: Servo at-fork cleanup policy validation
       - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_segmented_cleanup.py'
       - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_segmented_cleanup.py'
       - '01_基础知识与术语/resources/tools/benchmark_servo_checkpoint_lock_atfork_cleanup.py'
+      - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_process_namespace.py'
+      - '01_基础知识与术语/resources/tools/test_servo_checkpoint_lock_atfork_cleanup_operation_ledger.py'
       - '.github/workflows/servo-atfork-cleanup-policy-validation.yml'
   workflow_dispatch:
 
