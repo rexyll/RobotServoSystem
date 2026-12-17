@@ -1,0 +1,8 @@
+scenario,fault_point,first_outcome,retry_outcome,inspected_count,duplicate_token_count,cursor,cached_ids
+same_id_replay,none,completed,same_result_replay,3,0,1,1
+fault_recovery,after_queue_pop,injected_fault,resumed_same_id,3,0,1,1
+fault_recovery,after_progress_publish,injected_fault,resumed_same_id,3,0,1,1
+fault_recovery,after_flight_commit,injected_fault,resumed_same_id,3,0,1,1
+active_id_exclusion,before_result_publish,injected_fault,rejected_while_active,3,0,1,1
+replay_after_publish_exception,after_result_publish,published_then_exception,cached_result_replay,3,0,1,1
+evicted_id_rejection,cache_eviction,id_1_evicted_after_3_completions,rejected_expired_id,0,0,1,2;3
