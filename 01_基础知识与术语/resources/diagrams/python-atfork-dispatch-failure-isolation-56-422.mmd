@@ -1,0 +1,19 @@
+flowchart TD
+  A[before_fork] --> B[Acquire registry lock]
+  B --> C[Build strong owner snapshot]
+  C -->|success| D[prepared = true]
+  C -->|failure| E[Clear pending state and prepared flag]
+  E --> F[Release registry lock and re-raise]
+  F --> G[CPython reports unraisable callback error]
+  G --> H[Parent or child after hook]
+  D --> H
+  H --> I{prepared?}
+  I -->|no| J[No-op; later fork may retry]
+  I -->|yes| K[Detach snapshot and clear pending state]
+  K --> L[Release registry lock]
+  L --> M[Dispatch owner 0 hook]
+  M --> N{Owner hook raises?}
+  N -->|no| O[Continue to next owner]
+  N -->|yes| P[Append bounded scalar diagnostic best-effort]
+  P --> O
+  O --> Q[Finish dispatch and release snapshot references]
