@@ -2574,6 +2574,14 @@
 ## 56.416 多个 at-fork owner 回调的锁顺序与死锁（2026-12-17）
 - 新增双锁测试：普通业务 A→B 获取；正确注册 B→A 后，before 回调按 A→B 获取，after 回调按 B→A 释放；child 确认两锁均可非阻塞获取。
 - 错误注册 A→B 会使 before 回调按 B→A 获取，与普通业务 A→B 反向；隔离 helper 确定性形成死锁，外层 subprocess timeout 检出并终止。
-- 本地 Linux / CPython 3.13.5：2/2 unittest 通过，无 skip；测试脚本 SHA-256 为 `7fc117460cb9604767fba306238e8af29e5b8c18fe8bf2afa431bc3b002567ee`。
+- 本地 Linux / CPython 3.13.5：2/2 unittest 通过，无 skip；测试脚本 SHA-256 为 `b4350c9298ff882ee4f5b715eacf476f2a51dfeebfc0f45eef14bebc263f0806`。
 - 复用来源 SRC-01-1208/1209；新增专题报告、测试、CSV、Mermaid、参考摘要及独立 Ubuntu FRACAS job。远程 CI 待验收。
 - 不修改生产锁实现、TPM witness 协议或冻结 Taskplan.md。
+
+
+## 56.416 远程验收状态（2026-12-17）
+- 56.412：Run #925 专项 job 3/3 success。
+- 56.413：Run #925 专项 job 1/1 success。
+- 56.414：Run #925 专项 job 3/3 success。
+- 56.415：Run #925 专项 job 2/2 success。
+- 56.416：Run #926 已创建独立 Ubuntu job，当前 queued，尚未远程验收。
