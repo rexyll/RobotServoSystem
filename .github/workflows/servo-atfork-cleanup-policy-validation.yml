@@ -1,6 +1,6 @@
 name: Servo at-fork cleanup policy validation
 
-on:
+"on":
   push:
     branches: [main]
     paths:
