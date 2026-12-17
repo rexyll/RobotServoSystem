@@ -1,0 +1,20 @@
+flowchart TD
+  A[Owner id and weakref] --> B[Mix address bits]
+  B --> C[Select shard]
+  C --> D[Register under shared registry lock]
+  E[Cleanup event] --> F[Acquire registry lock]
+  F --> G[Select cursor shard]
+  G --> H[Scan shard keys]
+  H --> I{weakref referent is None?}
+  I -->|yes| J[Remove tombstone]
+  I -->|no| K[Keep live owner]
+  J --> L[Advance shard cursor]
+  K --> L
+  L --> M[Release registry lock]
+  M --> N{All shards visited?}
+  N -->|no| O[Next event scans next shard]
+  N -->|yes| P[One complete sweep cycle]
+  Q[Snapshot] --> R[Acquire same registry lock]
+  R --> S[Visit every shard and collect live referents]
+  S --> T[Return strong snapshot]
+  T --> U[Release registry lock]
