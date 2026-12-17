@@ -1,0 +1,8 @@
+case,environment,expected,observed,passed,notes
+repeated_failure_aggregation,Linux x86_64 CPython 3.13.5,one_key_and_failure_count_five,"one registration-phase key; failure_count=5; consecutive_failures=5",true,repeated failures aggregate without appending records
+failure_success_failure_recovery,Linux x86_64 CPython 3.13.5,consecutive_streak_resets_and_recovery_count_increments,"failure_count=3; recovery_count=1; consecutive_failures=1",true,cumulative count preserved across healthy transition
+duplicate_after_hook,Linux x86_64 CPython 3.13.5,duplicate_phase_callback_is_noop,"owner hook executes once and ledger unchanged on repeated after calls",true,pending snapshot detached before owner hooks
+bounded_ledger_eviction,Linux x86_64 CPython 3.13.5,ledger_key_count_never_exceeds_limit,"max_failure_keys=2 retained exactly two newest active keys",true,oldest key evicted when new owner key added
+weak_identity_registration,Linux x86_64 CPython 3.13.5,registration_deduplicates_then_new_token_after_unregister,"same owner returns same token; re-registration returns larger token; GC succeeds",true,identity is validated with weakref() is owner
+parent_child_ledger_fork_isolation,Linux x86_64 CPython 3.13.5,parent_and_child_ledgers_diverge_by_process,"parent failure count reaches 3; each child reports its process-local child count as 1",true,three real os.fork rounds
+duplicate_register_no_duplicate_dispatch,Linux x86_64 CPython 3.13.5,same_live_owner_dispatches_once,"two register calls yield one hook call and one ledger entry",true,registration token reused for same live identity
