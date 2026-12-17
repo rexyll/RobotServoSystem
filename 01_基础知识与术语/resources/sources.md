@@ -1912,3 +1912,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1231 — SQLite Write-Ahead Logging.** 官方文档：https://www.sqlite.org/wal.html。用于 WAL commit record、checkpoint、并发读写和 WAL 同机限制说明。WAL 不支持网络文件系统；checkpoint 是回写维护过程，不是业务提交边界。摘要归档：`resources/references/sqlite-wal-idempotency-56-431.md`。
 - **SRC-01-1232 — SQLite PRAGMA synchronous.** 官方文档：https://www.sqlite.org/pragma.html#pragma_synchronous。用于 FULL/NORMAL/OFF 同步语义；WAL + FULL 在每次提交时增加 WAL sync，NORMAL 在系统崩溃/断电后可能丢失最近事务的持久性。摘要归档：同上。
 - **SRC-01-1233 — SQLite Atomic Commit.** 官方文档：https://www.sqlite.org/atomiccommit.html。用于 SQLite 原子提交与同步屏障的机制背景；不能外推到数据库之外的物理设备或 RPC 副作用。摘要归档：同上。
+
+
+- **SRC-01-1234 — AWS Prescriptive Guidance: Transactional outbox pattern.** https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html。访问日期：2026-12-17。业务数据与 outbox 同事务；relay 发布后可能重复；消费者需幂等去重；顺序需要显式设计。摘要：`resources/references/transactional-outbox-device-ack-56-432.md`。
+- **SRC-01-1235 — Azure Architecture Center: Transactional Outbox.** https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos。访问日期：2026-12-17。用于 outbox worker、at-least-once、消息顺序与存储事务边界说明。摘要：同上。
+- **SRC-01-1236 — AWS Well-Architected: Make mutating operations idempotent.** https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_prevent_interaction_failure_idempotent.html。访问日期：2026-12-17。用于稳定幂等 token 在下游调用链传递的原则。摘要：同上。
+- **SRC-01-1237 — AWS Builder Center: Implementing the Transactional Outbox Pattern on AWS.** https://builder.aws.com/content/3LwLUSKVt7SWMEt2WrQQL3pY086/implementing-the-transactional-outbox-pattern-on-aws-solving-the-dual-write-problem。访问日期：2026-12-17。用于 publish 成功、本地 SENT 更新前崩溃会重复发布的故障窗口辅助说明。摘要：同上。
