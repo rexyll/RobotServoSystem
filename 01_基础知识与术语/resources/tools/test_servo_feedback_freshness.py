@@ -296,7 +296,7 @@ class SingleSampleFreshnessTests(unittest.TestCase):
         mapping = make_mapping(state="HOLDOVER", uncertainty_ns=800)
         policy = dict(self.policy, allow_holdover=True)
         self.assertEqual(validate_feedback_sample(self.sample, mapping,
-                         **self.policy)[1], "clock_uncertainty_exceeds_budget")
+                         **policy)[1], "clock_uncertainty_exceeds_budget")
 
     def test_holdover_is_rejected_without_explicit_policy(self):
         mapping = make_mapping(state="HOLDOVER", uncertainty_ns=100)
