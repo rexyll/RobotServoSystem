@@ -33,6 +33,11 @@ class Store:
             db.execute("PRAGMA synchronous=FULL")
             db.execute("PRAGMA foreign_keys=ON")
             yield db
+        except Exception:
+            db.rollback()
+            raise
+        else:
+            db.commit()
         finally:
             db.close()
 
