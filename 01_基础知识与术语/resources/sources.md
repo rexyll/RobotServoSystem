@@ -1945,3 +1945,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1256 — MoveIt Planning Scene.** https://moveit.picknik.ai/main/doc/examples/planning_scene/planning_scene_tutorial.html。访问日期：2026-12-18。用于 PlanningScene、RobotModel、碰撞检查与 Allowed Collision Matrix 的规划上下文。摘要归档：同上。
 - **SRC-01-1257 — MoveIt Kinematics and collision checking.** https://moveit.picknik.ai/main/doc/concepts/kinematics.html。访问日期：2026-12-18。用于 FK/IK/雅可比、插件与 Planning Scene 碰撞检查的配置依赖。摘要归档：同上。
 - **SRC-01-1258 — ROS 2 URDF physical and collision properties.** https://docs.ros.org/en/rolling/Tutorials/Intermediate/URDF/Adding-Physical-and-Collision-Properties-to-a-URDF-Model.html。访问日期：2026-12-18。用于 inertial 质量/惯量与 collision 几何的模型属性背景。摘要归档：同上。
+
+
+- **SRC-01-1259 — PLCopen Motion Control, Part 1, Version 2.0.** https://www.plcopen.org/system/files/downloads/plcopen_motion_control_part_1_version_2.0.pdf。访问日期：2026-12-18。用于 MC_Home 通用轴回零功能块与厂商相关序列边界。摘要归档：resources/references/servo-encoder-reference-validity-56-437.md。
+- **SRC-01-1260 — Beckhoff AX5000: Position reference systems and encoder systems.** https://infosys.beckhoff.com/content/1033/ax5000_system_doku_hw2/649680011.html。访问日期：2026-12-18。用于区分全行程绝对、单圈部分绝对与增量式测量系统及重启参考差异。摘要归档：同上。
+- **SRC-01-1261 — Beckhoff TF5200: Reference loss (reference monitoring).** https://infosys.beckhoff.com/content/1033/tf5200_homing/343718795.html。访问日期：2026-12-18。用于电池备份失效、驱动参数改变导致参考丢失，以及 reference signal 监控背景。摘要归档：同上。
+- **SRC-01-1262 — Beckhoff EL515x: Basics incremental encoder.** https://infosys.beckhoff.com/content/1033/el515x/9828674955.html。访问日期：2026-12-18。用于 A/B 正交计数方向、C 零脉冲及增量编码器需参考运行的背景。摘要归档：同上。
+- **SRC-01-1263 — Beckhoff TwinCAT PLC library: MC_Home.** https://infosys.beckhoff.com/content/1033/tcplclib_tc2_mc2/70117515.html。访问日期：2026-12-18。用于厂商 MC_Home 的默认寻零、直接设位、强制/重置校准等实现示例。摘要归档：同上。
+- **SRC-01-1264 — Lenze i950: CiA 402 homing control and status.** https://docs.lenze.com/en/Subsystems/ServoInverter_i950_cabinet_CiA_adv/Content/EN/LenzeServoInverter-i950_TA_CiA402_advanced_43256.html。访问日期：2026-12-18。用于 CiA 402 homing start/cancel、完成/错误和厂商扩展 reference-known 状态示例。摘要归档：同上。
+- **SRC-01-1265 — ros2_control: Joint Limiting.** https://control.ros.org/rolling/doc/ros2_control/hardware_interface/doc/joint_limiting.html。访问日期：2026-12-18。用于说明软件命令限位与机械参考有效性属于不同概念。摘要归档：同上。
