@@ -1954,3 +1954,11 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1263 — Beckhoff TwinCAT PLC library: MC_Home.** https://infosys.beckhoff.com/content/1033/tcplclib_tc2_mc2/70117515.html。访问日期：2026-12-18。用于厂商 MC_Home 的默认寻零、直接设位、强制/重置校准等实现示例。摘要归档：同上。
 - **SRC-01-1264 — Lenze i950: CiA 402 homing control and status.** https://docs.lenze.com/en/Subsystems/ServoInverter_i950_cabinet_CiA_adv/Content/EN/LenzeServoInverter-i950_TA_CiA402_advanced_43256.html。访问日期：2026-12-18。用于 CiA 402 homing start/cancel、完成/错误和厂商扩展 reference-known 状态示例。摘要归档：同上。
 - **SRC-01-1265 — ros2_control: Joint Limiting.** https://control.ros.org/rolling/doc/ros2_control/hardware_interface/doc/joint_limiting.html。访问日期：2026-12-18。用于说明软件命令限位与机械参考有效性属于不同概念。摘要归档：同上。
+
+
+- **SRC-01-1266 — Linux man-pages: clock_gettime(3).** https://man7.org/linux/man-pages/man3/clock_gettime.3.html。访问日期：2026-12-19。用于区分 CLOCK_REALTIME、CLOCK_MONOTONIC 与 CLOCK_BOOTTIME 的系统时钟语义。摘要归档：resources/references/servo-feedback-freshness-56-438.md。
+- **SRC-01-1267 — Beckhoff: EtherCAT Distributed Clocks — default settings.** https://infosys.beckhoff.com/content/1033/ethercatsystem/2469102219.html。访问日期：2026-12-19。用于说明支持 DC 的 ESC 硬件时钟及主站 reference clock 同步机制。摘要归档：同上。
+- **SRC-01-1268 — Beckhoff: EtherCAT Distributed Clocks — principle and clock range.** https://infosys.beckhoff.com/content/1033/ethercatsystem/2469118347.html。访问日期：2026-12-19。用于说明部分 ESC 为 32-bit 纳秒计数、约 4.2 秒回绕的型号差异。摘要归档：同上。
+- **SRC-01-1269 — ros2_control Humble: hardware_interface::SystemInterface.** https://control.ros.org/humble/doc/api/classhardware__interface_1_1SystemInterface.html。访问日期：2026-12-19。用于说明 read(time, period) 参数是控制周期时间/周期耗时，不自动代表设备实际采样时刻。摘要归档：同上。
+- **SRC-01-1270 — LinuxPTP: ptp4l(8).** https://www.linuxptp.org/documentation/ptp4l/。访问日期：2026-12-19。用于说明 PTP 同步配置、时间戳方式及硬件/软件 timestamp 行为。摘要归档：同上。
+- **SRC-01-1271 — LinuxPTP: phc2sys(8).** https://www.linuxptp.org/documentation/phc2sys/。访问日期：2026-12-19。用于说明 PHC 与系统时钟偏移维护及 PTP/UTC time scale 区别。摘要归档：同上。
