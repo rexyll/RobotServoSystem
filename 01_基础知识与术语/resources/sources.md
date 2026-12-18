@@ -1938,3 +1938,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1250 — SQLite PRAGMA synchronous.** https://www.sqlite.org/pragma.html#pragma_synchronous。访问日期：2026-12-18。用于 WAL + FULL / NORMAL 同步语义和断电持久性边界；保证依赖 VFS、OS、文件系统与存储硬件。摘要归档：同上。
 - **SRC-01-1251 — SQLite Atomic Commit.** https://www.sqlite.org/atomiccommit.html。访问日期：2026-12-18。用于数据库内部事务原子提交原理；不覆盖外部设备动作。摘要归档：同上。
 - **SRC-01-1252 — PLCopen Motion Control Part 1, Version 2.0.** https://plcopen.org/system/files/downloads/plcopen_motion_control_part_1_version_2.0.pdf。访问日期：2026-12-18。用于轴状态机与运动功能块抽象背景；不推断驱动器掉电保持或跨轴恢复语义。摘要归档：同上。
+
+- **SRC-01-1253 — ROS 2 tf2 overview.** https://docs.ros.org/en/rolling/Concepts/Intermediate/About-Tf2.html。访问日期：2026-12-18。用于多坐标系带时间缓存关系、source/target frame 查询和时间语义。摘要归档：`resources/references/servo-trajectory-config-fingerprint-56-436.md`。
+- **SRC-01-1254 — MoveIt launch files: publishing transforms.** https://moveit.picknik.ai/main/doc/how_to_guides/moveit_launch_files/moveit_launch_files_tutorial.html。访问日期：2026-12-18。用于 world/base 静态变换与 robot_state_publisher/URDF/joint_states 的组合。摘要归档：同上。
+- **SRC-01-1255 — MoveIt URDF/SRDF tutorial.** https://moveit.picknik.ai/main/doc/examples/urdf_srdf/urdf_srdf_tutorial.html。访问日期：2026-12-18。用于区分 URDF 物理关节描述与 SRDF 语义组/默认配置/碰撞信息。摘要归档：同上。
+- **SRC-01-1256 — MoveIt Planning Scene.** https://moveit.picknik.ai/main/doc/examples/planning_scene/planning_scene_tutorial.html。访问日期：2026-12-18。用于 PlanningScene、RobotModel、碰撞检查与 Allowed Collision Matrix 的规划上下文。摘要归档：同上。
+- **SRC-01-1257 — MoveIt Kinematics and collision checking.** https://moveit.picknik.ai/main/doc/concepts/kinematics.html。访问日期：2026-12-18。用于 FK/IK/雅可比、插件与 Planning Scene 碰撞检查的配置依赖。摘要归档：同上。
+- **SRC-01-1258 — ROS 2 URDF physical and collision properties.** https://docs.ros.org/en/rolling/Tutorials/Intermediate/URDF/Adding-Physical-and-Collision-Properties-to-a-URDF-Model.html。访问日期：2026-12-18。用于 inertial 质量/惯量与 collision 几何的模型属性背景。摘要归档：同上。
