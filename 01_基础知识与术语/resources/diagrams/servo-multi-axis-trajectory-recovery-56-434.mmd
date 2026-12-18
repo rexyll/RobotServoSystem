@@ -1,0 +1,22 @@
+stateDiagram-v2
+    [*] --> PREPARED
+    PREPARED --> EXECUTING: start trajectory
+    EXECUTING --> COMPLETED: all axes completed
+    EXECUTING --> CANCELING: cancel requested
+    EXECUTING --> RECONCILIATION_REQUIRED: axis state unknown/faulted
+    CANCELING --> CANCELING: any axis executing/stopping
+    CANCELING --> INTERRUPTED: all axes stopped or completed
+    CANCELING --> RECONCILIATION_REQUIRED: incomplete/untrusted feedback
+    RECONCILIATION_REQUIRED --> INTERRUPTED: trusted full-axis snapshot
+    RECONCILIATION_REQUIRED --> PARTIAL: stable partial state
+    PARTIAL --> RECONCILIATION_REQUIRED: state becomes uncertain
+    INTERRUPTED --> RESUME_AUTHORIZED: common checkpoint + policy approval
+    RESUME_AUTHORIZED --> EXECUTING: new coordinated trajectory segment
+    note right of CANCELING
+      Cancel request is not stop confirmation.
+      Track each axis independently.
+    end note
+    note right of INTERRUPTED
+      Resume only from a trusted group checkpoint.
+      Re-plan the remaining coordinated path.
+    end note
