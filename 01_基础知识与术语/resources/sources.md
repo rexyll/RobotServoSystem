@@ -1931,3 +1931,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1244 — Kollmorgen KAS MC_Stop.** https://webhelp.kollmorgen.com/kas/content/11.techrefs/motion-plcopen/Control/MC_Stop.htm。访问日期：2026-12-18。用于厂商实现中的 Stopping 状态、队列中止与同轴运动命令限制。摘要归档：同上。
 - **SRC-01-1245 — Kollmorgen KAS MC_Halt.** https://webhelp.kollmorgen.com/kas-beta/Content/11.TechRefs/Motion-PLCopen/PLCopenMotion/MC_Halt.htm。访问日期：2026-12-18。用于可排队/可覆盖的受控减速语义示例。摘要归档：同上。
 - **SRC-01-1246 — ABB PLCopen function blocks overview.** https://help.plc.abb.com/Overview%20of%20PLCopen%20function%20blocks.html。访问日期：2026-12-18。用于单轴与多轴运动功能块类别对比。摘要归档：同上。
+
+- **SRC-01-1247 — ROS 2 Design: Managed nodes / lifecycle.** https://design.ros2.org/articles/node_lifecycle.html。访问日期：2026-12-18。用于 Unconfigured / Inactive / Active / Finalized 生命周期、显式转换及外部 supervisor 恢复职责；不将 lifecycle 状态等同于运动/硬件状态。摘要归档：`resources/references/servo-durable-trajectory-checkpoint-56-435.md`。
+- **SRC-01-1248 — ROS 2 Documentation: Managed nodes.** https://docs.ros.org/en/rolling/Tutorials/Demos/Managed-Nodes.html。访问日期：2026-12-18。用于硬件节点初始化、配置、激活、停用和错误恢复的官方实践背景；不提供通用伺服恢复协议。摘要归档：同上。
+- **SRC-01-1249 — SQLite Write-Ahead Logging.** https://www.sqlite.org/wal.html。访问日期：2026-12-18。用于 WAL commit record、checkpoint 回写与同机共享内存限制；数据库 checkpoint 不等于轨迹 checkpoint。摘要归档：同上。
+- **SRC-01-1250 — SQLite PRAGMA synchronous.** https://www.sqlite.org/pragma.html#pragma_synchronous。访问日期：2026-12-18。用于 WAL + FULL / NORMAL 同步语义和断电持久性边界；保证依赖 VFS、OS、文件系统与存储硬件。摘要归档：同上。
+- **SRC-01-1251 — SQLite Atomic Commit.** https://www.sqlite.org/atomiccommit.html。访问日期：2026-12-18。用于数据库内部事务原子提交原理；不覆盖外部设备动作。摘要归档：同上。
+- **SRC-01-1252 — PLCopen Motion Control Part 1, Version 2.0.** https://plcopen.org/system/files/downloads/plcopen_motion_control_part_1_version_2.0.pdf。访问日期：2026-12-18。用于轴状态机与运动功能块抽象背景；不推断驱动器掉电保持或跨轴恢复语义。摘要归档：同上。
