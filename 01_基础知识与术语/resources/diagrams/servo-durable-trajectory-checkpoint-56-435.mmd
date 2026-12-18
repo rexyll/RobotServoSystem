@@ -1,0 +1,17 @@
+flowchart TD
+ A[Controller startup] --> B[Load durable trajectory and group snapshot]
+ B --> C{Version and snapshot generation valid?}
+ C -- No --> X[Reject resume / operator reconciliation]
+ C -- Yes --> D[Read complete device feedback and epochs]
+ D --> E{All axes trusted and epochs consistent?}
+ E -- No --> X
+ E -- Yes --> F{Group checkpoint and trajectory digest match?}
+ F -- No --> X
+ F -- Yes --> G[Persist new execution_attempt]
+ G --> H{Independent safety supervisor authorizes?}
+ H -- No --> X
+ H -- Yes --> I[Resume as a new attempt]
+ J[Crash before COMMIT] --> K[Old transaction remains]
+ L[Crash after COMMIT before response] --> M[Reload committed group snapshot]
+ K --> D
+ M --> D
