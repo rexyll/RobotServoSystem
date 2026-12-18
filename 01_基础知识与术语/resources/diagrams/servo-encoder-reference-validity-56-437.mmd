@@ -1,0 +1,28 @@
+flowchart TD
+    A["Controller / drive restart"] --> B["Load persisted axis reference descriptor"]
+    B --> C["Read fresh encoder and drive evidence"]
+    C --> D{"Encoder kind supports unique\nposition over full axis travel?"}
+    D -- "Incremental / single-turn only" --> X["Invalidate old reference\nRequire approved re-reference"]
+    D -- "Multi-turn / absolute linear" --> E{"Position-valid, identity,\nbackup status (if required) OK?"}
+    E -- "No / unknown" --> X
+    E -- "Yes" --> F{"Scaling, direction, gear,\nzero, calibration and mechanics match?"}
+    F -- "No" --> X
+    F -- "Yes" --> G{"Axis and group reference epochs match?"}
+    G -- "No" --> X
+    G -- "Yes" --> H["Reference may be retained\nfor this axis"]
+    H --> I{"All expected axes valid\nat one group epoch?"}
+    I -- "No" --> J["Invalidate old group checkpoint"]
+    I -- "Yes" --> K["Application-level reference gate passed"]
+    X --> L["Re-home / re-calibrate using\nmanufacturer-approved procedure"]
+    L --> M["Persist new axis reference epoch"]
+    M --> N["Advance group epoch where required"]
+    N --> O["Plan a new trajectory version"]
+
+    subgraph Counter["Counter interpretation (separate prerequisite)"]
+      P["Raw count: width / endian / signedness"] --> Q["Decode and unwrap modulo"]
+      Q --> R{"Delta < half modulus,\nnot ambiguous, within bound?"}
+      R -- "No" --> S["Reject feedback sample"]
+      R -- "Yes" --> T["Apply versioned scaling\nand mechanical mapping"]
+    end
+    C -. "feedback sample" .-> P
+    T -. "engineering position" .-> F
