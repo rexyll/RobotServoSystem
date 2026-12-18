@@ -1,0 +1,30 @@
+flowchart TD
+    A["Feedback sample received"] --> B["Check source / axis identity"]
+    B --> C["Check source epoch, sequence and quality"]
+    C --> D{"Valid, expected epoch,\nsequence contiguous?"}
+    D -- "No" --> X["Reject sample / invalidate recovery evidence"]
+    D -- "Yes" --> E["Map source timestamp into local elapsed-time domain"]
+    E --> F{"Clock domain, epoch and sync state valid?"}
+    F -- "No" --> X
+    F -- "Yes" --> G["Compute age interval using offset uncertainty"]
+    G --> H{"Entire age interval within policy?"}
+    H -- "No" --> X
+    H -- "Yes" --> I["Per-axis sample is fresh"]
+    I --> J{"All expected axes present and fresh?"}
+    J -- "No" --> Y["Group snapshot incoherent"]
+    J -- "Yes" --> K["Compute cross-axis sample-time skew"]
+    K --> L{"Skew within group budget?"}
+    L -- "No" --> Y
+    L -- "Yes" --> M["Application-level freshness gate passed"]
+
+    subgraph TimeSources["Separate time bases"]
+      N["CLOCK_MONOTONIC / BOOTTIME"]
+      O["CLOCK_REALTIME / UTC"]
+      P["PTP PHC"]
+      Q["EtherCAT DC"]
+      N --> R["Explicit clock mapping + epoch + uncertainty"]
+      O --> R
+      P --> R
+      Q --> R
+    end
+    R -. "mapping metadata" .-> E
