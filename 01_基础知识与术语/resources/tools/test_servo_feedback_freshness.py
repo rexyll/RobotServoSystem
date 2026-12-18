@@ -71,10 +71,12 @@ def validate_feedback_sample(
     expected_local_clock_domain: str,
     expected_local_clock_epoch: str,
     expected_source_clock_epoch: str,
+    expected_source_id: str,
     last_sequence: int | None,
     max_age_ns: int,
     max_clock_uncertainty_ns: int,
     max_future_ns: int = 0,
+    allow_holdover: bool = False,
 ) -> tuple[bool, str]:
     """Validate identity, epochs, order, clock lock, uncertainty and age."""
     for value, label in (
@@ -96,6 +98,8 @@ def validate_feedback_sample(
         return False, "sample_quality_not_good"
     if not sample.axis_id or not sample.source_id:
         return False, "missing_source_identity"
+    if sample.source_id != expected_source_id:
+        return False, "source_identity_mismatch"
     if sample.source_clock_domain != mapping.source_clock_domain:
         return False, "source_clock_domain_mismatch"
     if mapping.local_clock_domain != expected_local_clock_domain:
@@ -106,6 +110,8 @@ def validate_feedback_sample(
         return False, "mapping_source_epoch_mismatch"
     if mapping.local_clock_epoch != expected_local_clock_epoch:
         return False, "local_clock_epoch_changed"
+    if mapping.state == "HOLDOVER" and not allow_holdover:
+        return False, "clock_holdover_not_allowed"
     if mapping.state not in ALLOWED_CLOCK_STATES:
         return False, "clock_not_synchronized"
     if mapping.uncertainty_ns < 0 or mapping.uncertainty_ns > max_clock_uncertainty_ns:
@@ -139,15 +145,18 @@ def validate_group_feedback(
     expected_local_clock_domain: str,
     expected_local_clock_epoch: str,
     expected_source_epochs: dict[str, str],
+    expected_source_ids: dict[str, str],
     last_sequences: dict[str, int | None],
     max_age_ns: int,
     max_clock_uncertainty_ns: int,
     max_axis_skew_ns: int,
     max_future_ns: int = 0,
+    allow_holdover: bool = False,
 ) -> tuple[bool, str]:
     """Require a complete, fresh, sequence-contiguous and time-coherent group."""
     if (set(samples) != expected_axes or set(mappings) != expected_axes
             or set(expected_source_epochs) != expected_axes
+            or set(expected_source_ids) != expected_axes
             or set(last_sequences) != expected_axes):
         return False, "axis_set_incomplete_or_unexpected"
     mapped_times: list[int] = []
@@ -162,10 +171,12 @@ def validate_group_feedback(
             expected_local_clock_domain=expected_local_clock_domain,
             expected_local_clock_epoch=expected_local_clock_epoch,
             expected_source_clock_epoch=expected_source_epochs[axis_id],
+            expected_source_id=expected_source_ids[axis_id],
             last_sequence=last_sequences[axis_id],
             max_age_ns=max_age_ns,
             max_clock_uncertainty_ns=max_clock_uncertainty_ns,
             max_future_ns=max_future_ns,
+            allow_holdover=allow_holdover,
         )
         if not ok:
             return False, f"{axis_id}:{reason}"
@@ -234,6 +245,7 @@ class SingleSampleFreshnessTests(unittest.TestCase):
             expected_local_clock_domain="CLOCK_BOOTTIME",
             expected_local_clock_epoch="host-boot-9",
             expected_source_clock_epoch="drive-boot-12",
+            expected_source_id="drive-1",
             last_sequence=100,
             max_age_ns=5_000,
             max_clock_uncertainty_ns=500,
@@ -262,7 +274,7 @@ class SingleSampleFreshnessTests(unittest.TestCase):
     def test_uncertainty_above_budget_is_rejected(self):
         mapping = make_mapping(uncertainty_ns=800)
         self.assertEqual(validate_feedback_sample(self.sample, mapping,
-                         **self.policy)[1], "clock_uncertainty_exceeds_budget")
+                         **policy)[1], "clock_uncertainty_exceeds_budget")
 
     def test_unlocked_clock_is_rejected(self):
         mapping = make_mapping(state="UNLOCKED")
@@ -276,13 +288,25 @@ class SingleSampleFreshnessTests(unittest.TestCase):
 
     def test_bounded_holdover_is_accepted(self):
         mapping = make_mapping(state="HOLDOVER", uncertainty_ns=200)
+        policy = dict(self.policy, allow_holdover=True)
         self.assertEqual(validate_feedback_sample(self.sample, mapping,
-                         **self.policy), (True, "fresh"))
+                         **policy), (True, "fresh"))
 
     def test_excessive_holdover_uncertainty_is_rejected(self):
         mapping = make_mapping(state="HOLDOVER", uncertainty_ns=800)
+        policy = dict(self.policy, allow_holdover=True)
         self.assertEqual(validate_feedback_sample(self.sample, mapping,
                          **self.policy)[1], "clock_uncertainty_exceeds_budget")
+
+    def test_holdover_is_rejected_without_explicit_policy(self):
+        mapping = make_mapping(state="HOLDOVER", uncertainty_ns=100)
+        self.assertEqual(validate_feedback_sample(self.sample, mapping,
+                         **self.policy)[1], "clock_holdover_not_allowed")
+
+    def test_wrong_source_identity_is_rejected(self):
+        sample = make_sample(source_id="other-drive")
+        self.assertEqual(validate_feedback_sample(sample, self.mapping,
+                         **self.policy)[1], "source_identity_mismatch")
 
     def test_duplicate_sequence_is_rejected(self):
         sample = make_sample(sequence=100)
@@ -363,6 +387,7 @@ class MultiAxisCoherenceTests(unittest.TestCase):
             expected_local_clock_domain="CLOCK_BOOTTIME",
             expected_local_clock_epoch="host-boot-9",
             expected_source_epochs={axis: samples[axis].source_clock_epoch for axis in axes},
+            expected_source_ids={axis: samples[axis].source_id for axis in axes},
             last_sequences={axis: 50 for axis in axes},
             max_age_ns=5_000, max_clock_uncertainty_ns=500,
             max_axis_skew_ns=500, max_future_ns=100,
