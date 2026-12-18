@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant App as Command Producer
+    participant DB as Outbox DB
+    participant RelayA as Relay A
+    participant RelayB as Relay B
+    participant Broker
+    participant Drive as Axis Device
+    App->>DB: Commit command(axis, epoch, seq)
+    RelayA->>DB: Lease head event + fencing token 41
+    RelayA->>Broker: Publish event_id / axis / epoch / seq
+    Note over RelayA,Broker: Publish may succeed while local SENT update is lost
+    RelayB->>DB: Lease expires; acquire token 42
+    RelayB->>Broker: Republish same event_id
+    Broker->>Drive: Deliver duplicate or delayed command
+    Drive->>Drive: Check axis + epoch + sequence + command hash
+    alt exact duplicate
+        Drive-->>Broker: Return prior result; no second effect
+    else sequence gap
+        Drive-->>Broker: GAP; do not execute
+    else epoch mismatch
+        Drive-->>Broker: Require boot reconciliation
+    else next contiguous sequence
+        Drive->>Drive: Persist acceptance and apply defined command transition
+    end
+    RelayA->>DB: Attempt local commit with token 41
+    DB-->>RelayA: Reject stale fencing token
+    Note over App,Drive: ACK timeout => UNKNOWN; reconcile before retry
