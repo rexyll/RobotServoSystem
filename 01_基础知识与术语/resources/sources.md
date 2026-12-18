@@ -1918,3 +1918,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1235 — Azure Architecture Center: Transactional Outbox.** https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos。访问日期：2026-12-17。用于 outbox worker、at-least-once、消息顺序与存储事务边界说明。摘要：同上。
 - **SRC-01-1236 — AWS Well-Architected: Make mutating operations idempotent.** https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_prevent_interaction_failure_idempotent.html。访问日期：2026-12-17。用于稳定幂等 token 在下游调用链传递的原则。摘要：同上。
 - **SRC-01-1237 — AWS Builder Center: Implementing the Transactional Outbox Pattern on AWS.** https://builder.aws.com/content/3LwLUSKVt7SWMEt2WrQQL3pY086/implementing-the-transactional-outbox-pattern-on-aws-solving-the-dual-write-problem。访问日期：2026-12-17。用于 publish 成功、本地 SENT 更新前崩溃会重复发布的故障窗口辅助说明。摘要：同上。
+
+
+- **SRC-01-1238 — AWS Prescriptive Guidance: Transactional outbox pattern.** https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html。访问日期：2026-12-18。用于 outbox 重复投递、消费者幂等与通知顺序应匹配业务更新顺序的原则。摘要归档：`resources/references/servo-command-sequence-recovery-56-433.md`。
+- **SRC-01-1239 — RabbitMQ Queues and Broker Semantics.** https://www.rabbitmq.com/docs/queues；https://www.rabbitmq.com/docs/semantics。访问日期：2026-12-18。用于 FIFO 的作用域、并发 publisher、multiple consumers、requeue/redelivery 对观察顺序的影响。摘要归档：同上。
+- **SRC-01-1240 — RabbitMQ Consumer Acknowledgements and Publisher Confirms.** https://www.rabbitmq.com/docs/confirms。访问日期：2026-12-18。用于区分 publisher confirm 与 consumer ack，并说明异步 confirm 回执不能替代端到端命令执行顺序。摘要归档：同上。
+- **SRC-01-1241 — Apache Kafka Protocol: Partitioning and bootstrapping.** https://kafka.apache.org/protocol/。访问日期：2026-12-18。用于 partition 内有序日志与显式分区路由语义比较。摘要归档：同上。
