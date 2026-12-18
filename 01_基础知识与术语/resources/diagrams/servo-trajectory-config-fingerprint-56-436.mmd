@@ -1,0 +1,14 @@
+flowchart TD
+ A[Load interrupted trajectory] --> B[Load immutable config manifest]
+ B --> C[Verify trajectory version and config digest]
+ C -->|Mismatch| X[Reject old resume]
+ C -->|Match| D[Verify frame tree and transform timestamps]
+ D --> E[Verify TCP, payload and calibration revisions]
+ E --> F[Verify joint/cartesian limits and planner versions]
+ F --> G[Verify collision scene and allowed collision matrix]
+ G --> H[Reconcile all axis feedback and device epochs]
+ H --> I{All checks pass?}
+ I -->|No| X
+ I -->|Yes| J[Create new execution attempt]
+ J --> K[Independent safety supervision and replan/resume decision]
+ X --> L[Recalibrate or reconfigure, create new trajectory version]
