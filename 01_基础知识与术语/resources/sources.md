@@ -1924,3 +1924,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1239 — RabbitMQ Queues and Broker Semantics.** https://www.rabbitmq.com/docs/queues；https://www.rabbitmq.com/docs/semantics。访问日期：2026-12-18。用于 FIFO 的作用域、并发 publisher、multiple consumers、requeue/redelivery 对观察顺序的影响。摘要归档：同上。
 - **SRC-01-1240 — RabbitMQ Consumer Acknowledgements and Publisher Confirms.** https://www.rabbitmq.com/docs/confirms。访问日期：2026-12-18。用于区分 publisher confirm 与 consumer ack，并说明异步 confirm 回执不能替代端到端命令执行顺序。摘要归档：同上。
 - **SRC-01-1241 — Apache Kafka Protocol: Partitioning and bootstrapping.** https://kafka.apache.org/protocol/。访问日期：2026-12-18。用于 partition 内有序日志与显式分区路由语义比较。摘要归档：同上。
+
+
+- **SRC-01-1242 — ROS 2 Design: Actions.** https://design.ros2.org/articles/actions.html。访问日期：2026-12-18。用于长时 goal 的 feedback/result/cancel 语义，以及 ACCEPTED、EXECUTING、CANCELING、SUCCEEDED、ABORTED、CANCELED 状态。摘要归档：\`resources/references/servo-multi-axis-trajectory-recovery-56-434.md\`。
+- **SRC-01-1243 — PLCopen Motion Control Part 1, Version 2.0.** https://plcopen.org/system/files/downloads/plcopen_motion_control_part_1_version_2.0.pdf。访问日期：2026-12-18。用于 MC_Halt、BufferMode 与运动停止接口语义。摘要归档：同上。
+- **SRC-01-1244 — Kollmorgen KAS MC_Stop.** https://webhelp.kollmorgen.com/kas/content/11.techrefs/motion-plcopen/Control/MC_Stop.htm。访问日期：2026-12-18。用于厂商实现中的 Stopping 状态、队列中止与同轴运动命令限制。摘要归档：同上。
+- **SRC-01-1245 — Kollmorgen KAS MC_Halt.** https://webhelp.kollmorgen.com/kas-beta/Content/11.TechRefs/Motion-PLCopen/PLCopenMotion/MC_Halt.htm。访问日期：2026-12-18。用于可排队/可覆盖的受控减速语义示例。摘要归档：同上。
+- **SRC-01-1246 — ABB PLCopen function blocks overview.** https://help.plc.abb.com/Overview%20of%20PLCopen%20function%20blocks.html。访问日期：2026-12-18。用于单轴与多轴运动功能块类别对比。摘要归档：同上。
