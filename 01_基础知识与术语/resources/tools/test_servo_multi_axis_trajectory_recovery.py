@@ -57,8 +57,11 @@ class Trajectory:
             self.state = "RECONCILIATION_REQUIRED"
         elif all(s == "COMPLETED" for s in states):
             self.state = "COMPLETED"
-        elif self.cancel_requested and all(s in {"STOPPED", "COMPLETED"} for s in states):
-            self.state = "INTERRUPTED"
+        elif self.cancel_requested:
+            if all(s in {"STOPPED", "COMPLETED"} for s in states):
+                self.state = "INTERRUPTED"
+            else:
+                self.state = "CANCELING"
         elif any(s in {"PARTIAL", "STOPPING", "STOPPED"} for s in states):
             self.state = "PARTIAL"
         elif any(s == "EXECUTING" for s in states):
