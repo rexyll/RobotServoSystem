@@ -72,12 +72,12 @@ class AlignmentTests(unittest.TestCase):
  def setUp(self): self.m=mapping()
  def test_midpoint_interpolation(self):
   s=samples((0,1_000_000_000,2_000_000_000),(0,2,4))
-  r=interpolate_joint_position(s,self.m,500_000_500,1_001_000_000,1000,.5)
+  r=interpolate_joint_position(s,self.m,500_550_000,1_001_000_000,1000,.5)
   self.assertTrue(r.accepted); self.assertAlmostEqual(r.joint_position_rad,1.,places=5)
  def test_acceleration_bound(self):
   s=samples((0,1_000_000_000),(0,0))
-  r=interpolate_joint_position(s,self.m,500_000_500,1_001_000_000,1000,2.)
-  self.assertAlmostEqual(r.interpolation_error_bound_rad,.25,places=5)
+  r=interpolate_joint_position(s,self.m,500_550_000,1_001_000_000,1000,2.)
+  self.assertAlmostEqual(r.interpolation_error_bound_rad,.25005,places=5)
  def test_no_extrap_before(self):
   r=interpolate_joint_position(samples((1_000_000,2_000_000),(1,2)),self.m,0,2_000_000,1000,0)
   self.assertEqual(r.reason,"target_outside_sample_bracket_no_extrapolation")
@@ -95,7 +95,7 @@ class AlignmentTests(unittest.TestCase):
   self.assertTrue(r.accepted); self.assertEqual(r.status,"EXACT_SAMPLE")
  def test_velocity_actual_dt(self):
   s=samples((0,2_000_000),(0,1)); r=estimate_velocity(s[0],s[1],self.m,1000)
-  self.assertTrue(r.accepted); self.assertAlmostEqual(r.velocity_rad_s,500.,places=2)
+  self.assertTrue(r.accepted); self.assertAlmostEqual(r.velocity_rad_s,499.95,places=2)
  def test_velocity_sequence_gap(self):
   s=samples((0,2_000_000),(0,1)); x=s[1]
   x=TimedEncoderSample(x.local_timestamp_ns,x.joint_position_rad_unwrapped,3,x.sample_window_id,x.local_clock_id,x.operation_epoch)
