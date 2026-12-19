@@ -1,0 +1,14 @@
+flowchart LR
+    A["Encoder physical sample event"] --> B["Decode / interpolation"]
+    B --> C["Transport / queue"]
+    C --> D["Controller consumes feedback"]
+    D --> E["Control computation"]
+    F["Sample timestamp (reference clock)"] -. "age measurement" .-> D
+    G["Filter response"] --> H["Group delay / phase lag"]
+    H -. "effective feedback lag" .-> D
+    I["Timestamp uncertainty"] --> J["Age upper bound"]
+    K["Stage latency + jitter bounds"] --> L["Pipeline upper bound"]
+    J --> M{"Declared budgets met?"}
+    L --> M
+    M -->|yes| N["Within declared budgets"]
+    M -->|no| O["Budget exceeded / indeterminate"]

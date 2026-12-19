@@ -1,0 +1,33 @@
+name: Servo encoder feedback latency validation
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '01_基础知识与术语/resources/tools/servo_feedback_latency.py'
+      - '01_基础知识与术语/resources/tools/test_servo_feedback_latency.py'
+      - '.github/workflows/servo-feedback-latency-validation.yml'
+  pull_request:
+    paths:
+      - '01_基础知识与术语/resources/tools/servo_feedback_latency.py'
+      - '01_基础知识与术语/resources/tools/test_servo_feedback_latency.py'
+      - '.github/workflows/servo-feedback-latency-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  feedback-latency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Compile model and tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m py_compile servo_feedback_latency.py test_servo_feedback_latency.py
+      - name: Run synthetic feedback latency tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -W error::ResourceWarning -m unittest -v test_servo_feedback_latency.py
