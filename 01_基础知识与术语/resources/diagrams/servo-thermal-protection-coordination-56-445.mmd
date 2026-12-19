@@ -1,0 +1,26 @@
+flowchart TD
+  A[采集 motor / drive thermal snapshot] --> B{资产/策略/epoch/窗口/序号有效?}
+  B -- 否 --> X[INDETERMINATE，保留原 trip latch]
+  B -- 是 --> C{传感器与冷却状态可信?}
+  C -- 否 --> X
+  C -- 是 --> D{motor 或 drive 是否触发 trip?}
+  D -- 是 --> E[TRIPPED_LATCHED]
+  D -- 否 --> F{OEM derating profile < 100% 或 cooling restricted?}
+  F -- 是且有 profile --> G[DERATED，按 motor/drive 两者较小比例]
+  F -- restricted 但无 profile --> X
+  F -- 否 --> H{是否达到 warning threshold?}
+  H -- 是 --> I[WARNING，不假设已自动限流]
+  H -- 否 --> J[NORMAL]
+  E --> K{motor/drive 均低于各自 recovery threshold 且冷却正常?}
+  K -- 否 --> E
+  K -- 是 --> L[累计 recovery dwell]
+  L --> M{dwell 已满足且故障已 acknowledge?}
+  M -- 否 --> N[COOLING_RECOVERY]
+  M -- 是 --> O[RESET_ELIGIBLE]
+  O --> P{收到外部 reset-completion feedback?}
+  P -- 否 --> O
+  P -- 是 --> Q[清除模拟 trip latch，重新评估正常/告警/降额]
+  Q --> R[不等于驱动器使能或运动许可]
+  I --> S[保留 motor_status 与 drive_status]
+  G --> S
+  J --> S
