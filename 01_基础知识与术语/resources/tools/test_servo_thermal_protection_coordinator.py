@@ -286,6 +286,14 @@ class ContinuityAndIdentityTests(unittest.TestCase):
             make_sample(sequence=12))
         self.assertEqual(result.reason, "thermal_sequence_gap_or_regression")
 
+    def test_non_boolean_event_flags_are_rejected(self):
+        config = make_config()
+        result = assess_thermal_protection(config, make_state(config),
+            make_sample(drive_trip_active="false"))
+        self.assertEqual(result.status, "INDETERMINATE")
+        self.assertEqual(result.reason,
+                         "invalid_thermal_protection_event_flag_type")
+
     def test_policy_revision_mismatch_is_rejected(self):
         config = make_config()
         result = assess_thermal_protection(config, make_state(config),
