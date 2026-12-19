@@ -327,7 +327,7 @@ class MultiAxisGroupGateTests(unittest.TestCase):
     def test_faulted_axis_invalidates_group(self):
         c, s = self.make_group()
         s["joint_2"] = make_snapshot(axis_id="joint_2", source_id="drive-2",
-            statusword=0x0008, group_cycle_id="group-cycle-300")
+            statusword=0x0008, sequence=300, group_cycle_id="group-cycle-300")
         self.assertEqual(validate_group(s, c,
             last_sequences={"joint_1": 299, "joint_2": 299})[1],
             "joint_2:drive_fault_state")
@@ -335,7 +335,7 @@ class MultiAxisGroupGateTests(unittest.TestCase):
         c, s = self.make_group()
         c["joint_2"] = make_contract(axis_id="joint_2", source_id="drive-2", expected_mode=9)
         s["joint_2"] = make_snapshot(axis_id="joint_2", source_id="drive-2",
-            mode_command=9, mode_display=9, actual_value_mode=9,
+            mode_command=9, mode_display=9, actual_value_mode=9, sequence=300,
             group_cycle_id="group-cycle-300", status_cycle_id="group-cycle-300",
             mode_cycle_id="group-cycle-300", actual_cycle_id="group-cycle-300")
         self.assertEqual(validate_group(s, c,
@@ -344,7 +344,7 @@ class MultiAxisGroupGateTests(unittest.TestCase):
     def test_one_axis_mode_echo_mismatch_invalidates_group(self):
         c, s = self.make_group()
         s["joint_2"] = make_snapshot(axis_id="joint_2", source_id="drive-2",
-            mode_display=9, actual_value_mode=9, group_cycle_id="group-cycle-300",
+            mode_display=9, actual_value_mode=9, sequence=300, group_cycle_id="group-cycle-300",
             status_cycle_id="group-cycle-300", mode_cycle_id="group-cycle-300",
             actual_cycle_id="group-cycle-300")
         self.assertEqual(validate_group(s, c,
