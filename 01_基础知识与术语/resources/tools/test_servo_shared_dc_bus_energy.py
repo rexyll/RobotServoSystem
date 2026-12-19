@@ -34,6 +34,7 @@ class AxisPowerSample:
     bus_id: str
     sequence: int
     operation_epoch: str
+    sample_window_id: str
     motoring_power_w: float
     regenerative_power_w: float
     duration_s: float
@@ -51,6 +52,7 @@ class SinkBudget:
 
 @dataclass(frozen=True)
 class BusEnergyBudget:
+    bus_id: str
     capacitance_f: float
     bus_voltage_start_v: float
     bus_voltage_limit_v: float
@@ -112,6 +114,7 @@ def assess_bus_energy(samples: tuple[AxisPowerSample, ...],
         return False, "missing_axis_power_samples", None
     seen_axes: set[str] = set()
     epoch: str | None = None
+    window_id: str | None = None
     duration: float | None = None
     for sample in samples:
         if not sample.axis_id or sample.axis_id in seen_axes:
@@ -119,6 +122,10 @@ def assess_bus_energy(samples: tuple[AxisPowerSample, ...],
         seen_axes.add(sample.axis_id)
         if not sample.bus_id:
             return False, "missing_sample_bus_id", None
+        if sample.bus_id != budget.bus_id:
+            return False, "sample_bus_mismatch", None
+        if not sample.sample_window_id:
+            return False, "missing_sample_window_id", None
         if isinstance(sample.sequence, bool) or not isinstance(sample.sequence, int) or sample.sequence < 0:
             return False, "invalid_sample_sequence", None
         if not sample.operation_epoch:
@@ -132,9 +139,12 @@ def assess_bus_energy(samples: tuple[AxisPowerSample, ...],
             return False, "invalid_power_or_duration", None
         if epoch is None:
             epoch = sample.operation_epoch
+            window_id = sample.sample_window_id
             duration = sample.duration_s
         elif sample.operation_epoch != epoch:
             return False, "operation_epoch_mismatch", None
+        elif sample.sample_window_id != window_id:
+            return False, "sample_window_id_mismatch", None
         elif not math.isclose(sample.duration_s, duration, rel_tol=1e-9, abs_tol=1e-9):
             return False, "sample_window_mismatch", None
     try:
@@ -217,14 +227,14 @@ def make_topology(**overrides) -> BusTopology:
     return BusTopology(**values)
 
 def make_sample(axis: str, **overrides) -> AxisPowerSample:
-    values = dict(bus_id="dc-bus-A", sequence=20, operation_epoch="cycle-20",
+    values = dict(bus_id="dc-bus-A", sequence=20, operation_epoch="cycle-20", sample_window_id="window-20",
         motoring_power_w=0.0, regenerative_power_w=1000.0, duration_s=2.0,
         valid=True, fresh=True)
     values.update(overrides)
     return AxisPowerSample(axis_id=axis, **values)
 
 def make_budget(**overrides) -> BusEnergyBudget:
-    values = dict(capacitance_f=0.01, bus_voltage_start_v=500.0,
+    values = dict(bus_id="dc-bus-A", capacitance_f=0.01, bus_voltage_start_v=500.0,
         bus_voltage_limit_v=550.0, capacitor_max_absorption_power_w=3000.0,
         auxiliary_sinks=())
     values.update(overrides)
@@ -357,6 +367,14 @@ class EnergyAssessmentTests(unittest.TestCase):
         self.assertEqual(assess_bus_energy((
             make_sample("axis-1"), make_sample("axis-2", operation_epoch="cycle-21")),
             make_budget())[1], "operation_epoch_mismatch")
+    def test_samples_from_different_buses_are_rejected(self):
+        self.assertEqual(assess_bus_energy((
+            make_sample("axis-1"), make_sample("axis-2", bus_id="dc-bus-B")),
+            make_budget())[1], "sample_bus_mismatch")
+    def test_different_sample_window_ids_are_rejected(self):
+        self.assertEqual(assess_bus_energy((
+            make_sample("axis-1"), make_sample("axis-2", sample_window_id="window-21")),
+            make_budget())[1], "sample_window_id_mismatch")
     def test_different_sampling_windows_are_rejected(self):
         self.assertEqual(assess_bus_energy((
             make_sample("axis-1"), make_sample("axis-2", duration_s=3)),
