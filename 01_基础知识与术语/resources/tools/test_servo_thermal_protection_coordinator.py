@@ -107,6 +107,14 @@ class NormalWarningAndDeratingTests(unittest.TestCase):
         self.assertEqual(result.status, "DERATED")
         self.assertEqual(result.effective_current_scale, 0.7)
 
+    def test_oem_profile_can_request_zero_current_scale(self):
+        config = make_config()
+        result = assess_thermal_protection(config, make_state(config),
+            make_sample(motor_current_scale_from_oem_profile=0.0))
+        self.assertTrue(result.accepted)
+        self.assertEqual(result.status, "DERATED")
+        self.assertEqual(result.effective_current_scale, 0.0)
+
     def test_oem_derating_scale_above_one_is_rejected(self):
         config = make_config()
         result = assess_thermal_protection(config, make_state(config),
