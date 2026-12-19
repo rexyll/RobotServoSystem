@@ -1,0 +1,17 @@
+flowchart TD
+ A[标准DH机器人模型与候选关节姿态] --> B[56.451合成pose Jacobian]
+ B --> C{姿态样本和连续性有效?}
+ C -- 否 --> X[INDETERMINATE]
+ C -- 是 --> D[参数尺度与测量噪声归一化]
+ D --> E[构造无量纲敏感度矩阵 Js]
+ E --> F[Gram矩阵 Js转置Js]
+ F --> G[对称特征值与奇异值估计]
+ G --> H{数值秩是否满列秩?}
+ H -- 否 --> I[RANK_DEFICIENT]
+ H -- 是 --> J[条件数与log determinant]
+ A --> K[候选姿态集]
+ K --> L[贪心正则化D-optimal选择]
+ L --> M[HEURISTIC_SELECTION]
+ I --> N[独立验证姿态与模型审查]
+ J --> N
+ M --> N
