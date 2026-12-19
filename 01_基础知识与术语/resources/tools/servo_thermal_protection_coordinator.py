@@ -176,8 +176,8 @@ def assess_thermal_protection(
         return _invalid("invalid_sample_duration", state)
     if sample.motor_utilization_pct < 0 or sample.drive_utilization_pct < 0:
         return _invalid("negative_thermal_utilization", state)
-    if not (0 < sample.motor_current_scale_from_oem_profile <= 1 and
-            0 < sample.drive_current_scale_from_oem_profile <= 1):
+    if not (0 <= sample.motor_current_scale_from_oem_profile <= 1 and
+            0 <= sample.drive_current_scale_from_oem_profile <= 1):
         return _invalid("invalid_oem_derating_profile_scale", state)
     if sample.motor_sensor_state not in SENSOR_STATES:
         return _invalid("unknown_motor_sensor_state", state)
