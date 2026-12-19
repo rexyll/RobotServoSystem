@@ -349,7 +349,8 @@ class EnergyAssessmentTests(unittest.TestCase):
     def test_sink_peak_power_limit_is_checked_separately(self):
         sink = SinkBudget("brake-resistor", "RESISTOR", 500, 10000)
         ok, _, result = assess_bus_energy((make_sample("axis-1"),),
-            make_budget(auxiliary_sinks=(sink,)))
+            make_budget(capacitor_max_absorption_power_w=0,
+                        auxiliary_sinks=(sink,)))
         self.assertTrue(ok)
         self.assertFalse(result.accepted)
         self.assertLess(result.peak_power_margin_w, 0)
