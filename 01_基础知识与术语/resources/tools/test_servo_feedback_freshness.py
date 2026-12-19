@@ -274,7 +274,7 @@ class SingleSampleFreshnessTests(unittest.TestCase):
     def test_uncertainty_above_budget_is_rejected(self):
         mapping = make_mapping(uncertainty_ns=800)
         self.assertEqual(validate_feedback_sample(self.sample, mapping,
-                         **policy)[1], "clock_uncertainty_exceeds_budget")
+                         **self.policy)[1], "clock_uncertainty_exceeds_budget")
 
     def test_unlocked_clock_is_rejected(self):
         mapping = make_mapping(state="UNLOCKED")
@@ -386,8 +386,16 @@ class MultiAxisCoherenceTests(unittest.TestCase):
             expected_axes=axes, now_local_ns=10_001_000,
             expected_local_clock_domain="CLOCK_BOOTTIME",
             expected_local_clock_epoch="host-boot-9",
-            expected_source_epochs={axis: samples[axis].source_clock_epoch for axis in axes},
-            expected_source_ids={axis: samples[axis].source_id for axis in axes},
+            expected_source_epochs={
+                axis: samples[axis].source_clock_epoch if axis in samples
+                else f"drive-boot-{index}"
+                for index, axis in enumerate(sorted(axes), start=1)
+            },
+            expected_source_ids={
+                axis: samples[axis].source_id if axis in samples
+                else f"drive-{index}"
+                for index, axis in enumerate(sorted(axes), start=1)
+            },
             last_sequences={axis: 50 for axis in axes},
             max_age_ns=5_000, max_clock_uncertainty_ns=500,
             max_axis_skew_ns=500, max_future_ns=100,
