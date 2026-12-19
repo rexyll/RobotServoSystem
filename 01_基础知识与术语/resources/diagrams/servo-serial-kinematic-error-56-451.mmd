@@ -1,0 +1,19 @@
+flowchart TD
+  A[合成关节角与参数误差] --> B{身份 / 版本 / 序号有效?}
+  B -->|否| X[INDETERMINATE]
+  B -->|是| C[标准 DH 名义正运动学]
+  C --> D[名义 TCP SE(3)]
+  A --> E[应用 δzero / δa / δalpha / δd]
+  E --> F[扰动 DH 参数]
+  F --> G[扰动 TCP SE(3)]
+  D --> H[相对位姿误差]
+  G --> H
+  H --> I[位置差 + SO(3) Log 旋转向量]
+  D --> J[中心有限差分参数 Jacobian]
+  J --> K[一阶误差预测 Jδπ]
+  I --> L[精确误差与线性化残差]
+  K --> L
+  L --> M{已声明误差预算?}
+  M -->|否| N[BUDGET_NOT_CONFIGURED]
+  M -->|是且超限| O[POSE_ERROR_BUDGET_EXCEEDED]
+  M -->|是且未超限| P[WITHIN_DECLARED_POSE_ERROR_BUDGET]

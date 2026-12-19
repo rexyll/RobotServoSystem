@@ -2074,3 +2074,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1333 — Renishaw, XL-80 laser interferometer system for machine calibration.** https://www.renishaw.com/en/laserovy-system-xl-80--8268。访问日期：2026-12-19。用于 linear/angular/straightness/squareness 不同误差测量能力及误差图验证/补偿应用说明。归档：同上。
 - **SRC-01-1334 — Renishaw, XL-80 laser system User Guide.** https://www.renishaw.com/resourcecentre/download/user-guide-xl-80-laser-system--133086?userLanguage=en。访问日期：2026-12-19。用于 pitch/yaw、直线度和 squareness 的测量章节/附件分类。归档：同上。
 - **SRC-01-1335 — Traceability of On-Machine Tool Measurement: A Review.** https://pmc.ncbi.nlm.nih.gov/articles/PMC5539775/。访问日期：2026-12-19。用于刚体假设下线性轴六项误差运动和轴系 location error 的分类交叉核对。归档：同上。
+
+
+## 56.451 新增来源（2026-12-19）
+- **SRC-01-1336 — Moser, Gordon and Petruska, Unified Parameterization and Calibration of Serial, Parallel, and Hybrid Manipulators, Robotics 2021, 10(4), 124.** https://doi.org/10.3390/robotics10040124；NIST 全文：https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=932032。访问日期：2026-12-19。用于齐次变换、运动学/标定 Jacobian、参数可辨识性和测量不确定度的理论背景。摘要归档：resources/references/servo-serial-kinematic-error-56-451.md。
+- **SRC-01-1337 — Marek Franaszek and Jeremy A. Marvel, Using Full Pose Measurement for Serial Robot Calibration, Applied Sciences 2022, 12(7), 3680.** https://doi.org/10.3390/app12073680；NIST 全文：https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=933222。访问日期：2026-12-19。用于 TCP 齐次变换、串联 FK 连乘、DH 零位/连杆参数定义、位置与方向误差量纲区别，以及坐标注册与内部参数耦合背景。摘要归档：同上。
+- **SRC-01-1338 — Fast Kinematic Re-Calibration for Industrial Robot Arms, Sensors 2022.** https://pmc.ncbi.nlm.nih.gov/articles/PMC8952642/。访问日期：2026-12-19。用于串联机器人几何再标定的建模、测量、参数识别、补偿阶段划分，以及关节零位和连杆长度误差的联合考虑。摘要归档：同上。
+- **SRC-01-1339 — D. H. Kim, K. H. Cook and J. H. Oh, Identification and Compensation of a Robot Kinematic Parameter for Positioning Accuracy Improvement, Robotica (2009).** https://www.cambridge.org/core/journals/robotica/article/abs/identification-and-compensation-of-a-robot-kinematic-parameter-for-positioning-accuracy-improvement/DF751CEF46F12D60D0E9530DC3200D76。访问日期：2026-12-19。用于 DH 对近似平行关节轴的表示局限，以及参数识别使用最小二乘/SVD 的研究背景。摘要归档：同上。
