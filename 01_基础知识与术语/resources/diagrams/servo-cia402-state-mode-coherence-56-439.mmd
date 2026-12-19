@@ -1,0 +1,20 @@
+flowchart TD
+  A[接收驱动 PDO 快照] --> B{样本新鲜且有效?}
+  B -- 否 --> X[拒绝快照 / 记录原因]
+  B -- 是 --> C{身份、drive epoch、adapter 与 PDO revision 匹配?}
+  C -- 否 --> X
+  C -- 是 --> D[按型号适配器解码 Statusword 0x6041]
+  D --> E{状态已知且符合当前阶段?}
+  E -- 否 --> X
+  E -- 是 --> F{Mode request 0x6060 与 expected mode 一致?}
+  F -- 否 --> X
+  F -- 是 --> G{Mode display 0x6061 已回显目标模式?}
+  G -- 否 --> X
+  G -- 是 --> H{实际量解释模式与 mode display 一致?}
+  H -- 否 --> X
+  H -- 是 --> I{Statusword / mode / actual values 同一 PDO cycle?}
+  I -- 否 --> X
+  I -- 是 --> J{多轴 group cycle 完整一致?}
+  J -- 否 --> X
+  J -- 是 --> K[形成可审计的状态快照]
+  K --> L[仍需上层恢复策略及独立安全功能门控]
