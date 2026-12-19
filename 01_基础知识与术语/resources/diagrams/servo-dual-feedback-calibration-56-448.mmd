@@ -1,0 +1,16 @@
+flowchart TD
+    A["Motor encoder sample"] --> B["Motor scale, direction, zero offset"]
+    C["Load encoder sample"] --> D["Load scale, direction, zero offset"]
+    B --> E["Common axis coordinate"]
+    D --> E
+    E --> F{"Identity, quality, clock and sequence valid?"}
+    F -- No --> G["INDETERMINATE"]
+    F -- Yes --> H["Compare normalized positions and increments"]
+    H --> I{"Increment signs agree?"}
+    I -- No --> J["DIRECTION_MISMATCH"]
+    I -- Yes --> K{"Increment residual within tolerance?"}
+    K -- No --> L["SCALE_OR_MECHANICAL_DELTA_MISMATCH"]
+    K -- Yes --> M{"Absolute position residual within tolerance?"}
+    M -- No --> N["POSITION_OFFSET_MISMATCH"]
+    M -- Yes --> O["POSITION_COORDINATES_MATCH"]
+    H --> P["Advance simulation state on valid sample"]

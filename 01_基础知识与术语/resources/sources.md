@@ -2051,3 +2051,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1321 — maxon: Dual loop control — a way to fight drivetrain oscillations and compensate gearbox backlash.** https://support.maxongroup.com/hc/en-us/article_attachments/360010514459。访问日期：2026-12-19。用于双编码器电机/负载侧反馈、回差补偿、增益调度和陷波滤波控制结构的产品方案示例。来源 PDF 首页已截图核对。摘要归档：同上。
 - **SRC-01-1322 — Neugart: Precision Gearboxes and Robot Gearboxes.** https://www.neugart.com/en-us/gearboxes/precision-gearboxes；https://www.neugart.com/en-us/robot-gearboxes。访问日期：2026-12-19。用于回差对换向定位误差/滞后影响及扭转刚度对响应和传动稳定性的厂商技术解释。摘要归档：同上。
 - **SRC-01-1323 — Harmonic Drive LLC: HPG-14A-15 Precision Planetary Gearbox.** https://www.harmonicdrive.net/products/servo-mount-gearheads/harmonic-planetary/hpg-planetary-gearbox/14/hpg-14a-15。访问日期：2026-12-19。用于具体减速器型号中 gear backlash、torsional stiffness、输出轴承径向/轴向额定负载和扭矩指标分列的产品规格示例。摘要归档：同上。
+
+
+## 56.448 新增来源（2026-12-19）
+
+- **SRC-01-1324 — Beckhoff AX5000 Functional Description, Version 1.10.0 (2025-11-21), Chapter 16 Configuration of a second feedback.** https://download.beckhoff.com/download/Document/motion/ax5000_hw2_functional_description_en.pdf。访问日期：2026-12-19。用于电机反馈负责换相/速度、第二反馈用于位置、两反馈方向与已知位移增量比较，以及 signal periods / length per signal period / feedback gear ratio 的配置示例。PDF 文本已检索；截图端点不可访问，摘要不以截图为依据。归档：resources/references/servo-dual-feedback-calibration-56-448.md。
+- **SRC-01-1325 — Beckhoff InfoSys: Configuration of a second feedback on the AX5000 servo drive.** https://infosys.beckhoff.com/content/1033/ax5000_function_doku_hw2/10492870539.html。访问日期：2026-12-19。用于第二编码器直接安装于负载侧、AX5000 仍以电机反馈换相/速度控制、第二反馈用于位置控制的产品说明。归档：同上。
+- **SRC-01-1326 — maxon Support: EPOS4 Dual loop control.** https://support.maxongroup.com/hc/en-us/articles/360012314820-EPOS4-Dual-loop-control。页面日期：2024-08-29，访问日期：2026-12-19。用于 motor-side auxiliary loop、load-side main loop、总传动比/方向配置、编码器分辨率选型建议及驱动器专用 tuning 说明。归档：同上。
+- **SRC-01-1327 — maxon EPOS4 Application Notes Collection, Chapter 10 Dual Loop Control, rel9611 (2021-03).** https://support.maxongroup.com/hc/en-us/article_attachments/4413372799634。访问日期：2026-12-19。用于 EPOS4 两个机械反馈环、current control 内环、辅助速度环/主位置环结构、增益调度与二阶滤波的产品专用实现；PDF 截图端点不可访问，已检索文本。归档：同上。
+- **SRC-01-1328 — Beckhoff AX5701 / AX5721 encoder option cards.** https://www.beckhoff.com/en-us/products/motion/servo-drives/ax5000-digital-compact-servo-drives/ax5701.html；https://www.beckhoff.com/en-us/products/motion/servo-drives/ax5000-digital-compact-servo-drives/ax5721.html。访问日期：2026-12-19。用于 AX5000 第二反馈所需硬件选件和可支持接口协议的产品能力对照。归档：同上。
