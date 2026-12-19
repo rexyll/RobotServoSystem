@@ -210,6 +210,9 @@ def assess_group_stop(context: StopContext,
             return _assessment("UNCONTROLLED_STOP", hold_status,
                                "mechanical_brake_stop_not_supported_by_confirmed_dynamic_rating_and_feedback",
                                required)
+        if p.brake_supply_available and axis.brake_command != "CLOSED":
+            return _assessment("UNCONTROLLED_STOP", hold_status,
+                               "mechanical_brake_close_command_not_confirmed", required)
         if not p.brake_supply_available and not axis.brake_spring_applied:
             return _assessment("UNCONTROLLED_STOP", hold_status,
                                "power_loss_without_fail_safe_brake_actuation", required)
@@ -222,6 +225,13 @@ def assess_group_stop(context: StopContext,
     control_path = (
         p.control_supply_available and p.controller_alive and p.network_available
     )
+    if (dynamic_brake_axes and
+            all(axis.phase in {"STOPPED", "MECHANICAL_BRAKE_STOPPING"}
+                for axis in selected.values()) and
+            (not control_path or not drive_energy_path)):
+        return _assessment("LOCAL_FALLBACK_ONLY", hold_status,
+                           "independent_mechanical_brake_path_group_sync_not_proven",
+                           required)
     if not control_path:
         local_paths = (
             p.dc_link_available and
@@ -438,6 +448,25 @@ class StopSemanticsTests(unittest.TestCase):
         self.assertEqual(result.status, "STOPPING")
         self.assertEqual(result.reason,
                          "mechanical_emergency_brake_path_active_group_sync_not_proven")
+
+    def test_fail_safe_dynamic_brake_can_be_local_fallback_without_dc_link(self):
+        power = PowerState(mains_available=False, dc_link_available=False,
+                           dc_energy_reserve_valid=False,
+                           brake_supply_available=False)
+        axes = (
+            make_axis("axis-1", phase="MECHANICAL_BRAKE_STOPPING",
+                      brake_present=True, brake_dynamic_stop_rated=True,
+                      brake_spring_applied=True, brake_feedback="CLOSED",
+                      brake_feedback_fresh=True),
+            make_axis("axis-2", phase="MECHANICAL_BRAKE_STOPPING",
+                      brake_present=True, brake_dynamic_stop_rated=True,
+                      brake_spring_applied=True, brake_feedback="CLOSED",
+                      brake_feedback_fresh=True),
+        )
+        result = assess_group_stop(make_context(power=power), axes)
+        self.assertEqual(result.status, "LOCAL_FALLBACK_ONLY")
+        self.assertEqual(result.reason,
+                         "independent_mechanical_brake_path_group_sync_not_proven")
 
     def test_static_holding_brake_is_not_assumed_to_be_dynamic_stop_brake(self):
         axes = (
