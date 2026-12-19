@@ -2042,3 +2042,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1316 — Neugart: Gear reducer selection / Tec Data Finder.** https://www.neugart.com/en-us/gear-reducer-manufacturers。访问日期：2026-12-19。用于减速器选择需要同时输入输出转矩、输出转速、减速比和工作周期，并分别比较扭矩能力、回差、效率和速度限制。摘要归档：同上。
 - **SRC-01-1317 — Harmonic Drive LLC: SHG-25-120-2SH Simplicity Gear Unit.** https://www.harmonicdrive.net/products/gear-units/simplicity-gear-units/shg-2sh/shg-25-120-2sh。访问日期：2026-12-19。用于具体 SHG 型号的 Rated Torque L10、average torque limit、repeated peak、momentary peak、average input speed、准确度和扭转刚度字段示例。数值不推广至其他型号。摘要归档：同上。
 - **SRC-01-1318 — maxon Support: Gears — Self-locking or back-drivability.** https://support.maxongroup.com/hc/en-us/articles/5881942527132-Gears-Self-locking-or-back-drivability。访问日期：2026-12-19。用于反驱能力与静态自锁区分，以及齿轮结构、传动比、摩擦、间隙、效率、润滑黏度和电机摩擦对动态 back-drivability 的影响。摘要归档：同上。
+
+
+## 56.447 新增来源（2026-12-19）
+
+- **SRC-01-1319 — Harmonic Drive LLC: Speed Reducers for Precision Motion Control, SHD-2SH / SHD-2UH Engineering Data.** https://global.harmonicdrive.net/_hd/content/documents1/SHD-2UH-2SH_GearUnits.pdf。访问日期：2026-12-19。用于分段扭转刚度 K1/K2/K3、转矩-扭转角关系、迟滞损失回线及零回差与迟滞可同时存在的说明。来源 PDF 对应页已截图核对。摘要归档：resources/references/servo-transmission-compliance-56-447.md。
+- **SRC-01-1320 — Beckhoff: AX5000 Functional Description, Version 1.10.0 (2025-11-21), Filter / resonance considerations.** https://download.beckhoff.com/download/document/motion/ax5000_hw2_functional_description_en.pdf。访问日期：2026-12-19。用于机械传动柔性/自然共振对伺服控制质量的影响，以及速度/电流环滤波应针对实际共振特性配置的产品说明。PDF screenshot endpoint 不可访问，使用可检索 PDF 文本核对。摘要归档：同上。
+- **SRC-01-1321 — maxon: Dual loop control — a way to fight drivetrain oscillations and compensate gearbox backlash.** https://support.maxongroup.com/hc/en-us/article_attachments/360010514459。访问日期：2026-12-19。用于双编码器电机/负载侧反馈、回差补偿、增益调度和陷波滤波控制结构的产品方案示例。来源 PDF 首页已截图核对。摘要归档：同上。
+- **SRC-01-1322 — Neugart: Precision Gearboxes and Robot Gearboxes.** https://www.neugart.com/en-us/gearboxes/precision-gearboxes；https://www.neugart.com/en-us/robot-gearboxes。访问日期：2026-12-19。用于回差对换向定位误差/滞后影响及扭转刚度对响应和传动稳定性的厂商技术解释。摘要归档：同上。
+- **SRC-01-1323 — Harmonic Drive LLC: HPG-14A-15 Precision Planetary Gearbox.** https://www.harmonicdrive.net/products/servo-mount-gearheads/harmonic-planetary/hpg-planetary-gearbox/14/hpg-14a-15。访问日期：2026-12-19。用于具体减速器型号中 gear backlash、torsional stiffness、输出轴承径向/轴向额定负载和扭矩指标分列的产品规格示例。摘要归档：同上。
