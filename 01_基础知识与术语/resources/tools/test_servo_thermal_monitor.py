@@ -205,6 +205,26 @@ class TemperatureSensorTests(unittest.TestCase):
                           motor_sensor_temperature_c=25.0))
         self.assertEqual(result.reason, "analog_motor_sensor_feedback_invalid")
 
+    def test_ptc_short_circuit_is_indeterminate(self):
+        config = make_config(sensor_type="PTC_SWITCH",
+            sensor_coverage="THREE_PHASE", sensor_supported_by_drive=True)
+        result = assess_thermal_snapshot(config, make_state(config),
+            make_snapshot(motor_sensor_state="SHORT"))
+        self.assertEqual(result.reason, "ptc_switch_feedback_invalid_or_missing")
+
+    def test_motor_warning_threshold_is_inclusive(self):
+        config = make_config(warning_limit_pct=80.0, trip_limit_pct=100.0)
+        result = assess_thermal_snapshot(config, make_state(config),
+            make_snapshot(motor_model_utilization_pct=80.0))
+        self.assertEqual(result.motor_status, "WARNING")
+
+    def test_drive_warning_threshold_is_inclusive(self):
+        config = make_config(drive_warning_limit_pct=75.0,
+                             drive_trip_limit_pct=100.0)
+        result = assess_thermal_snapshot(config, make_state(config),
+            make_snapshot(drive_thermal_utilization_pct=75.0))
+        self.assertEqual(result.drive_status, "WARNING")
+
     def test_unexpected_sensor_data_without_sensor_config_is_rejected(self):
         config = make_config()
         result = assess_thermal_snapshot(config, make_state(config),
