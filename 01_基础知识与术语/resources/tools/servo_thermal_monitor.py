@@ -61,10 +61,11 @@ class ThermalAssessment:
     drive_status: str
     reason: str
     sensor_coverage: str
+    next_state: ThermalMonitorState | None
 
 def _invalid(reason: str, coverage: str = "UNKNOWN") -> ThermalAssessment:
     return ThermalAssessment(False, "INDETERMINATE", "INDETERMINATE",
-                             "INDETERMINATE", reason, coverage)
+                             "INDETERMINATE", reason, coverage, None)
 
 def validate_config(config: ThermalMonitorConfig) -> tuple[bool, str]:
     if not config.motor_id or not config.drive_id or not config.model_revision:
@@ -213,8 +214,17 @@ def assess_thermal_snapshot(
     else:
         overall = "NORMAL"
         reason = "motor_and_drive_thermal_evidence_within_declared_limits"
+    next_state = ThermalMonitorState(
+        motor_id=state.motor_id,
+        drive_id=state.drive_id,
+        model_revision=state.model_revision,
+        operation_epoch=state.operation_epoch,
+        last_sequence=sample.sequence,
+        last_sample_window_id=sample.sample_window_id,
+        initialization_basis=state.initialization_basis,
+    )
     return ThermalAssessment(True, overall, motor_status, drive_status,
-                             reason, config.sensor_coverage)
+                             reason, config.sensor_coverage, next_state)
 
 def make_config(**overrides) -> ThermalMonitorConfig:
     values = dict(
