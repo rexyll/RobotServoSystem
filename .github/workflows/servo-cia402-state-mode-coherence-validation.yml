@@ -1,0 +1,31 @@
+name: Servo CiA 402 state and mode coherence validation
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '01_基础知识与术语/resources/tools/test_servo_cia402_state_mode_coherence.py'
+      - '.github/workflows/servo-cia402-state-mode-coherence-validation.yml'
+  pull_request:
+    paths:
+      - '01_基础知识与术语/resources/tools/test_servo_cia402_state_mode_coherence.py'
+      - '.github/workflows/servo-cia402-state-mode-coherence-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cia402-state-mode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Compile CiA 402 state and mode tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m py_compile test_servo_cia402_state_mode_coherence.py
+      - name: Run state, mode echo and multi-axis coherence tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -W error::ResourceWarning -m unittest -v test_servo_cia402_state_mode_coherence.py
