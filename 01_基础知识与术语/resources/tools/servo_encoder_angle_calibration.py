@@ -129,8 +129,11 @@ def fit_encoder_calibration(spec, observations, rank_tolerance=1e-10):
     # Normalize columns before forming normal equations; all thresholds apply
     # to the dimensionless correlation/Gram matrix, not physical units.
     norms = [math.sqrt(sum(row[j] * row[j] for row in rows)) for j in range(p)]
-    if any(not _finite(v) or v <= 1e-15 for v in norms):
-        return _bad("unobservable_design_column", len(rows), p)
+    if any(not _finite(v) for v in norms):
+        return _bad("non_finite_design_column", len(rows), p)
+    # Preserve zero columns in the design matrix: they are evidence of
+    # unobservable parameters and must be reported as rank deficiency.
+    norms = [v if v > 1e-15 else 1.0 for v in norms]
     scaled = [[row[j] / norms[j] for j in range(p)] for row in rows]
     gram = [[sum(row[i] * row[j] for row in scaled) for j in range(p)] for i in range(p)]
     rhs = [sum(scaled[k][i] * targets[k] for k in range(len(rows))) for i in range(p)]
