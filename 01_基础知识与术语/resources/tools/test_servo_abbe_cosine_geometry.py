@@ -278,6 +278,12 @@ class IdentityAndContinuityTests(unittest.TestCase):
             make_sample(yaw_end_rad=float("nan")))
         self.assertEqual(result.reason, "non_finite_axis_geometry_sample")
 
+    def test_stage_pitch_start_outside_model_domain_is_rejected(self):
+        config = make_config()
+        result = assess_axis_geometry(config, make_state(config),
+            make_sample(pitch_start_rad=math.pi / 2))
+        self.assertEqual(result.reason, "stage_angular_orientation_outside_model_domain")
+
     def test_stage_angle_outside_model_domain_is_rejected(self):
         config = make_config()
         result = assess_axis_geometry(config, make_state(config),

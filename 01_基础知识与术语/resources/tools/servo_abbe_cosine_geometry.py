@@ -147,7 +147,7 @@ def assess_axis_geometry(
     )
     if any(not _is_finite_number(value) for value in angles):
         return _invalid("non_finite_axis_geometry_sample")
-    if any(abs(value) >= math.pi / 2.0 for value in angles[1:4]):
+    if any(abs(value) >= math.pi / 2.0 for value in angles[:4]):
         return _invalid("stage_angular_orientation_outside_model_domain")
 
     pitch_error = config.pitch_abbe_offset_mm * (
