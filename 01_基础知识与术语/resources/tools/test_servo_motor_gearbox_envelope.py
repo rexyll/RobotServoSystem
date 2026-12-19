@@ -101,7 +101,7 @@ class ContinuousEnvelopeTests(unittest.TestCase):
     def test_motor_curve_interpolation_uses_speed(self):
         motor = make_motor()
         result = assess_motor_gearbox_trajectory(
-            motor, make_gearbox(),
+            motor, make_gearbox(average_output_torque_limit_nm=70.0),
             (make_segment(motor_speed_rpm=1500.0, motor_torque_nm=7.5),))
         self.assertTrue(result.accepted)
         self.assertAlmostEqual(
