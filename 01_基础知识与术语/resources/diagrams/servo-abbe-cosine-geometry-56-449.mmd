@@ -1,0 +1,23 @@
+flowchart LR
+    subgraph ABBE["Abbe geometry: measurement line vs working point"]
+        E["Encoder measurement line"]
+        W["Functional / working point"]
+        E ---|"lateral offset d"| W
+        P["Stage pitch Δθp"] --> AP["Pitch Abbe term"]
+        Y["Stage yaw Δθy"] --> AY["Yaw Abbe term"]
+        W --> AP
+        W --> AY
+    end
+    subgraph COS["Cosine geometry: angular misalignment"]
+        M["True motion axis"]
+        S["Encoder measurement axis"]
+        M -->|"angle α"| S
+        L["Signed travel L"] --> CE["Cosine projection term"]
+        S --> CE
+    end
+    AP --> SUM["Separate signed geometry terms"]
+    AY --> SUM
+    CE --> SUM
+    SUM --> B["Sum absolute included terms"]
+    B --> R["Compare with declared geometry budget"]
+    R --> OUT["Synthetic assessment only"]

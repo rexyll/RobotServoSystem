@@ -291,5 +291,64 @@ class IdentityAndContinuityTests(unittest.TestCase):
         self.assertEqual(result.reason, "stage_angular_orientation_outside_model_domain")
 
 
+
+
+class AdditionalRobustnessTests(unittest.TestCase):
+    def test_boolean_pitch_offset_is_rejected(self):
+        self.assertEqual(validate_geometry_config(
+            make_config(pitch_abbe_offset_mm=True))[1],
+            "non_finite_axis_geometry_parameter")
+
+    def test_boolean_encoder_alignment_angle_is_rejected(self):
+        self.assertEqual(validate_geometry_config(
+            make_config(encoder_alignment_angle_rad=False))[1],
+            "non_finite_axis_geometry_parameter")
+
+    def test_yaw_abbe_error_uses_both_start_and_end_angles(self):
+        config = make_config(pitch_abbe_offset_mm=0.0, yaw_abbe_offset_mm=80.0)
+        result = assess_axis_geometry(config, make_state(config),
+            make_sample(yaw_start_rad=0.01, yaw_end_rad=0.02))
+        expected = -80.0 * (math.sin(0.02) - math.sin(0.01))
+        self.assertAlmostEqual(result.yaw_abbe_error_mm, expected)
+
+    def test_boolean_stage_angle_is_rejected(self):
+        config = make_config()
+        result = assess_axis_geometry(config, make_state(config),
+            make_sample(pitch_end_rad=True))
+        self.assertEqual(result.reason, "non_finite_axis_geometry_sample")
+
+    def test_non_finite_nominal_travel_is_rejected(self):
+        config = make_config()
+        result = assess_axis_geometry(config, make_state(config),
+            make_sample(nominal_axis_travel_mm=float("inf")))
+        self.assertEqual(result.reason, "non_finite_axis_geometry_sample")
+
+    def test_manually_constructed_state_with_boolean_sequence_is_rejected(self):
+        config = make_config()
+        state = make_state(config)
+        malformed = type(state)(
+            state.geometry_id, state.calibration_revision,
+            state.operation_epoch, state.last_sample_window_id, True)
+        result = assess_axis_geometry(config, malformed, make_sample())
+        self.assertEqual(result.reason,
+                         "invalid_axis_geometry_state_continuity_metadata")
+
+    def test_manually_constructed_state_with_empty_epoch_is_rejected(self):
+        config = make_config()
+        state = make_state(config)
+        malformed = type(state)(
+            state.geometry_id, state.calibration_revision,
+            "", state.last_sample_window_id, state.last_sequence)
+        result = assess_axis_geometry(config, malformed, make_sample(operation_epoch=""))
+        self.assertEqual(result.reason,
+                         "invalid_axis_geometry_state_continuity_metadata")
+
+    def test_sample_with_empty_operation_epoch_is_rejected(self):
+        config = make_config()
+        result = assess_axis_geometry(config, make_state(config),
+            make_sample(operation_epoch=""))
+        self.assertEqual(result.reason, "missing_sample_operation_epoch")
+
+
 if __name__ == "__main__":
     unittest.main()

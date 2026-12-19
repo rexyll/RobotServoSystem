@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Isolated Abbe/cosine geometry model for one linear servo axis."""
+"""Isolated Abbe/cosine geometry model for one linear servo axis.
+
+Coordinate convention: nominal travel is +X; pitch is a right-handed rotation
+about +Y with a signed Z lever arm; yaw is a right-handed rotation about +Z
+with a signed Y lever arm. Pitch and yaw contributions are evaluated as
+separate planar terms and superposed. This is not a general 3-D rigid-body
+rotation solver and does not include finite-angle cross-axis coupling.
+All inputs are synthetic geometry metadata; this module never commands motion.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -124,11 +132,19 @@ def assess_axis_geometry(
     valid, reason = validate_geometry_config(config)
     if not valid:
         return _invalid(reason)
+    if (not isinstance(state.operation_epoch, str) or not state.operation_epoch or
+            not isinstance(state.last_sample_window_id, str) or
+            not state.last_sample_window_id or
+            isinstance(state.last_sequence, bool) or
+            not isinstance(state.last_sequence, int) or state.last_sequence < 0):
+        return _invalid("invalid_axis_geometry_state_continuity_metadata")
     expected_identity = (config.geometry_id, config.calibration_revision)
     if (state.geometry_id, state.calibration_revision) != expected_identity:
         return _invalid("axis_geometry_state_identity_mismatch")
     if (sample.geometry_id, sample.calibration_revision) != expected_identity:
         return _invalid("axis_geometry_sample_identity_mismatch")
+    if not isinstance(sample.operation_epoch, str) or not sample.operation_epoch:
+        return _invalid("missing_sample_operation_epoch")
     if sample.operation_epoch != state.operation_epoch:
         return _invalid("operation_epoch_mismatch")
     if (not isinstance(sample.sample_window_id, str) or
@@ -150,6 +166,8 @@ def assess_axis_geometry(
     if any(abs(value) >= math.pi / 2.0 for value in angles[:4]):
         return _invalid("stage_angular_orientation_outside_model_domain")
 
+    # Incremental X displacement caused by the signed vertical/lateral
+    # lever arms and the change in stage orientation over this sample window.
     pitch_error = config.pitch_abbe_offset_mm * (
         math.sin(sample.pitch_end_rad) - math.sin(sample.pitch_start_rad)
     )
@@ -158,6 +176,8 @@ def assess_axis_geometry(
     )
     total_abbe = pitch_error + yaw_error
 
+    # A separate projection term: encoder and motion axes are misaligned
+    # by alpha, so the encoder reports signed travel multiplied by cos(alpha).
     cosine_error = sample.nominal_axis_travel_mm * (
         math.cos(config.encoder_alignment_angle_rad) - 1.0
     )

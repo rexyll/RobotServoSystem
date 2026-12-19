@@ -2060,3 +2060,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1326 — maxon Support: EPOS4 Dual loop control.** https://support.maxongroup.com/hc/en-us/articles/360012314820-EPOS4-Dual-loop-control。页面日期：2024-08-29，访问日期：2026-12-19。用于 motor-side auxiliary loop、load-side main loop、总传动比/方向配置、编码器分辨率选型建议及驱动器专用 tuning 说明。归档：同上。
 - **SRC-01-1327 — maxon EPOS4 Application Notes Collection, Chapter 10 Dual Loop Control, rel9611 (2021-03).** https://support.maxongroup.com/hc/en-us/article_attachments/4413372799634。访问日期：2026-12-19。用于 EPOS4 两个机械反馈环、current control 内环、辅助速度环/主位置环结构、增益调度与二阶滤波的产品专用实现；PDF 截图端点不可访问，已检索文本。归档：同上。
 - **SRC-01-1328 — Beckhoff AX5701 / AX5721 encoder option cards.** https://www.beckhoff.com/en-us/products/motion/servo-drives/ax5000-digital-compact-servo-drives/ax5701.html；https://www.beckhoff.com/en-us/products/motion/servo-drives/ax5000-digital-compact-servo-drives/ax5721.html。访问日期：2026-12-19。用于 AX5000 第二反馈所需硬件选件和可支持接口协议的产品能力对照。归档：同上。
+
+
+## 56.449 新增来源（2026-12-19）
+
+- **SRC-01-1329 — Renishaw, RLE Fibre Optic Laser Encoder Installation Guide, M-5225-0568-07-A (Issued 05.2021).** https://www.renishaw.com/resourcecentre/download/installation-users-guide-rle-fibre-optic-laser-encoder--121108?userLanguage=en。访问日期：2026-12-19。用于阿贝误差 d × sin θ、测量轴夹角导致的余弦误差 L × (1 − cos α) 及其区别；核对印刷页 65–66。摘要归档：resources/references/servo-abbe-cosine-geometry-56-449.md。
+- **SRC-01-1330 — HEIDENHAIN, Exposed Linear Encoders, ID208960 (Publication 02/2025).** https://www.heidenhain.com/fileadmin/pdf/en/01_Products/Prospekte/PR_Exposed_Linear_Encoders_ID208960_en.pdf。访问日期：2026-12-19。用于直线编码器整体准确度受安装影响、尺安装在滑台/接近工作台高度、安装面平行导轨，以及安装面变形、振动和热源注意事项；核对印刷页 14–15。摘要归档：同上。
+- **SRC-01-1331 — Ted Doiron and John Stoup, “Uncertainty and Dimensional Calibrations”, NIST Journal of Research, Vol. 102, No. 6 (Nov–Dec 1997), p. 653.** https://emtoolbox.nist.gov/Publications/NISTJResNov-Dec97-102-6.pdf。访问日期：2026-12-19。用于运动轴尺度/直线度/roll-pitch-yaw 角误差的分类，以及测量线偏置和角误差共同形成阿贝误差的几何定义。摘要归档：同上。
