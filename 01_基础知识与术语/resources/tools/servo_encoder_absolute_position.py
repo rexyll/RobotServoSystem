@@ -78,7 +78,7 @@ def _valid_abs_spec(s):
     if not isinstance(s, AbsoluteEncoderSpec): return "invalid_absolute_encoder_spec"
     if not _int(s.single_turn_counts) or s.single_turn_counts < 2: return "invalid_single_turn_resolution"
     if not _int(s.multiturn_capacity) or s.multiturn_capacity < 1: return "invalid_multiturn_capacity"
-    if isinstance(s.direction, bool) or s.direction not in (-1, 1): return "invalid_encoder_direction"
+    if not _int(s.direction) or s.direction not in (-1, 1): return "invalid_encoder_direction"
     if not _finite(s.gear_ratio) or s.gear_ratio <= 0: return "invalid_gear_ratio"
     if s.location not in ("MOTOR_SHAFT", "JOINT_OUTPUT"): return "invalid_encoder_location"
     if s.location == "JOINT_OUTPUT" and abs(s.gear_ratio - 1.0) > 1e-12:
@@ -148,6 +148,8 @@ def seed_modular_counter(spec, raw_count, operation_epoch, sample_window_id, seq
     if not isinstance(sample_window_id, str) or not sample_window_id: return _counter_bad("missing_sample_window")
     if not _int(sequence) or sequence < 1: return _counter_bad("invalid_sequence")
     if absolute_anchor_counts is not None and not _int(absolute_anchor_counts): return _counter_bad("invalid_absolute_anchor")
+    if absolute_anchor_counts is not None and absolute_anchor_counts % spec.modulus != raw_count:
+        return _counter_bad("absolute_anchor_inconsistent_with_raw_count")
     unwrapped = absolute_anchor_counts if absolute_anchor_counts is not None else 0
     absolute = absolute_anchor_counts is not None
     angle = spec.direction * (2.0 * math.pi * unwrapped) / (spec.modulus * spec.gear_ratio)
@@ -160,6 +162,12 @@ def unwrap_modular_counter(spec, state, raw_count, operation_epoch, sample_windo
     reason = _valid_counter_spec(spec)
     if reason: return _counter_bad(reason)
     if not isinstance(state, ModularCounterState): return _counter_bad("invalid_counter_state")
+    if (not isinstance(state.operation_epoch, str) or not state.operation_epoch or
+        not isinstance(state.last_sample_window_id, str) or not state.last_sample_window_id or
+        not _int(state.last_sequence) or state.last_sequence < 1 or
+        not _int(state.last_raw_count) or not 0 <= state.last_raw_count < spec.modulus or
+        not _int(state.unwrapped_encoder_counts) or not isinstance(state.absolute_position_valid, bool)):
+        return _counter_bad("invalid_counter_state")
     if not _int(raw_count) or not 0 <= raw_count < spec.modulus:
         return _counter_bad("raw_counter_out_of_range", state.absolute_position_valid)
     if not isinstance(operation_epoch, str) or not operation_epoch:
@@ -177,7 +185,7 @@ def unwrap_modular_counter(spec, state, raw_count, operation_epoch, sample_windo
     if abs(delta) > spec.max_abs_delta_counts_per_sample:
         return ModularCounterResult(False, "MOTION_BOUND_EXCEEDED", "unwrapped_delta_exceeds_declared_sample_motion_bound",
                                     delta, None, None, state.absolute_position_valid, None)
-    unwrapped = state.unwrapped_encoder_counts + spec.direction * delta
+    unwrapped = state.unwrapped_encoder_counts + delta
     angle = spec.direction * (2.0 * math.pi * unwrapped) / (spec.modulus * spec.gear_ratio)
     ns = ModularCounterState(operation_epoch, sample_window_id, sequence, raw_count,
                              unwrapped, state.absolute_position_valid)

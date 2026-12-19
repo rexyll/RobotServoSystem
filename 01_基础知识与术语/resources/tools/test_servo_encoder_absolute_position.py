@@ -63,14 +63,14 @@ class AbsolutePositionTests(unittest.TestCase):
 class ModularCounterTests(unittest.TestCase):
     def setUp(self):
         self.spec=ModularCounterSpec(256,100,1,4,"MOTOR_SHAFT")
-        self.seed=seed_modular_counter(self.spec,250,"epoch-a","window-1",absolute_anchor_counts=1000)
+        self.seed=seed_modular_counter(self.spec,250,"epoch-a","window-1",absolute_anchor_counts=1018)
     def upd(self,raw,seq=2,epoch="epoch-a",window="window-2",spec=None,state=None):
         return unwrap_modular_counter(spec or self.spec,state or self.seed.next_state,raw,epoch,window,seq)
     def test_positive_rollover(self):
         r=self.upd(5); self.assertTrue(r.accepted); self.assertEqual(r.delta_encoder_counts,11)
-        self.assertEqual(r.unwrapped_encoder_counts,1011)
+        self.assertEqual(r.unwrapped_encoder_counts,1029)
     def test_negative_rollover(self):
-        st=seed_modular_counter(self.spec,5,"epoch-a","w0",absolute_anchor_counts=0).next_state
+        st=seed_modular_counter(self.spec,5,"epoch-a","w0",absolute_anchor_counts=5).next_state
         r=unwrap_modular_counter(self.spec,st,250,"epoch-a","w1",2)
         self.assertTrue(r.accepted); self.assertEqual(r.delta_encoder_counts,-11)
     def test_exact_half_modulus_ambiguous(self):
@@ -113,7 +113,19 @@ class ModularCounterTests(unittest.TestCase):
         s=ModularCounterSpec(256,100,-1,1,"JOINT_OUTPUT")
         st=seed_modular_counter(s,20,"e","w0",absolute_anchor_counts=20).next_state
         r=unwrap_modular_counter(s,st,25,"e","w1",2)
-        self.assertEqual(r.unwrapped_encoder_counts,15)
+        self.assertEqual(r.unwrapped_encoder_counts,25)
+        self.assertLess(r.joint_position_rad,0)
+    def test_inconsistent_absolute_anchor_rejected(self):
+        r=seed_modular_counter(self.spec,250,"e","w",absolute_anchor_counts=1000)
+        self.assertEqual(r.reason,"absolute_anchor_inconsistent_with_raw_count")
+    def test_invalid_injected_state_rejected(self):
+        from servo_encoder_absolute_position import ModularCounterState
+        bad=ModularCounterState("e","w",1,999,0,True)
+        r=unwrap_modular_counter(self.spec,bad,1,"e","w2",2)
+        self.assertEqual(r.reason,"invalid_counter_state")
+    def test_fractional_direction_rejected(self):
+        s=ModularCounterSpec(256,100,1.0)
+        self.assertEqual(seed_modular_counter(s,0,"e","w").reason,"invalid_encoder_direction")
     def test_fractional_bound_rejected(self):
         self.assertEqual(seed_modular_counter(ModularCounterSpec(256,100.5),0,"e","w").reason,"invalid_max_delta_bound")
 
