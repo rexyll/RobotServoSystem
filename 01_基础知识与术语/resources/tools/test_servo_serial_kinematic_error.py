@@ -9,7 +9,7 @@ class Tests(unittest.TestCase):
     def test_joint_zero_offset_propagates(self):
         m=self.chain(); e=(JointParameterError(delta_zero_offset_rad=.01),JointParameterError())
         r=assess_pose_error(m,make_state(m),make_sample(m,parameter_errors=e))
-        self.assertAlmostEqual(r.exact_orientation_error_rad[2],.01,places=7); self.assertAlmostEqual(r.exact_position_error_mm[1],1.8,places=5)
+        self.assertAlmostEqual(r.exact_orientation_error_rad[2],.01,places=7); self.assertAlmostEqual(r.exact_position_error_mm[1],180.0*math.sin(0.01),places=8)
     def test_link_a_error(self):
         m=self.chain(); e=(JointParameterError(delta_link_a_mm=1.5),JointParameterError())
         r=assess_pose_error(m,make_state(m),make_sample(m,parameter_errors=e)); self.assertAlmostEqual(r.exact_position_error_mm[0],1.5)
