@@ -1,0 +1,27 @@
+flowchart TD
+  A[读取电机与驱动热数据] --> B{电机/驱动/模型版本一致?}
+  B -- 否 --> X[INDETERMINATE]
+  B -- 是 --> C{采样新鲜 / epoch / sequence 连续?}
+  C -- 否 --> X
+  C -- 是 --> D[分别读取 Motor thermal utilization 与 Drive thermal utilization]
+  D --> E[核对传感器类型/驱动兼容性/覆盖范围]
+  E --> F{传感器反馈有效?}
+  F -- 否 --> X
+  F -- 是 --> G{PTC 阈值触发或模拟温度超限?}
+  G -- 是 --> H[Motor TRIP]
+  G -- 否 --> I{Motor model utilization 达告警/跳闸阈值?}
+  I -- 跳闸 --> H
+  I -- 告警 --> J[Motor WARNING]
+  I -- 正常 --> K[Motor NORMAL]
+  H --> L[独立检查 Drive thermal state]
+  J --> L
+  K --> L
+  L --> M{Drive thermal utilization 达阈值?}
+  M -- 跳闸 --> N[Drive TRIP]
+  M -- 告警 --> O[Drive WARNING]
+  M -- 正常 --> P[Drive NORMAL]
+  N --> Q[聚合整体状态但保留 Motor/Drive 原因]
+  O --> Q
+  P --> Q
+  Q --> R[保留热模型证据与参数来源]
+  R --> S[不等同产品额定/连续工作制或安全认证]
