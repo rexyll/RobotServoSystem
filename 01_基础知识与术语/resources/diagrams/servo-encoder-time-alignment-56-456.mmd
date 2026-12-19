@@ -1,0 +1,16 @@
+flowchart TD
+  A["Paired event timestamps"] --> B["Fit local-to-reference clock map"]
+  B --> C{"Drift + fit residual within bounds?"}
+  C -->|"No"| D["Reject clock mapping"]
+  C -->|"Yes"| E["Map encoder capture timestamps"]
+  E --> F["Check epoch, sequence, validity"]
+  F --> G["Measure actual sample periods"]
+  G --> H["Jitter RMS / max + time uncertainty"]
+  H --> I{"Timing budget valid?"}
+  I -->|"No"| J["Flag timing degraded / reject use"]
+  I -->|"Yes"| K["Use actual delta-time for velocity"]
+  I -->|"Yes"| L["Bracket target reference time"]
+  L --> M{"Target inside valid bracket?"}
+  M -->|"No"| N["Reject: no extrapolation"]
+  M -->|"Yes"| O["Interpolate unwrapped joint angle"]
+  O --> P["Report acceleration-based interpolation bound"]
