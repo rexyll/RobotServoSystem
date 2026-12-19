@@ -237,6 +237,7 @@ def assess_group_stop(context: StopContext,
             p.dc_link_available and
             (p.mains_available or p.dc_energy_reserve_valid) and
             p.control_supply_available and
+            p.braking_sink_available and
             all(axis.local_stop_fallback_configured for axis in selected.values())
         )
         if local_paths:
@@ -377,6 +378,14 @@ class PowerLossAndCoordinationTests(unittest.TestCase):
         power = PowerState(network_available=False)
         axes = (make_axis("axis-1", local_stop_fallback_configured=True),
                 make_axis("axis-2", local_stop_fallback_configured=False))
+        result = assess_group_stop(make_context(power=power), axes)
+        self.assertEqual(result.status, "UNCONTROLLED_STOP")
+
+    def test_local_fallback_without_energy_sink_is_rejected(self):
+        power = PowerState(network_available=False,
+                           braking_sink_available=False)
+        axes = (make_axis("axis-1", local_stop_fallback_configured=True),
+                make_axis("axis-2", local_stop_fallback_configured=True))
         result = assess_group_stop(make_context(power=power), axes)
         self.assertEqual(result.status, "UNCONTROLLED_STOP")
 
