@@ -211,6 +211,12 @@ def assess_motor_gearbox_trajectory(
             segment.gearbox_revision, segment.operation_epoch,
             segment.sample_window_id,
         )
+        if (not segment.operation_epoch or not segment.sample_window_id or
+                isinstance(segment.sequence, bool) or
+                not isinstance(segment.sequence, int) or segment.sequence < 0):
+            return TrajectoryAssessment(False, "INDETERMINATE",
+                "missing_trajectory_identity_or_invalid_sequence", intermittent_time,
+                total_time, 0, 0, max_output_torque, tuple(assessments))
         if current_identity != identity:
             return TrajectoryAssessment(False, "INDETERMINATE",
                 "mixed_asset_revision_epoch_or_sample_window", intermittent_time,
