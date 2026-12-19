@@ -1,0 +1,16 @@
+flowchart TD
+  A["Encoder frame / raw modular count"] --> B{"Absolute MT/ST or incremental?"}
+  B -->|"Absolute"| C["Check CRC / communication integrity"]
+  C --> D["Check encoder error + warning policy"]
+  D --> E{"Singleturn or multiturn?"}
+  E -->|"Singleturn"| F["Return within-turn angle only"]
+  E -->|"Multiturn"| G["Check MT field + retention validity"]
+  G --> H["Combine MT × counts/rev + ST"]
+  H --> I["Convert direction + gear ratio"]
+  B -->|"Incremental"| J["Check epoch, sequence, sample window"]
+  J --> K["Compute modular forward delta"]
+  K --> L{"Half-modulus ambiguity?"}
+  L -->|"Yes"| M["Reject: ambiguous wrap"]
+  L -->|"No"| N["Apply motion bound < half modulus"]
+  N --> O["Update relative/anchored count"]
+  O --> P["Epoch change → reanchor required"]

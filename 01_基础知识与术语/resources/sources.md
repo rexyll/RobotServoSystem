@@ -2105,3 +2105,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1352 — Absolute Positioning Accuracy Improvement in an Industrial Robot (2020).** https://pmc.ncbi.nlm.nih.gov/articles/PMC7471972/。访问日期：2026-12-20。用于区分几何运动学误差和编码器至关节输出之间的非运动学误差。摘要归档：同上。
 - **SRC-01-1353 — HEIDENHAIN, Industrial robots: Encoders for tool center point accuracy.** https://www.heidenhain.us/resources-and-news/industrial-robots-encoders-tool-accuracy/。访问日期：2026-12-20。用于减速器后次级角度编码器与电机侧编码器互补作用的工程说明。摘要归档：同上。
 - **SRC-01-1354 — SCORBOT-ER 9Pro User Manual, Encoder Resolution.** https://downloads.intelitek.com/Manuals/Robotics/ER-9_PRO/Scorbot-ER%209Pro_B.pdf。访问日期：2026-12-20。用于四倍频计数、每转计数、名义角分辨率和减速比换算示例；明确分辨率不等同定位准确度。摘要归档：同上。
+
+
+## 56.455 新增来源（2026-12-20）
+- **SRC-01-1355 — ifm, Absolute encoders in a nutshell.** https://www.ifm.com/na/en/shared/technologies/drehgeber/absolute-encoders。访问日期：2026-12-20。用于单圈与多圈绝对位置区别，并说明产品页面所述多圈编码器通过圈内位置与圈数信息形成多圈值；断电保持能力按具体产品架构解释，不泛化。摘要归档：resources/references/servo-absolute-encoder-position-56-455.md。
+- **SRC-01-1356 — HEIDENHAIN, ECI/EBI 4000 series.** https://www.heidenhain.com/products/encoders/rotary-encoders/internal/ebi-4000。访问日期：2026-12-20。用于多圈容量和电池缓冲圈数计数器作为具体产品保持实现示例。摘要归档：同上。
+- **SRC-01-1357 — BiSS Interface Association, Electronic Datasheet: Absolute Encoder, Rev A1.** https://biss-interface.com/wp-content/uploads/2026/10/BiSS_EDS_VER32_datasheet_A1en.pdf。访问日期：2026-12-20。用于 BiSS 绝对旋转编码器 MT/ST、error、warning 与 CRC 字段结构；本专题不实现原始帧或 CRC。摘要归档：同上。
+- **SRC-01-1358 — BiSS Interface Association, BiSS Safety.** https://biss-interface.com/technology/biss-safety/。访问日期：2026-12-20。用于双位置字、诊断位、CRC 和 sign-of-life counter 等数据有效性/新鲜度概念；协议/系统认证不等于本项目模型安全认证。摘要归档：同上。
