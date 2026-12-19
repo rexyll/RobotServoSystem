@@ -2033,3 +2033,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1311 — Yaskawa: Σ-7-Series AC Servo Drive / Rotary Servomotor Product Manual, 2026 revision.** https://www.yaskawa.com/delegate/getAttachment?cmd=documents&documentId=SIEPS80000136&documentName=sieps80000136k_13_0.pdf。访问日期：2026-12-19。用于指定 Σ-7 电机过载检测曲线随转速、转矩和热启动条件变化，以及过载检测曲线不等于连续工作区的边界。摘要归档：同上。
 - **SRC-01-1312 — Yaskawa: Σ-7S SERVOPACK Product Manual, Section 5.15.2 — Detection Timing for Overload Alarms (A.720).** https://www.yaskawa.com/delegate/getAttachment?cmd=documents&documentId=SIEPS80000126&documentName=sieps80000126w_25_0.pdf。访问日期：2026-12-19。用于 Pn52C 改变连续过载告警 A.720 检测基准、散热不足时可提前告警的产品特定示例。摘要归档：同上。
 - **SRC-01-1313 — Beckhoff: AX5000 Diagnostic Messages — ED00 Motor over-temperature.** https://infosys.beckhoff.com/content/1033/ax5000_diag_messages/8875742603.html。访问日期：2026-12-19。用于区分可不需 reset 的 ED00 预警与超过 S-0-0204 后触发 FD07 驱动关断的产品诊断语义。摘要归档：同上。
+
+
+## 56.446 新增来源（2026-12-19）
+
+- **SRC-01-1314 — Yaskawa: Σ-7-Series AC Servo Drive, 400 V-input power product manual.** https://www.yaskawa.com/delegate/getAttachment?cmd=documents&documentId=SIEPS80000186&documentName=SIEPS80000186.pdf&documentType=Manuals+-+User+Guides。访问日期：2026-12-19。用于该系列 motor speed-torque characteristics、连续允许转矩和冷却/安装条件、抱闸不能用于停止电机的型号说明。摘要归档：resources/references/servo-motor-gearbox-envelope-56-446.md。
+- **SRC-01-1315 — Beckhoff: AX5000 Functional Description, Version 1.9.1 — Field weakening.** https://download.beckhoff.com/download/Document/motion/ax5000_functional_description_hw2_en.pdf。访问日期：2026-12-19。用于 AX5000 指定固件下弱磁运行高于额定速度时可用转矩随速度升高而下降的机制，及同步/异步电机弱磁差异。摘要归档：同上。
+- **SRC-01-1316 — Neugart: Gear reducer selection / Tec Data Finder.** https://www.neugart.com/en-us/gear-reducer-manufacturers。访问日期：2026-12-19。用于减速器选择需要同时输入输出转矩、输出转速、减速比和工作周期，并分别比较扭矩能力、回差、效率和速度限制。摘要归档：同上。
+- **SRC-01-1317 — Harmonic Drive LLC: SHG-25-120-2SH Simplicity Gear Unit.** https://www.harmonicdrive.net/products/gear-units/simplicity-gear-units/shg-2sh/shg-25-120-2sh。访问日期：2026-12-19。用于具体 SHG 型号的 Rated Torque L10、average torque limit、repeated peak、momentary peak、average input speed、准确度和扭转刚度字段示例。数值不推广至其他型号。摘要归档：同上。
+- **SRC-01-1318 — maxon Support: Gears — Self-locking or back-drivability.** https://support.maxongroup.com/hc/en-us/articles/5881942527132-Gears-Self-locking-or-back-drivability。访问日期：2026-12-19。用于反驱能力与静态自锁区分，以及齿轮结构、传动比、摩擦、间隙、效率、润滑黏度和电机摩擦对动态 back-drivability 的影响。摘要归档：同上。
