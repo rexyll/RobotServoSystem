@@ -1,6 +1,6 @@
 import math
 import unittest
-from servo_serial_kinematic_error import DHJoint,JointParameterError,assess_pose_error,make_model,make_sample,make_state
+from servo_serial_kinematic_error import DHJoint,JointParameterError,KinematicSample,assess_pose_error,make_model,make_sample,make_state
 class Tests(unittest.TestCase):
     def chain(self,**kw): return make_model((DHJoint(100,0,0,0),DHJoint(80,0,0,0)),**kw)
     def test_nominal_zero_error(self):
@@ -67,7 +67,7 @@ class Tests(unittest.TestCase):
         m=make_model((DHJoint(0,0,0,0),),max_position_error_mm=None,max_orientation_error_rad=None)
         self.assertEqual(assess_pose_error(m,make_state(m),make_sample(m)).status,"BUDGET_NOT_CONFIGURED")
     def test_revision_mismatch(self):
-        m=self.chain(); s=make_sample(m,calibration_revision="old")
+        m=self.chain(); s=KinematicSample(m.robot_id,"old","epoch-1","window-1",1,(0.0,0.0),(JointParameterError(),JointParameterError()))
         self.assertEqual(assess_pose_error(m,make_state(m),s).reason,"robot_identity_or_calibration_revision_mismatch")
     def test_epoch_mismatch(self):
         m=self.chain(); self.assertEqual(assess_pose_error(m,make_state(m),make_sample(m,operation_epoch="other")).reason,"operation_epoch_mismatch")
