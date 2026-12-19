@@ -1,0 +1,22 @@
+flowchart TD
+  A[输入 motor torque-speed profile 与 gearbox rating] --> B{电机/减速器 ID 与 revision 有效?}
+  B -- 否 --> X[INDETERMINATE]
+  B -- 是 --> C[解析每段 speed / torque / duration / power-flow]
+  C --> D{采样 epoch / window / sequence 连续?}
+  D -- 否 --> X
+  D -- 是 --> E[按转速插值电机连续/间歇转矩]
+  E --> F{电机 torque 属于 continuous / intermittent / outside?}
+  F -- outside --> Y[OUTSIDE_MOTOR_ENVELOPE]
+  F -- intermittent 且无时间预算 --> X
+  F -- 通过 --> G{MOTOR_TO_LOAD 还是 LOAD_TO_MOTOR?}
+  G -- MOTOR_TO_LOAD --> H[使用正向效率折算输出转矩]
+  G -- LOAD_TO_MOTOR --> I[使用反向效率折算输出转矩]
+  H --> J[按 peak class 检查 gearbox rated / repeated / momentary torque]
+  I --> J
+  J --> K{每段瞬时转矩、输入速度均合格?}
+  K -- 否 --> Z[OUTSIDE_GEARBOX_ENVELOPE]
+  K -- 是 --> L[累计周期平均转矩、平均输入速度和间歇时间]
+  L --> M{周期限制均合格?}
+  M -- 否 --> Z
+  M -- 是 --> N[CONTINUOUS 或 INTERMITTENT PROFILE USED]
+  N --> O[不代表齿轮寿命/热/轴承负载/结构验证]
