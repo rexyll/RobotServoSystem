@@ -67,7 +67,7 @@ class Tests(unittest.TestCase):
     def test_coupling_pairs_only_cross_frame_and_dh(self):
         r=self.analyze(correlation_threshold=0.5)
         for p in r.highly_coupled_pairs:
-            self.assertTrue((p.first_parameter.startswith(("base.","tool.")) and p.second_parameter.startswith("joint")) or (p.first_parameter.startswith("joint") and p.second_parameter.startswith("tool.")))
+            self.assertTrue((p.first_parameter.startswith("base.") and p.second_parameter.startswith(("joint","tool."))) or (p.first_parameter.startswith("joint") and p.second_parameter.startswith("tool.")))
     def test_pairs_sorted_descending(self):
         r=self.analyze(correlation_threshold=0.5)
         values=[p.absolute_cosine for p in r.highly_coupled_pairs]
