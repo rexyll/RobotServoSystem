@@ -131,7 +131,7 @@ class ContinuousEnvelopeTests(unittest.TestCase):
 
     def test_intermittent_motor_zone_within_time_budget_is_accepted(self):
         result = assess_motor_gearbox_trajectory(
-            make_motor(), make_gearbox(),
+            make_motor(), make_gearbox(average_output_torque_limit_nm=120.0),
             (make_segment(motor_torque_nm=12.0, peak_class="REPEATED_PEAK"),))
         self.assertTrue(result.accepted)
         self.assertEqual(result.status, "INTERMITTENT_PROFILE_USED")
@@ -165,7 +165,8 @@ class GearboxTorqueLimitTests(unittest.TestCase):
 
     def test_momentary_peak_limit_is_checked(self):
         result = assess_motor_gearbox_trajectory(
-            make_motor(), make_gearbox(momentary_peak_output_torque_nm=100.0),
+            make_motor(), make_gearbox(repeated_peak_output_torque_nm=90.0,
+                                       momentary_peak_output_torque_nm=100.0),
             (make_segment(motor_torque_nm=15.0,
                           peak_class="MOMENTARY_PEAK"),))
         self.assertEqual(result.reason, "gearbox_momentary_peak_torque_exceeded")
@@ -180,12 +181,12 @@ class GearboxTorqueLimitTests(unittest.TestCase):
         gearbox = make_gearbox(average_torque_metric="RMS_EQUIVALENT")
         segments = (
             make_segment(motor_torque_nm=2.0, duration_s=1.0),
-            make_segment(motor_torque_nm=8.0, duration_s=1.0,
+            make_segment(motor_torque_nm=6.0, duration_s=1.0,
                          sequence=2, sample_window_id="cycle-1"),
         )
         result = assess_motor_gearbox_trajectory(
             make_motor(), gearbox, segments)
-        expected_rms = ((18.0**2 + 72.0**2) / 2.0) ** 0.5
+        expected_rms = ((18.0**2 + 54.0**2) / 2.0) ** 0.5
         self.assertAlmostEqual(result.average_gearbox_output_torque_nm,
                                expected_rms)
 
@@ -212,7 +213,7 @@ class PowerFlowAndSpeedTests(unittest.TestCase):
         gearbox = make_gearbox(max_average_input_speed_rpm=1500.0)
         segments = (
             make_segment(motor_speed_rpm=1000.0, duration_s=1.0),
-            make_segment(motor_speed_rpm=2000.0, duration_s=1.0,
+            make_segment(motor_speed_rpm=2200.0, duration_s=1.0,
                          sequence=2, sample_window_id="cycle-1"),
         )
         result = assess_motor_gearbox_trajectory(make_motor(), gearbox, segments)
