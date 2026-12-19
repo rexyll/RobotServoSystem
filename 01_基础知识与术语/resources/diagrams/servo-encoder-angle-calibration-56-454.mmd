@@ -1,0 +1,14 @@
+flowchart LR
+  A["Raw encoder counts<br/>unwrapped integer"] --> B["Direction + counts/rev"]
+  B --> C["Gear ratio mapping<br/>motor side only"]
+  C --> D["Nominal joint angle q0"]
+  D --> E["Zero offset + scale error"]
+  D --> F["Encoder-turn phase"]
+  F --> G["Harmonic residual model"]
+  E --> H["Offline corrected angle"]
+  G --> H
+  I["External reference angle"] --> J["Residual / least-squares fit"]
+  D --> J
+  J --> K["Rank + conditioning + residual checks"]
+  K --> E
+  K --> G
