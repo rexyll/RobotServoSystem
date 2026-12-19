@@ -130,7 +130,7 @@ def _valid_counter_spec(s):
         return "invalid_max_delta_bound"
     if 2 * s.max_abs_delta_counts_per_sample >= s.modulus:
         return "max_delta_bound_must_be_strictly_below_half_modulus"
-    if isinstance(s.direction, bool) or s.direction not in (-1, 1): return "invalid_encoder_direction"
+    if not _int(s.direction) or s.direction not in (-1, 1): return "invalid_encoder_direction"
     if not _finite(s.gear_ratio) or s.gear_ratio <= 0: return "invalid_gear_ratio"
     if s.location not in ("MOTOR_SHAFT", "JOINT_OUTPUT"): return "invalid_encoder_location"
     if s.location == "JOINT_OUTPUT" and abs(s.gear_ratio - 1.0) > 1e-12:

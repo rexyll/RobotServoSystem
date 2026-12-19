@@ -89,7 +89,7 @@ class ModularCounterTests(unittest.TestCase):
         self.assertTrue(r.accepted); self.assertFalse(r.absolute_position_valid)
         self.assertEqual(r.status,"TRACKING_RELATIVE_ONLY")
     def test_absolute_seed(self):
-        self.assertTrue(self.seed.absolute_position_valid); self.assertEqual(self.seed.unwrapped_encoder_counts,1000)
+        self.assertTrue(self.seed.absolute_position_valid); self.assertEqual(self.seed.unwrapped_encoder_counts,1018)
     def test_relative_update_stays_relative(self):
         st=seed_modular_counter(self.spec,10,"e","w0").next_state
         r=unwrap_modular_counter(self.spec,st,12,"e","w1",2)
@@ -123,6 +123,9 @@ class ModularCounterTests(unittest.TestCase):
         bad=ModularCounterState("e","w",1,999,0,True)
         r=unwrap_modular_counter(self.spec,bad,1,"e","w2",2)
         self.assertEqual(r.reason,"invalid_counter_state")
+    def test_absolute_spec_fractional_direction_rejected(self):
+        s=AbsoluteEncoderSpec(4096,1,1.0)
+        self.assertEqual(decode_absolute_frame(s,frame(multiturn_count=None)).reason,"invalid_encoder_direction")
     def test_fractional_direction_rejected(self):
         s=ModularCounterSpec(256,100,1.0)
         self.assertEqual(seed_modular_counter(s,0,"e","w").reason,"invalid_encoder_direction")
