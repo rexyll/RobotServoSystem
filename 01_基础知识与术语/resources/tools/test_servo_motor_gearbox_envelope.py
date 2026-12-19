@@ -146,7 +146,8 @@ class ContinuousEnvelopeTests(unittest.TestCase):
                          sample_window_id="cycle-1"),
         )
         result = assess_motor_gearbox_trajectory(
-            make_motor(), make_gearbox(), segments)
+            make_motor(), make_gearbox(average_output_torque_limit_nm=120.0),
+            segments)
         self.assertEqual(result.status, "OUTSIDE_MOTOR_INTERMITTENT_BUDGET")
 
 class GearboxTorqueLimitTests(unittest.TestCase):
