@@ -62,7 +62,7 @@ class NormalWarningAndDeratingTests(unittest.TestCase):
         self.assertEqual(result.drive_status, "NORMAL")
 
     def test_drive_warning_is_reported_separately(self):
-        config = make_config(drive_warning_pct=70.0)
+        config = make_config(drive_warning_pct=70.0, drive_recovery_pct=60.0)
         result = assess_thermal_protection(config, make_state(config),
             make_sample(drive_utilization_pct=75.0))
         self.assertEqual(result.status, "WARNING")

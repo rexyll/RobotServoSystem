@@ -109,7 +109,8 @@ class ContinuousEnvelopeTests(unittest.TestCase):
 
     def test_motor_speed_outside_curve_is_rejected(self):
         result = assess_motor_gearbox_trajectory(
-            make_motor(), make_gearbox(),
+            make_motor(), make_gearbox(max_input_speed_rpm=4000.0,
+                               max_average_input_speed_rpm=3500.0),
             (make_segment(motor_speed_rpm=3200.0),))
         self.assertEqual(result.status, "OUTSIDE_MOTOR_CURVE")
 
