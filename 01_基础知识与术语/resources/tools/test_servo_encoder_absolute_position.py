@@ -36,6 +36,8 @@ class AbsolutePositionTests(unittest.TestCase):
         self.assertIsNone(r.joint_position_rad); self.assertFalse(r.multiturn_position_known)
     def test_singleturn_rejects_turn_count(self):
         self.assertEqual(decode_absolute_frame(AbsoluteEncoderSpec(4096),frame(multiturn_count=1)).reason,"unexpected_multiturn_count_for_singleturn_encoder")
+    def test_singleturn_rejects_noninteger_turn_field(self):
+        self.assertEqual(decode_absolute_frame(AbsoluteEncoderSpec(4096),frame(multiturn_count=0.0)).reason,"unexpected_multiturn_count_for_singleturn_encoder")
     def test_singleturn_boundary(self):
         r=decode_absolute_frame(AbsoluteEncoderSpec(4096),frame(single_turn_count=4095,multiturn_count=None))
         self.assertTrue(r.accepted); self.assertLess(r.within_turn_joint_rad,2*math.pi)
@@ -122,6 +124,11 @@ class ModularCounterTests(unittest.TestCase):
         from servo_encoder_absolute_position import ModularCounterState
         bad=ModularCounterState("e","w",1,999,0,True)
         r=unwrap_modular_counter(self.spec,bad,1,"e","w2",2)
+        self.assertEqual(r.reason,"invalid_counter_state")
+    def test_absolute_state_must_match_raw_residue(self):
+        from servo_encoder_absolute_position import ModularCounterState
+        bad=ModularCounterState("e","w",1,250,1000,True)
+        r=unwrap_modular_counter(self.spec,bad,251,"e","w2",2)
         self.assertEqual(r.reason,"invalid_counter_state")
     def test_absolute_spec_fractional_direction_rejected(self):
         s=AbsoluteEncoderSpec(4096,1,1.0)

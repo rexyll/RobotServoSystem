@@ -108,7 +108,7 @@ def decode_absolute_frame(spec, frame):
         return _bad_abs("invalid_multiturn_validity_flags", frame.position_warning, frame.power_cycle_id)
     within = spec.direction * (2.0 * math.pi * frame.single_turn_count) / (spec.single_turn_counts * spec.gear_ratio)
     if spec.multiturn_capacity == 1:
-        if frame.multiturn_count not in (None, 0):
+        if frame.multiturn_count is not None and (not _int(frame.multiturn_count) or frame.multiturn_count != 0):
             return _bad_abs("unexpected_multiturn_count_for_singleturn_encoder", frame.position_warning, frame.power_cycle_id)
         return AbsoluteDecodeResult(True, "SINGLE_TURN_ONLY", "absolute_angle_within_one_revolution_only",
                                     frame.single_turn_count, within, None, False, frame.position_warning, frame.power_cycle_id)
@@ -166,7 +166,8 @@ def unwrap_modular_counter(spec, state, raw_count, operation_epoch, sample_windo
         not isinstance(state.last_sample_window_id, str) or not state.last_sample_window_id or
         not _int(state.last_sequence) or state.last_sequence < 1 or
         not _int(state.last_raw_count) or not 0 <= state.last_raw_count < spec.modulus or
-        not _int(state.unwrapped_encoder_counts) or not isinstance(state.absolute_position_valid, bool)):
+        not _int(state.unwrapped_encoder_counts) or not isinstance(state.absolute_position_valid, bool) or
+        (state.absolute_position_valid and state.unwrapped_encoder_counts % spec.modulus != state.last_raw_count)):
         return _counter_bad("invalid_counter_state")
     if not _int(raw_count) or not 0 <= raw_count < spec.modulus:
         return _counter_bad("raw_counter_out_of_range", state.absolute_position_valid)
