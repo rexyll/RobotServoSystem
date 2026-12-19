@@ -193,7 +193,7 @@ class StateWordDecodeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     decode_state(value)
     def test_unknown_state_pattern_is_rejected(self):
-        self.assertEqual(decode_state(0x0010), (False, "unknown_statusword_state"))
+        self.assertEqual(decode_state(0x0048), (False, "unknown_statusword_state"))
     def test_ambiguous_adapter_patterns_are_rejected(self):
         patterns = (StatePattern("A", 0x0001, 0x0001),
                     StatePattern("B", 0x0003, 0x0001))
