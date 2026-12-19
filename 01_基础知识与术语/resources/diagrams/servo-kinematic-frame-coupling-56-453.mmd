@@ -1,0 +1,14 @@
+flowchart TD
+ A[世界/测量坐标系 W] --> B[基座变换 W_T_B]
+ B --> C[标准DH关节链 B_T_F]
+ C --> D[工具变换 F_T_TCP]
+ D --> E[TCP位姿预测]
+ E --> F[增广局部Jacobian]
+ F --> G[参数尺度与测量噪声白化]
+ G --> H[奇异值/数值秩]
+ G --> I[Base-DH / DH-Tool / Base-Tool列相关]
+ H --> J{满秩且相关性可接受?}
+ I --> J
+ J -- 否 --> K[检查坐标规范自由度与独立约束]
+ J -- 是 --> L[独立姿态集验证]
+ K --> L
