@@ -1,0 +1,16 @@
+flowchart TD
+  A["Define machine and axis coordinate frames"] --> B["For each linear axis: six error motions"]
+  B --> C["Positioning δ"]
+  B --> D["Straightness u / v"]
+  B --> E["Roll / Pitch / Yaw"]
+  C --> F["Map each term into global vector"]
+  D --> F
+  E --> G["Angular error × functional-point lever arm"]
+  G --> F
+  H["Axis-frame orientation error φ"] --> I["φ × commanded travel vector"]
+  I --> F
+  J["Axis-pair direction vectors"] --> K["Squareness / parallelism angle error"]
+  F --> L["Sum multi-axis translation error vectors"]
+  K --> M["Compare separate geometry budgets"]
+  L --> M
+  M --> N["Synthetic assessment; not machine acceptance"]

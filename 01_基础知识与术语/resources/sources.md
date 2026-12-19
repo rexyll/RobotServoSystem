@@ -2067,3 +2067,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1329 — Renishaw, RLE Fibre Optic Laser Encoder Installation Guide, M-5225-0568-07-A (Issued 05.2021).** https://www.renishaw.com/resourcecentre/download/installation-users-guide-rle-fibre-optic-laser-encoder--121108?userLanguage=en。访问日期：2026-12-19。用于阿贝误差 d × sin θ、测量轴夹角导致的余弦误差 L × (1 − cos α) 及其区别；核对印刷页 65–66。摘要归档：resources/references/servo-abbe-cosine-geometry-56-449.md。
 - **SRC-01-1330 — HEIDENHAIN, Exposed Linear Encoders, ID208960 (Publication 02/2025).** https://www.heidenhain.com/fileadmin/pdf/en/01_Products/Prospekte/PR_Exposed_Linear_Encoders_ID208960_en.pdf。访问日期：2026-12-19。用于直线编码器整体准确度受安装影响、尺安装在滑台/接近工作台高度、安装面平行导轨，以及安装面变形、振动和热源注意事项；核对印刷页 14–15。摘要归档：同上。
 - **SRC-01-1331 — Ted Doiron and John Stoup, “Uncertainty and Dimensional Calibrations”, NIST Journal of Research, Vol. 102, No. 6 (Nov–Dec 1997), p. 653.** https://emtoolbox.nist.gov/Publications/NISTJResNov-Dec97-102-6.pdf。访问日期：2026-12-19。用于运动轴尺度/直线度/roll-pitch-yaw 角误差的分类，以及测量线偏置和角误差共同形成阿贝误差的几何定义。摘要归档：同上。
+
+
+## 56.450 新增来源（2026-12-19）
+- **SRC-01-1332 — ISO 230-1:2012, Test code for machine tools — Part 1: Geometric accuracy of machines operating under no-load or quasi-static conditions.** https://www.iso.org/standard/46449.html。访问日期：2026-12-19；官方页面显示 2023 年复审确认该版继续有效。用于机器几何精度测试框架、轴间 squareness/parallelism 与轨迹局部 straightness 扰动的定义区分。摘要归档：resources/references/servo-six-dof-axis-geometry-56-450.md。
+- **SRC-01-1333 — Renishaw, XL-80 laser interferometer system for machine calibration.** https://www.renishaw.com/en/laserovy-system-xl-80--8268。访问日期：2026-12-19。用于 linear/angular/straightness/squareness 不同误差测量能力及误差图验证/补偿应用说明。归档：同上。
+- **SRC-01-1334 — Renishaw, XL-80 laser system User Guide.** https://www.renishaw.com/resourcecentre/download/user-guide-xl-80-laser-system--133086?userLanguage=en。访问日期：2026-12-19。用于 pitch/yaw、直线度和 squareness 的测量章节/附件分类。归档：同上。
+- **SRC-01-1335 — Traceability of On-Machine Tool Measurement: A Review.** https://pmc.ncbi.nlm.nih.gov/articles/PMC5539775/。访问日期：2026-12-19。用于刚体假设下线性轴六项误差运动和轴系 location error 的分类交叉核对。归档：同上。
