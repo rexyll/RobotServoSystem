@@ -159,5 +159,5 @@ def make_model(joints,**kw):
 def make_state(m,**kw):
     d=dict(operation_epoch="epoch-1",last_sample_window_id="window-0",last_sequence=0); d.update(kw); return KinematicState(m.robot_id,m.calibration_revision,d["operation_epoch"],d["last_sample_window_id"],d["last_sequence"])
 def make_sample(m,**kw):
-    n=len(m.joints); d=dict(operation_epoch="epoch-1",sample_window_id="window-1",sequence=1,joint_positions_rad=tuple(0. for _ in range(n)),parameter_errors=tuple(JointParameterError() for _ in range(n))); d.update(kw)
-    return KinematicSample(m.robot_id,m.calibration_revision,d["operation_epoch"],d["sample_window_id"],d["sequence"],d["joint_positions_rad"],d["parameter_errors"])
+    n=len(m.joints); d=dict(robot_id=m.robot_id,calibration_revision=m.calibration_revision,operation_epoch="epoch-1",sample_window_id="window-1",sequence=1,joint_positions_rad=tuple(0. for _ in range(n)),parameter_errors=tuple(JointParameterError() for _ in range(n))); d.update(kw)
+    return KinematicSample(d["robot_id"],d["calibration_revision"],d["operation_epoch"],d["sample_window_id"],d["sequence"],d["joint_positions_rad"],d["parameter_errors"])
