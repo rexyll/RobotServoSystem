@@ -1,0 +1,27 @@
+flowchart TD
+  A[停止请求 stop_request_id + operation_epoch] --> B[采集所有 required axes 的状态]
+  B --> C{轴齐全 / 新鲜 / epoch 与窗口一致?}
+  C -- 否 --> X[INDETERMINATE]
+  C -- 是 --> D[分别评估运动停止与负载保持]
+  D --> E{全部轴确认零速?}
+  E -- 是 --> F[Group Stop = STOPPED]
+  E -- 否 --> G{是否存在滑行 / FAULT / STO 过早?}
+  G -- 是 --> H[UNCONTROLLED_STOP 或 INDETERMINATE]
+  G -- 否 --> I{主电源或有效 DC 储能可用?}
+  I -- 否 --> H
+  I -- 是 --> J{回馈能量吸收路径可用?}
+  J -- 否 --> H
+  J -- 是 --> K{控制电源 / 控制器 / 网络均可协调?}
+  K -- 是 --> L[CONTROLLED STOPPING]
+  K -- 否 --> M{所有轴有本地备用反应?}
+  M -- 是 --> N[LOCAL_FALLBACK_ONLY]
+  M -- 否 --> H
+  F --> O{需要保持的轴抱闸状态是否确认?}
+  D --> O
+  O -- 已确认静态保持能力 + 闭合反馈 --> P[Hold = HELD_CONFIRMED]
+  O -- 抱闸打开 / 缺失 / 不适用 --> Q[Hold = NOT_HELD]
+  O -- 反馈过期 / 未知 / SBC 未确认 --> R[Hold = HOLD_UNKNOWN]
+  F --> S[STOPPED 不等于 HELD；不等于安全认证]
+  P --> S
+  Q --> S
+  R --> S
