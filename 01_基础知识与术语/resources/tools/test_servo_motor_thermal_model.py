@@ -89,6 +89,51 @@ class ServoMotorThermalModelTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "evidence_type"):
             calculate_thermal_case(case)
 
+    def test_periodic_nonconvergence_is_reported_not_hidden(self):
+        case = base_case()
+        case["max_cycle_count"] = 1
+        case["periodic_convergence_tolerance_c"] = 1e-15
+        result = calculate_thermal_case(case)
+        self.assertFalse(result["periodic_steady_state_reached"])
+        self.assertEqual(result["cycles_simulated"], 1)
+
+    def test_cycle_average_loss_energy_is_reported(self):
+        result = calculate_thermal_case(base_case())
+        self.assertAlmostEqual(result["nominal_cycle_copper_energy_at_reference_temperature_j"], 110.0)
+        self.assertAlmostEqual(result["nominal_cycle_other_loss_energy_j"], 20.0)
+        self.assertAlmostEqual(result["nominal_cycle_copper_loss_average_w"], 11.0)
+        self.assertAlmostEqual(result["nominal_cycle_other_loss_average_w"], 2.0)
+
+    def test_empty_loss_segments_are_rejected(self):
+        case = base_case()
+        case["loss_segments"] = []
+        with self.assertRaisesRegex(ValueError, "non-empty"):
+            calculate_thermal_case(case)
+
+    def test_boolean_cycle_count_is_rejected(self):
+        case = base_case()
+        case["max_cycle_count"] = True
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            calculate_thermal_case(case)
+
+    def test_high_initial_temperature_is_not_treated_as_ambient(self):
+        case = base_case()
+        case["initial_winding_temperature_c"] = 100.0
+        case["max_cycle_count"] = 1
+        case["loss_segments"] = [
+            {"segment": "cooling", "duration_s": 1.0,
+             "copper_loss_ref_w": 0.0, "other_loss_w": 0.0}
+        ]
+        result = calculate_thermal_case(case)
+        self.assertGreater(result["cycle_start_temperature_c"], 25.0)
+        self.assertLess(result["cycle_end_temperature_c"], 100.0)
+
+    def test_model_result_is_not_a_product_rating_verdict(self):
+        result = calculate_thermal_case(base_case())
+        self.assertEqual(result["verdict"],
+                         "NOT_A_MOTOR_RATING_OR_CONTINUOUS_DUTY_VERDICT")
+        self.assertGreaterEqual(len(result["limitations"]), 5)
+
     def test_rejects_nonfinite_and_invalid_thermal_parameters(self):
         case = base_case()
         case["ambient_temperature_c"] = float("nan")
