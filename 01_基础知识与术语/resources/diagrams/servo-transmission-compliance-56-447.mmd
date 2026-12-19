@@ -1,0 +1,20 @@
+flowchart TD
+  A[读取 gearbox 参数与转矩采样] --> B{gearbox ID / revision / epoch / window / sequence 有效?}
+  B -- 否 --> X[INDETERMINATE]
+  B -- 是 --> C[读取分段扭转刚度 profile]
+  C --> D{输出转矩是否在 profile 范围内?}
+  D -- 否 --> X
+  D -- 是 --> E[按各转矩区间累计弹性扭转角]
+  E --> F[独立保留 hysteresis loss]
+  F --> G{CW 与 CCW 是否发生换向?}
+  G -- 是 --> H[报告厂商 backlash 预算]
+  G -- 否 --> I[backlash 预算为 0]
+  H --> J[反射 motor inertia 并计算 reduced inertia]
+  I --> J
+  J --> K[估算两惯量线性化 torsional natural frequency]
+  K --> L{是否提供 control bandwidth 审查 profile?}
+  L -- 否 --> M[只输出固有频率估计]
+  L -- 是 --> N[比较 resonance / bandwidth ratio]
+  N --> O[REVIEW 或达到声明比例]
+  M --> P[不构成闭环稳定性证明]
+  O --> P
