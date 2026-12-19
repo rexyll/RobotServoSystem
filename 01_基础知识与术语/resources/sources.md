@@ -2015,3 +2015,12 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1306 — Kollmorgen Essentials: Thermal Protective Device.** https://webhelp.kollmorgen.com/Essentials/English/Content/Resources/_MOTORS-Common/EN-English/MOTORS-Standard-Features/MOTORS-Thermal-Protective-Device.htm。访问日期：2026-12-19。用于指定电机的 PTC/PT1000 热保护传感器类型、驱动兼容性及 PTC/温度传感器不能替代短时重载保护的边界。摘要归档：同上。
 - **SRC-01-1307 — SEW-EURODRIVE: MOVITRAC advanced — Thermal motor protection, Edition 08/2025.** https://download.sew-eurodrive.com/download/html/33088977/en-EN/1578867418758276966283.html。访问日期：2026-12-19。用于 PTC、bimetal、KTY84-130、绕组 Pt1000、机壳 Pt1000 的应用差异，以及单点测温与多相全面保护的区别。摘要归档：同上。
 - **SRC-01-1308 — Siemens: SINAMICS S110 List Manual, 04/2015, LH7, 6SL3097-4AP10-0BP4.** https://support.industry.siemens.com/cs/attachments/109476011/S110_List_Manual_LH7_0415_eng.pdf。访问日期：2026-12-19。用于产品参数 p0611 对绕组热时间常数的定义、冷态定子绕组在电机静止电流下升至连续允许绕组温升 63% 的时间常数描述，以及目录电机数据库预设行为示例。此参数定义仅属于该系列资料。摘要归档：同上。
+
+
+## 56.445 新增来源（2026-12-19）
+
+- **SRC-01-1309 — Beckhoff: AX5000 Parameter Description, IDN P-0-0062 / P-0-0063.** https://infosys.beckhoff.com/content/1033/ax5000_function_doku_hw2/3300951051.html。访问日期：2026-12-19。用于 AX5000 电机热模型 warning limit、error limit、不同 error reaction（关闭、FD17 或降至电机 S1 特性）以及 P-0-0063 热利用率输出的产品参数语义。摘要归档：resources/references/servo-thermal-protection-coordination-56-445.md。
+- **SRC-01-1310 — Siemens: SINAMICS S210 with SIMOTICS S-1FK2 / S-1FT2 Operating Instructions, 04/2024, FW V6.3 HF3.** https://support.industry.siemens.com/cs/attachments/109827474/S210_S-1FK2_S-1FT2_op_instr_0424_en-US.pdf。访问日期：2026-12-19。用于该系列 A07012 过温模型告警、2 K hysteresis、F07011 OFF2 故障响应、r0034 热利用率和 p0613 环境温度参数。摘要归档：同上。
+- **SRC-01-1311 — Yaskawa: Σ-7-Series AC Servo Drive / Rotary Servomotor Product Manual, 2026 revision.** https://www.yaskawa.com/delegate/getAttachment?cmd=documents&documentId=SIEPS80000136&documentName=sieps80000136k_13_0.pdf。访问日期：2026-12-19。用于指定 Σ-7 电机过载检测曲线随转速、转矩和热启动条件变化，以及过载检测曲线不等于连续工作区的边界。摘要归档：同上。
+- **SRC-01-1312 — Yaskawa: Σ-7S SERVOPACK Product Manual, Section 5.15.2 — Detection Timing for Overload Alarms (A.720).** https://www.yaskawa.com/delegate/getAttachment?cmd=documents&documentId=SIEPS80000126&documentName=sieps80000126w_25_0.pdf。访问日期：2026-12-19。用于 Pn52C 改变连续过载告警 A.720 检测基准、散热不足时可提前告警的产品特定示例。摘要归档：同上。
+- **SRC-01-1313 — Beckhoff: AX5000 Diagnostic Messages — ED00 Motor over-temperature.** https://infosys.beckhoff.com/content/1033/ax5000_diag_messages/8875742603.html。访问日期：2026-12-19。用于区分可不需 reset 的 ED00 预警与超过 S-0-0204 后触发 FD07 驱动关断的产品诊断语义。摘要归档：同上。
