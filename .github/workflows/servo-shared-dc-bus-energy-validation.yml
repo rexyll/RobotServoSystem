@@ -1,0 +1,31 @@
+name: Servo shared DC bus energy validation
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '01_基础知识与术语/resources/tools/test_servo_shared_dc_bus_energy.py'
+      - '.github/workflows/servo-shared-dc-bus-energy-validation.yml'
+  pull_request:
+    paths:
+      - '01_基础知识与术语/resources/tools/test_servo_shared_dc_bus_energy.py'
+      - '.github/workflows/servo-shared-dc-bus-energy-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shared-dc-bus-energy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Compile shared DC bus energy model tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m py_compile test_servo_shared_dc_bus_energy.py
+      - name: Run multi-axis energy balance, topology and fault-scope tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -W error::ResourceWarning -m unittest -v test_servo_shared_dc_bus_energy.py
