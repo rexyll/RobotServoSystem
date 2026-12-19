@@ -270,7 +270,7 @@ class CausalGraphValidationTests(unittest.TestCase):
         self.assertEqual(validate_graph(g), (True, "graph_valid"))
     def test_temporal_cooccurrence_cannot_be_causal_evidence(self):
         self.assertEqual(validate_graph(make_graph((
-            edge("drive_1", "axis_1", "CAUSES", "TEMPORAL_ONLY", "same-timestamp"))))[1],
+            edge("drive_1", "axis_1", "CAUSES", "TEMPORAL_ONLY", "same-timestamp"),)))[1],
             "temporal_cooccurrence_is_not_causal_evidence")
     def test_causal_edge_requires_evidence_reference(self):
         self.assertEqual(validate_graph(make_graph((
