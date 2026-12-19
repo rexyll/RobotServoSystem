@@ -1,0 +1,14 @@
+flowchart TD
+  D[驱动器 / 编码器 / 共享资源故障] -->|机制/依赖证据| A[关节轴状态]
+  A -->|接口传播策略| H[硬件接口状态]
+  H --> C[控制器 / 控制器链]
+  C --> G[运动组]
+  G --> T[轨迹任务]
+  T --> R[机器人监督状态]
+  D -.->|仅时间共现| X[相关现象]
+  X -.-> N[不建立因果传播关系]
+  R --> Q{required / optional 策略}
+  Q -->|required ERROR| B[BLOCKED]
+  Q -->|required STALE / UNKNOWN| I[INDETERMINATE]
+  Q -->|WARN / optional issue| W[DEGRADED]
+  Q -->|全部 required OK| O[READY - 非安全认证结论]
