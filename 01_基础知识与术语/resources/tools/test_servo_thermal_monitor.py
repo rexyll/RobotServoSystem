@@ -60,6 +60,20 @@ class ThermalMonitorIdentityTests(unittest.TestCase):
         self.assertEqual(reason, "ptc_switch_cannot_initialize_absolute_temperature")
         self.assertIsNone(state)
 
+    def test_valid_samples_advance_state_across_successive_windows(self):
+        config = make_config()
+        state = make_state(config)
+        first = assess_thermal_snapshot(config, state, make_snapshot())
+        self.assertTrue(first.accepted)
+        self.assertEqual(first.next_state.last_sequence, 11)
+        self.assertEqual(first.next_state.last_sample_window_id, "window-11")
+        second = assess_thermal_snapshot(config, first.next_state,
+            make_snapshot(sequence=12, sample_window_id="window-12",
+                          motor_model_utilization_pct=55.0))
+        self.assertTrue(second.accepted)
+        self.assertEqual(second.next_state.last_sequence, 12)
+        self.assertEqual(second.next_state.last_sample_window_id, "window-12")
+
     def test_motor_identity_mismatch_is_rejected(self):
         config = make_config()
         result = assess_thermal_snapshot(config, make_state(config),
