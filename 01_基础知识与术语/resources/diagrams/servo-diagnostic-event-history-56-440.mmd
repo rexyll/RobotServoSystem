@@ -1,0 +1,18 @@
+flowchart TD
+  A[收集 EMCY / 0x1001 / 0x603F / History / Statusword] --> B{来源、设备 epoch、代码 namespace 可识别?}
+  B -- 否 --> X[证据无效 / 拒绝恢复]
+  B -- 是 --> C{事件序号连续且历史未覆盖?}
+  C -- 否 --> X
+  C -- 是 --> D[按 source / axis / namespace / code 归约 raise / clear]
+  D --> E{存在阻断级活动条件?}
+  E -- 是 --> X
+  E -- 否 --> F{当前 error register 与驱动 Fault 状态清除?}
+  F -- 否 --> X
+  F -- 是 --> G{根因已审查并有证据?}
+  G -- 否 --> X
+  G -- 是 --> H{Fault Reset 结果由驱动反馈确认?}
+  H -- 否 --> X
+  H -- 是 --> I{所需诊断消息已审阅/ack?}
+  I -- 否 --> X
+  I -- 是 --> J[允许进入上层恢复评估]
+  J --> K[仍需独立配置/位置/时钟/安全门控]
