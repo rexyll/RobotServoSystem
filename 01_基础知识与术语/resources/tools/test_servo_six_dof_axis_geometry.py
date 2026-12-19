@@ -24,7 +24,7 @@ class SixDofTests(unittest.TestCase):
         self.assertTrue(r.accepted)
         self.assertEqual(len(r.axis_results),1)
         self.assertAlmostEqual(r.axis_results[0].positioning_vector_mm[0],0.1)
-        self.assertEqual(r.axis_results[0].straightness_vector_mm,(0.2,-0.3,0.0))
+        self.assertEqual(r.axis_results[0].straightness_vector_mm,(0.0,0.2,-0.3))
     def test_position_error_projects_along_axis(self):
         c=make_config()
         a=make_axis("X",*X,commanded_travel_mm=5,error_motion=AxisErrorMotion(0.25,0,0,0,0,0))
@@ -80,9 +80,9 @@ class SixDofTests(unittest.TestCase):
         self.assertEqual(r.reason,"axis_basis_vectors_must_be_unit")
     def test_nonorthogonal_basis_rejected(self):
         c=make_config()
-        a=make_axis("X",*X,transverse_u=(1,1,0))
+        a=make_axis("X",(1,0,0),(math.sqrt(0.5),math.sqrt(0.5),0),(0,0,1))
         r=assess_geometry(c,make_state(c),make_sample(c,axes=(a,)))
-        self.assertEqual(r.reason,"axis_basis_vectors_must_be_unit")
+        self.assertEqual(r.reason,"axis_basis_vectors_must_be_orthogonal")
     def test_duplicate_axis_ids_rejected(self):
         c=make_config()
         a=make_axis("X",*X)
