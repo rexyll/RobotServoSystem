@@ -183,6 +183,13 @@ def assess_thermal_protection(
         return _invalid("unknown_motor_sensor_state", state)
     if sample.cooling_state not in COOLING_STATES:
         return _invalid("unknown_cooling_state", state)
+    if (not isinstance(sample.drive_trip_active, bool) or
+            not isinstance(sample.acknowledge_fault, bool) or
+            not isinstance(sample.reset_completed_feedback, bool)):
+        return _invalid("invalid_thermal_protection_event_flag_type", state)
+    if (not isinstance(state.trip_latched, bool) or
+            not isinstance(state.fault_acknowledged, bool)):
+        return _invalid("invalid_thermal_protection_state_flag_type", state)
     if config.motor_sensor_required and sample.motor_sensor_state in {"NOT_PRESENT", "UNKNOWN", "OPEN", "SHORT"}:
         return _invalid("required_motor_sensor_unavailable", state)
     if sample.motor_sensor_state in {"UNKNOWN", "OPEN", "SHORT"}:
