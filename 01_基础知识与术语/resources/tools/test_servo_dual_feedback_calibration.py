@@ -192,6 +192,13 @@ class IntegrityTests(unittest.TestCase):
                                       make_sample(load_quality="GOOD"))
         self.assertEqual(result.reason, "unknown_load_feedback_quality")
 
+
+    def test_unhashable_feedback_quality_rejected(self):
+        cfg = make_calibration()
+        result = assess_dual_feedback(cfg, make_state(cfg),
+                                      make_sample(load_quality=[]))
+        self.assertEqual(result.reason, "unknown_load_feedback_quality")
+
     def test_negative_timestamp_rejected(self):
         cfg = make_calibration()
         result = assess_dual_feedback(cfg, make_state(cfg),

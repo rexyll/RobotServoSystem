@@ -179,9 +179,9 @@ def assess_dual_feedback(config: DualFeedbackCalibration,
             not isinstance(sample.sequence, int) or
             sample.sequence != state.last_sequence + 1):
         return invalid("dual_feedback_sequence_gap_or_regression")
-    if sample.motor_quality not in QUALITIES:
+    if not isinstance(sample.motor_quality, str) or sample.motor_quality not in QUALITIES:
         return invalid("unknown_motor_feedback_quality")
-    if sample.load_quality not in QUALITIES:
+    if not isinstance(sample.load_quality, str) or sample.load_quality not in QUALITIES:
         return invalid("unknown_load_feedback_quality")
     if sample.motor_quality != "VALID":
         return invalid("motor_feedback_" + sample.motor_quality.lower())
