@@ -2134,3 +2134,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1369 — Texas Instruments, Dual-Axis Motor Control Using FCL and SFRA On a Single C2000 MCU, SPRACO3 (October 2019).** https://www.ti.com/lit/an/spraco3/spraco3.pdf。访问日期：2026-12-20；相关位置为第 4 节 PWM Update Latency for Dual Motor，印刷页 5–7。用于采样至 PWM 更新延迟、sample-and-hold/transport delay 对高带宽电机电流环的影响；文中微秒级数值不作为通用标准。摘要归档：同上。
 - **SRC-01-1370 — imperix, Discrete control delay identification, PN142.** https://imperix.com/doc/help/discrete-control-delay。原始发布日期：2021-03-29；页面更新：2026-05-01；访问日期：2026-12-20。用于区分 sensing/control/modulator/switching delay 和采样至 PWM 更新延迟组成；产品数据不泛化。摘要归档：同上。
 - **SRC-01-1371 — University of Michigan, Control Tutorials for MATLAB and Simulink, Frequency Domain Methods for Controller Design.** https://ctms.engin.umich.edu/CTMS/index.php?example=Introduction&section=ControlFrequency。访问日期：2026-12-20。用于 phase margin 与 delay margin 的经典关系和纯延迟在增益交越处增加相位滞后的教学背景。摘要归档：同上。
+
+ 
+## 56.459 新增来源（2026-12-20）
+- **SRC-01-1372 — MathWorks, Kalman Filtering (R2026b).** https://www.mathworks.com/help/control/ug/kalman-filtering.html。访问日期：2026-12-20。用于区分状态时间更新/预测与测量更新/校正、以及噪声假设与协方差来源；本专题只采用确定性误差界，不实现 Kalman 滤波。摘要归档：resources/references/servo-delayed-state-prediction-56-459.md。
+- **SRC-01-1373 — MathWorks, Linear Kalman Filters (R2026b).** https://www.mathworks.com/help/control/ug/linear-kalman-filters.html。访问日期：2026-12-20。用于常速度/常加速度状态模型、离散状态传播和协方差传播概念；本模型不将协方差等同最坏情况界。摘要归档：同上。
+- **SRC-01-1374 — MathWorks, Control of Processes with Long Dead Time: The Smith Predictor (R2026b).** https://www.mathworks.com/help/control/ug/control-of-processes-with-long-dead-time-the-smith-predictor.html。访问日期：2026-12-20。用于 Smith predictor 的对象模型/延迟模型依赖和模型失配敏感性背景；本专题不实现 Smith predictor 或闭环补偿。摘要归档：同上。
+- **SRC-01-1375 — Selivanov and Fridman, Predictor-based networked control under uncertain transmission delays, Automatica, 70, August 2016, pp. 27–37.** https://doi.org/10.1016/j.automatica.2016.03.009；作者公开版本：https://www.tau.ac.il/~fridman/Predictor_Networked_Control.pdf。访问日期：2026-12-20。用于传输延迟不确定性与预测残差的研究背景；论文定理/模型条件不泛化。摘要归档：同上。

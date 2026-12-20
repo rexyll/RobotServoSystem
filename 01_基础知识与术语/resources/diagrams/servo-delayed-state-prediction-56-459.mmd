@@ -1,0 +1,14 @@
+flowchart TD
+    A["延迟反馈样本 q0, v0"] --> B["对齐到共同参考时钟"]
+    B --> C["名义预测时域 T0 与时间不确定度 ΔT"]
+    C --> D{"预测模型"}
+    D -->|CV| E["q̂=q0+v0T0; v̂=v0"]
+    D -->|CA| F["q̂=q0+v0T0+½a0T0²; v̂=v0+a0T0"]
+    E --> G["T_lower / T_upper 与确定性误差界"]
+    F --> G
+    G --> H["位置误差界 + 速度误差界 + horizon gate"]
+    H --> I{"全部声明预算满足？"}
+    I -->|是| J["WITHIN_DECLARED_PREDICTION_BUDGET"]
+    I -->|否| K["PREDICTION_BUDGET_EXCEEDED"]
+    J --> L["预测值标记：不是测量值，不覆盖原始反馈"]
+    K --> L
