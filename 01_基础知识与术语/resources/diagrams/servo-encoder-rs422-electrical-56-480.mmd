@@ -1,0 +1,18 @@
+flowchart TD
+  A[型号数据手册保证参数] --> B[驱动器 VOD 区间]
+  B --> C[差分噪声与偏移最坏情况]
+  C --> D[接收端 VID 最小/最大包络]
+  D --> E{阈值与差分绝对额定}
+  F[驱动器 VCM 区间] --> G[叠加地电位差与共模噪声]
+  G --> H[接收端 VCM 区间]
+  H --> I{共模工作范围}
+  D --> J[VCM ± VID/2 保守引脚包络]
+  H --> J
+  J --> K{引脚绝对额定}
+  E --> L[六项约束汇总]
+  I --> L
+  K --> L
+  L --> M{全部通过?}
+  M -->|是| N[COMPATIBLE]
+  M -->|否| O[INCOMPATIBLE]
+  M -->|输入不完整| P[INDETERMINATE]
