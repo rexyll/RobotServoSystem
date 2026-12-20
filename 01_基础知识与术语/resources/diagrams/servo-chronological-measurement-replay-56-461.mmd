@@ -1,0 +1,15 @@
+flowchart TD
+    A["接收已通过 56.460 准入的新位置测量"] --> B["校验时间戳、来源序列、历史年龄和重放预算"]
+    B --> C{"时间/事件有效且预算允许？"}
+    C -->|否| D["WAIT / REJECT / INDETERMINATE"]
+    C -->|是| E["合并 prior events + new event"]
+    E --> F["按 measurement timestamp 升序排序"]
+    F --> G["从 baseline state 开始重放"]
+    G --> H["CV 预测：q_pred=q+v·dt"]
+    H --> I["残差：r=z-q_pred"]
+    I --> J["α–β 校正：q+=αr；v+=βr/dt"]
+    J --> K{"还有历史事件？"}
+    K -->|是| H
+    K -->|否| L["外推到 current estimator time"]
+    L --> M["返回离线校正状态与重放顺序"]
+    M --> N["不产生驱动器命令或实机状态写入"]
