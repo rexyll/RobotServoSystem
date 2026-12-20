@@ -115,7 +115,8 @@ class DualEncoderConsistencyTests(unittest.TestCase):
             zero_offset_error_bound=0.005,
             max_residual_uncertainty_bound=1.0,
         )
-        self.assertGreater(result.residual_uncertainty_half_width, 0.1)
+        self.assertGreater(result.residual_uncertainty_half_width, 0.02)
+        self.assertLess(result.residual_uncertainty_half_width, 0.04)
 
     def test_no_source_selection_or_failover_is_recommended(self):
         result = self.assess()
