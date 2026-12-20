@@ -39,7 +39,7 @@ class FeedbackDelayPhaseMarginTests(unittest.TestCase):
             gain_crossover_frequency_hz=100.0,
             minimum_required_phase_margin_deg=30.0,
         )
-        self.assertAlmostEqual(result.delay_budget_ns_to_minimum, 833_333_333.3333334)
+        self.assertAlmostEqual(result.delay_budget_ns_to_minimum, 833_333.3333333334)
 
     def test_boundary_equal_to_minimum_is_accepted(self):
         result = self.assess(
