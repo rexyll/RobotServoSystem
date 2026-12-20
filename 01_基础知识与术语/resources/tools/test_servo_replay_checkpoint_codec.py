@@ -148,11 +148,17 @@ class CheckpointCodecSchemaAndIntegrityTests(unittest.TestCase):
         self.assertEqual(result.reason, "invalid_checkpoint_fields")
 
     def test_non_json_nan_constant_is_rejected(self):
-        envelope = self.envelope()
-        envelope["payload"]["initial_position_hex"] = float("nan")
-        raw = _canonical_json_bytes(envelope).replace(b'"initial_position_hex":"nan"', b'"initial_position_hex":NaN')
+        raw = self.encoded.replace(
+            b'"initial_position_hex":"0x0.0p+0"',
+            b'"initial_position_hex":NaN',
+        )
         result = decode_checkpoint_bundle(raw)
         self.assertEqual(result.reason, "non_json_numeric_constant")
+
+    def test_noncanonical_envelope_encoding_is_rejected(self):
+        raw = self.encoded.replace(b'{"payload":', b'{ "payload":', 1)
+        result = decode_checkpoint_bundle(raw)
+        self.assertEqual(result.reason, "noncanonical_envelope_encoding")
 
     def test_invalid_utf8_is_rejected(self):
         self.assertEqual(decode_checkpoint_bundle(bytes([255])).reason, "malformed_json")

@@ -299,6 +299,12 @@ def decode_checkpoint_bundle(
     except ValueError:
         return _error("non_json_numeric_constant")
 
+    try:
+        canonical_envelope = _canonical_json_bytes(envelope)
+    except (TypeError, ValueError, OverflowError):
+        return _error("envelope_canonicalization_failed")
+    if canonical_envelope != encoded_bytes:
+        return _error("noncanonical_envelope_encoding")
     if not _exact_keys(envelope, _ENVELOPE_KEYS):
         return _error("invalid_envelope_fields")
     schema_version = envelope["schema_version"]
