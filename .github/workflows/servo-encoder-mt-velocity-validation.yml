@@ -1,0 +1,31 @@
+name: Servo encoder M T hybrid velocity validation
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '01_基础知识与术语/resources/tools/servo_encoder_mt_velocity.py'
+      - '01_基础知识与术语/resources/tools/test_servo_encoder_mt_velocity.py'
+      - '.github/workflows/servo-encoder-mt-velocity-validation.yml'
+  pull_request:
+    paths:
+      - '01_基础知识与术语/resources/tools/servo_encoder_mt_velocity.py'
+      - '01_基础知识与术语/resources/tools/test_servo_encoder_mt_velocity.py'
+      - '.github/workflows/servo-encoder-mt-velocity-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  encoder-mt-velocity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Compile M T velocity model and tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m py_compile servo_encoder_mt_velocity.py test_servo_encoder_mt_velocity.py
+      - name: Run synthetic M T hybrid velocity tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -W error::ResourceWarning -m unittest -v test_servo_encoder_mt_velocity.py

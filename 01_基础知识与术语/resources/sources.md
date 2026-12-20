@@ -2207,3 +2207,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1409 — Texas Instruments, Using the Capture Units for Low Speed Velocity Estimation on a TMS320C240, SPRA363.** https://www.ti.com/lit/an/spra363/spra363.pdf。访问日期：2026-12-20；相关位置 Equations 1–2，印刷页 7–8。用于固定周期位置差分与边沿周期估速的比较，及位置 LSB/采样周期对低速估计分辨率的限制。摘要归档：同上。
 - **SRC-01-1410 — Velocity and acceleration estimation for optical incremental encoders.** https://www.sciencedirect.com/science/article/pii/S0957415809001214。访问日期：2026-12-20。用于事件时间戳、多项式位置重建和速度/加速度估计背景；不复现论文算法。摘要归档：同上。
 - **SRC-01-1411 — maxon, EPOS4 Application Notes Collection, Section 9.5 Proper Use of Dual Loop Control, print pages 9-110 to 9-111, Edition November 2018.** https://www.maxongroup.com/medias/sys_master/root/8834325446686/EPOS4-Application-Notes-Collection-En.pdf。访问日期：2026-12-20。用于 dual-loop main/aux encoder resolution coordination 背景；不将其产品专用建议当作跨品牌强制规范。摘要归档：同上。
+
+
+## 56.470 新增来源（2026-12-20）
+- **SRC-01-1412 — Accurate FPGA-Based Velocity Measurement with an Incremental Encoder by a Fast Generalized Divisionless MT-Type Algorithm.** Sensors, 2018, 18(10), 3250. https://www.mdpi.com/1424-8220/18/10/3250；DOI 10.3390/s18103250。用于 M 法固定窗口计数低速量化和 MT 时间对齐定义；不复现论文 FPGA 算法。摘要归档：resources/references/servo-encoder-mt-velocity-56-470.md。
+- **SRC-01-1413 — Incremental Encoder Speed Acquisition Using an STM32 Microcontroller and NI ELVIS.** Sensors, 2022, 22(14), 5127. https://www.mdpi.com/1424-8220/22/14/5127；DOI 10.3390/s22145127。用于 M/T 分辨率限制、timer tick 误差与 MT 背景；实验参数不视为通用门槛。摘要归档：同上。
+- **SRC-01-1414 — Velocity and acceleration estimation for optical incremental encoders.** Mechatronics, 2010, 20(1), 20–26. https://www.sciencedirect.com/science/article/pii/S0957415809001214；DOI 10.1016/j.mechatronics.2009.06.010。用于边沿事件时间戳及量化误差背景；不复现论文算法。摘要归档：同上。
+- **SRC-01-1415 — Texas Instruments, TMS320F2833x Digital Signal Controller Reference Guide.** https://www.ti.com/lit/ug/sprufb0b/sprufb0b.pdf。用于 eQEP 速度测量器件实现背景，具体数值不作为通用阈值。摘要归档：同上。
