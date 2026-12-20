@@ -88,7 +88,7 @@ class DirectionSegmentationTests(unittest.TestCase):
             [0, 10, 20, 30, 40, 50], [10, 11, 10, 11, 10, 9]
         )
         self.assertEqual(result.status, "SEGMENTED_AT_REVERSALS")
-        self.assertEqual(result.reversal_pivot_indices, (1, 2, 3, 4))
+        self.assertEqual(result.reversal_pivot_indices, (1, 2, 3))
 
     def test_tuple_inputs_are_supported(self):
         result = segment_encoder_direction_reversals((0, 1, 2), (4, 5, 6))
