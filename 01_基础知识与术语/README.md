@@ -2622,3 +2622,11 @@
 - 安全时序审计 Run [50591955150](https://github.com/rexyll/RobotServoSystem/actions/runs/50591955150)：completed/success，2/2 jobs（test 与 collector-integration-smoke）全部成功。
 - FRACAS/Taxonomy Run [50591894111](https://github.com/rexyll/RobotServoSystem/actions/runs/50591894111)：完整分页 131/131 jobs 全部 success，主 validate 88/88 steps success；Windows、Ubuntu、macOS 合成伺服观察 jobs 全部成功。
 - 56.480 正式关闭；验收仅覆盖来源核对、区间算术模型、合成数据和软件级回归，不代表真实差分链路电气兼容、信号完整性、EMC、误码率、实机或功能安全验证。
+
+
+## 56.481 RS-422 差分线终端匹配与接收端负载预算（进行中）
+- 新增精确区间模型，计算终端容差与电缆差分特性阻抗组合的 worst-case 反射系数和相对阻抗误差。
+- 合成终端电阻、接收器差分输入阻抗和可选偏置网络差分等效阻抗，报告最小差分负载。
+- 与驱动器参考测试负载仅作 heavier/equal/lighter 比较；不把匹配误差或负载比较当作 VOD 保证判据。
+- 新增 35 项合成测试、专题报告、Mermaid 图、来源摘要 SRC-01-1440 至 SRC-01-1442 和独立 workflow。
+- 等待远程专题 CI、安全审计和 FRACAS/Taxonomy 全矩阵验收；仅限离线模型。
