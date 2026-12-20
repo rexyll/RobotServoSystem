@@ -1,0 +1,17 @@
+flowchart TD
+    A["v1 checkpoint bytes"] --> B["56.463 strict v1 decode"]
+    B --> C{"schema/model/digest/checkpoints valid?"}
+    C -->|否| X["REJECT source bundle"]
+    C -->|是| D["Caller supplies position unit"]
+    D --> E["Caller supplies velocity unit"]
+    E --> F["Caller supplies coordinate frame ID"]
+    F --> G["Timestamp representation fixed as ns"]
+    G --> H["Preserve all original numeric state bits"]
+    H --> I["Add state_semantics + migration lineage"]
+    I --> J["Recompute canonical v2 payload digest"]
+    J --> K["Strict v2 decoder validates source v1 digest"]
+    K --> L{"All metadata and source lineage match?"}
+    L -->|否| M["REJECT migration"]
+    L -->|是| N["V2 bundle with original ReplayCheckpoint tuple"]
+    N --> O["56.462 incremental replay"]
+    O --> P["No unit conversion, downgrade, file write or production restore"]

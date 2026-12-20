@@ -2166,3 +2166,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1386 — Bray, The JavaScript Object Notation (JSON) Data Interchange Format, RFC 8259, December 2017.** https://www.rfc-editor.org/rfc/rfc8259。访问日期：2026-12-20；Section 4。用于 JSON 对象成员名唯一性与重复键在不同解析器中行为不一致的互操作性背景。摘要归档：resources/references/servo-replay-checkpoint-codec-56-463.md。
 - **SRC-01-1387 — Python Software Foundation, json — JSON encoder and decoder, Python 3.15 documentation.** https://docs.python.org/3/library/json.html。访问日期：2026-12-20。用于 sort_keys/separators/allow_nan 与 object_pairs_hook/parse_constant 严格编解码接口。摘要归档：同上。
 - **SRC-01-1388 — NIST, Secure Hash Standard, FIPS PUB 180-4, August 2015.** https://doi.org/10.6028/NIST.FIPS.180-4；NIST 页面：https://csrc.nist.gov/pubs/fips/180-4/upd1/final。访问日期：2026-12-20。用于 SHA-256 message digest 与内容变化检测的算法背景；摘要不等于数字签名/MAC。摘要归档：同上。
+
+ 
+## 56.464 新增来源（2026-12-20）
+- **SRC-01-1389 — Protocol Buffers, Language Guide (proto3): Updating a Message Type.** https://protobuf.dev/programming-guides/proto3/。访问日期：2026-12-20。用于协议特定的 schema 更新与向前/向后兼容规则背景；本项目不采用 Protobuf wire format，也不将其规则直接套用到 JSON。摘要归档：resources/references/servo-replay-checkpoint-migration-56-464.md。
+- **SRC-01-1390 — Protocol Buffers, Proto Best Practices.** https://protobuf.dev/programming-guides/dos-donts/。访问日期：2026-12-20。用于版本演进、字段/tag 重用、旧快照和不同版本部署并存风险的工程背景。摘要归档：同上。
+- **SRC-01-1391 — JSON Schema, Understanding JSON Schema: Object.** https://json-schema.org/understanding-json-schema/reference/object。访问日期：2026-12-20。用于 required properties 与 additionalProperties 控制的严格对象 schema 背景；本专题使用标准库手工校验，不依赖 JSON Schema runtime。摘要归档：同上。
