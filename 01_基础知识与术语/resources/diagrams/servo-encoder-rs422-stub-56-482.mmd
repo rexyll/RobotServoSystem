@@ -1,0 +1,13 @@
+flowchart TD
+  A[Stub length L] --> D[One-way propagation delay]
+  B[Cable velocity factor] --> D
+  C[Local rise and fall times] --> E[Choose fastest 0-100% edge]
+  D --> F[Compare one-way delay to fastest edge / 8]
+  E --> F
+  F --> G{Within TI AN-1031 typical guideline?}
+  G -->|Yes| H[WITHIN guideline]
+  G -->|No| I[EXCEEDS guideline]
+  F --> J[Compute round-trip delay and max guideline length]
+  H --> K[Do not infer SI or electrical compatibility]
+  I --> K
+  J --> K
