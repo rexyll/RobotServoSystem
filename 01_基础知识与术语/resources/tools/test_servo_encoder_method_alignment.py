@@ -101,5 +101,8 @@ class Tests(unittest.TestCase):
         r=compare(common_reference_time_ns=5_000_000)
         self.assertAlmostEqual(r.aligned_lower_a_rad_s,9.89)
         self.assertAlmostEqual(r.aligned_upper_a_rad_s,10.11)
+    def test_alignment_overflow(self):
+        r=compare(common_reference_time_ns=2**53, max_abs_acceleration_rad_s2=1e308)
+        self.assertEqual(r.reason,"alignment_bound_arithmetic_overflow")
 
 if __name__ == "__main__": unittest.main()
