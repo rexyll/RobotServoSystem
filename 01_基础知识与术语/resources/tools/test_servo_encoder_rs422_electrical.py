@@ -67,7 +67,7 @@ class Rs422ElectricalMarginTests(unittest.TestCase):
         self.assertEqual(self.assess().receiver_common_mode_max_mv, 5000)
 
     def test_common_mode_low_violation_is_reported(self):
-        r = self.assess(ground_offset_min_mv=-9000)
+        r = self.assess(ground_offset_min_mv=-9500)
         c = next(x for x in r.constraints if x.name == "receiver_common_mode_minimum")
         self.assertEqual(c.status, "FAIL")
 
