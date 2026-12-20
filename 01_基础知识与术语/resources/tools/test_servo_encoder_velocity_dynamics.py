@@ -35,7 +35,7 @@ class Tests(unittest.TestCase):
     def test_bool_acceleration(self): self.assertEqual(assess(acceleration_bound_rad_s2=True).reason,"invalid_acceleration_bound")
     def test_bool_jerk(self): self.assertEqual(assess(acceleration_bound_rad_s2=None,jerk_bound_rad_s3=True).reason,"invalid_jerk_bound")
     def test_oversized_duration(self): self.assertEqual(assess(interval_duration_ns=2**54).reason,"invalid_interval_duration_ns")
-    def test_bound_overflow(self): self.assertEqual(assess(acceleration_bound_rad_s2=1e308).reason,"bound_arithmetic_overflow")
+    def test_bound_overflow(self): self.assertEqual(assess(interval_duration_ns=2**53,acceleration_bound_rad_s2=1e308).reason,"bound_arithmetic_overflow")
     def test_missing_acceleration(self): self.assertIsNone(assess(acceleration_bound_rad_s2=None,jerk_bound_rad_s3=2.0).acceleration_only_error_bound_rad_s)
     def test_missing_jerk(self): self.assertIsNone(assess(jerk_bound_rad_s3=None).jerk_only_error_bound_rad_s)
     def test_one_second(self): self.assertAlmostEqual(assess(interval_duration_ns=1_000_000_000).acceleration_only_error_bound_rad_s,1.0)
