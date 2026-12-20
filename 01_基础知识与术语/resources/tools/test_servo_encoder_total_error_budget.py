@@ -233,7 +233,7 @@ class TotalErrorBudgetTests(unittest.TestCase):
         self.assertEqual(result.status, "INDETERMINATE")
 
     def test_huge_acceleration_bound_overflow_is_indeterminate(self):
-        result = self.assess(max_abs_acceleration_rad_s2=1e308)
+        result = self.assess(common_time=2**53 - 1, max_abs_acceleration_rad_s2=1e308)
         self.assertEqual(result.reason, "total_error_bound_arithmetic_overflow")
 
 
