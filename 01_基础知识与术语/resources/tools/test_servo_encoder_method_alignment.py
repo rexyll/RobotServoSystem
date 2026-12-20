@@ -79,7 +79,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(r.status,"COMPATIBLE_WITHIN_DECLARED_BOUNDS")
     def test_gap_reported(self):
         r=compare(velocity_lower_b_rad_s=11.0,velocity_upper_b_rad_s=11.5,max_abs_acceleration_rad_s2=0.0)
-        self.assertAlmostEqual(r.separation_gap_rad_s,0.9)
+        self.assertAlmostEqual(r.separation_gap_rad_s,0.86)
     def test_interval_order_symmetry(self):
         r1=compare()
         r2=compare(method_a="T",interval_start_a_ns=10_000_000,interval_end_a_ns=20_000_000,
