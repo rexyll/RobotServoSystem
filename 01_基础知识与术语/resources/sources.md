@@ -2226,3 +2226,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1419 — Park et al., Study on Compensation Method of Encoder Pulse Errors for Permanent Magnet Synchronous Motor Control.** Mathematics, 2024, 12(19), 3019. https://doi.org/10.3390/math12193019。出版日期：2024-09-27；访问日期：2026-12-20。用于 M/T 方法高低速优势及切换点速度估计误差背景；不移植 Hall 传感器错误补偿和控制模式切换。摘要归档：resources/references/servo-encoder-method-alignment-56-472.md。
 - **SRC-01-1420 — Huang, Chou and Zhang, A high-performance angular speed measurement method based on adaptive hysteresis switching techniques.** Mechanical Systems and Signal Processing, 64–65, 2015, pp. 282–295. https://doi.org/10.1016/j.ymssp.2015.03.025。出版日期：2015-12；访问日期：2026-12-20。用于滞环切换降低估速方法切换抖动/波动的研究背景；论文阈值不作为通用伺服参数。摘要归档：同上。
 - **SRC-01-1421 — Vazquez-Gutierrez, O'Sullivan and Kavanagh, Study of the impact of the incremental optical encoder sensor on the dynamic performance of velocity servosystems.** The Journal of Engineering, 2019, Issue 17, pp. 3807–3811. https://doi.org/10.1049/joe.2018.8255。首次发表：2019-05-30；访问日期：2026-12-20。用于脉冲计数/边沿周期估速的不同动态延迟与传递特征背景；不将特定模型推广成通用函数。摘要归档：同上。
+
+
+## 56.473 新增来源（2026-12-20）
+- **SRC-01-1422 — Huang, Chou and Zhang, A high-performance angular speed measurement method based on adaptive hysteresis switching techniques.** Mechanical Systems and Signal Processing, 64–65, 2015, pp. 282–295. https://doi.org/10.1016/j.ymssp.2015.03.025。访问日期：2026-12-20。用于 M/T 测速方法适用区间及滞环切换研究背景；不复用论文实验阈值。摘要归档：resources/references/servo-encoder-hysteresis-56-473.md。
+- **SRC-01-1423 — Incremental Encoder Speed Acquisition Using an STM32 Microcontroller and NI ELVIS.** Sensors, 22(14), 5127, 2022. https://doi.org/10.3390/s22145127。访问日期：2026-12-20。用于 M/T 方法高低速特点与组合估速背景；不推广论文硬件和采样参数。摘要归档：同上。
+- **SRC-01-1424 — On Speed Estimation from Incremental Encoders with Tunable Error Bounds.** IFAC-PapersOnLine, 54(14), 2021, pp. 179–184. https://doi.org/10.1016/j.ifacol.2021.10.349。访问日期：2026-12-20。用于切换式速度估计和可调误差界的研究背景；本专题不声称复现论文误差保证。摘要归档：同上。
