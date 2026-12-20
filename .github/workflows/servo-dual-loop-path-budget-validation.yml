@@ -1,0 +1,33 @@
+name: Servo dual-loop feedback path budget validation
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '01_基础知识与术语/resources/tools/servo_dual_loop_path_budget.py'
+      - '01_基础知识与术语/resources/tools/test_servo_dual_loop_path_budget.py'
+      - '.github/workflows/servo-dual-loop-path-budget-validation.yml'
+  pull_request:
+    paths:
+      - '01_基础知识与术语/resources/tools/servo_dual_loop_path_budget.py'
+      - '01_基础知识与术语/resources/tools/test_servo_dual_loop_path_budget.py'
+      - '.github/workflows/servo-dual-loop-path-budget-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dual-loop-path-budget:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Compile dual-loop path budget model and tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m py_compile servo_dual_loop_path_budget.py test_servo_dual_loop_path_budget.py
+      - name: Run synthetic dual-loop path budget tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -W error::ResourceWarning -m unittest -v test_servo_dual_loop_path_budget.py
