@@ -2237,3 +2237,7 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 ## 56.474 新增来源（2026-12-20）
 - **SRC-01-1425 — Kavanagh, R. C., Performance analysis and compensation of M/T-type digital tachometers.** IEEE Transactions on Instrumentation and Measurement, 50(4), 965–970, 2001. https://doi.org/10.1109/19.948308。访问日期：2026-12-20。用于说明实际编码器边沿非理想性可引入偏置和均方误差，不能把理想计数/计时量化界当成整机测量精度保证。摘要归档：resources/references/servo-encoder-error-budget-56-474.md。
 - **SRC-01-1426 — Anuchin, A., Dianov, A. and Briz, F., Synchronous constant elapsed time speed estimation using incremental encoders.** IEEE/ASME Transactions on Mechatronics, 24(4), 1893–1901, 2019. https://doi.org/10.1109/TMECH.2019.2928950。访问日期：2026-12-20。用于事件驱动 CET 估速的异步抖动问题与同步、按需读取方案背景；本专题不复现其算法。摘要归档：同上。
+
+
+## 56.475 来源复用登记（2026-12-20）
+- 本专题复用 **SRC-01-1416 至 SRC-01-1418**（M/T 区间平均速度与动态代表性上界）、**SRC-01-1420**（滞环与估速动态特性）、**SRC-01-1423 至 SRC-01-1426**（M/T 量化界、误差界、编码器非理想与同步时间测量）。不新增外部来源编号；专题用途和限制摘要归档于 resources/references/servo-encoder-total-error-budget-56-475.md。

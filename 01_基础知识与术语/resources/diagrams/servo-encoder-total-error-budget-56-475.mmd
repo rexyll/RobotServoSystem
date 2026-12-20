@@ -1,0 +1,18 @@
+flowchart TD
+    A[56.470 M/T VelocityEstimate] --> B[56.474 量化误差界 EQ]
+    A --> C[测量区间 t0 到 t1]
+    D[共同目标时刻 tr ± ut] --> E[两端点计算 D]
+    C --> E
+    E --> F[取 Dmax]
+    G[全跨度加速度上界 A] --> H[动态 allowance ED = A × Dmax]
+    F --> H
+    B --> I[总误差界 Etotal = EQ + ED]
+    H --> I
+    I --> J{Etotal ≤ Btotal?}
+    J -- 是 --> K[WITHIN_TOTAL_BUDGET]
+    J -- 否 --> L[OVER_TOTAL_BUDGET]
+    M[时间/时钟/版本/方向不匹配] --> N[INDETERMINATE]
+    K --> O[离线候选准入结果]
+    L --> O
+    N --> O
+    O --> P[不执行 M/T 比较、融合或反馈切换]
