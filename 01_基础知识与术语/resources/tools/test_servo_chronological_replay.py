@@ -183,7 +183,7 @@ class ReplayInputValidationTests(unittest.TestCase):
         self.assertEqual(self.assess(current_timestamp_ns=True).reason, "invalid_current_timestamp")
 
     def test_current_time_before_initial_state_is_rejected(self):
-        self.assertEqual(self.assess(current_timestamp_ns=0).reason, "current_time_before_initial_state")
+        self.assertEqual(self.assess(initial_timestamp_ns=1, current_timestamp_ns=0).reason, "current_time_before_initial_state")
 
     def test_non_finite_initial_position_is_rejected(self):
         self.assertEqual(self.assess(initial_position=math.inf).reason, "invalid_initial_position")
