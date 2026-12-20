@@ -13,7 +13,7 @@ class Tests(unittest.TestCase):
     def test_positive_flank(self):
         r=run(); self.assertTrue(r.accepted); self.assertAlmostEqual(r.elastic_min,0.01)
     def test_negative_flank(self):
-        r=run(engaged_direction=-1,residual=-0.02); self.assertTrue(r.accepted); self.assertLess(r.backlash_max,0)
+        r=run(engaged_direction=-1,residual=-0.02,torque_min=-1,torque_max=-1); self.assertTrue(r.accepted); self.assertLess(r.backlash_max,0)
     def test_unknown_flank(self):
         r=run(engaged_direction=0); self.assertEqual((r.backlash_min,r.backlash_max),(-0.01,0.01))
     def test_torque_crosses_zero(self):
