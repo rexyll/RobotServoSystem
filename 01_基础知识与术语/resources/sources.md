@@ -2127,3 +2127,10 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1365 — Texas Instruments, Interface to Sin/Cos Encoders With High-Resolution Position Interpolation, TIDA-00176 Rev. B.** https://www.ti.com/lit/ug/tidua05b/tidua05b.pdf。访问日期：2026-12-20。用于低通滤波群延迟、模拟相位滞后、比较器迟滞与传播延迟的信号链机理；其中延迟数值仅适用于 TI 特定参考设计。摘要归档：resources/references/servo-feedback-latency-56-457.md。
 - **SRC-01-1366 — maxon, EPOS4 Application Notes, CCMC rel9611.** https://www.maxongroup.com/medias/sys_master/root/8884071235614/EPOS4-Application-Notes-Collection-En.pdf。访问日期：2026-12-20。用于具体伺服产品的嵌套控制环、速度估计低通滤波/观测器与 transport delay 架构说明；产品延迟数据不可泛化。摘要归档：同上。
 - **SRC-01-1367 — IEEE Robotics and Automation Society, RAS University, Sensors and Sensing.** https://www.ieee-ras.org/ras-university/?ras_page=docs%2Fchap2_sensing%2Fsensors-and-sensing.html。访问日期：2026-12-20。用于区分 sample rate、bandwidth、latency，并说明移动平均滤波的群延迟与噪声/带宽折衷。摘要归档：同上。
+
+ 
+## 56.458 新增来源（2026-12-20）
+- **SRC-01-1368 — Texas Instruments, Real-Time Control Reference Guide (October 2021).** https://www.ti.com/lit/eb/slyy211/slyy211.pdf。访问日期：2026-12-20；相关位置为系统稳定性、纯延迟与相位裕度，印刷页 12–15。用于相位裕度定义、纯延迟 e^(-sT) 的单位幅值与 -omega*T 相位滞后，以及延迟对性能/稳定性的影响。摘要归档：resources/references/servo-feedback-delay-phase-margin-56-458.md。
+- **SRC-01-1369 — Texas Instruments, Dual-Axis Motor Control Using FCL and SFRA On a Single C2000 MCU, SPRACO3 (October 2019).** https://www.ti.com/lit/an/spraco3/spraco3.pdf。访问日期：2026-12-20；相关位置为第 4 节 PWM Update Latency for Dual Motor，印刷页 5–7。用于采样至 PWM 更新延迟、sample-and-hold/transport delay 对高带宽电机电流环的影响；文中微秒级数值不作为通用标准。摘要归档：同上。
+- **SRC-01-1370 — imperix, Discrete control delay identification, PN142.** https://imperix.com/doc/help/discrete-control-delay。原始发布日期：2021-03-29；页面更新：2026-05-01；访问日期：2026-12-20。用于区分 sensing/control/modulator/switching delay 和采样至 PWM 更新延迟组成；产品数据不泛化。摘要归档：同上。
+- **SRC-01-1371 — University of Michigan, Control Tutorials for MATLAB and Simulink, Frequency Domain Methods for Controller Design.** https://ctms.engin.umich.edu/CTMS/index.php?example=Introduction&section=ControlFrequency。访问日期：2026-12-20。用于 phase margin 与 delay margin 的经典关系和纯延迟在增益交越处增加相位滞后的教学背景。摘要归档：同上。

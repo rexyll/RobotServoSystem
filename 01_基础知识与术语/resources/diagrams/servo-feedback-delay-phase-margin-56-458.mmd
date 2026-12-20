@@ -1,0 +1,12 @@
+flowchart TD
+    A["基准开环频响 / PM_base / f_gc"] --> B["声明增量纯延迟 T_nominal"]
+    B --> C["延迟变化上界 ΔT"]
+    C --> D["T_upper = T_nominal + ΔT"]
+    D --> E["相位损失 = 360 · f_gc · T"]
+    E --> F["PM_remaining = PM_base - phase_loss"]
+    F --> G{"保守 PM ≥ PM_min ?"}
+    G -->|是| H["WITHIN_DECLARED_PHASE_BUDGET"]
+    G -->|否| I["PHASE_MARGIN_BUDGET_EXCEEDED"]
+    B --> J["可选：v_sample / a / T"]
+    J --> K["Δq = vT + 0.5aT²；Δv = aT"]
+    K --> L["常加速度局部误差估计"]
