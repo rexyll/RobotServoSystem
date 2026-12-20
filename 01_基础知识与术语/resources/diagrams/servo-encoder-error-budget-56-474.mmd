@@ -1,0 +1,12 @@
+flowchart TD
+    A[既有 M/T VelocityEstimate] --> B{estimate accepted 且元数据有效?}
+    B -- 否 --> I[INDETERMINATE / eligible=None]
+    B -- 是 --> C[读取点估计与速度区间]
+    C --> D[EQ = max(点估计到两侧端点距离)]
+    D --> E{EQ ≤ 调用方量化预算 BQ?}
+    E -- 是 --> F[WITHIN_BUDGET / eligible=True]
+    E -- 否 --> G[OVER_BUDGET / eligible=False]
+    F --> H[可作为 56.473 候选资格输入]
+    G --> H
+    I --> H
+    H --> J[不执行融合或 M/T 状态切换]

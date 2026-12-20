@@ -2232,3 +2232,8 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1422 — Huang, Chou and Zhang, A high-performance angular speed measurement method based on adaptive hysteresis switching techniques.** Mechanical Systems and Signal Processing, 64–65, 2015, pp. 282–295. https://doi.org/10.1016/j.ymssp.2015.03.025。访问日期：2026-12-20。用于 M/T 测速方法适用区间及滞环切换研究背景；不复用论文实验阈值。摘要归档：resources/references/servo-encoder-hysteresis-56-473.md。
 - **SRC-01-1423 — Incremental Encoder Speed Acquisition Using an STM32 Microcontroller and NI ELVIS.** Sensors, 22(14), 5127, 2022. https://doi.org/10.3390/s22145127。访问日期：2026-12-20。用于 M/T 方法高低速特点与组合估速背景；不推广论文硬件和采样参数。摘要归档：同上。
 - **SRC-01-1424 — On Speed Estimation from Incremental Encoders with Tunable Error Bounds.** IFAC-PapersOnLine, 54(14), 2021, pp. 179–184. https://doi.org/10.1016/j.ifacol.2021.10.349。访问日期：2026-12-20。用于切换式速度估计和可调误差界的研究背景；本专题不声称复现论文误差保证。摘要归档：同上。
+
+
+## 56.474 新增来源（2026-12-20）
+- **SRC-01-1425 — Kavanagh, R. C., Performance analysis and compensation of M/T-type digital tachometers.** IEEE Transactions on Instrumentation and Measurement, 50(4), 965–970, 2001. https://doi.org/10.1109/19.948308。访问日期：2026-12-20。用于说明实际编码器边沿非理想性可引入偏置和均方误差，不能把理想计数/计时量化界当成整机测量精度保证。摘要归档：resources/references/servo-encoder-error-budget-56-474.md。
+- **SRC-01-1426 — Anuchin, A., Dianov, A. and Briz, F., Synchronous constant elapsed time speed estimation using incremental encoders.** IEEE/ASME Transactions on Mechatronics, 24(4), 1893–1901, 2019. https://doi.org/10.1109/TMECH.2019.2928950。访问日期：2026-12-20。用于事件驱动 CET 估速的异步抖动问题与同步、按需读取方案背景；本专题不复现其算法。摘要归档：同上。
