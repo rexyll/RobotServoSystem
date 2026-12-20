@@ -1,0 +1,13 @@
+flowchart TD
+ A["M 法估计区间 + T 法估计区间"] --> B["校验 clock / alignment revision / 正方向"]
+ B -->|一致| C["选定共同参考时刻 tr"]
+ B -->|不一致| X["INDETERMINATE"]
+ C --> D["按各自测量区间计算平均时间距离 D"]
+ D --> E["乘以声明的全跨度加速度上界 A"]
+ E --> F["扩展两路速度不确定区间"]
+ F --> G{"共同时间区间是否相交？"}
+ G -->|是| H["COMPATIBLE_WITHIN_DECLARED_BOUNDS"]
+ G -->|否| I["DISJOINT + 区间间隔"]
+ H --> J["只记录离线相容性；不融合/切换"]
+ I --> J
+ X --> J
