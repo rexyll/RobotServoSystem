@@ -2241,3 +2241,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 ## 56.475 来源复用登记（2026-12-20）
 - 本专题复用 **SRC-01-1416 至 SRC-01-1418**（M/T 区间平均速度与动态代表性上界）、**SRC-01-1420**（滞环与估速动态特性）、**SRC-01-1423 至 SRC-01-1426**（M/T 量化界、误差界、编码器非理想与同步时间测量）。不新增外部来源编号；专题用途和限制摘要归档于 resources/references/servo-encoder-total-error-budget-56-475.md。
+
+
+## 56.476 新增来源（2026-12-20）
+- **SRC-01-1427 — Vazquez-Gutierrez, Y., O'Sullivan, D. L. and Kavanagh, R. C., Evaluation of three optical-encoder-based speed estimation methods for motion control.** The Journal of Engineering, 2019, Issue 17, pp. 4069–4073. First published 2019-04-30. https://doi.org/10.1049/joe.2018.8058。访问日期：2026-12-20。用于脉冲计数/边沿周期估速适用区间、正交编码器方向识别与速度估计方法背景；不把论文闭环试验结果泛化为本模型性能。
+- **SRC-01-1428 — Sensoray, Introduction to Incremental Encoders.** Technical application note. https://www.sensoray.com/support/appnotes/encoders.htm。访问日期：2026-12-20。用于 A/B 正交相位关系、上/下计数方向与计数差除以时间得到区间平均速度的基础接口背景；不作为硬件解码器时序规范。
+- 本专题同时复用 **SRC-01-1423 — Pop (2022), Incremental Encoder Speed Acquisition Using an STM32 Microcontroller and NI ELVIS**，特别是反转时索引对称处理与 Gray-code 非法状态转移检测背景；具体 MCU 实现不推广为通用规范。
