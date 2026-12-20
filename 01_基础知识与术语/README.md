@@ -2615,9 +2615,10 @@
 - 不修改冻结 Taskplan.md、生产 checkpoint lock 或 TPM witness 协议；01.01 仍进行中，01.02 未启动。
 
 
-## 56.480 RS-422 差分编码器接口电气相容性
-- 新增差分幅值与噪声/偏移最坏区间、共模与地电位差区间、接收器引脚保守包络的离线模型；六项约束分别输出 margin 和 PASS/FAIL。
-- 驱动器 VOD 必须是实际总负载下的数据手册保证值；不从标称终端电阻推算线缆衰减，不混用不同器件典型值。
-- 新增 34 项合成测试、专题报告、Mermaid 图、来源摘要 SRC-01-1437 至 SRC-01-1439 与独立 workflow。
-- 本地 Linux 容器：py_compile 成功，34/34 unittest 通过；GitHub Actions 运行尚未取得可核验结果，安全审计与 FRACAS/Taxonomy 全矩阵仍待验收。
-- 仅限合成数据和隔离软件模型；不构成真实接口电气兼容、信号完整性或实机验证。
+
+## 56.480 最终验收与关闭（2026-12-20）
+- 专题 CI Run [50591894010](https://github.com/rexyll/RobotServoSystem/actions/runs/50591894010)：completed/success；Ubuntu 26.04 / Python 3.15.3，py_compile 成功、34/34 tests，8/8 steps。
+- 首轮 Run [50591873641](https://github.com/rexyll/RobotServoSystem/actions/runs/50591873641) 仅 1 项夹具断言失败：共模下界测试输入未实际越界；将 `ground_offset_min_mv` 从 -9000 调整为 -9500 mV，模型逻辑未变，修正后 34/34 通过。
+- 安全时序审计 Run [50591955150](https://github.com/rexyll/RobotServoSystem/actions/runs/50591955150)：completed/success，2/2 jobs（test 与 collector-integration-smoke）全部成功。
+- FRACAS/Taxonomy Run [50591894111](https://github.com/rexyll/RobotServoSystem/actions/runs/50591894111)：完整分页 131/131 jobs 全部 success，主 validate 88/88 steps success；Windows、Ubuntu、macOS 合成伺服观察 jobs 全部成功。
+- 56.480 正式关闭；验收仅覆盖来源核对、区间算术模型、合成数据和软件级回归，不代表真实差分链路电气兼容、信号完整性、EMC、误码率、实机或功能安全验证。

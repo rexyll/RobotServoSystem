@@ -9,7 +9,7 @@
 ## SRC-01-1438 — Texas Instruments, AM26C32 Quadruple Differential Line Receiver, datasheet Rev. M
 - 官方 PDF：https://www.ti.com/lit/ds/symlink/am26c32.pdf
 - 修订：SLLS104M，2023-10 修订。
-- 相关内容：§5.1、§5.3、§5.6；共模工作范围 −7 V 至 +7 V；差分输入阈值在该共模范围内为 ±200 mV；差分输入绝对最大额定 ±14 V；A/B 输入引脚绝对范围 −11 V 至 +14 V。
+- 相关内容：§5.1、§5.3、§5.6；推荐共模输入工作范围 V_IC 为 −7 V 至 +7 V；在该共模范围内，差分高阈值 V_IT+ 最大 +0.2 V、差分低阈值 V_IT− 最小 −0.2 V；差分输入绝对最大额定 ±14 V；A/B 输入引脚绝对范围 −11 V 至 +14 V。
 - 使用边界：不同器件变体、温度等级和条件应核对相应数据表表格；绝对最大额定不是推荐工作条件。
 
 ## SRC-01-1439 — Texas Instruments, AN-457: High Speed, Low Skew RS-422 Drivers and Receivers Solve Critical System Timing Problems
