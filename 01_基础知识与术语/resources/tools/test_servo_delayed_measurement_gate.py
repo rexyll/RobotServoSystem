@@ -56,7 +56,17 @@ class DelayedMeasurementDecisionTests(unittest.TestCase):
         self.assertAlmostEqual(result.applied_residual_gate, 0.4)
 
     def test_residual_at_gate_boundary_is_accepted(self):
-        self.assertTrue(self.assess(measured_position=12.4).accepted)
+        history = (
+            StateHistoryEntry(1_000_000, 10.0, 0.25),
+            StateHistoryEntry(2_000_000, 12.0, 0.25),
+            StateHistoryEntry(3_000_000, 14.0, 0.4),
+        )
+        result = self.assess(
+            measured_position=12.375,
+            measurement_error_bound=0.125,
+            history=history,
+        )
+        self.assertTrue(result.accepted)
 
     def test_residual_above_gate_is_rejected(self):
         result = self.assess(measured_position=12.400001)
@@ -87,7 +97,7 @@ class DelayedMeasurementDecisionTests(unittest.TestCase):
         self.assertFalse(result.replay_required)
 
     def test_future_epoch_waits_for_estimator(self):
-        result = self.assess(measurement_timestamp_ns=4_000_000)
+        result = self.assess(measurement_timestamp_ns=4_000_000, arrival_timestamp_ns=4_500_000)
         self.assertEqual(result.status, "WAIT_FOR_ESTIMATOR_TIME")
         self.assertFalse(result.accepted)
 
