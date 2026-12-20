@@ -76,7 +76,7 @@ def _valid_label(value):
 def _rms(values):
     if not values:
         return 0.0
-    return math.sqrt(sum(value * value for value in values) / len(values))
+    return math.hypot(*values) / math.sqrt(len(values))
 
 
 def _invalid(reason):

@@ -141,6 +141,25 @@ class DualEncoderDynamicResidualTests(unittest.TestCase):
         result = self.assess(samples=samples, zero_offset=0.25)
         self.assertEqual(result.position_residuals, (0.0, 0.0, 0.0))
 
+    def test_acceleration_residual_budget_exceeded(self):
+        residuals = (0.0, 0.0, 0.2, 0.8)
+        samples = tuple(
+            AlignedEncoderPair(
+                sample.timestamp_ns,
+                sample.motor_position,
+                sample.load_position + residuals[index],
+            )
+            for index, sample in enumerate(self.samples)
+        )
+        result = self.assess(
+            samples=samples,
+            position_residual_limit=1.0,
+            velocity_residual_limit=1.0,
+            acceleration_residual_limit=0.1,
+        )
+        self.assertFalse(result.accepted)
+        self.assertIn("acceleration_residual_budget_exceeded", result.violations)
+
     def test_reversal_indices_are_detected_from_motor_derived_velocity(self):
         samples = (
             AlignedEncoderPair(0, 0.0, 0.0),
