@@ -1,0 +1,35 @@
+name: Servo replay checkpoint codec validation
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '01_基础知识与术语/resources/tools/servo_checkpointed_replay.py'
+      - '01_基础知识与术语/resources/tools/servo_replay_checkpoint_codec.py'
+      - '01_基础知识与术语/resources/tools/test_servo_replay_checkpoint_codec.py'
+      - '.github/workflows/servo-replay-checkpoint-codec-validation.yml'
+  pull_request:
+    paths:
+      - '01_基础知识与术语/resources/tools/servo_checkpointed_replay.py'
+      - '01_基础知识与术语/resources/tools/servo_replay_checkpoint_codec.py'
+      - '01_基础知识与术语/resources/tools/test_servo_replay_checkpoint_codec.py'
+      - '.github/workflows/servo-replay-checkpoint-codec-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay-checkpoint-codec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Compile replay models and codec tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -m py_compile servo_chronological_replay.py servo_checkpointed_replay.py servo_replay_checkpoint_codec.py test_servo_replay_checkpoint_codec.py
+      - name: Run synthetic checkpoint codec tests
+        working-directory: 01_基础知识与术语/resources/tools
+        run: python -W error::ResourceWarning -m unittest -v test_servo_replay_checkpoint_codec.py

@@ -1,0 +1,16 @@
+flowchart TD
+    A["56.462 内存态 checkpoint 列表"] --> B["校验模型 ID、增益、基准、K 和快照计划"]
+    B --> C["生成固定 schema v1 payload"]
+    C --> D["浮点值转 canonical float.hex"]
+    D --> E["canonical JSON：sorted keys / compact / no NaN"]
+    E --> F["SHA-256(payload bytes)"]
+    F --> G["输出 envelope bytes"]
+    G --> H["严格 UTF-8 / JSON 解码"]
+    H --> I["拒绝重复键、未知字段、非 JSON 常量和超限包"]
+    I --> J["验证 envelope canonical bytes / payload digest / schema / model"]
+    J --> K["验证每个 checkpoint state digest 和元数据"]
+    K --> L{"全部兼容且完整？"}
+    L -->|是| M["返回 ReplayCheckpoint tuple"]
+    L -->|否| N["拒绝恢复：不自动迁移"]
+    M --> O["交给 56.462 离线增量重放"]
+    O --> P["不写文件、不调用生产 checkpoint/TPM"]
