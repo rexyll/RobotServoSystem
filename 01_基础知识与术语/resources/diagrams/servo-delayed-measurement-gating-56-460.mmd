@@ -1,0 +1,20 @@
+flowchart TD
+    A["收到测量包：source / seq / t_measure / t_arrival"] --> B["校验时间戳、来源序列和历史缓冲"]
+    B --> C{"t_measure > t_arrival?"}
+    C -->|是| X["INDETERMINATE"]
+    C -->|否| D{"重复包?"}
+    D -->|是| Y["REJECT_DUPLICATE"]
+    D -->|否| E{"t_measure > t_estimator?"}
+    E -->|是| F["WAIT_FOR_ESTIMATOR_TIME"]
+    E -->|否| G{"处于保留历史窗口?"}
+    G -->|否| H["REJECT_OUTSIDE_HISTORY"]
+    G -->|是| I{"存在精确历史 checkpoint?"}
+    I -->|否| J["INDETERMINATE：不擅自插值"]
+    I -->|是| K["计算绝对残差与确定性 gate"]
+    K --> L{"abs(residual) ≤ gate?"}
+    L -->|否| M["REJECT_RESIDUAL_GATE"]
+    L -->|是| N{"t_measure = t_estimator?"}
+    N -->|是| O["ACCEPT_IN_SEQUENCE"]
+    N -->|否| P["ACCEPT_FOR_RETRO_REPLAY"]
+    P --> Q["调用具体估计器按历史输入/测量顺序重放"]
+    Q --> R["本模块不执行状态校正、不产生控制输出"]
