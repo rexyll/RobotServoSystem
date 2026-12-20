@@ -36,7 +36,7 @@ def incremental_quadrature_counts_per_revolution(line_cycles_per_revolution, dec
         raise ValueError("line_cycles_per_revolution_must_be_integer")
     if line_cycles_per_revolution <= 0 or line_cycles_per_revolution > (2**53):
         raise ValueError("line_cycles_per_revolution_out_of_range")
-    if isinstance(decode_multiplier, bool) or decode_multiplier not in (1, 2, 4):
+    if isinstance(decode_multiplier, bool) or not isinstance(decode_multiplier, int) or decode_multiplier not in (1, 2, 4):
         raise ValueError("decode_multiplier_must_be_1_2_or_4")
     result = line_cycles_per_revolution * decode_multiplier
     if result > 2**53:
@@ -117,7 +117,7 @@ def assess_dual_encoder_quantization(
             return _invalid(reason)
     if not _finite(gear_ratio_motor_per_load) or gear_ratio_motor_per_load <= 0:
         return _invalid("invalid_gear_ratio")
-    if isinstance(sample_period_ns, bool) or not isinstance(sample_period_ns, int) or sample_period_ns <= 0:
+    if isinstance(sample_period_ns, bool) or not isinstance(sample_period_ns, int) or sample_period_ns <= 0 or sample_period_ns > 2**53:
         return _invalid("invalid_sample_period")
     for value, reason in (
         (motor_reference_clock_id, "invalid_motor_reference_clock_id"),

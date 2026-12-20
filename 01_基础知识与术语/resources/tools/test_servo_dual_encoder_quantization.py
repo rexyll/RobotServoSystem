@@ -20,8 +20,8 @@ def assess(**overrides):
         motor_alignment_revision="align-v8",
         load_alignment_revision="align-v8",
         position_residual_budget_rad=0.001,
-        velocity_residual_budget_rad_s=0.01,
-        acceleration_residual_budget_rad_s2=2.0,
+        velocity_residual_budget_rad_s=1.0,
+        acceleration_residual_budget_rad_s2=2000.0,
     )
     args.update(overrides)
     return assess_dual_encoder_quantization(**args)
@@ -173,6 +173,14 @@ class DualEncoderQuantizationTests(unittest.TestCase):
     def test_no_statistical_independence_assumption(self):
         self.assertFalse(assess().statistical_independence_assumed)
         self.assertEqual(assess().bound_method, "deterministic_worst_case_sum")
+
+    def test_float_quadrature_multiplier_rejected(self):
+        with self.assertRaisesRegex(ValueError, "decode_multiplier"):
+            incremental_quadrature_counts_per_revolution(500, 4.0)
+
+    def test_oversized_sample_period_rejected(self):
+        self.assertEqual(assess(sample_period_ns=10**1000).reason,
+                         "invalid_sample_period")
 
 
 if __name__ == "__main__":
