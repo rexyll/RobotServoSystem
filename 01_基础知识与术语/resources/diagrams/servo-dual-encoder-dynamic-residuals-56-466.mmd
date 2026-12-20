@@ -1,0 +1,17 @@
+flowchart TD
+    A["同一 reference clock/alignment revision 的双编码器样本序列"] --> B["校验严格递增时间戳、单位、坐标系、传动比"]
+    B --> C["按方向/传动比/零位换算电机侧负载位置"]
+    C --> D["位置残差 r_q[k]"]
+    D --> E["使用真实 dt 计算两路区间速度"]
+    E --> F["速度残差 r_v[k]"]
+    F --> G["用相邻区间中点时间差计算加速度残差 r_a[k]"]
+    E --> H["电机侧等效速度死区判方向"]
+    H --> I["标记正负方向转换后的样本索引"]
+    I --> J["提取换向点位置残差峰值"]
+    G --> K["分别检查位置/速度/加速度阈值"]
+    J --> K
+    K --> L{"是否全部在声明预算内？"}
+    L -->|是| M["WITHIN_DECLARED_DYNAMIC_CONSISTENCY_BOUNDS"]
+    L -->|否| N["DYNAMIC_ENCODER_DISAGREEMENT"]
+    M --> O["只报告诊断特征，不识别故障原因、不切换反馈"]
+    N --> O
