@@ -1,0 +1,16 @@
+flowchart TD
+    A[A/B 采样状态序列] --> B{时间与状态输入有效?}
+    B -- 否 --> X[INDETERMINATE]
+    B -- 是 --> C{当前状态与上一状态相同?}
+    C -- 是 --> D[NO_CHANGE 不计数 不刷新边沿时间]
+    C -- 否 --> E{是否只改变 1 bit?}
+    E -- 是 --> F[按 positive Gray cycle 输出 +1 或 -1]
+    E -- 否 --> G[AMBIGUOUS_TWO_BIT_TRANSITION]
+    G --> H[记录连续性断点 epoch+1]
+    H --> I[当前状态作为新局部基准 count=0]
+    D --> J[保持当前 epoch]
+    F --> J
+    I --> K[后续合法边沿仅在新 epoch 局部累计]
+    J --> L[输出分类与局部计数]
+    K --> L
+    L --> M[不跨 epoch 拼接速度/位置]
