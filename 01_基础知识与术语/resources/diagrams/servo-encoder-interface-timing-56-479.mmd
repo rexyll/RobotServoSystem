@@ -1,0 +1,16 @@
+flowchart TD
+    A[线周期 L 与最大转速 nmax] --> B[Cycle rate = L nmax / 60]
+    B --> C[Quadrature edge rate = 4 × cycle rate]
+    B --> D[Cycle period]
+    D --> E[最小高/低脉宽 = period × duty bounds]
+    D --> F[最小 A/B 相位时间 = period × phase min]
+    G[最大相对通道 skew] --> H[usable phase = phase time - skew]
+    F --> H
+    I[接收端频率/脉宽/相位要求] --> J[逐项计算 margin]
+    C --> J
+    E --> J
+    H --> J
+    J --> K{全部 margin 满足?}
+    K -- 是 --> L[COMPATIBLE]
+    K -- 否 --> M[INCOMPATIBLE]
+    N[输入参数或规格无效] --> O[INDETERMINATE]

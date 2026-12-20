@@ -2259,3 +2259,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1432 — National Instruments, 7344/7334 Motion Control Hardware User Manual.** 2001 Edition, Part Number 322504C-01, Section “Encoder Signals”, pp. 5-6–5-7. https://neurophysics.ucsd.edu/Manuals/National%20Instruments/Motion%20Control%207344_7334%20Hardware%20Manual.pdf。访问日期：2026-12-20。用于 A/B 相差 90°、每个线周期四个 quadrature count，以及线数与速度决定计数频率的基础说明；不是现代硬件性能指标。
 - **SRC-01-1433 — Celera Motion / MicroE Systems, Mercury II 5000 Series Encoders Datasheet.** DS-1003, REV181221, pp. 8–9. https://www.celeramotion.com/optical-sensors-optical-encoders/wp-content/uploads/sites/2/2019/03/Data_Sheet-Mercury_II_MII5000.pdf。访问日期：2026-12-20。用于产品规格可直接给出 maximum quadrature state changes per second 与 reciprocal dwell/edge-separation 的实例；不将该型号参数作为通用能力值。
 - 本专题复用 **SRC-01-1429 — Microchip AN2434** 的一个 quadrature cycle 四个 counts 定义；不复用其 MCU 解码实现。
+
+
+## 56.479 新增来源（2026-12-20）
+- **SRC-01-1434 — TDS Precision Products, Data Sheet for Angle Sensors, Optical Incremental Encoder Series SPF.** Issue date 2023-06-10, p. 5. https://www.tds-pp.com/fileadmin/user_upload/Bilder_Produkte/Drehgeber/Inkremental_Drehgeber/DS_SPF_en.pdf。访问日期：2026-12-20。用于说明编码器数据表可能分别给出 symmetry（占空比/高低宽度）和 quadrature phase 的最小/典型/最大电气角度；本专题只将这些值作为输入参数，不移植具体产品指标。
+- **SRC-01-1435 — LS ELECTRIC, XGF-M32E User Manual, Chapter 2 Specifications, §2.2.4 Encoder Input Specification.** https://www.ls-electric.com/upload/customer/download/8cabf83e-f983-4f98-b01f-4e142afa099d/User%20manual_XGF-M32E_Eng_V1.0.pdf。访问日期：2026-12-20。用于接收端最小周期、高/低脉宽及 A/B 相位时间要求示例；具体数值仅属该模块规格。
+- **SRC-01-1436 — Parker Compumotor, 4400 Series User Guide, §3.1.3 Encoder Input Specifications.** https://www.parkermotion.com/manuals/4400/4400_ug.pdf。访问日期：2026-12-20。用于接收端最大 quadrature edge rate 与 line rate 可分别定义的产品实例；不把该设备频率上限推广为通用值。
