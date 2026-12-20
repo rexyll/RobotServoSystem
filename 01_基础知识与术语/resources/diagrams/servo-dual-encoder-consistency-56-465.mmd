@@ -1,0 +1,16 @@
+flowchart TD
+    A["电机侧样本 + 负载侧样本"] --> B["检查相同 reference clock / alignment revision"]
+    B --> C["检查相同 measurement timestamp / expected aligned time"]
+    C --> D["检查角度单位、坐标框架、方向和传动比"]
+    D --> E["构造电机位置、传动比、零偏和负载位置区间"]
+    E --> F["theta_m_to_l = s * theta_m / N + b"]
+    F --> G["精确端点传播得到预测负载区间"]
+    G --> H["残差区间 = load interval - predicted interval"]
+    H --> I{"残差区间是否与机械允许带相交？"}
+    I -->|否| J["DUAL_ENCODER_DISAGREEMENT"]
+    I -->|是| K["WITHIN_DECLARED_CONSISTENCY_BAND"]
+    H --> L{"残差不确定度是否超预算？"}
+    L -->|是| M["INDETERMINATE / uncertainty budget exceeded"]
+    J --> N["不判断哪路正确、不自动切换"]
+    K --> N
+    M --> N
