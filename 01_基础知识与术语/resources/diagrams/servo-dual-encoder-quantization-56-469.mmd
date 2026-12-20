@@ -1,0 +1,16 @@
+flowchart TD
+ A["确认编码器输出语义：line cycles / x4 counts / absolute counts"] --> B["得到有效 counts per revolution"]
+ B --> C["按传动比折算 motor-side LSB 到负载坐标"]
+ B --> D["计算 load-side angle LSB"]
+ C --> E["位置残差量化界：确定性相加"]
+ D --> E
+ E --> F["固定周期一阶差分：速度界 2E/T"]
+ F --> G["中心二阶差分：加速度界 4E/T²"]
+ G --> H["与调用方声明的三个量化预算比较"]
+ H --> I{"全部在预算内？"}
+ I -->|是| J["WITHIN_DECLARED_QUANTIZATION_BUDGETS"]
+ I -->|否| K["QUANTIZATION_BUDGET_EXCEEDED"]
+ L["单位/解码/传动比/时间元数据无效"] --> M["INDETERMINATE"]
+ J --> N["量化分项，不是系统总精度或稳定性证明"]
+ K --> N
+ M --> N
