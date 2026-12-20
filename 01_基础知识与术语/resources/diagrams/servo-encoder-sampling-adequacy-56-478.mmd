@@ -1,0 +1,12 @@
+flowchart TD
+    A[线周期数 L 与最大绝对转速 nmax] --> B[fstate,max = 4 L nmax / 60]
+    B --> C[Tedge,min = 1 / fstate,max]
+    D[相邻采样时间戳] --> E[Δtobs]
+    F[每个时间戳不确定度 ut] --> G[Δtworst = Δtobs + 2 ut]
+    E --> G
+    C --> H{Δtworst < Tedge,min ?}
+    G --> H
+    H -- 是 --> I[GUARANTEED_AT_MOST_ONE_STATE_CHANGE]
+    H -- 否 --> J[NOT_GUARANTEED]
+    I --> K[所有区间均通过才整体充分]
+    J --> L[不能排除多边沿或完整 Gray cycle 混叠]
