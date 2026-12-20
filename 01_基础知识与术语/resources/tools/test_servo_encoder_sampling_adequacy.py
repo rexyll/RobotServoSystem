@@ -15,7 +15,7 @@ class QuadratureSamplingAdequacyTests(unittest.TestCase):
         return assess_quadrature_sampling_adequacy(timestamps, **args)
 
     def test_max_state_transition_rate_is_x4(self):
-        result = self.assess([0, 100], line_cycles_per_revolution=1000, max_abs_speed_rpm=3000)
+        result = self.assess([0, 100], line_cycles_per_revolution=1024, max_abs_speed_rpm=3000)
         self.assertEqual(result.max_state_transition_rate_hz, Fraction(204_800, 1))
 
     def test_minimum_edge_interval_uses_four_states_per_line_cycle(self):
