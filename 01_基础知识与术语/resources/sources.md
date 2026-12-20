@@ -2214,3 +2214,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 - **SRC-01-1413 — Incremental Encoder Speed Acquisition Using an STM32 Microcontroller and NI ELVIS.** Sensors, 2022, 22(14), 5127. https://www.mdpi.com/1424-8220/22/14/5127；DOI 10.3390/s22145127。用于 M/T 分辨率限制、timer tick 误差与 MT 背景；实验参数不视为通用门槛。摘要归档：同上。
 - **SRC-01-1414 — Velocity and acceleration estimation for optical incremental encoders.** Mechatronics, 2010, 20(1), 20–26. https://www.sciencedirect.com/science/article/pii/S0957415809001214；DOI 10.1016/j.mechatronics.2009.06.010。用于边沿事件时间戳及量化误差背景；不复现论文算法。摘要归档：同上。
 - **SRC-01-1415 — Texas Instruments, TMS320F2833x Digital Signal Controller Reference Guide.** https://www.ti.com/lit/ug/sprufb0b/sprufb0b.pdf。用于 eQEP 速度测量器件实现背景，具体数值不作为通用阈值。摘要归档：同上。
+
+
+## 56.471 新增来源（2026-12-20）
+- **SRC-01-1416 — Transmission error monitoring method of hydraulic excavating machinery based on M/T algorithm.** Frontiers in Mechanical Engineering, 2025. https://doi.org/10.3389/fmech.2025.1425211；https://www.frontiersin.org/journals/mechanical-engineering/articles/10.3389/fmech.2025.1425211/full。访问日期：2026-12-20。用于 M/T 区间平均速度及加速度/采样周期动态误差背景；特定设备公式不泛化为机器人伺服规范。摘要归档：resources/references/servo-encoder-velocity-dynamics-56-471.md。
+- **SRC-01-1417 — Hace et al., Accurate FPGA-Based Velocity Measurement with an Incremental Encoder by a Fast Generalized Divisionless MT-Type Algorithm.** Sensors, 2018, 18(10), 3250. https://doi.org/10.3390/s18103250。用于 MT 测量区间平均速度及脉冲异步于控制采样时刻的背景。摘要归档：同上。
+- **SRC-01-1418 — Velasco et al., Velocity and acceleration estimation for optical incremental encoders.** Mechatronics, 2010, 20(1), 20–26. https://doi.org/10.1016/j.mechatronics.2009.06.010。用于编码器量化、数值微分误差放大及边沿时间戳速度/加速度估计背景；不复现论文拟合算法。摘要归档：同上。
