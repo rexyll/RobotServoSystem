@@ -34,8 +34,7 @@ class RS422TeeEchoAssessment:
     return_junction_reflection_coefficient: Fraction
     first_echo_coefficient_left: Fraction
     first_echo_coefficient_right: Fraction
-    first_echo_relative_to_forward_left: Fraction
-    first_echo_relative_to_forward_right: Fraction
+    first_echo_relative_to_initial_right_trunk_launch: Fraction
     next_echo_to_first_echo_ratio: Fraction
     echo_arrival_to_edge_ratio: Fraction
     first_echo_timing_status: str
@@ -43,11 +42,30 @@ class RS422TeeEchoAssessment:
 
 def _invalid(reason):
     return RS422TeeEchoAssessment(
-        False, "INDETERMINATE", reason, None, None, None, None, None,
-        None, None, None, None, Fraction(0), Fraction(0),
-        Fraction(0), Fraction(0), Fraction(0), Fraction(0),
-        Fraction(0), Fraction(0), Fraction(0), Fraction(0),
-        Fraction(0), Fraction(0), "INDETERMINATE",
+        valid=False,
+        status="INDETERMINATE",
+        reason=reason,
+        stub_length_mm=None,
+        velocity_factor_permille=None,
+        z_left_milliohm=None,
+        z_right_milliohm=None,
+        z_stub_milliohm=None,
+        load_milliohm=None,
+        rise_time_ns=None,
+        fall_time_ns=None,
+        fastest_edge_ns=None,
+        one_way_delay_ns=Fraction(0),
+        round_trip_delay_ns=Fraction(0),
+        tee_reflection_coefficient=Fraction(0),
+        launch_voltage_coefficient_into_stub=Fraction(0),
+        load_reflection_coefficient=Fraction(0),
+        return_junction_reflection_coefficient=Fraction(0),
+        first_echo_coefficient_left=Fraction(0),
+        first_echo_coefficient_right=Fraction(0),
+        first_echo_relative_to_initial_right_trunk_launch=Fraction(0),
+        next_echo_to_first_echo_ratio=Fraction(0),
+        echo_arrival_to_edge_ratio=Fraction(0),
+        first_echo_timing_status="INDETERMINATE",
     )
 
 
@@ -113,10 +131,12 @@ def assess_rs422_tee_stub_echo(
 
     first_left = launch_stub * gamma_load * transmit_from_stub
     first_right = first_left
-    forward_left = transmit_from_stub
-    forward_right = launch_stub
-    relative_left = first_left / forward_left if forward_left else Fraction(0)
-    relative_right = first_right / forward_right if forward_right else Fraction(0)
+    # The right-trunk comparator is the wave first launched into that trunk
+    # by the original left-incident event. There is no initial "forward-left"
+    # wave: the original incident wave travels toward the tee from the left.
+    relative_to_initial_right = (
+        first_right / launch_stub if launch_stub else Fraction(0)
+    )
     next_ratio = gamma_load * gamma_return
     echo_edge_ratio = round_trip / fastest
     timing = "ARRIVES_WITHIN_FASTEST_EDGE_TIME" if round_trip <= fastest else "ARRIVES_AFTER_FASTEST_EDGE_TIME"
@@ -128,6 +148,6 @@ def assess_rs422_tee_stub_echo(
         z_left_milliohm, z_right_milliohm, z_stub_milliohm,
         load_milliohm, rise_time_ns, fall_time_ns, fastest,
         one_way, round_trip, gamma_tee, launch_stub, gamma_load,
-        gamma_return, first_left, first_right, relative_left,
-        relative_right, next_ratio, echo_edge_ratio, timing,
+        gamma_return, first_left, first_right, relative_to_initial_right,
+        next_ratio, echo_edge_ratio, timing,
     )
