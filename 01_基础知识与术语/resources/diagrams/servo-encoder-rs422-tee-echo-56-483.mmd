@@ -1,0 +1,10 @@
+flowchart LR
+  SRC["Incident wave Vi<br/>left trunk ZL"] --> TEE(("T-junction"))
+  TEE -->|initial reflection ΓT,L Vi| BACK["Back to source"]
+  TEE -->|launch (1 + ΓT,L) Vi| RIGHT["Right trunk ZR"]
+  TEE -->|launch (1 + ΓT,L) Vi| STUB["Stub ZS, length l"]
+  STUB --> LOAD["Receiver / load ZT"]
+  LOAD -->|Γload reflection| RETURN["Return after 2l / v"]
+  RETURN --> TEE
+  TEE -->|first echo Γecho,1 Vi| ELEFT["Echo into left trunk"]
+  TEE -->|first echo Γecho,1 Vi| ERIGHT["Echo into right trunk"]

@@ -2279,3 +2279,9 @@ ISO 标准受版权保护。本次只登记官方目录页、版本状态和访�
 
 | SRC-01-1443 | 厂商应用报告 | AN-1031: TIA/EIA-422-B Overview, Rev. B | Texas Instruments | SNLA044B；January 2000 – Revised April 2013 | 2026-12-20 | https://www.ti.com/lit/an/snla044b/snla044b.pdf | references/servo-encoder-rs422-stub-56-482.md | 仅保存官方链接与项目摘要；不复制全文 | 已核对 §9：RS-422 stub 单程传播延迟与接入点 0–100% transition time 的 1/8 典型指导 |
 | SRC-01-1444 | 厂商应用说明 | AN-960: RS-485/RS-422 Circuit Implementation Guide | Analog Devices | 在线版本；访问日期 2026-12-20 | 2026-12-20 | https://www.analog.com/en/resources/app-notes/an-960.html | references/servo-encoder-rs422-stub-56-482.md | 保留官方链接与专题摘要；不复制全文 | 已核对 RS-422 simplex multidrop、单驱动器、最多 10 receivers 和末端终端原则 |
+
+
+## 56.483 新增来源（2026-12-22）
+- **SRC-01-1445 — Texas Instruments, AN-1031: TIA/EIA-422-B Overview, Rev. B.** SNLA044B；January 2000 – Revised April 2013；§9 Stub Length、Figure 9 Stub Reflections。https://www.ti.com/lit/an/snla044b/snla044b.pdf。访问日期：2026-12-22。用于核对高阻接收端相对支线阻抗产生正反射、回波向主干两侧传播以及时间相关事件属性；不复制全文。
+- **SRC-01-1446 — Alfred P. Neves, “Resonant Test Structures: Primer and Signal Integrity Applications.”** Signal Integrity Journal，2016-09-17。https://www.signalintegrityjournal.com/articles/194-resonant-test-structures-primer-and-signal-integrity-applications。访问日期：2026-12-22。用于 T 接点、开路支线末端反射及回波在接点分流的定性交叉核验。
+- **SRC-01-1447 — University of Texas at Austin, “Traveling Waves”, Exercise 6.7.** https://farside.ph.utexas.edu/teaching/315/Waves/node49.html。访问日期：2026-12-22。用于三条相同阻抗线 T 接点反射/传输功率系数 1/9、4/9、4/9 的交叉核验；功率比例不直接误写为电压幅值比例。
