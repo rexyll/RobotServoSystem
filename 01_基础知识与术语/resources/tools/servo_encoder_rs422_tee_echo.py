@@ -47,7 +47,7 @@ def _invalid(reason):
         None, None, None, None, Fraction(0), Fraction(0),
         Fraction(0), Fraction(0), Fraction(0), Fraction(0),
         Fraction(0), Fraction(0), Fraction(0), Fraction(0),
-        Fraction(0), "INDETERMINATE",
+        Fraction(0), Fraction(0), "INDETERMINATE",
     )
 
 

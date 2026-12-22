@@ -72,7 +72,7 @@ class RS422TeeEchoTests(unittest.TestCase):
         self.assertEqual(r.echo_arrival_to_edge_ratio, r.round_trip_delay_ns / 10)
 
     def test_echo_after_edge_when_delay_is_longer(self):
-        r = self.assess(stub_length_mm=1, velocity_factor_permille=1000,
+        r = self.assess(stub_length_mm=1000, velocity_factor_permille=1000,
                         rise_time_ns=1, fall_time_ns=1)
         self.assertEqual(r.first_echo_timing_status, "ARRIVES_AFTER_FASTEST_EDGE_TIME")
 
