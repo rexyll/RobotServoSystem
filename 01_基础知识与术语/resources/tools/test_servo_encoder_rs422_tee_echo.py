@@ -45,8 +45,27 @@ class RS422TeeEchoTests(unittest.TestCase):
         r = self.assess()
         self.assertEqual(r.first_echo_coefficient_left, r.first_echo_coefficient_right)
 
-    def test_open_stub_echo_is_two_thirds_of_direct_forward_wave(self):
-        self.assertEqual(self.assess().first_echo_relative_to_forward_right, Fraction(2, 3))
+    def test_open_stub_echo_is_two_thirds_of_initial_right_trunk_launch(self):
+        self.assertEqual(
+            self.assess().first_echo_relative_to_initial_right_trunk_launch,
+            Fraction(2, 3),
+        )
+
+    def test_asymmetric_echo_ratio_uses_initial_right_trunk_launch_baseline(self):
+        r = self.assess(
+            z_left_milliohm=100_000,
+            z_right_milliohm=120_000,
+            z_stub_milliohm=80_000,
+        )
+        self.assertEqual(r.tee_reflection_coefficient, Fraction(-13, 37))
+        self.assertEqual(r.launch_voltage_coefficient_into_stub, Fraction(24, 37))
+        self.assertEqual(r.return_junction_reflection_coefficient, Fraction(-7, 37))
+        self.assertEqual(r.first_echo_coefficient_left, Fraction(720, 1369))
+        self.assertEqual(r.first_echo_coefficient_right, Fraction(720, 1369))
+        self.assertEqual(
+            r.first_echo_relative_to_initial_right_trunk_launch,
+            Fraction(30, 37),
+        )
 
     def test_receiver_like_high_impedance_has_positive_load_reflection(self):
         r = self.assess(load_milliohm=4_000_000)
