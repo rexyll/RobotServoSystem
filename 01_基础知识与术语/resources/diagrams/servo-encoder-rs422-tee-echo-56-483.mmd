@@ -6,5 +6,7 @@ flowchart LR
   STUB --> LOAD["Receiver / load ZT"]
   LOAD -->|Γload reflection| RETURN["Return after 2l / v"]
   RETURN --> TEE
-  TEE -->|first echo Γecho,1 Vi| ELEFT["Echo into left trunk"]
-  TEE -->|first echo Γecho,1 Vi| ERIGHT["Echo into right trunk"]
+  TEE -->|first echo coefficient × Vi| ELEFT["Echo into left trunk"]
+  TEE -->|first echo coefficient × Vi| ERIGHT["Echo into right trunk"]
+  RIGHT -->|initial direct launch (1 + ΓT,L) Vi| BASE["Right-trunk reference"]
+  ERIGHT -->|ratio = Γload (1 + ΓT,S)| RATIO["Right echo / initial right-trunk launch"]
